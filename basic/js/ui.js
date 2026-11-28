@@ -4,7 +4,7 @@
 
   var WB = global.WebBasic = global.WebBasic || {};
 
-  var APP_VERSION = '2.0.2';
+  var APP_VERSION = '2.0.3';
   var term = document.getElementById('term');
   var canvas = document.getElementById('gfx');
   var sysbar = document.getElementById('sysbar');
@@ -462,8 +462,8 @@
     if (num === 1) { io.onLoadFile(); }
     else if (num === 2) { io.onSaveFile('program'); }
     else if (num === 3) { await rt.execCommand('LIST'); }
-    else if (num === 4) { await rt.run(); }
-    else if (num === 5) { clsText(); gfx.cls(); }
+    else if (num === 4) { clsText(); gfx.cls(); }
+    else if (num === 5) { await rt.run(); }
     focusTerm();
   }
 

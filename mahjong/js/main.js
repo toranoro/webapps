@@ -88,7 +88,6 @@ class MahjongApp {
       settingsModal: id('settings-modal'),
       setAutoRiichi: id('set-auto-riichi'),
       setTileLabels: id('set-tile-labels'),
-      btnResetCamera: id('btn-reset-camera'),
       btnRestartMatch: id('btn-restart-match'),
       btnCloseSettings: id('btn-close-settings'),
       iosFsModal: id('ios-fs-modal'),
@@ -229,11 +228,6 @@ class MahjongApp {
     });
     this.dom.btnCloseSettings.addEventListener('click', () => {
       this.dom.settingsModal.classList.add('hidden');
-    });
-    this.dom.btnResetCamera.addEventListener('click', () => {
-      this.scene.resetCameraTilt();
-      this.dom.settingsModal.classList.add('hidden');
-      soundEngine.playSelect();
     });
     this.dom.btnRestartMatch.addEventListener('click', () => {
       this.dom.settingsModal.classList.add('hidden');

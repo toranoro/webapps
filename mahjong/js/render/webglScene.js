@@ -347,13 +347,7 @@ export class Mahjong3DScene {
 
   setViewMode(mode) {
     this.viewMode = mode;
-    this.cameraTiltX = 0;
-    this.cameraTiltY = 0;
-  }
-
-  resetCameraTilt() {
-    this.cameraTiltX = 0;
-    this.cameraTiltY = 0;
+    this.rebuildTargetTransforms();
   }
 
   updateGameState(snapshot, assist, lastDiscardedTileId = -1) {
@@ -388,36 +382,28 @@ export class Mahjong3DScene {
     let startX = 0;
     let startY = 0;
     let moved = false;
-    let hitTileOnDown = null;
 
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
       pointerDown = true;
       startX = e.clientX;
       startY = e.clientY;
       moved = false;
-      hitTileOnDown = this.pickHandTile(e.clientX, e.clientY);
     });
 
     this.canvas.addEventListener('pointermove', (e) => {
       if (pointerDown) {
         const dx = e.clientX - startX;
         const dy = e.clientY - startY;
-        if (Math.hypot(dx, dy) > 8) {
+        if (Math.hypot(dx, dy) > 10) {
           moved = true;
-        }
-        // 牌以外をドラッグした時のみ軽くカメラをチルト
-        if (moved && !hitTileOnDown) {
-          this.cameraTiltX = Math.max(-0.45, Math.min(0.45, this.cameraTiltX - dx * 0.002));
-          this.cameraTiltY = Math.max(-0.28, Math.min(0.28, this.cameraTiltY + dy * 0.002));
-          startX = e.clientX;
-          startY = e.clientY;
         }
       } else {
         const hit = this.pickHandTile(e.clientX, e.clientY);
         const newHover = hit ? hit.tileId : -1;
         if (newHover !== this.hoveredTileId) {
           this.hoveredTileId = newHover;
-          this.canvas.style.cursor = newHover !== -1 ? 'pointer' : 'grab';
+          this.canvas.style.cursor = newHover !== -1 ? 'pointer' : 'default';
           this.rebuildTargetTransforms();
           if (this.callbacks.onTileHover) {
             this.callbacks.onTileHover(hit ? hit.tile : null);
@@ -459,25 +445,26 @@ export class Mahjong3DScene {
 
   getCameraMatrices() {
     const aspect = this.aspect || 1;
+    const w = this._lastClientW || this.canvas.clientWidth || window.innerWidth;
     const isPortrait = aspect < 0.85;
+    const isPhonePortrait = isPortrait && w < 600;
+    const isTabletPortrait = isPortrait && !isPhonePortrait;
 
-    let fovDeg = isPortrait ? 52 : 38;
-    let eyeY = isPortrait ? 17.0 : 8.2;
-    let eyeZ = isPortrait ? 15.6 : 8.9;
-    let targetZ = isPortrait ? 3.25 : 1.15;
+    let fovDeg = isPhonePortrait ? 52 : (isTabletPortrait ? 42 : 38);
+    let eyeY = 8.2;
+    let eyeZ = 8.9;
+    let targetZ = 1.15;
 
     const fovRad = (fovDeg * Math.PI) / 180;
 
-    if (isPortrait) {
-      // 縦画面スマホでも麻雀卓全体（左右の相手牌含む幅約10.0）が画面幅95%以内に収まるよう自動調整
+    if (isPhonePortrait) {
+      // スマホ縦画面：卓全体と左右の相手牌が画面内に収まり、下半分に上段+下段拡大トレイを配置
       const tanHalf = Math.tan(fovRad * 0.5);
-      const neededDist = 5.05 / Math.max(0.16, 0.95 * tanHalf * aspect);
-      const baseDist = Math.hypot(eyeY, eyeZ);
-      if (neededDist > baseDist) {
-        const s = neededDist / baseDist;
-        eyeY *= s;
-        eyeZ *= s;
-      }
+      const neededDist = Math.max(12.8, 4.92 / Math.max(0.16, 0.96 * tanHalf * aspect));
+      eyeY = neededDist * 0.74;
+      eyeZ = neededDist * 0.67;
+      targetZ = 3.25;
+
       if (this.viewMode === 'wide') {
         eyeY *= 1.12;
         eyeZ *= 1.12;
@@ -485,7 +472,24 @@ export class Mahjong3DScene {
       } else if (this.viewMode === 'hand') {
         eyeY *= 0.92;
         eyeZ *= 0.92;
-        targetZ += 0.4;
+        targetZ += 0.35;
+      }
+    } else if (isTabletPortrait) {
+      // タブレット縦画面：横幅いっぱい(96%)＆縦画面全体へバランスよく大きく広げる
+      const tanHalf = Math.tan(fovRad * 0.5);
+      const neededDist = Math.max(13.0, 4.92 / Math.max(0.25, 0.96 * tanHalf * aspect));
+      eyeY = neededDist * 0.68;
+      eyeZ = neededDist * 0.73;
+      targetZ = 0.55;
+
+      if (this.viewMode === 'wide') {
+        eyeY *= 1.12;
+        eyeZ *= 1.12;
+        targetZ -= 0.4;
+      } else if (this.viewMode === 'hand') {
+        eyeY *= 0.92;
+        eyeZ *= 0.92;
+        targetZ += 0.35;
       }
     } else {
       if (this.viewMode === 'wide') {
@@ -507,18 +511,14 @@ export class Mahjong3DScene {
       }
     }
 
-    const eye = [
-      Math.sin(this.cameraTiltX) * (isPortrait ? 3.5 : 2.8),
-      eyeY + this.cameraTiltY * 2.2,
-      eyeZ,
-    ];
+    const eye = [0, eyeY, eyeZ];
     const target = [0, 0.0, targetZ];
 
-    // カメラ基底ベクトル（2段手牌の正対配置にも利用）
+    // カメラ基底ベクトル（上段手牌の正対配置にも利用）
     let fx = target[0] - eye[0], fy = target[1] - eye[1], fz = target[2] - eye[2];
     const fLen = Math.hypot(fx, fy, fz) || 1;
     fx /= fLen; fy /= fLen; fz /= fLen;
-    let rx = -fz, ry = 0, rz = fx; // cross(fwd, [0,1,0]) = (-fz, 0, fx)
+    let rx = -fz, ry = 0, rz = fx;
     const rLen = Math.hypot(rx, ry, rz) || 1;
     rx /= rLen; rz /= rLen;
     const ux = ry * fz - rz * fy;
@@ -529,7 +529,7 @@ export class Mahjong3DScene {
     const view = mat4LookAt(eye, target, [0, 1, 0]);
     const viewProj = mat4Multiply(proj, view);
     return {
-      eye, target, viewProj, fovRad, targetZ, isPortrait,
+      eye, target, viewProj, fovRad, targetZ, isPortrait, isPhonePortrait, isTabletPortrait,
       fwd: [fx, fy, fz], right: [rx, ry, rz], camUp: [ux, uy, uz],
     };
   }
@@ -633,11 +633,11 @@ export class Mahjong3DScene {
 
     const snap = this.snapshot;
     const camInfo = this.getCameraMatrices();
-    const isPortrait = camInfo.isPortrait;
+    const isPhonePortrait = camInfo.isPhonePortrait;
 
     // 1) 中央ドラ表示牌（最大4枚）＋小さな山飾り
     const doraInds = snap.doraIndicators || [];
-    const doraScale = isPortrait ? 0.54 : 0.68;
+    const doraScale = isPhonePortrait ? 0.54 : 0.68;
     for (let i = 0; i < 4; i++) {
       const x = -(1.5 * TILE_W * 1.02 * doraScale) + i * (TILE_W * 1.02 * doraScale);
       if (i < doraInds.length) {
@@ -665,9 +665,9 @@ export class Mahjong3DScene {
     // 2) 各プレイヤーの河（捨て牌）・手牌・副露
     const nPlayers = snap.players.length;
     const seatAngles = nPlayers === 2 ? [0, Math.PI] : [0, Math.PI * 0.5, Math.PI, -Math.PI * 0.5];
-    const riverScale = isPortrait ? 0.58 : 0.78;
-    const meldScale = isPortrait ? 0.56 : 0.72;
-    const aiHandScale = isPortrait ? 0.68 : 0.62;
+    const riverScale = isPhonePortrait ? 0.58 : 0.78;
+    const meldScale = isPhonePortrait ? 0.56 : 0.72;
+    const aiHandScale = isPhonePortrait ? 0.68 : 0.62;
 
     for (let pIdx = 0; pIdx < nPlayers; pIdx++) {
       const p = snap.players[pIdx];
@@ -752,7 +752,7 @@ export class Mahjong3DScene {
         const redBorderTypes = this.callbacks.getRedBorderTypes?.() || null;
         const isRiichiLocked = p.isRiichi;
 
-        if (isPortrait) {
+        if (isPhonePortrait) {
           // 縦向きスマホ：上段は小さめの全体1列（14枚すべて表示・選択牌は上へ浮き上がり・赤枠ナビ付）
           const dHand = 10.6;
           const halfH = dHand * Math.tan(camInfo.fovRad * 0.5);

@@ -481,8 +481,36 @@ html, body {
 .ios-guide-text { font-size: 0.86rem; line-height: 1.55; color: var(--text-muted); }
 .ios-steps { font-size: 0.86rem; line-height: 1.7; padding-left: 20px; }
 
-/* 縦向き（ポートレート・aspect < 0.85相当）スマホ専用レイアウト */
-@media (max-aspect-ratio: 85/100) {
+/* 縦向きタブレット（幅600px以上・aspect < 0.85）専用レイアウト：画面いっぱい3D卓＋1列手牌 */
+@media (max-aspect-ratio: 85/100) and (min-width: 600px) {
+  .tool-btn .btn-text {
+    display: none;
+  }
+  .seat-top {
+    top: calc(58px + var(--safe-top));
+    left: calc(14px + var(--safe-left));
+  }
+  .seat-self {
+    top: calc(58px + var(--safe-top));
+    right: calc(14px + var(--safe-right));
+  }
+  .seat-left {
+    top: calc(114px + var(--safe-top));
+    left: calc(14px + var(--safe-left));
+    transform: none;
+  }
+  .seat-right {
+    top: calc(114px + var(--safe-top));
+    right: calc(14px + var(--safe-right));
+    transform: none;
+  }
+  .action-bar {
+    bottom: calc(142px + var(--safe-bottom));
+  }
+}
+
+/* 縦向きスマホ（幅599px以下・aspect < 0.85）専用レイアウト：上段全体＋下段拡大スクロール */
+@media (max-aspect-ratio: 85/100) and (max-width: 599px) {
   .tool-btn .btn-text {
     display: none;
   }
