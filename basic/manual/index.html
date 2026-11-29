@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<title>どこでもBASIC 2.2.0 オンラインマニュアル</title>
+<title>どこでもBASIC 2.2.2 オンラインマニュアル</title>
 <style>
   :root {
     --bg: #050d08;
@@ -171,7 +171,7 @@
 <body>
 
 <header>
-  <h1>どこでもBASIC 2.2.0 オンラインマニュアル</h1>
+  <h1>どこでもBASIC 2.2.2 オンラインマニュアル</h1>
   <div class="search-box">
     <input type="search" id="searchInput" placeholder="命令・関数を検索 (例: PAINT, FOR, PLAY, INKEY$)..." aria-label="マニュアル検索" />
   </div>
@@ -196,7 +196,7 @@
   <main>
     <section id="quickstart">
       <h2 class="sec-title">1. はじめに・動作環境と高速化</h2>
-      <p><strong>どこでもBASIC 2.2.0</strong> は、NEC PC-9801 の N88-BASIC を思わせる操作感に、現代の Web 技術（Canvas 2D / Web Audio / PWA）を組み合わせたフルスクリーン BASIC 環境です。</p>
+      <p><strong>どこでもBASIC 2.2.2</strong> は、NEC PC-9801 の N88-BASIC を思わせる操作感に、現代の Web 技術（Canvas 2D / Web Audio / PWA）を組み合わせたフルスクリーン BASIC 環境です。</p>
       <ul>
         <li><strong>対応ブラウザ</strong>：PC版 Google Chrome、iPad Safari、Android Chrome</li>
         <li><strong>外部ツール依存なし</strong>：100% Vanilla JS で動作し、キャッシュ無効化（常に最新版読み込み）に対応しています。</li>
@@ -221,7 +221,7 @@
       <ul>
         <li>縦画面・横画面どちらに回転しても、表示領域（<code>VisualViewport</code>）に合わせて自動調整されます。</li>
         <li><strong>SPLIT</strong> ボタンで「グラフィック＋端末の重ね表示」と「画面分割表示（縦時は上下／横時は左右）」を切り替えられます。</li>
-        <li>スマホ・タブレットでは初期状態で <strong>内蔵ポケコン風フルキーボード</strong>（上段数字常設・大文字キートップ・<code>CTRL</code>・矢印キー<code>←↑↓→</code>付き）が表示されます。<strong>記号</strong>キーを押すと、<code>^</code> <code>@</code> <code>!</code> <code>&lt;=</code> <code>&gt;=</code> <code>&lt;&gt;</code> などの全記号群と電卓式テンキーへ一発で切り替わります（<code>ABC</code> で復帰）。</li>
+        <li>スマホ・タブレットでは初期状態で <strong>内蔵ポケコン風フルキーボード</strong>（上段数字常設・大文字キートップ・<code>⇧</code>・<code>CTRL</code>・<code>&lt;</code> <code>&gt;</code>・矢印キー<code>←↑↓→</code>付き）が表示されます。補助バーの <code>📏 S/M/L</code> でキーボードの幅・大きさを3段階で切り替えられます（タブレット標準 <code>M</code> は幅90%＝左右約10%余白）。<strong>記号</strong>キーを押すと、<code>^</code> <code>@</code> <code>!</code> <code>&lt;=</code> <code>&gt;=</code> <code>&lt;&gt;</code> などの全記号群と電卓式テンキーへ一発で切り替わります（<code>ABC</code> で復帰）。</li>
         <li><code>CTRL</code> キーで <code>CTRL+C</code> (STOP/BREAK)、<code>CTRL+L</code> (CLS)、<code>CTRL+R</code> (RUN)、<code>CTRL+A/E</code> (行頭/行末移動) が使えます。</li>
         <li>補助キーバーの <code>⌨ OS入力</code> をタップすると内蔵キーボードを閉じて <strong>OS標準キーボード</strong>（日本語入力など）を呼び出せます。<code>⌨ 内蔵KBD</code> でいつでも内蔵キーボードへ戻れます。</li>
         <li>実行中の <code>INKEY$</code> も、内蔵キーボード・補助キーバー・OSキーボードからの入力を受け取ります。</li>
@@ -249,6 +249,7 @@
           <tr class="cmd-card"><td><code>SIZE ピクセル数</code></td><td>文字サイズを変更します。（例: <code>SIZE 20</code>）</td></tr>
           <tr class="cmd-card"><td><code>THEME pc98|green|amber|white</code></td><td>画面配色テーマを切り替えます。</td></tr>
           <tr class="cmd-card"><td><code>UPPER on|off</code></td><td>表示上の大文字変換を切り替えます。</td></tr>
+          <tr class="cmd-card"><td><code>RELOAD</code> / <code>CACHECLEAR</code></td><td>ブラウザキャッシュを削除し、最新版を強制再読み込みします。</td></tr>
           <tr class="cmd-card"><td><code>TRON</code> / <code>TROFF</code></td><td>実行中の行番号トレース表示を切り替えます。</td></tr>
         </tbody>
       </table>

@@ -2170,6 +2170,11 @@
       return;
     }
 
+    if (lower === 'reload' || lower === 'cacheclear') {
+      if (io.onForceReload) io.onForceReload();
+      return;
+    }
+
     // UI 設定: UPPER / FONT / SIZE / THEME / WIDTH
     m = s.match(/^UPPER\s+(ON|OFF)$/i);
     if (m) { io.onUiSetting('upper', m[1].toLowerCase()); return; }
@@ -2193,7 +2198,7 @@
 
     // HELP
     if (lower === 'help') {
-      io.emitSys('どこでもBASIC 2.2.0 Help:');
+      io.emitSys('どこでもBASIC 2.2.2 Help:');
       io.emitSys('  RUN [ln], CONT, LIST [a-b], NEW, CLEAR, DEL a[-b], EDIT ln, AUTO, RENUM');
       io.emitSys('  SAVE "name", LOAD, TSAVE/TLOAD/TFILES/TKILL, SAMPLE, MANUAL');
       io.emitSys('  FONT pc98|mono|retro|dot, SIZE n, THEME pc98|amber|white, UPPER on|off');

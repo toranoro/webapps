@@ -362,10 +362,12 @@ html[data-vkeypos="top"] .vkeybar {
   border-radius: 5px;
   border: 1px solid var(--panel-border);
   background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 0 rgba(0, 0, 0, 0.65);
   color: var(--fg);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 15px;
-  font-weight: 700;
+  font-family: "Courier New", Consolas, Menlo, ui-monospace, monospace;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -377,6 +379,7 @@ html[data-vkeypos="top"] .vkeybar {
 .skey.pressed {
   background: rgba(0, 255, 102, 0.32);
   transform: translateY(1px);
+  box-shadow: none;
 }
 .skey-num {
   background: rgba(0, 229, 255, 0.08);
@@ -391,12 +394,15 @@ html[data-vkeypos="top"] .vkeybar {
   color: var(--warn);
   border-color: rgba(255, 204, 51, 0.45);
 }
+.skey-shift {
+  font-size: 20px;
+}
 .skey-fn.active {
   background: rgba(255, 204, 51, 0.28);
   color: #fff;
 }
 .skey-ret {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--ok);
   border-color: var(--ok);
   background: rgba(0, 255, 102, 0.14);
@@ -408,7 +414,7 @@ html[data-vkeypos="top"] .vkeybar {
 .skey-nav {
   background: rgba(0, 229, 255, 0.08);
   color: var(--accent);
-  font-size: 14px;
+  font-size: 16px;
 }
 .skey-numpad {
   background: rgba(0, 229, 255, 0.12);
@@ -423,12 +429,26 @@ html[data-vkeypos="top"] .vkeybar {
   background: rgba(255, 85, 119, 0.35);
   color: #fff;
 }
+.skey-multi {
+  font-size: 11px;
+}
 
-/* タブレット縦向き：左右に合計約20%の余白を設けて中央配置 */
+html[data-kbdsize="s"] .skey { height: 34px; font-size: 16px; }
+html[data-kbdsize="l"] .skey { height: 44px; font-size: 20px; }
+html[data-kbdsize="s"] .skey-multi,
+html[data-kbdsize="s"] .skey-fn:not(.skey-shift),
+html[data-kbdsize="s"] .skey-ret,
+html[data-kbdsize="s"] .skey-ctrl { font-size: 10px; }
+html[data-kbdsize="l"] .skey-multi,
+html[data-kbdsize="l"] .skey-fn:not(.skey-shift),
+html[data-kbdsize="l"] .skey-ret,
+html[data-kbdsize="l"] .skey-ctrl { font-size: 13px; }
+
+/* タブレット縦向き：デフォルト10%余白（幅90%）+ 文字を枠いっぱいサイズに */
 @media (orientation: portrait) and (min-width: 600px) {
   .softkbd {
-    width: 80%;
-    max-width: 760px;
+    width: 90%;
+    max-width: 940px;
     margin: 0 auto;
     padding: 8px 10px 10px;
     border-left: 1px solid var(--panel-border);
@@ -440,18 +460,45 @@ html[data-vkeypos="top"] .vkeybar {
     gap: 6px;
   }
   .skey {
-    height: 46px;
-    font-size: 17px;
+    height: 54px;
+    font-size: clamp(26px, 4.5vw, 36px);
   }
+  .skey-shift { font-size: 30px; }
+  .skey-nav { font-size: 24px; }
+  .skey-multi,
+  .skey-fn:not(.skey-shift),
+  .skey-ret,
+  .skey-ctrl,
+  .skey-space {
+    font-size: 16px;
+  }
+
+  html[data-kbdsize="s"] .softkbd { width: 80%; max-width: 760px; }
+  html[data-kbdsize="s"] .skey { height: 44px; font-size: clamp(20px, 3.6vw, 28px); }
+  html[data-kbdsize="s"] .skey-shift { font-size: 24px; }
+  html[data-kbdsize="s"] .skey-multi,
+  html[data-kbdsize="s"] .skey-fn:not(.skey-shift),
+  html[data-kbdsize="s"] .skey-ret,
+  html[data-kbdsize="s"] .skey-ctrl,
+  html[data-kbdsize="s"] .skey-space { font-size: 13px; }
+
+  html[data-kbdsize="l"] .softkbd { width: 98%; max-width: 1120px; }
+  html[data-kbdsize="l"] .skey { height: 64px; font-size: clamp(30px, 5.2vw, 44px); }
+  html[data-kbdsize="l"] .skey-shift { font-size: 34px; }
+  html[data-kbdsize="l"] .skey-multi,
+  html[data-kbdsize="l"] .skey-fn:not(.skey-shift),
+  html[data-kbdsize="l"] .skey-ret,
+  html[data-kbdsize="l"] .skey-ctrl,
+  html[data-kbdsize="l"] .skey-space { font-size: 18px; }
 }
 
-/* 横向き：フローティング（ドラッグ移動＆表示/非表示可） */
+/* 横向き：フローティング（ドラッグ移動＆サイズ変更＆表示/非表示可） */
 @media (orientation: landscape) {
   .softkbd {
     position: fixed;
     right: 12px;
     bottom: 12px;
-    width: min(560px, 76vw);
+    width: min(580px, 76vw);
     margin: 0;
     padding: 4px 8px 8px;
     border: 1px solid var(--fg);
@@ -464,9 +511,20 @@ html[data-vkeypos="top"] .vkeybar {
     display: flex;
   }
   .skey {
-    height: 34px;
-    font-size: 14px;
+    height: 36px;
+    font-size: 18px;
   }
+  .skey-shift { font-size: 20px; }
+  .skey-multi,
+  .skey-fn:not(.skey-shift),
+  .skey-ret,
+  .skey-ctrl,
+  .skey-space { font-size: 12px; }
+
+  html[data-kbdsize="s"] .softkbd { width: min(460px, 64vw); }
+  html[data-kbdsize="s"] .skey { height: 30px; font-size: 15px; }
+  html[data-kbdsize="l"] .softkbd { width: min(700px, 90vw); }
+  html[data-kbdsize="l"] .skey { height: 44px; font-size: 22px; }
 }
 
 .vkey-scroll {

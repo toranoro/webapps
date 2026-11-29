@@ -4,7 +4,7 @@
 
   var WB = global.WebBasic = global.WebBasic || {};
 
-  var APP_VERSION = '2.2.0';
+  var APP_VERSION = '2.2.2';
   var appEl = document.getElementById('app');
   var term = document.getElementById('term');
   var canvas = document.getElementById('gfx');
@@ -23,6 +23,7 @@
   var btnSamples = document.getElementById('btnSamples');
   var btnToggleBar = document.getElementById('btnToggleBar');
   var btnVkeyDock = document.getElementById('btnVkeyDock');
+  var btnKbdSize = document.getElementById('btnKbdSize');
   var btnOsKbd = document.getElementById('btnOsKbd');
 
   function isTouchLikeDevice() {
@@ -43,6 +44,20 @@
         legacyBtn.id = 'btnOsKbd';
         legacyBtn.dataset.act = 'oskbd';
         btnOsKbd = legacyBtn;
+      }
+    }
+
+    if (!btnKbdSize && vkeybar) {
+      var vScroll = vkeybar.querySelector('.vkey-scroll');
+      if (vScroll) {
+        btnKbdSize = document.createElement('button');
+        btnKbdSize.type = 'button';
+        btnKbdSize.id = 'btnKbdSize';
+        btnKbdSize.className = 'vkey vkey-act';
+        btnKbdSize.dataset.act = 'kbdsize';
+        btnKbdSize.title = 'キーボードサイズ切替 (S/M/L)';
+        btnKbdSize.textContent = '📏 M';
+        vScroll.insertBefore(btnKbdSize, btnOsKbd || vScroll.firstChild);
       }
     }
 
@@ -278,6 +293,9 @@
     },
     onOpenManual: function () {
       window.open('manual/index.html', '_blank', 'noopener');
+    },
+    onForceReload: function () {
+      forceClearCacheAndReload();
     },
     onUiSetting: function (key, val) {
       if (key === 'upper') {
@@ -604,7 +622,7 @@
       { label: '"', shiftLabel: "'", ch: '"', shiftCh: "'", cls: 'skey-sym' }
     ],
     [
-      { label: 'SHIFT', act: 'shift', cls: 'skey-fn' },
+      { label: '⇧', act: 'shift', cls: 'skey-fn skey-shift' },
       { label: 'Z', ch: 'Z' }, { label: 'X', ch: 'X' }, { label: 'C', ch: 'C' },
       { label: 'V', ch: 'V' }, { label: 'B', ch: 'B' }, { label: 'N', ch: 'N' },
       { label: 'M', ch: 'M' },
@@ -615,8 +633,8 @@
     [
       { label: 'CTRL', act: 'ctrl', cls: 'skey-ctrl' },
       { label: '記号', act: 'layer', cls: 'skey-fn' },
-      { label: '(', ch: '(', cls: 'skey-sym' },
-      { label: ')', ch: ')', cls: 'skey-sym' },
+      { label: '<', ch: '<', cls: 'skey-sym' },
+      { label: '>', ch: '>', cls: 'skey-sym' },
       { label: 'SPACE', ch: ' ', cls: 'skey-space' },
       { label: '←', nav: 'ArrowLeft', cls: 'skey-nav', repeat: true },
       { label: '↑', nav: 'ArrowUp', cls: 'skey-nav', repeat: true },
@@ -701,7 +719,9 @@
         var def = row[c];
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'skey' + (def.cls ? ' ' + def.cls : '');
+        var cls = 'skey' + (def.cls ? ' ' + def.cls : '');
+        if (def.label.length > 1) cls += ' skey-multi';
+        btn.className = cls;
         btn.textContent = def.label;
         btn._keyDef = def;
         softkbdGrid.appendChild(btn);
@@ -978,6 +998,15 @@
       savePref('vkeypos', nextPos);
       return;
     }
+    if (act === 'kbdsize') {
+      var order = ['s', 'm', 'l'];
+      var curSz = document.documentElement.dataset.kbdsize || 'm';
+      var nextSz = order[(order.indexOf(curSz) + 1) % order.length];
+      applyKbdSize(nextSz);
+      savePref('kbdsize', nextSz);
+      scheduleViewportSync();
+      return;
+    }
     if (act === 'oskbd' || act === 'focuskbd') {
       setKbdMode(kbdMode === 'os' ? 'soft' : 'os');
       return;
@@ -1153,6 +1182,14 @@
     }
   }
 
+  function applyKbdSize(sz) {
+    var valid = (sz === 's' || sz === 'l') ? sz : 'm';
+    document.documentElement.dataset.kbdsize = valid;
+    if (btnKbdSize) {
+      btnKbdSize.textContent = '📏 ' + valid.toUpperCase();
+    }
+  }
+
   // ====== ビューポート追従 (縦/横回転 & OSキーボード出現対策) ======
   var vpTimers = [];
   function updateVisualViewport() {
@@ -1226,11 +1263,58 @@
     } catch (e) { return def; }
   }
 
+  function purgeBrowserCaches() {
+    if (!('caches' in window)) return Promise.resolve();
+    return caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+    }).catch(function () {});
+  }
+
+  function forceClearCacheAndReload(verTag) {
+    purgeBrowserCaches().then(function () {
+      if ('serviceWorker' in navigator) {
+        return navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.map(function (r) { return r.update(); }));
+        }).catch(function () {});
+      }
+    }).finally(function () {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        var url = new URL(location.href);
+        url.searchParams.set('_v', (verTag || APP_VERSION) + '_' + Date.now());
+        location.replace(url.toString());
+      } else {
+        location.reload();
+      }
+    });
+  }
+
+  function checkLatestVersionAndPurgeCache() {
+    purgeBrowserCaches();
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    fetch('manifest.webmanifest?_t=' + Date.now(), { cache: 'no-store' })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (mf) {
+        if (!mf || !mf.name) return;
+        var m = String(mf.name).match(/(\d+\.\d+\.\d+)/);
+        if (!m) return;
+        var serverVer = m[1];
+        if (serverVer !== APP_VERSION) {
+          var guardKey = 'dokodemo_reloaded_' + serverVer;
+          try {
+            if (sessionStorage.getItem(guardKey)) return;
+            sessionStorage.setItem(guardKey, '1');
+          } catch (e) {}
+          forceClearCacheAndReload(serverVer);
+        }
+      })
+      .catch(function () {});
+  }
+
   function registerNoCacheSW() {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
     navigator.serviceWorker.register('sw.js?v=' + APP_VERSION, { updateViaCache: 'none' })
-      .then(function (reg) { reg.update(); })
+      .then(function (reg) { return reg.update(); })
       .catch(function () {});
   }
 
@@ -1250,6 +1334,7 @@
       document.documentElement.style.setProperty('--font-size', savedSize + 'px');
     }
     applyVkeyPos(loadPref('vkeypos', 'bottom'));
+    applyKbdSize(loadPref('kbdsize', 'm'));
     buildSoftKbd();
 
     // タッチ端末では内蔵ポケコンキーボードをデフォルト表示（横向き時も切替・移動可）
@@ -1266,6 +1351,7 @@
     setCaret(insertPos);
     updateVisualViewport();
     registerNoCacheSW();
+    checkLatestVersionAndPurgeCache();
 
     // PCの場合は即座に入力フォーカス
     if (!isTouchLikeDevice()) {
