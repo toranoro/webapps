@@ -648,7 +648,7 @@
         '<ol>' +
         '<li>画面上部または下部の Safari ツールバーにある <strong>共有ボタン（□に↑）</strong> をタップします。</li>' +
         '<li>メニューから <strong>「ホーム画面に追加」</strong> を選択して追加します。</li>' +
-        '<li>ホーム画面の <strong>Web BASIC</strong> アイコンから起動すると、アドレスバーのないフルスクリーンアプリとして動作します。</li>' +
+        '<li>ホーム画面の <strong>どこでもBASIC</strong> アイコンから起動すると、アドレスバーのないフルスクリーンアプリとして動作します。</li>' +
         '</ol>';
     } else {
       installModalBody.innerHTML =
@@ -819,7 +819,7 @@
 
     gfx.resize(640, 400);
     clsText();
-    term.value = 'WEB BASIC ' + APP_VERSION + ' 起動\nHELP で命令一覧 / SAMPLE でサンプル表示\nREADY.\n';
+    term.value = 'どこでもBASIC ' + APP_VERSION + ' 起動\nHELP で命令一覧 / SAMPLE でサンプル表示\nREADY.\n';
     insertPos = term.value.length;
     setCaret(insertPos);
     updateVisualViewport();
