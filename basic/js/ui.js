@@ -4,7 +4,7 @@
 
   var WB = global.WebBasic = global.WebBasic || {};
 
-  var APP_VERSION = '2.2.2';
+  var APP_VERSION = '2.2.3';
   var appEl = document.getElementById('app');
   var term = document.getElementById('term');
   var canvas = document.getElementById('gfx');
