@@ -752,20 +752,48 @@ html, body {
   transform: scale(0.9);
 }
 
-/* ダイスがタップ可能な時のワクワク脈動アニメーション */
+/* ダイスがタップ可能な時のワクワク脈動アニメーション (黒ダイスでロール) */
+.dice-arena.can-roll {
+  cursor: pointer;
+}
+
 .dice-arena.can-roll .bg-die {
   animation: dice-pulse 1.3s infinite ease-in-out;
   border-color: var(--accent-gold);
+  cursor: pointer;
 }
 
 @keyframes dice-pulse {
   0%, 100% {
     transform: scale(1);
-    box-shadow: 0 0 8px 1px var(--accent-gold), 0 4px 8px rgba(0,0,0,0.4);
+    box-shadow: 0 0 8px 2px var(--accent-gold), 0 4px 8px rgba(0,0,0,0.5);
   }
   50% {
     transform: scale(1.08) translateY(-2px);
-    box-shadow: 0 0 16px 3px var(--accent-gold), 0 6px 12px rgba(0,0,0,0.6);
+    box-shadow: 0 0 16px 4px var(--accent-gold), 0 6px 12px rgba(0,0,0,0.7);
+  }
+}
+
+/* ターン確定可能な時の自ダイス脈動アニメーション (タップで確認・終了) */
+.dice-arena.can-confirm {
+  cursor: pointer;
+}
+
+.dice-arena.can-confirm .bg-die,
+.bg-die.die-confirm-trigger {
+  animation: dice-confirm-pulse 1.3s infinite ease-in-out;
+  border-color: #2ecc71 !important;
+  cursor: pointer;
+}
+
+@keyframes dice-confirm-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 10px 2px #2ecc71, 0 4px 8px rgba(0,0,0,0.5);
+  }
+  50% {
+    transform: scale(1.09) translateY(-2px);
+    box-shadow: 0 0 18px 5px #2ecc71, 0 6px 14px rgba(46, 204, 113, 0.7);
   }
 }
 

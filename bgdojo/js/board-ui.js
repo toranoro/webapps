@@ -4,7 +4,7 @@
  * 
  * - 高視認性盤面レンダリング
  * - 駒スタック表示（6枚以上の数字バッジ対応）
- * - ダイスタップ操作 & クルクル回転アニメーション
+ * - ダイスタップ操作 (ロール前の黒ダイスタップでロール & 完了後の自ダイスタップで確定)
  * - キューブタップ操作 & パルスハイライト
  * - 駒のぴょんぴょんジャンプ移動 & ヒットすべるアニメーション
  */
@@ -48,7 +48,7 @@ export class BoardUI {
             <div class="cube-slot" id="cube-slot" title="ダブリングキューブ (タップでダブル提案)"></div>
             <div class="bar-player-slot" id="bar-slot-white" title="白のバー駒"></div>
           </div>
-          <div class="dice-arena" id="dice-arena" title="ダイス (タップして振る)">
+          <div class="dice-arena" id="dice-arena" title="ダイス (タップで操作)">
             <div class="dice-container" id="dice-container"></div>
           </div>
         </div>
@@ -70,7 +70,6 @@ export class BoardUI {
     `;
 
     // 24個のポイント要素を生成
-    // 上段: 13〜18 (アウター左), 19〜24 (インナー右)
     const topOuter = document.getElementById('quadrant-top-outer');
     for (let pt = 13; pt <= 18; pt++) {
       topOuter.appendChild(this.createPointElement(pt, 'top', (pt % 2 === 1) ? 'dark' : 'light'));
@@ -80,7 +79,6 @@ export class BoardUI {
       topInner.appendChild(this.createPointElement(pt, 'top', (pt % 2 === 1) ? 'dark' : 'light'));
     }
 
-    // 下段: 12〜7 (アウター左), 6〜1 (インナー右)
     const bottomOuter = document.getElementById('quadrant-bottom-outer');
     for (let pt = 12; pt >= 7; pt--) {
       bottomOuter.appendChild(this.createPointElement(pt, 'bottom', (pt % 2 === 1) ? 'dark' : 'light'));
@@ -90,7 +88,6 @@ export class BoardUI {
       bottomInner.appendChild(this.createPointElement(pt, 'bottom', (pt % 2 === 1) ? 'dark' : 'light'));
     }
 
-    // ベアオフスロットのクリックイベント
     document.getElementById('bearoff-white').addEventListener('click', () => {
       this.handleBearOffClick(PLAYER_WHITE);
     });
@@ -98,7 +95,6 @@ export class BoardUI {
       this.handleBearOffClick(PLAYER_BLACK);
     });
 
-    // バーのクリックイベント
     document.getElementById('bar-slot-white').addEventListener('click', () => {
       this.handleBarClick(PLAYER_WHITE);
     });
@@ -106,14 +102,14 @@ export class BoardUI {
       this.handleBarClick(PLAYER_BLACK);
     });
 
-    // ダイスエリアのクリックイベント (ダイスタップでロール)
+    // ダイスエリアのクリックイベント
     document.getElementById('dice-arena').addEventListener('click', () => {
       if (this.onDiceClick && !this.isRolling) {
         this.onDiceClick();
       }
     });
 
-    // ダブリングキューブのクリックイベント (キューブタップでダブル提案)
+    // ダブリングキューブのクリックイベント
     document.getElementById('cube-slot').addEventListener('click', () => {
       if (this.onCubeClick) {
         this.onCubeClick();
@@ -140,11 +136,7 @@ export class BoardUI {
     return el;
   }
 
-  /**
-   * 盤面全体のレンダリング
-   */
   render(board, activePlayer, movableNormPoints = []) {
-    // 1. 各ポイントの駒を描画
     for (let pt = 1; pt <= 24; pt++) {
       const ptInfo = board.points[pt];
       const stackEl = document.getElementById(`stack-${pt}`);
@@ -165,10 +157,7 @@ export class BoardUI {
       }
     }
 
-    // 2. バーの描画
     this.renderBar(board, activePlayer, movableNormPoints);
-
-    // 3. ベアオフトレイの描画
     this.renderBearOff(board, activePlayer);
   }
 
@@ -183,7 +172,6 @@ export class BoardUI {
       if (isMovable) ch.classList.add('can-move');
       if (isSelected) ch.classList.add('selected');
 
-      // 6枚以上の場合は最上段（最後）の駒にバッジを表示
       if (i === visibleCount - 1 && count > maxVisible) {
         const badge = document.createElement('span');
         badge.className = 'checker-badge';
@@ -248,7 +236,6 @@ export class BoardUI {
     offWhiteEl.classList.toggle('destination-point', isWhiteDest);
     offBlackEl.classList.toggle('destination-point', isBlackDest);
 
-    // 白のオフ駒表示
     offWhiteEl.innerHTML = `
       <div class="bearoff-label">白 OFF</div>
       <div class="bearoff-checkers-list">
@@ -257,7 +244,6 @@ export class BoardUI {
       <div class="bearoff-number">${whiteOff} / 15</div>
     `;
 
-    // 黒のオフ駒表示
     offBlackEl.innerHTML = `
       <div class="bearoff-label">黒 OFF</div>
       <div class="bearoff-checkers-list">
@@ -276,35 +262,52 @@ export class BoardUI {
   }
 
   /**
-   * ダイスの表示 & タップ可能状態設定
+   * ダイスの表示 & インタラクション状態
+   * @param {number[]} dice 出目配列
+   * @param {number[]} usedIndices 使用済みインデックス
+   * @param {number} player 手番プレイヤー (1: 白, -1: 黒)
+   * @param {'idle'|'rollable'|'moving'|'confirmable'} state 状態
+   * @param {number[]} prevOpponentDice 直前の相手ダイス
    */
-  renderDice(dice, usedIndices = [], player = PLAYER_WHITE, isRollable = false) {
+  renderDice(dice, usedIndices = [], player = PLAYER_WHITE, state = 'idle', prevOpponentDice = [3, 4]) {
     const arena = document.getElementById('dice-arena');
     const container = document.getElementById('dice-container');
     container.innerHTML = '';
 
-    arena.classList.toggle('can-roll', isRollable);
+    const isRollable = (state === 'rollable');
+    const isConfirmable = (state === 'confirmable');
 
-    if (!dice || dice.length === 0) {
-      if (isRollable) {
-        // ロール待ちのプレースホルダーダイス
-        const die1 = document.createElement('div');
-        die1.className = `bg-die die-player-${player === PLAYER_WHITE ? 'white' : 'black'}`;
-        die1.innerHTML = this.getDieDotsHTML(1);
-        const die2 = document.createElement('div');
-        die2.className = `bg-die die-player-${player === PLAYER_WHITE ? 'white' : 'black'}`;
-        die2.innerHTML = this.getDieDotsHTML(6);
-        container.appendChild(die1);
-        container.appendChild(die2);
-      }
+    arena.classList.toggle('can-roll', isRollable);
+    arena.classList.toggle('can-confirm', isConfirmable);
+
+    if (isRollable) {
+      arena.title = '黒のダイスをタップして振る';
+      // ロール前: 謎の「1と6」を完全廃止し、「黒のダイス」を表示！
+      // 直前の出目、または黒ダイス（2個）を表示
+      const displayVals = (prevOpponentDice && prevOpponentDice.length >= 2) ? prevOpponentDice.slice(0, 2) : [3, 4];
+      displayVals.forEach(val => {
+        const dieEl = document.createElement('div');
+        dieEl.className = 'bg-die die-player-black die-roll-trigger';
+        dieEl.innerHTML = this.getDieDotsHTML(val);
+        container.appendChild(dieEl);
+      });
       return;
     }
+
+    if (isConfirmable) {
+      arena.title = '自分のダイスをタップしてターンを確定（確認）';
+    } else {
+      arena.title = 'ダイス';
+    }
+
+    if (!dice || dice.length === 0) return;
 
     dice.forEach((val, idx) => {
       const isUsed = usedIndices.includes(idx);
       const dieEl = document.createElement('div');
       dieEl.className = `bg-die die-player-${player === PLAYER_WHITE ? 'white' : 'black'}`;
       if (isUsed) dieEl.classList.add('die-used');
+      if (isConfirmable) dieEl.classList.add('die-confirm-trigger');
 
       dieEl.innerHTML = this.getDieDotsHTML(val);
       container.appendChild(dieEl);
@@ -319,6 +322,7 @@ export class BoardUI {
     const arena = document.getElementById('dice-arena');
     const container = document.getElementById('dice-container');
     arena.classList.remove('can-roll');
+    arena.classList.remove('can-confirm');
     container.innerHTML = '';
 
     const count = finalDice.length;
@@ -332,7 +336,6 @@ export class BoardUI {
       dieElements.push(dieEl);
     }
 
-    // クルクル回転中にサイコロの目をランダムに高速切り替え
     const intervalTime = 60;
     const totalDuration = 650;
     let elapsed = 0;
@@ -346,7 +349,6 @@ export class BoardUI {
 
       if (elapsed >= totalDuration) {
         clearInterval(timer);
-        // 最終的な出目に確定
         dieElements.forEach((dieEl, idx) => {
           dieEl.classList.remove('dice-rolling');
           dieEl.innerHTML = this.getDieDotsHTML(finalDice[idx]);
@@ -372,7 +374,7 @@ export class BoardUI {
   }
 
   /**
-   * ダブリングキューブの表示 & タップ可能状態設定
+   * ダブリングキューブの表示
    */
   renderCube(value = 1, owner = 0, isDoubleable = false) {
     const cubeEl = document.getElementById('cube-slot');
@@ -423,24 +425,20 @@ export class BoardUI {
     flyingChecker.style.top = `${startY}px`;
     layer.appendChild(flyingChecker);
 
-    // ジャンプの頂点計算（山なりの軌道）
     const midX = (startX + endX) / 2;
     const jumpHeight = Math.min(80, Math.max(30, Math.abs(endX - startX) * 0.25));
     const midY = Math.min(startY, endY) - jumpHeight;
 
     const startTime = performance.now();
-    const duration = 320; // 0.32秒の小気味よいジャンプ
+    const duration = 320;
 
     const animate = (now) => {
       const progress = Math.min(1, (now - startTime) / duration);
-      // 2次ベジェ曲線補間
       const t = progress;
       const x = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * midX + t * t * endX;
       const y = (1 - t) * (1 - t) * startY + 2 * (1 - t) * t * midY + t * t * endY;
 
-      // ジャンプ中のスケール変化（跳び上がるとき拡大、着地で少し潰れる）
       const scale = 1 + Math.sin(t * Math.PI) * 0.22;
-
       flyingChecker.style.transform = `translate(${x - startX}px, ${y - startY}px) scale(${scale})`;
 
       if (progress < 1) {
@@ -488,16 +486,14 @@ export class BoardUI {
     layer.appendChild(slidingChecker);
 
     const startTime = performance.now();
-    const duration = 300; // 0.3秒で滑るようにスライド
+    const duration = 300;
 
     const animate = (now) => {
       const progress = Math.min(1, (now - startTime) / duration);
-      // イージング (easeOutQuad)
       const t = progress * (2 - progress);
       const x = startX + (endX - startX) * t;
       const y = startY + (endY - startY) * t;
 
-      // 滑るとき少し傾いて回転
       const rotation = t * 180;
       slidingChecker.style.transform = `translate(${x - startX}px, ${y - startY}px) rotate(${rotation}deg)`;
 
@@ -522,9 +518,6 @@ export class BoardUI {
     return document.getElementById(`point-${ptOrSlot}`);
   }
 
-  /**
-   * ユーザー操作ハンドラ
-   */
   handlePointClick(pointNum) {
     if (this.onCheckerClick) {
       this.onCheckerClick(pointNum);

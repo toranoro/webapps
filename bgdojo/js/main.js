@@ -41,6 +41,7 @@ class BgDojoApp {
     this.currentDice = [];
     this.remainingDice = [];
     this.usedDiceIndices = [];
+    this.lastOpponentDice = [3, 4]; // 直前の相手出目（ロール前の黒ダイス表示用）
     this.cube = { value: 1, owner: 0 }; // owner: 0 (中央), 1 (白), -1 (黒)
 
     // ターン内Undo履歴
@@ -64,10 +65,14 @@ class BgDojoApp {
       if (!this.isAnimating) this.handleCheckerClick(pointOrSlot);
     };
 
-    // ダイスタップでロール
+    // ダイスタップ操作 (ロール前は黒ダイスタップでロール、移動完了後は自ダイスタップで確認・確定！)
     this.ui.onDiceClick = () => {
-      if (this.canHumanRoll() && !this.isAnimating) {
+      if (this.isAnimating) return;
+
+      if (this.canHumanRoll()) {
         this.handleRollAction();
+      } else if (this.isTurnConfirmable()) {
+        this.handleConfirmTurn();
       }
     };
 
@@ -247,7 +252,7 @@ class BgDojoApp {
      -------------------------------------------------------------------------- */
   initPWA() {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=20261129_2').then(reg => {
+      navigator.serviceWorker.register('sw.js?v=20261129_3').then(reg => {
         reg.update();
       }).catch(err => console.log('SW registration failed:', err));
     }
@@ -306,6 +311,7 @@ class BgDojoApp {
     this.board.initStandard();
     this.cube = { value: 1, owner: 0 };
     this.turnHistory = [];
+    this.lastOpponentDice = [3, 4];
     this.ui.clearSelection();
 
     if (this.config.matchPoints > 1 && !this.matchState.isCrawford) {
@@ -435,7 +441,8 @@ class BgDojoApp {
       }
       setTimeout(() => this.executeAIRollAndMove(), 800);
     } else {
-      this.setMessage('🎲 ダイスをタップして振ってください');
+      // 人間のロール待ち: 黒ダイスをタップして振る！
+      this.setMessage('🎲 黒のダイス（または振るボタン）をタップして振ってください');
       document.getElementById('btn-roll-dice').disabled = false;
       document.getElementById('btn-confirm-turn').style.display = 'none';
       document.getElementById('btn-undo-move').disabled = true;
@@ -456,6 +463,15 @@ class BgDojoApp {
   canHumanRoll() {
     const isHuman = (this.config.mode === 'pvp' || this.activePlayer === PLAYER_WHITE);
     return isHuman && (this.turnPhase === 'roll');
+  }
+
+  isTurnConfirmable() {
+    const isHuman = (this.config.mode === 'pvp' || this.activePlayer === PLAYER_WHITE);
+    if (!isHuman || this.turnPhase !== 'moving') return false;
+
+    // 残りの目が0、または残りの目で合法手が存在しない場合に確定可能
+    const nextLegalSeqs = this.board.getAllLegalTurnSequences(this.activePlayer, this.remainingDice);
+    return (this.remainingDice.length === 0 || !nextLegalSeqs || nextLegalSeqs.length === 0);
   }
 
   canHumanDouble() {
@@ -481,7 +497,7 @@ class BgDojoApp {
   }
 
   /* --------------------------------------------------------------------------
-     ダイスロール操作 & クルクルアニメーション
+     ダイスロール操作 (黒ダイスタップで発動)
      -------------------------------------------------------------------------- */
   handleRollAction() {
     document.getElementById('btn-roll-dice').disabled = true;
@@ -633,20 +649,16 @@ class BgDojoApp {
   performStepMoveWithAnimation(fromNorm, toNorm, die) {
     this.isAnimating = true;
 
-    // 移動元と移動先の盤面表記
     const fromBoard = (fromNorm === 25) ? 'bar' : BackgammonBoard.fromNormalized(this.activePlayer, fromNorm);
     const toBoard = (toNorm === 0) ? 'off' : BackgammonBoard.fromNormalized(this.activePlayer, toNorm);
 
-    // 相手駒のヒットがあるか事前に確認
     let hitCheck = false;
     if (toNorm > 0) {
       const bPt = BackgammonBoard.fromNormalized(this.activePlayer, toNorm);
       hitCheck = (this.board.points[bPt].player === -this.activePlayer && this.board.points[bPt].count === 1);
     }
 
-    // 1. ぴょんっ！と跳ねるジャンプ移動アニメーション
     this.ui.animateCheckerHop(fromBoard, toBoard, this.activePlayer, () => {
-      // 盤面データへの適用
       this.turnHistory.push({
         board: this.board.clone(),
         remainingDice: [...this.remainingDice],
@@ -663,7 +675,6 @@ class BgDojoApp {
         sound.playCheckerMove();
       }
 
-      // 2. もしヒットした場合は、弾かれた相手駒がバーへ「すべる」アニメーション！
       if (hitCheck) {
         this.ui.animateCheckerSlideToBar(toBoard, -this.activePlayer, () => {
           this.finalizeStepAfterMove(die);
@@ -690,7 +701,6 @@ class BgDojoApp {
     this.refreshBoardUI();
     this.isAnimating = false;
 
-    // 勝利判定
     const winCheck = this.board.checkWin();
     if (winCheck.gameOver) {
       this.handleGameOver(winCheck);
@@ -701,11 +711,11 @@ class BgDojoApp {
       document.getElementById('btn-undo-move').disabled = false;
     }
 
-    const nextLegalSeqs = this.board.getAllLegalTurnSequences(this.activePlayer, this.remainingDice);
-    if (this.remainingDice.length === 0 || !nextLegalSeqs || nextLegalSeqs.length === 0) {
+    if (this.isTurnConfirmable()) {
       const btnConfirm = document.getElementById('btn-confirm-turn');
       btnConfirm.style.display = 'flex';
-      this.setMessage('すべての手を終えました。「確定」を押してください');
+      this.setMessage('✓ ダイス（または確定ボタン）をタップしてターンを確定してください');
+      this.refreshBoardUI();
     } else {
       this.setMessage(`あと ${this.remainingDice.length} 個の出目を動かしてください`);
     }
@@ -740,11 +750,15 @@ class BgDojoApp {
 
     document.getElementById('btn-confirm-turn').style.display = 'none';
     document.getElementById('btn-undo-move').disabled = true;
+
+    // 確定時に直前の自分の出目を保存（相手から見て直前の出目になる）
+    this.lastOpponentDice = [...this.currentDice];
+
     this.passTurn();
   }
 
   /* --------------------------------------------------------------------------
-     AI の思考 & 移動実行 (アニメーション付き)
+     AI の思考 & 移動実行
      -------------------------------------------------------------------------- */
   executeAIRollAndMove() {
     const d1 = Math.floor(Math.random() * 6) + 1;
@@ -764,6 +778,7 @@ class BgDojoApp {
     this.currentDice = rolledDice;
     this.remainingDice = [...rolledDice];
     this.usedDiceIndices = [];
+    this.lastOpponentDice = [...rolledDice];
 
     sound.playDiceRoll();
     this.ui.animateDiceRoll(this.currentDice, PLAYER_BLACK, () => {
@@ -811,7 +826,6 @@ class BgDojoApp {
         hitCheck = (this.board.points[bPt].player === PLAYER_WHITE && this.board.points[bPt].count === 1);
       }
 
-      // AIの駒もぴょんっ！と跳ねる
       this.ui.animateCheckerHop(fromBoard, toBoard, PLAYER_BLACK, () => {
         const moveRes = this.board.applyMove(PLAYER_BLACK, m.fromNorm, m.toNorm);
         if (m.toNorm === 0) {
@@ -837,7 +851,6 @@ class BgDojoApp {
         };
 
         if (hitCheck) {
-          // 白駒がバーへすべる
           this.ui.animateCheckerSlideToBar(toBoard, PLAYER_WHITE, afterSlide);
         } else {
           afterSlide();
@@ -863,16 +876,26 @@ class BgDojoApp {
       : [];
 
     const canRoll = this.canHumanRoll();
+    const isConfirmable = this.isTurnConfirmable();
     const canDouble = this.canHumanDouble();
 
+    let diceState = 'idle';
+    if (canRoll) {
+      diceState = 'rollable';
+    } else if (isConfirmable) {
+      diceState = 'confirmable';
+    } else if (this.turnPhase === 'moving') {
+      diceState = 'moving';
+    }
+
     this.ui.render(this.board, this.activePlayer, movableList);
-    this.ui.renderDice(this.currentDice, this.usedDiceIndices, this.activePlayer, canRoll);
+    this.ui.renderDice(this.currentDice, this.usedDiceIndices, this.activePlayer, diceState, this.lastOpponentDice);
     this.ui.renderCube(this.cube.value, this.cube.owner, canDouble);
     this.updatePipDisplays();
   }
 
   /* --------------------------------------------------------------------------
-     ダブリングキューブ処理 (キューブタップ対応)
+     ダブリングキューブ処理
      -------------------------------------------------------------------------- */
   handleHumanDoubleRequest() {
     sound.playCube();

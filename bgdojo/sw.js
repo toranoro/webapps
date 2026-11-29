@@ -6,7 +6,7 @@
  * + オフライン動作保証
  */
 
-const CACHE_NAME = 'bgdojo-cache-v20261129-2';
+const CACHE_NAME = 'bgdojo-cache-v20261129-3';
 
 const STATIC_ASSETS = [
   './',
