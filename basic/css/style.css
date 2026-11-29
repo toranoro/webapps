@@ -55,8 +55,6 @@ html[data-theme="white"] {
 
 /* 誤操作によるスクロール・ピンチ・バウンスを完全防止 */
 html, body {
-  position: fixed;
-  inset: 0;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -96,6 +94,7 @@ html, body {
 
 /* ===== システムバー ===== */
 .sysbar {
+  order: -2;
   flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
@@ -195,6 +194,7 @@ html, body {
 
 /* ===== メインステージ ===== */
 .stage {
+  order: 0;
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
@@ -294,12 +294,19 @@ html[data-layout="split"] .term-pane {
 
 /* ===== 補助キーバー (モバイル・タブレット用) ===== */
 .vkeybar {
+  order: 1;
   flex: 0 0 auto;
   background: var(--panel-bg);
   border-top: 1px solid var(--panel-border);
   padding: 5px 6px;
   z-index: 20;
   touch-action: pan-x;
+}
+
+html[data-vkeypos="top"] .vkeybar {
+  order: -1;
+  border-top: none;
+  border-bottom: 1px solid var(--panel-border);
 }
 
 .vkey-scroll {

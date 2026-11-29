@@ -4,7 +4,7 @@
 
   var WB = global.WebBasic = global.WebBasic || {};
 
-  var APP_VERSION = '2.0.4';
+  var APP_VERSION = '2.0.5';
   var term = document.getElementById('term');
   var canvas = document.getElementById('gfx');
   var sysbar = document.getElementById('sysbar');
@@ -17,6 +17,7 @@
   var btnInstall = document.getElementById('btnInstall');
   var btnSamples = document.getElementById('btnSamples');
   var btnToggleBar = document.getElementById('btnToggleBar');
+  var btnVkeyDock = document.getElementById('btnVkeyDock');
   var fileLoader = document.getElementById('fileLoader');
   var sampleModal = document.getElementById('sampleModal');
   var sampleList = document.getElementById('sampleList');
@@ -514,8 +515,16 @@
     var act = btn.dataset.act;
     var nav = btn.dataset.nav;
 
+    if (act === 'dock') {
+      var curPos = document.documentElement.dataset.vkeypos || 'bottom';
+      var nextPos = (curPos === 'top') ? 'bottom' : 'top';
+      applyVkeyPos(nextPos);
+      savePref('vkeypos', nextPos);
+      return;
+    }
     if (act === 'focuskbd') {
       focusTerm();
+      scheduleViewportSync();
       return;
     }
     if (act === 'esc') {
@@ -701,30 +710,49 @@
     }
   });
 
+  function applyVkeyPos(pos) {
+    var p = (pos === 'top') ? 'top' : 'bottom';
+    document.documentElement.dataset.vkeypos = p;
+    if (btnVkeyDock) {
+      btnVkeyDock.textContent = (p === 'top') ? '▼' : '▲';
+      btnVkeyDock.title = (p === 'top') ? '補助バーを下へ移動' : '補助バーを上へ移動';
+    }
+  }
+
   // ====== ビューポート追従 (縦/横回転 & OSキーボード出現対策) ======
+  var vpTimers = [];
   function updateVisualViewport() {
     var vv = window.visualViewport;
-    var w = vv ? vv.width : window.innerWidth;
-    var h = vv ? vv.height : window.innerHeight;
-    var top = vv ? vv.offsetTop : 0;
+    var w = vv ? Math.round(vv.width) : window.innerWidth;
+    var h = vv ? Math.round(Math.min(window.innerHeight, vv.height)) : window.innerHeight;
+    var top = vv ? Math.round(vv.offsetTop) : 0;
     var root = document.documentElement.style;
-    root.setProperty('--vv-width', Math.round(w) + 'px');
-    root.setProperty('--vv-height', Math.round(h) + 'px');
-    root.setProperty('--vv-top', Math.round(top) + 'px');
+    root.setProperty('--vv-width', w + 'px');
+    root.setProperty('--vv-height', h + 'px');
+    root.setProperty('--vv-top', top + 'px');
     if (document.activeElement === term) {
       scrollToBottom();
     }
   }
 
+  function scheduleViewportSync() {
+    updateVisualViewport();
+    for (var i = 0; i < vpTimers.length; i++) clearTimeout(vpTimers[i]);
+    vpTimers = [
+      setTimeout(updateVisualViewport, 60),
+      setTimeout(updateVisualViewport, 180),
+      setTimeout(updateVisualViewport, 380)
+    ];
+  }
+
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', updateVisualViewport);
+    window.visualViewport.addEventListener('resize', scheduleViewportSync);
     window.visualViewport.addEventListener('scroll', updateVisualViewport);
   }
-  window.addEventListener('resize', updateVisualViewport);
-  window.addEventListener('orientationchange', function () {
-    setTimeout(updateVisualViewport, 120);
-    setTimeout(updateVisualViewport, 350);
-  });
+  window.addEventListener('resize', scheduleViewportSync);
+  window.addEventListener('orientationchange', scheduleViewportSync);
+  term.addEventListener('focus', scheduleViewportSync);
+  term.addEventListener('blur', scheduleViewportSync);
 
   // ====== 誤操作（ピンチ・ドラッグ・不要スクロール）完全抑止 ======
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evName) {
@@ -781,6 +809,7 @@
     if (savedSize) {
       document.documentElement.style.setProperty('--font-size', savedSize + 'px');
     }
+    applyVkeyPos(loadPref('vkeypos', 'bottom'));
 
     // タッチ端末では初期状態で補助キーバーを表示しやすくする
     if (window.matchMedia('(pointer: coarse)').matches) {
