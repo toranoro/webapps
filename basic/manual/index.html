@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<title>どこでもBASIC 2.0.5 オンラインマニュアル</title>
+<title>どこでもBASIC 2.1.0 オンラインマニュアル</title>
 <style>
   :root {
     --bg: #050d08;
@@ -171,7 +171,7 @@
 <body>
 
 <header>
-  <h1>どこでもBASIC 2.0.5 オンラインマニュアル</h1>
+  <h1>どこでもBASIC 2.1.0 オンラインマニュアル</h1>
   <div class="search-box">
     <input type="search" id="searchInput" placeholder="命令・関数を検索 (例: PAINT, FOR, PLAY, INKEY$)..." aria-label="マニュアル検索" />
   </div>
@@ -196,7 +196,7 @@
   <main>
     <section id="quickstart">
       <h2 class="sec-title">1. はじめに・動作環境と高速化</h2>
-      <p><strong>どこでもBASIC 2.0.5</strong> は、NEC PC-9801 の N88-BASIC を思わせる操作感に、現代の Web 技術（Canvas 2D / Web Audio / PWA）を組み合わせたフルスクリーン BASIC 環境です。</p>
+      <p><strong>どこでもBASIC 2.1.0</strong> は、NEC PC-9801 の N88-BASIC を思わせる操作感に、現代の Web 技術（Canvas 2D / Web Audio / PWA）を組み合わせたフルスクリーン BASIC 環境です。</p>
       <ul>
         <li><strong>対応ブラウザ</strong>：PC版 Google Chrome、iPad Safari、Android Chrome</li>
         <li><strong>外部ツール依存なし</strong>：100% Vanilla JS で動作し、キャッシュ無効化（常に最新版読み込み）に対応しています。</li>
@@ -217,12 +217,13 @@
       <ul>
         <li>Safari の <strong>共有ボタン（□に↑）→「ホーム画面に追加」</strong> から起動すると、アドレスバーのないフルスクリーンアプリとして使えます。</li>
       </ul>
-      <h3>縦向き・横向き・OS標準キーボード</h3>
+      <h3>縦向き・横向き・内蔵ポケコンキーボード / OS標準キーボード</h3>
       <ul>
         <li>縦画面・横画面どちらに回転しても、表示領域（<code>VisualViewport</code>）に合わせて自動調整されます。</li>
         <li><strong>SPLIT</strong> ボタンで「グラフィック＋端末の重ね表示」と「画面分割表示（縦時は上下／横時は左右）」を切り替えられます。</li>
-        <li>エディタ領域をタップすると <strong>OS標準キーボード</strong> が開きます。<code>⌨ KEY</code> ボタンで <code>:</code> <code>;</code> <code>"</code> <code>(</code> <code>)</code> <code>ESC</code> や矢印キーが並んだ <strong>補助キーバー</strong> を画面下部に表示できます。</li>
-        <li>実行中の <code>INKEY$</code> も、OSキーボードまたは補助キーバーからの入力を受け取ります。</li>
+        <li>スマホ・タブレットでは初期状態で <strong>内蔵ポケコン風フルキーボード</strong>（上段数字常設・大文字キートップ・BASIC記号付き）が表示されます。縦向き時はスマホで全幅、タブレットで左右約20%余白付きの中央配置、横向き時はドラッグ移動＆「隠す」可能なフローティング表示になります。</li>
+        <li>補助キーバーの <code>⌨ OS入力</code> をタップすると内蔵キーボードを閉じて <strong>OS標準キーボード</strong>（日本語入力など）を呼び出せます。<code>⌨ 内蔵KBD</code> でいつでも内蔵キーボードへ戻れます。</li>
+        <li>実行中の <code>INKEY$</code> も、内蔵キーボード・補助キーバー・OSキーボードからの入力を受け取ります。</li>
         <li>誤操作による画面全体のスクロールやピンチイン・ピンチアウトによるレイアウト崩れは自動的に抑止されます。</li>
       </ul>
     </section>

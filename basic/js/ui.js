@@ -4,11 +4,15 @@
 
   var WB = global.WebBasic = global.WebBasic || {};
 
-  var APP_VERSION = '2.0.5';
+  var APP_VERSION = '2.1.0';
   var term = document.getElementById('term');
   var canvas = document.getElementById('gfx');
   var sysbar = document.getElementById('sysbar');
   var vkeybar = document.getElementById('vkeybar');
+  var softkbd = document.getElementById('softkbd');
+  var softkbdGrip = document.getElementById('softkbdGrip');
+  var softkbdGrid = document.getElementById('softkbdGrid');
+  var btnHideSoftKbd = document.getElementById('btnHideSoftKbd');
   var statusBadge = document.getElementById('statusBadge');
   var btnStop = document.getElementById('btnStop');
   var btnKbd = document.getElementById('btnKbd');
@@ -18,6 +22,7 @@
   var btnSamples = document.getElementById('btnSamples');
   var btnToggleBar = document.getElementById('btnToggleBar');
   var btnVkeyDock = document.getElementById('btnVkeyDock');
+  var btnOsKbd = document.getElementById('btnOsKbd');
   var fileLoader = document.getElementById('fileLoader');
   var sampleModal = document.getElementById('sampleModal');
   var sampleList = document.getElementById('sampleList');
@@ -489,10 +494,11 @@
   });
 
   btnKbd.addEventListener('click', function () {
-    vkeybar.classList.toggle('hidden');
-    btnKbd.classList.toggle('btn-active', !vkeybar.classList.contains('hidden'));
-    focusTerm();
-    updateVisualViewport();
+    if (kbdMode === 'off') {
+      setKbdMode('soft');
+    } else {
+      setKbdMode('off');
+    }
   });
 
   btnLayout.addEventListener('click', function () {
@@ -503,6 +509,250 @@
     btnLayout.textContent = next === 'split' ? 'OVER' : 'SPLIT';
     savePref('layout', next);
   });
+
+  // ====== 内蔵ポケコン風キーボード & OSキーボード切替 ======
+  var kbdMode = 'off'; // 'soft' | 'os' | 'off'
+  var softShift = false;
+  var repeatTimer = null;
+  var repeatInterval = null;
+
+  var SOFT_KBD_ROWS = [
+    [
+      { label: '1', shiftLabel: '!', ch: '1', shiftCh: '!', cls: 'skey-num' },
+      { label: '2', shiftLabel: '"', ch: '2', shiftCh: '"', cls: 'skey-num' },
+      { label: '3', shiftLabel: '#', ch: '3', shiftCh: '#', cls: 'skey-num' },
+      { label: '4', shiftLabel: '$', ch: '4', shiftCh: '$', cls: 'skey-num' },
+      { label: '5', shiftLabel: '%', ch: '5', shiftCh: '%', cls: 'skey-num' },
+      { label: '6', shiftLabel: '&', ch: '6', shiftCh: '&', cls: 'skey-num' },
+      { label: '7', shiftLabel: "'", ch: '7', shiftCh: "'", cls: 'skey-num' },
+      { label: '8', shiftLabel: '(', ch: '8', shiftCh: '(', cls: 'skey-num' },
+      { label: '9', shiftLabel: ')', ch: '9', shiftCh: ')', cls: 'skey-num' },
+      { label: '0', shiftLabel: '?', ch: '0', shiftCh: '?', cls: 'skey-num' },
+      { label: '⌫', act: 'bs', cls: 'skey-fn', repeat: true }
+    ],
+    [
+      { label: 'Q', ch: 'Q' }, { label: 'W', ch: 'W' }, { label: 'E', ch: 'E' },
+      { label: 'R', ch: 'R' }, { label: 'T', ch: 'T' }, { label: 'Y', ch: 'Y' },
+      { label: 'U', ch: 'U' }, { label: 'I', ch: 'I' }, { label: 'O', ch: 'O' },
+      { label: 'P', ch: 'P' }, { label: '=', shiftLabel: '<>', ch: '=', shiftCh: '<>', cls: 'skey-sym' }
+    ],
+    [
+      { label: 'A', ch: 'A' }, { label: 'S', ch: 'S' }, { label: 'D', ch: 'D' },
+      { label: 'F', ch: 'F' }, { label: 'G', ch: 'G' }, { label: 'H', ch: 'H' },
+      { label: 'J', ch: 'J' }, { label: 'K', ch: 'K' }, { label: 'L', ch: 'L' },
+      { label: ':', shiftLabel: ';', ch: ':', shiftCh: ';', cls: 'skey-sym' },
+      { label: '"', shiftLabel: "'", ch: '"', shiftCh: "'", cls: 'skey-sym' }
+    ],
+    [
+      { label: 'SHIFT', act: 'shift', cls: 'skey-fn' },
+      { label: 'Z', ch: 'Z' }, { label: 'X', ch: 'X' }, { label: 'C', ch: 'C' },
+      { label: 'V', ch: 'V' }, { label: 'B', ch: 'B' }, { label: 'N', ch: 'N' },
+      { label: 'M', ch: 'M' },
+      { label: ',', shiftLabel: '<', ch: ',', shiftCh: '<', cls: 'skey-sym' },
+      { label: '.', shiftLabel: '>', ch: '.', shiftCh: '>', cls: 'skey-sym' },
+      { label: 'RET ↵', act: 'enter', cls: 'skey-ret' }
+    ],
+    [
+      { label: '(', ch: '(', cls: 'skey-sym' },
+      { label: ')', ch: ')', cls: 'skey-sym' },
+      { label: ';', ch: ';', cls: 'skey-sym' },
+      { label: 'SPACE', ch: ' ', cls: 'skey-space' },
+      { label: '+', ch: '+', cls: 'skey-sym' },
+      { label: '-', ch: '-', cls: 'skey-sym' },
+      { label: '*', ch: '*', cls: 'skey-sym' },
+      { label: '/', ch: '/', cls: 'skey-sym' }
+    ]
+  ];
+
+  function buildSoftKbd() {
+    if (!softkbdGrid) return;
+    softkbdGrid.innerHTML = '';
+    for (var r = 0; r < SOFT_KBD_ROWS.length; r++) {
+      var row = SOFT_KBD_ROWS[r];
+      for (var c = 0; c < row.length; c++) {
+        var def = row[c];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'skey' + (def.cls ? ' ' + def.cls : '');
+        btn.textContent = def.label;
+        btn._keyDef = def;
+        softkbdGrid.appendChild(btn);
+      }
+    }
+  }
+
+  function refreshSoftKbdLabels() {
+    if (!softkbdGrid) return;
+    var btns = softkbdGrid.children;
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var def = b._keyDef;
+      if (!def) continue;
+      if (def.act === 'shift') {
+        b.classList.toggle('active', softShift);
+      } else if (def.shiftLabel) {
+        b.textContent = softShift ? def.shiftLabel : def.label;
+      }
+    }
+  }
+
+  function doBackspace() {
+    if (rt.running && !inputWaiter) {
+      pushKey('\b');
+      return;
+    }
+    var start = term.selectionStart;
+    var end = term.selectionEnd;
+    if (start !== end) {
+      var val = term.value;
+      term.value = val.slice(0, start) + val.slice(end);
+      setCaret(start);
+    } else if (start > 0) {
+      var v = term.value;
+      term.value = v.slice(0, start - 1) + v.slice(start);
+      if (start <= insertPos) insertPos = Math.max(0, insertPos - 1);
+      setCaret(start - 1);
+    }
+    focusTerm();
+  }
+
+  function insertSoftChar(str) {
+    if (rt.running && !inputWaiter) {
+      for (var i = 0; i < str.length; i++) pushKey(str[i]);
+      return;
+    }
+    var start = term.selectionStart;
+    var end = term.selectionEnd;
+    if (start !== end) {
+      var t = term.value;
+      term.value = t.slice(0, start) + t.slice(end);
+      setCaret(start);
+    }
+    var nextPos = insertTextAt(term.selectionStart, str);
+    setCaret(nextPos);
+    focusTerm();
+  }
+
+  function setKbdMode(mode) {
+    kbdMode = mode;
+    if (mode === 'soft') {
+      term.setAttribute('inputmode', 'none');
+      if (document.activeElement === term) term.blur();
+      vkeybar.classList.remove('hidden');
+      if (softkbd) softkbd.classList.remove('hidden');
+      btnKbd.classList.add('btn-active');
+      if (btnOsKbd) {
+        btnOsKbd.textContent = '⌨ OS入力';
+        btnOsKbd.title = 'OS標準キーボードへ切替';
+      }
+    } else if (mode === 'os') {
+      term.setAttribute('inputmode', 'text');
+      vkeybar.classList.remove('hidden');
+      if (softkbd) softkbd.classList.add('hidden');
+      btnKbd.classList.add('btn-active');
+      if (btnOsKbd) {
+        btnOsKbd.textContent = '⌨ 内蔵KBD';
+        btnOsKbd.title = '内蔵キーボードへ戻る';
+      }
+      focusTerm();
+    } else {
+      term.setAttribute('inputmode', window.matchMedia('(pointer: coarse)').matches ? 'none' : 'text');
+      vkeybar.classList.add('hidden');
+      if (softkbd) softkbd.classList.add('hidden');
+      btnKbd.classList.remove('btn-active');
+    }
+    scheduleViewportSync();
+  }
+
+  function stopKeyRepeat() {
+    if (repeatTimer) { clearTimeout(repeatTimer); repeatTimer = null; }
+    if (repeatInterval) { clearInterval(repeatInterval); repeatInterval = null; }
+  }
+
+  function triggerSoftKeyDef(def) {
+    if (def.act === 'shift') {
+      softShift = !softShift;
+      refreshSoftKbdLabels();
+      return;
+    }
+    if (def.act === 'bs') {
+      doBackspace();
+      return;
+    }
+    if (def.act === 'enter') {
+      if (rt.running && !inputWaiter) { pushKey('\r'); return; }
+      submitCurrentLine();
+      return;
+    }
+    var out = (softShift && def.shiftCh) ? def.shiftCh : def.ch;
+    if (out) {
+      insertSoftChar(out);
+      if (softShift) {
+        softShift = false;
+        refreshSoftKbdLabels();
+      }
+    }
+  }
+
+  if (softkbdGrid) {
+    softkbdGrid.addEventListener('pointerdown', function (e) {
+      var btn = e.target.closest('.skey');
+      if (!btn || !btn._keyDef) return;
+      e.preventDefault();
+      audio.unlock();
+      stopKeyRepeat();
+      var def = btn._keyDef;
+      triggerSoftKeyDef(def);
+      if (def.repeat) {
+        repeatTimer = setTimeout(function () {
+          repeatInterval = setInterval(function () { triggerSoftKeyDef(def); }, 65);
+        }, 380);
+      }
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (evName) {
+      softkbdGrid.addEventListener(evName, stopKeyRepeat);
+    });
+  }
+
+  if (btnHideSoftKbd) {
+    btnHideSoftKbd.addEventListener('click', function () {
+      setKbdMode('off');
+    });
+  }
+
+  // 横向きフローティングキーボードのドラッグ移動
+  if (softkbdGrip && softkbd) {
+    var dragInfo = null;
+    softkbdGrip.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('#btnHideSoftKbd')) return;
+      e.preventDefault();
+      var rect = softkbd.getBoundingClientRect();
+      dragInfo = {
+        id: e.pointerId,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        w: rect.width,
+        h: rect.height
+      };
+      try { softkbdGrip.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    softkbdGrip.addEventListener('pointermove', function (e) {
+      if (!dragInfo || e.pointerId !== dragInfo.id) return;
+      var maxX = Math.max(0, window.innerWidth - dragInfo.w);
+      var maxY = Math.max(0, window.innerHeight - dragInfo.h);
+      var x = Math.max(0, Math.min(maxX, e.clientX - dragInfo.offsetX));
+      var y = Math.max(0, Math.min(maxY, e.clientY - dragInfo.offsetY));
+      softkbd.style.left = Math.round(x) + 'px';
+      softkbd.style.top = Math.round(y) + 'px';
+      softkbd.style.right = 'auto';
+      softkbd.style.bottom = 'auto';
+    });
+    var endDrag = function (e) {
+      if (dragInfo && e.pointerId === dragInfo.id) dragInfo = null;
+    };
+    softkbdGrip.addEventListener('pointerup', endDrag);
+    softkbdGrip.addEventListener('pointercancel', endDrag);
+  }
 
   // 補助キーバー操作 (フォーカスを奪わずに文字挿入・操作)
   vkeybar.addEventListener('pointerdown', function (e) {
@@ -522,9 +772,8 @@
       savePref('vkeypos', nextPos);
       return;
     }
-    if (act === 'focuskbd') {
-      focusTerm();
-      scheduleViewportSync();
+    if (act === 'oskbd') {
+      setKbdMode(kbdMode === 'os' ? 'soft' : 'os');
       return;
     }
     if (act === 'esc') {
@@ -556,14 +805,7 @@
       return;
     }
     if (ch) {
-      if (rt.running && !inputWaiter) {
-        pushKey(ch);
-        return;
-      }
-      var curPos = term.selectionStart;
-      var nextPos = insertTextAt(curPos, ch);
-      setCaret(nextPos);
-      focusTerm();
+      insertSoftChar(ch);
     }
   });
 
@@ -730,6 +972,12 @@
     root.setProperty('--vv-width', w + 'px');
     root.setProperty('--vv-height', h + 'px');
     root.setProperty('--vv-top', top + 'px');
+    if (softkbd && window.matchMedia('(orientation: portrait)').matches) {
+      softkbd.style.left = '';
+      softkbd.style.top = '';
+      softkbd.style.right = '';
+      softkbd.style.bottom = '';
+    }
     if (document.activeElement === term) {
       scrollToBottom();
     }
@@ -810,11 +1058,13 @@
       document.documentElement.style.setProperty('--font-size', savedSize + 'px');
     }
     applyVkeyPos(loadPref('vkeypos', 'bottom'));
+    buildSoftKbd();
 
-    // タッチ端末では初期状態で補助キーバーを表示しやすくする
+    // タッチ端末では内蔵ポケコンキーボードをデフォルト表示（横向き時も切替・移動可）
     if (window.matchMedia('(pointer: coarse)').matches) {
-      vkeybar.classList.remove('hidden');
-      btnKbd.classList.add('btn-active');
+      setKbdMode('soft');
+    } else {
+      setKbdMode('off');
     }
 
     gfx.resize(640, 400);
