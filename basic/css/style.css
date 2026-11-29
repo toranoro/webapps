@@ -402,8 +402,26 @@ html[data-vkeypos="top"] .vkeybar {
   background: rgba(0, 255, 102, 0.14);
 }
 .skey-space {
-  grid-column: span 4;
+  grid-column: span 3;
   font-size: 12px;
+}
+.skey-nav {
+  background: rgba(0, 229, 255, 0.08);
+  color: var(--accent);
+  font-size: 14px;
+}
+.skey-numpad {
+  background: rgba(0, 229, 255, 0.12);
+  color: #aaf6ff;
+}
+.skey-ctrl {
+  font-size: 11px;
+  color: var(--err);
+  border-color: rgba(255, 85, 119, 0.55);
+}
+.skey-ctrl.active {
+  background: rgba(255, 85, 119, 0.35);
+  color: #fff;
 }
 
 /* タブレット縦向き：左右に合計約20%の余白を設けて中央配置 */

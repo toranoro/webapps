@@ -4,7 +4,8 @@
 
   var WB = global.WebBasic = global.WebBasic || {};
 
-  var APP_VERSION = '2.1.0';
+  var APP_VERSION = '2.2.0';
+  var appEl = document.getElementById('app');
   var term = document.getElementById('term');
   var canvas = document.getElementById('gfx');
   var sysbar = document.getElementById('sysbar');
@@ -23,6 +24,63 @@
   var btnToggleBar = document.getElementById('btnToggleBar');
   var btnVkeyDock = document.getElementById('btnVkeyDock');
   var btnOsKbd = document.getElementById('btnOsKbd');
+
+  function isTouchLikeDevice() {
+    return window.matchMedia('(pointer: coarse)').matches ||
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  // index.html / style.css がキャッシュされた場合でも内蔵キーボードを確実に自己修復
+  function ensureSelfHealedDom() {
+    document.title = 'どこでもBASIC ' + APP_VERSION;
+    var brandEl = document.querySelector('.brand');
+    if (brandEl) brandEl.textContent = 'どこでもBASIC';
+
+    if (!btnOsKbd && vkeybar) {
+      var legacyBtn = vkeybar.querySelector('[data-act="focuskbd"]');
+      if (legacyBtn) {
+        legacyBtn.id = 'btnOsKbd';
+        legacyBtn.dataset.act = 'oskbd';
+        btnOsKbd = legacyBtn;
+      }
+    }
+
+    if (!softkbd && appEl) {
+      softkbd = document.createElement('section');
+      softkbd.id = 'softkbd';
+      softkbd.className = 'softkbd hidden';
+      softkbd.setAttribute('aria-label', '内蔵BASICキーボード');
+
+      softkbdGrip = document.createElement('div');
+      softkbdGrip.id = 'softkbdGrip';
+      softkbdGrip.className = 'softkbd-grip';
+      softkbdGrip.innerHTML = '<span>⠿ どこでもBASIC KEYBOARD</span>' +
+        '<button type="button" id="btnHideSoftKbd" class="softkbd-hide" title="キーボードを隠す">隠す ✕</button>';
+
+      softkbdGrid = document.createElement('div');
+      softkbdGrid.id = 'softkbdGrid';
+      softkbdGrid.className = 'softkbd-grid';
+
+      softkbd.appendChild(softkbdGrip);
+      softkbd.appendChild(softkbdGrid);
+      var fileInput = document.getElementById('fileLoader');
+      if (fileInput && fileInput.parentNode === appEl) {
+        appEl.insertBefore(softkbd, fileInput);
+      } else {
+        appEl.appendChild(softkbd);
+      }
+      btnHideSoftKbd = document.getElementById('btnHideSoftKbd');
+    }
+
+    if (softkbdGrid && getComputedStyle(softkbdGrid).display !== 'grid') {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'css/style.css?v=' + APP_VERSION;
+      document.head.appendChild(link);
+    }
+  }
+  ensureSelfHealedDom();
   var fileLoader = document.getElementById('fileLoader');
   var sampleModal = document.getElementById('sampleModal');
   var sampleList = document.getElementById('sampleList');
@@ -513,10 +571,12 @@
   // ====== 内蔵ポケコン風キーボード & OSキーボード切替 ======
   var kbdMode = 'off'; // 'soft' | 'os' | 'off'
   var softShift = false;
+  var softCtrl = false;
+  var softLayer = 'abc'; // 'abc' | 'sym'
   var repeatTimer = null;
   var repeatInterval = null;
 
-  var SOFT_KBD_ROWS = [
+  var SOFT_ROWS_ABC = [
     [
       { label: '1', shiftLabel: '!', ch: '1', shiftCh: '!', cls: 'skey-num' },
       { label: '2', shiftLabel: '"', ch: '2', shiftCh: '"', cls: 'skey-num' },
@@ -553,22 +613,90 @@
       { label: 'RET ↵', act: 'enter', cls: 'skey-ret' }
     ],
     [
+      { label: 'CTRL', act: 'ctrl', cls: 'skey-ctrl' },
+      { label: '記号', act: 'layer', cls: 'skey-fn' },
       { label: '(', ch: '(', cls: 'skey-sym' },
       { label: ')', ch: ')', cls: 'skey-sym' },
-      { label: ';', ch: ';', cls: 'skey-sym' },
       { label: 'SPACE', ch: ' ', cls: 'skey-space' },
-      { label: '+', ch: '+', cls: 'skey-sym' },
-      { label: '-', ch: '-', cls: 'skey-sym' },
-      { label: '*', ch: '*', cls: 'skey-sym' },
+      { label: '←', nav: 'ArrowLeft', cls: 'skey-nav', repeat: true },
+      { label: '↑', nav: 'ArrowUp', cls: 'skey-nav', repeat: true },
+      { label: '↓', nav: 'ArrowDown', cls: 'skey-nav', repeat: true },
+      { label: '→', nav: 'ArrowRight', cls: 'skey-nav', repeat: true }
+    ]
+  ];
+
+  var SOFT_ROWS_SYM = [
+    [
+      { label: '^', ch: '^', cls: 'skey-sym' },
+      { label: '@', ch: '@', cls: 'skey-sym' },
+      { label: '#', ch: '#', cls: 'skey-sym' },
+      { label: '$', ch: '$', cls: 'skey-sym' },
+      { label: '%', ch: '%', cls: 'skey-sym' },
+      { label: '&', ch: '&', cls: 'skey-sym' },
+      { label: "'", ch: "'", cls: 'skey-sym' },
+      { label: '7', ch: '7', cls: 'skey-numpad' },
+      { label: '8', ch: '8', cls: 'skey-numpad' },
+      { label: '9', ch: '9', cls: 'skey-numpad' },
+      { label: '⌫', act: 'bs', cls: 'skey-fn', repeat: true }
+    ],
+    [
+      { label: '!', ch: '!', cls: 'skey-sym' },
+      { label: '?', ch: '?', cls: 'skey-sym' },
+      { label: '\\', ch: '\\', cls: 'skey-sym' },
+      { label: '_', ch: '_', cls: 'skey-sym' },
+      { label: '~', ch: '~', cls: 'skey-sym' },
+      { label: '|', ch: '|', cls: 'skey-sym' },
+      { label: '`', ch: '`', cls: 'skey-sym' },
+      { label: '4', ch: '4', cls: 'skey-numpad' },
+      { label: '5', ch: '5', cls: 'skey-numpad' },
+      { label: '6', ch: '6', cls: 'skey-numpad' },
       { label: '/', ch: '/', cls: 'skey-sym' }
+    ],
+    [
+      { label: '(', ch: '(', cls: 'skey-sym' },
+      { label: ')', ch: ')', cls: 'skey-sym' },
+      { label: '[', ch: '[', cls: 'skey-sym' },
+      { label: ']', ch: ']', cls: 'skey-sym' },
+      { label: '{', ch: '{', cls: 'skey-sym' },
+      { label: '}', ch: '}', cls: 'skey-sym' },
+      { label: '=', ch: '=', cls: 'skey-sym' },
+      { label: '1', ch: '1', cls: 'skey-numpad' },
+      { label: '2', ch: '2', cls: 'skey-numpad' },
+      { label: '3', ch: '3', cls: 'skey-numpad' },
+      { label: '*', ch: '*', cls: 'skey-sym' }
+    ],
+    [
+      { label: '<', ch: '<', cls: 'skey-sym' },
+      { label: '>', ch: '>', cls: 'skey-sym' },
+      { label: '<=', ch: '<=', cls: 'skey-sym' },
+      { label: '>=', ch: '>=', cls: 'skey-sym' },
+      { label: '<>', ch: '<>', cls: 'skey-sym' },
+      { label: ':', ch: ':', cls: 'skey-sym' },
+      { label: ';', ch: ';', cls: 'skey-sym' },
+      { label: '0', ch: '0', cls: 'skey-numpad' },
+      { label: '.', ch: '.', cls: 'skey-numpad' },
+      { label: '+', ch: '+', cls: 'skey-sym' },
+      { label: '-', ch: '-', cls: 'skey-sym' }
+    ],
+    [
+      { label: 'CTRL', act: 'ctrl', cls: 'skey-ctrl' },
+      { label: 'ABC', act: 'layer', cls: 'skey-fn active' },
+      { label: ',', ch: ',', cls: 'skey-sym' },
+      { label: '"', ch: '"', cls: 'skey-sym' },
+      { label: 'SPACE', ch: ' ', cls: 'skey-space' },
+      { label: '←', nav: 'ArrowLeft', cls: 'skey-nav', repeat: true },
+      { label: '↑', nav: 'ArrowUp', cls: 'skey-nav', repeat: true },
+      { label: '↓', nav: 'ArrowDown', cls: 'skey-nav', repeat: true },
+      { label: '→', nav: 'ArrowRight', cls: 'skey-nav', repeat: true }
     ]
   ];
 
   function buildSoftKbd() {
     if (!softkbdGrid) return;
+    var rows = (softLayer === 'sym') ? SOFT_ROWS_SYM : SOFT_ROWS_ABC;
     softkbdGrid.innerHTML = '';
-    for (var r = 0; r < SOFT_KBD_ROWS.length; r++) {
-      var row = SOFT_KBD_ROWS[r];
+    for (var r = 0; r < rows.length; r++) {
+      var row = rows[r];
       for (var c = 0; c < row.length; c++) {
         var def = row[c];
         var btn = document.createElement('button');
@@ -579,6 +707,7 @@
         softkbdGrid.appendChild(btn);
       }
     }
+    refreshSoftKbdLabels();
   }
 
   function refreshSoftKbdLabels() {
@@ -590,9 +719,66 @@
       if (!def) continue;
       if (def.act === 'shift') {
         b.classList.toggle('active', softShift);
+      } else if (def.act === 'ctrl') {
+        b.classList.toggle('active', softCtrl);
       } else if (def.shiftLabel) {
         b.textContent = softShift ? def.shiftLabel : def.label;
       }
+    }
+  }
+
+  function handleNavKey(nav) {
+    if (rt.running && !inputWaiter) {
+      pushKey(mapSpecialKey(nav));
+      return;
+    }
+    var p = term.selectionStart;
+    if (nav === 'ArrowLeft') setCaret(p - 1);
+    else if (nav === 'ArrowRight') setCaret(p + 1);
+    else if (nav === 'ArrowUp') {
+      var infoUp = getLineAt(term.value, p);
+      if (infoUp.start > 0) {
+        var colUp = p - infoUp.start;
+        var prevInfo = getLineAt(term.value, infoUp.start - 1);
+        setCaret(Math.min(prevInfo.end, prevInfo.start + colUp));
+      }
+    } else if (nav === 'ArrowDown') {
+      var infoDn = getLineAt(term.value, p);
+      if (infoDn.end < term.value.length) {
+        var colDn = p - infoDn.start;
+        var nextInfo = getLineAt(term.value, infoDn.end + 1);
+        setCaret(Math.min(nextInfo.end, nextInfo.start + colDn));
+      }
+    }
+    focusTerm();
+  }
+
+  function handleCtrlCombo(ch) {
+    var u = String(ch || '').toUpperCase();
+    softCtrl = false;
+    refreshSoftKbdLabels();
+    if (u === 'C') {
+      if (rt.running) rt.stop();
+      if (autoState) { autoState = null; emitSys('AUTO END'); }
+      return;
+    }
+    if (rt.running && !inputWaiter && u >= 'A' && u <= 'Z') {
+      pushKey(String.fromCharCode(u.charCodeAt(0) - 64));
+      return;
+    }
+    if (u === 'L') { clsText(); gfx.cls(); focusTerm(); return; }
+    if (u === 'R') { rt.run(); focusTerm(); return; }
+    if (u === 'A') {
+      var infoA = getLineAt(term.value, term.selectionStart);
+      setCaret(infoA.start);
+      focusTerm();
+      return;
+    }
+    if (u === 'E') {
+      var infoE = getLineAt(term.value, term.selectionStart);
+      setCaret(infoE.end);
+      focusTerm();
+      return;
     }
   }
 
@@ -656,7 +842,7 @@
       }
       focusTerm();
     } else {
-      term.setAttribute('inputmode', window.matchMedia('(pointer: coarse)').matches ? 'none' : 'text');
+      term.setAttribute('inputmode', isTouchLikeDevice() ? 'none' : 'text');
       vkeybar.classList.add('hidden');
       if (softkbd) softkbd.classList.add('hidden');
       btnKbd.classList.remove('btn-active');
@@ -675,6 +861,18 @@
       refreshSoftKbdLabels();
       return;
     }
+    if (def.act === 'ctrl') {
+      softCtrl = !softCtrl;
+      refreshSoftKbdLabels();
+      return;
+    }
+    if (def.act === 'layer') {
+      softLayer = (softLayer === 'sym') ? 'abc' : 'sym';
+      softShift = false;
+      buildSoftKbd();
+      scheduleViewportSync();
+      return;
+    }
     if (def.act === 'bs') {
       doBackspace();
       return;
@@ -684,8 +882,16 @@
       submitCurrentLine();
       return;
     }
+    if (def.nav) {
+      handleNavKey(def.nav);
+      return;
+    }
     var out = (softShift && def.shiftCh) ? def.shiftCh : def.ch;
     if (out) {
+      if (softCtrl) {
+        handleCtrlCombo(out);
+        return;
+      }
       insertSoftChar(out);
       if (softShift) {
         softShift = false;
@@ -772,7 +978,7 @@
       savePref('vkeypos', nextPos);
       return;
     }
-    if (act === 'oskbd') {
+    if (act === 'oskbd' || act === 'focuskbd') {
       setKbdMode(kbdMode === 'os' ? 'soft' : 'os');
       return;
     }
@@ -787,21 +993,7 @@
       return;
     }
     if (nav) {
-      if (rt.running && !inputWaiter) {
-        pushKey(mapSpecialKey(nav));
-        return;
-      }
-      var p = term.selectionStart;
-      if (nav === 'ArrowLeft') setCaret(p - 1);
-      else if (nav === 'ArrowRight') setCaret(p + 1);
-      else if (nav === 'ArrowUp') {
-        var infoUp = getLineAt(term.value, p);
-        if (infoUp.start > 0) setCaret(infoUp.start - 1);
-      } else if (nav === 'ArrowDown') {
-        var infoDn = getLineAt(term.value, p);
-        if (infoDn.end < term.value.length) setCaret(infoDn.end + 1);
-      }
-      focusTerm();
+      handleNavKey(nav);
       return;
     }
     if (ch) {
@@ -1061,7 +1253,7 @@
     buildSoftKbd();
 
     // タッチ端末では内蔵ポケコンキーボードをデフォルト表示（横向き時も切替・移動可）
-    if (window.matchMedia('(pointer: coarse)').matches) {
+    if (isTouchLikeDevice()) {
       setKbdMode('soft');
     } else {
       setKbdMode('off');
@@ -1076,7 +1268,7 @@
     registerNoCacheSW();
 
     // PCの場合は即座に入力フォーカス
-    if (!window.matchMedia('(pointer: coarse)').matches) {
+    if (!isTouchLikeDevice()) {
       focusTerm();
     }
   }

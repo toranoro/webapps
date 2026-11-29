@@ -17,8 +17,9 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
+  var opts = (event.request.mode === 'navigate') ? { cache: 'reload' } : { cache: 'no-store' };
   event.respondWith(
-    fetch(event.request, { cache: 'no-store' }).catch(function () {
+    fetch(event.request.url, opts).catch(function () {
       return fetch(event.request);
     })
   );
