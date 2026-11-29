@@ -124,15 +124,6 @@
       background: #1b2028;
       color: var(--accent-gold);
     }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .badge-gold { background: var(--accent-gold); color: #1a1e24; }
-    .badge-green { background: var(--accent-green); color: #fff; }
     .back-btn {
       display: inline-block;
       margin-top: 20px;
@@ -156,7 +147,7 @@
     <div class="nav-tabs">
       <a href="#about" class="nav-tab-btn">基本概要</a>
       <a href="#rules" class="nav-tab-btn">ゲームルール</a>
-      <a href="#controls" class="nav-tab-btn">操作方法</a>
+      <a href="#controls" class="nav-tab-btn">操作方法・アニメーション</a>
       <a href="#cube" class="nav-tab-btn">ダブリングキューブ</a>
       <a href="#assist" class="nav-tab-btn">アシスト・AI機能</a>
       <a href="#device" class="nav-tab-btn">端末別・PWA案内</a>
@@ -233,34 +224,39 @@
       </table>
     </section>
 
-    <!-- 3. 操作方法 -->
+    <!-- 3. 操作方法 & アニメーション -->
     <section id="controls" class="section-card">
-      <h2>3. アプリの操作方法</h2>
+      <h2>3. 直感操作 & 躍動感あるアニメーション</h2>
       <ol>
-        <li><strong>ダイスを振る:</strong> 画面右（または下部）の <code>[ 🎲 ダイスを振る ]</code> ボタンを押します。</li>
-        <li><strong>駒の移動:</strong>
+        <li><strong>ダイスを振る（タップ操作 & クルクル回転）:</strong>
           <ul>
-            <li>動かせる駒が金色にハイライトされます。</li>
-            <li>駒をタップ（クリック）すると、移動可能な行き先ポイントが緑色に光ります。</li>
-            <li>行き先のポイントをタップすると駒が移動します（※行き先が1箇所しかない場合は、駒をタップするだけで自動でスマート移動します）。</li>
+            <li>盤面中央の <strong>ダイス自体をタップ</strong> するとサイコロを振ることができます（操作パネルの <code>[ 🎲 振る ]</code> ボタンでも可）。</li>
+            <li>振った瞬間、サイコロが <strong>3Dでクルクルと回転</strong> しながら出目がランダムに激しく回転し、ワクワクする演出とともに目が出ます！</li>
           </ul>
         </li>
-        <li><strong>1手戻す（Undo）:</strong> 出目を動かした後でも、<code>[ ↩ 1手戻す ]</code> ボタンを押せばターン内の駒移動を何度でもやり直せます。</li>
-        <li><strong>ターン確定:</strong> すべての出目を動かし終えたら <code>[ ✓ ターン確定 ]</code> ボタンを押して相手に手番を渡します。</li>
+        <li><strong>駒の移動（ぴょんっ！と跳ねるジャンプ演出）:</strong>
+          <ul>
+            <li>動かせる駒が金色に光り、タップすると行けるポイントが緑色に光ります。</li>
+            <li>行き先のポイントをタップすると、駒が放物線を描いて <strong>「ぴょんっ！」と跳ねるようにジャンプ移動</strong> します！</li>
+            <li>相手のブロット駒をヒットしたときは、弾かれた相手駒が中央のバーへ <strong>「すべる」ように滑らかにスライド</strong> します。</li>
+          </ul>
+        </li>
+        <li><strong>1手戻す（Undo）:</strong> 出目を動かした後でも、ツールバーの <code>[ ↩ 戻す ]</code> ボタンでターン内の手を何度でもやり直せます。</li>
+        <li><strong>ターン確定:</strong> すべての出目を使い終えたら <code>[ ✓ 確定 ]</code> ボタンを押して相手に手番を渡します。</li>
       </ol>
     </section>
 
     <!-- 4. ダブリングキューブ -->
     <section id="cube" class="section-card">
-      <h2>4. ダブリングキューブとクロフォードルール</h2>
+      <h2>4. ダブリングキューブ（直接タップ対応）</h2>
       <p>
         盤面中央にある「ダブリングキューブ」は、そのゲームの勝敗ポイントを倍（2, 4, 8, 16...）に吊り上げる駆け引きの道具です。
       </p>
       <ul>
-        <li><strong>ダブル提案:</strong> 自分が有利だと判断したとき、ダイスを振る前に相手にダブルを提案できます。</li>
+        <li><strong>キューブをタップしてダブル提案:</strong> 自分が有利な局面では、ダイスを振る前に盤面中央の <strong>ダブリングキューブをタップ</strong> するだけで直接ダブルを提案できます（ツールバーの <code>[ ✖2 ダブル ]</code> でも可）。</li>
         <li><strong>テイク (受託):</strong> 相手の提案を受けてゲームを倍率2倍で続行します。キューブの所有権は受託した側に移ります。</li>
         <li><strong>ドロップ (辞退):</strong> 勝ち目がないと判断した場合、即座に1点を相手に与えて投了できます。</li>
-        <li><strong>クロフォードルール:</strong> マッチ戦において、どちらかのプレイヤーがあと1点でマッチ勝利となるスコア（例: 5ptマッチで4点）に達した直後の次の1局のみ、ダブリングキューブの使用が禁止されます。</li>
+        <li><strong>クロフォードルール:</strong> マッチ戦において、どちらかのプレイヤーがあと1点でマッチ勝利となるスコアに達した直後の次の1局のみ、ダブリングキューブの使用が自動禁止されます。</li>
       </ul>
     </section>
 
@@ -282,20 +278,15 @@
       <h3>画面の向き（縦向き・横向き両対応）</h3>
       <p>
         iPadやPCでは <strong>横向き（Landscape）</strong> にすると、本物のボードのように左右ワイドな大迫力画面で楽しめます。<br>
-        スマートフォンや片手持ちのタブレットでは <strong>縦向き（Portrait）</strong> にすると、盤面と操作ボタンが上下に最適配置され、スクロール不要で快適にプレイできます。
+        スマートフォンや片手持ちのタブレットでは <strong>縦向き（Portrait）</strong> にすると、盤面とスマートなアイコンツールバーがスッキリと上下配置され、文字の重なりやスクロールなしで快適にプレイできます。
       </p>
 
       <h3>全画面表示 & アプリのインストール (PWA)</h3>
       <ul>
-        <li><strong>PC (Google Chrome):</strong> ナビゲーションバーの <code>[ 📲 アプリ追加 ]</code> またはアドレスバー右側のインストールアイコンから、デスクトップアプリとしてインストールできます。全画面ボタンでブラウザ枠なしの全画面プレイも可能です。</li>
-        <li><strong>Android (Google Chrome):</strong> <code>[ 📲 アプリ追加 ]</code> ボタン、またはブラウザメニューの「ホーム画面に追加」を選択すると、ネイティブアプリ同様に全画面で起動できます。</li>
-        <li><strong>iPad (Safari):</strong> 共有ボタン（四角から矢印が出ているアイコン）を押し、<strong>「ホーム画面に追加」</strong> を選択してください。ホーム画面のアイコンから起動すると、Safariのアドレスバーが消えて完全全画面のスタンドアロンモードで動作します！</li>
+        <li><strong>PC (Google Chrome):</strong> ナビゲーションバーの <code>[ 📲 ]</code> またはアドレスバーのインストールアイコンから、デスクトップアプリとしてインストールできます。全画面ボタンでブラウザ枠なしの全画面プレイも可能です。</li>
+        <li><strong>Android (Google Chrome):</strong> <code>[ 📲 ]</code> ボタン、またはブラウザメニューの「ホーム画面に追加」を選択すると、全画面アプリとして起動できます。</li>
+        <li><strong>iPad (Safari):</strong> 共有ボタン（四角から矢印が出ているアイコン）を押し、<strong>「ホーム画面に追加」</strong> を選択してください。ホーム画面のアイコンから起動すると、アドレスバーのない完全全画面のスタンドアロンモードで動作します！</li>
       </ul>
-
-      <h3>画面の崩れ防止対策</h3>
-      <p>
-        本アプリは誤操作によるピンチズーム、不要なスクロール、テキスト選択を完全に防止するプロテクションを搭載しています。白熱した対局中でも盤面レイアウトが崩れる心配はありません。
-      </p>
     </section>
 
     <div style="text-align: center; margin-top: 30px;">

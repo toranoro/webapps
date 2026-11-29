@@ -17,20 +17,30 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
 
   <!-- CSS (バージョンクエリ付きでキャッシュ回避) -->
-  <link rel="stylesheet" href="css/style.css?v=20261123_1">
+  <link rel="stylesheet" href="css/style.css?v=20261129_2">
 </head>
 <body>
   <div id="app">
     <!-- トップナビゲーションバー -->
     <header class="top-nav">
       <div class="brand-title">
-        <span>🎲 バックギャモン道場</span>
+        <span class="brand-icon">🎲</span>
+        <span class="brand-text-full">バックギャモン道場</span>
+        <span class="brand-text-short">bgdojo</span>
       </div>
       <div class="nav-controls">
-        <button id="btn-manual" class="icon-btn" title="オンラインマニュアル">📖 マニュアル</button>
-        <button id="btn-sound" class="icon-btn" title="効果音 ON/OFF">🔊 音ON</button>
-        <button id="btn-fullscreen" class="icon-btn" title="全画面表示">⛶ 全画面</button>
-        <button id="btn-install" class="icon-btn" style="display: none;" title="アプリを端末にインストール">📲 アプリ追加</button>
+        <button id="btn-manual" class="icon-btn" title="オンラインマニュアル">
+          <span class="nav-icon">📖</span><span class="nav-label">マニュアル</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="効果音 ON/OFF">
+          <span id="nav-sound-icon" class="nav-icon">🔊</span><span id="nav-sound-label" class="nav-label">音ON</span>
+        </button>
+        <button id="btn-fullscreen" class="icon-btn" title="全画面表示">
+          <span class="nav-icon">⛶</span><span class="nav-label">全画面</span>
+        </button>
+        <button id="btn-install" class="icon-btn" style="display: none;" title="アプリを端末にインストール">
+          <span class="nav-icon">📲</span><span class="nav-label">追加</span>
+        </button>
       </div>
     </header>
 
@@ -113,15 +123,20 @@
     <main id="game-screen" class="screen">
       <!-- 盤面メインコンテンツ -->
       <div class="game-main-content">
-        <!-- 上部ステータスバー -->
+        <!-- 上部ステータスバー (レスポンシブ2段組対応) -->
         <div class="game-status-bar">
-          <div class="match-score-badge" id="match-score-text">あなた 0 - 0 AI (3pt)</div>
-          <div class="pip-counts-display" id="pip-display">
-            <span class="pip-player-white" id="pip-white-text">白: 167</span>
-            <span class="pip-player-black" id="pip-black-text">黒: 167</span>
-            <span id="pip-diff-text">(差: 0)</span>
+          <div class="status-top-row">
+            <div class="match-score-badge" id="match-score-text">あなた 0 - 0 AI (1pt)</div>
+            <div class="pip-counts-display" id="pip-display">
+              <span class="pip-pill pip-player-white" id="pip-white-text">白: 167</span>
+              <span class="pip-vs">vs</span>
+              <span class="pip-pill pip-player-black" id="pip-black-text">黒: 167</span>
+              <span class="pip-diff-badge" id="pip-diff-text">±0</span>
+            </div>
           </div>
-          <div class="game-message-banner" id="game-message">ダイスを振ってください</div>
+          <div class="status-bottom-row">
+            <div class="game-message-banner" id="game-message">ダイスをタップして振ってください</div>
+          </div>
         </div>
 
         <!-- 盤面エリア -->
@@ -132,30 +147,48 @@
 
       <!-- 右サイド（または縦画面下部）コントロールパネル -->
       <aside class="game-side-panel">
-        <!-- 手番表示 -->
-        <div class="panel-section">
-          <div class="panel-title">手番</div>
-          <div class="player-turn-card" id="turn-card">
-            <div class="player-indicator">
-              <div class="player-mini-checker checker-white" id="turn-mini-checker"></div>
-              <span id="turn-player-name">白 (あなた)</span>
-            </div>
-            <span id="turn-phase-badge" style="color: var(--accent-gold); font-size: 0.85rem; font-weight: 700;">待機中</span>
+        <!-- 手番カード -->
+        <div class="player-turn-card" id="turn-card">
+          <div class="player-indicator">
+            <div class="player-mini-checker checker-white" id="turn-mini-checker"></div>
+            <span id="turn-player-name">白 (あなた)</span>
           </div>
+          <span id="turn-phase-badge">ロール待ち</span>
         </div>
 
-        <!-- アクションボタン群 -->
-        <div class="panel-section action-buttons-group">
-          <button id="btn-roll-dice" class="primary-btn">🎲 ダイスを振る</button>
-          <button id="btn-double-cube" class="secondary-btn" style="display: none;">×2 ダブル提案</button>
-          <button id="btn-undo-move" class="secondary-btn" disabled>↩ 1手戻す</button>
-          <button id="btn-confirm-turn" class="primary-btn" style="display: none;">✓ ターン確定</button>
-          <button id="btn-hint" class="secondary-btn">💡 ヒント</button>
-          <button id="btn-resign" class="danger-btn">🏳 投了</button>
-          <button id="btn-back-menu" class="secondary-btn">🏠 メニューへ</button>
+        <!-- 操作ツールバー (アイコン主体) -->
+        <div class="action-toolbar">
+          <button id="btn-roll-dice" class="tool-btn roll-tool-btn" title="ダイスを振る">
+            <span class="tool-icon">🎲</span>
+            <span class="tool-label">振る</span>
+          </button>
+          <button id="btn-double-cube" class="tool-btn cube-tool-btn" style="display: none;" title="ダブリングキューブ提案">
+            <span class="tool-icon">✖2</span>
+            <span class="tool-label">ダブル</span>
+          </button>
+          <button id="btn-undo-move" class="tool-btn" disabled title="1手戻す (Undo)">
+            <span class="tool-icon">↩</span>
+            <span class="tool-label">戻す</span>
+          </button>
+          <button id="btn-confirm-turn" class="tool-btn confirm-tool-btn" style="display: none;" title="ターン確定">
+            <span class="tool-icon">✓</span>
+            <span class="tool-label">確定</span>
+          </button>
+          <button id="btn-hint" class="tool-btn" title="AIヒント">
+            <span class="tool-icon">💡</span>
+            <span class="tool-label">ヒント</span>
+          </button>
+          <button id="btn-resign" class="tool-btn danger-tool-btn" title="投了">
+            <span class="tool-icon">🏳</span>
+            <span class="tool-label">投了</span>
+          </button>
+          <button id="btn-back-menu" class="tool-btn" title="メニューへ戻る">
+            <span class="tool-icon">🏠</span>
+            <span class="tool-label">メニュー</span>
+          </button>
         </div>
 
-        <!-- 棋譜・メッセージログ -->
+        <!-- 棋譜ログ（横画面のみ表示） -->
         <div class="game-log-box" id="game-log">
           <div>[対局準備完了]</div>
         </div>
@@ -204,9 +237,12 @@
         </div>
       </div>
     </div>
+
+    <!-- アニメーション用レイヤー（駒の跳ねる移動＆滑るヒット用） -->
+    <div id="animation-layer" class="animation-layer"></div>
   </div>
 
   <!-- JavaScript (ES Modules, キャッシュ回避クエリ付き) -->
-  <script type="module" src="js/main.js?v=20261123_1"></script>
+  <script type="module" src="js/main.js?v=20261129_2"></script>
 </body>
 </html>

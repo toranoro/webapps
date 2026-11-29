@@ -6,7 +6,7 @@
  * + オフライン動作保証
  */
 
-const CACHE_NAME = 'bgdojo-cache-v20261123-1';
+const CACHE_NAME = 'bgdojo-cache-v20261129-2';
 
 const STATIC_ASSETS = [
   './',
@@ -67,7 +67,6 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       })
       .catch(() => {
-        // オフライン時のフォールバック
         return caches.match(event.request);
       })
   );

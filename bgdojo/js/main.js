@@ -44,8 +44,11 @@ class BgDojoApp {
     this.cube = { value: 1, owner: 0 }; // owner: 0 (中央), 1 (白), -1 (黒)
 
     // ターン内Undo履歴
-    this.turnHistory = []; // { board, remainingDice, usedDiceIndices, movesDone }
+    this.turnHistory = [];
     this.originalTurnBoard = null;
+
+    // アニメーション実行中フラグ
+    this.isAnimating = false;
 
     // PWA & フルスクリーン
     this.deferredPrompt = null;
@@ -57,7 +60,23 @@ class BgDojoApp {
     this.ui = new BoardUI('board-container');
 
     // UIイベントリスナー
-    this.ui.onCheckerClick = (pointOrSlot) => this.handleCheckerClick(pointOrSlot);
+    this.ui.onCheckerClick = (pointOrSlot) => {
+      if (!this.isAnimating) this.handleCheckerClick(pointOrSlot);
+    };
+
+    // ダイスタップでロール
+    this.ui.onDiceClick = () => {
+      if (this.canHumanRoll() && !this.isAnimating) {
+        this.handleRollAction();
+      }
+    };
+
+    // キューブタップでダブル提案
+    this.ui.onCubeClick = () => {
+      if (this.canHumanDouble() && !this.isAnimating) {
+        this.handleHumanDoubleRequest();
+      }
+    };
 
     this.initDOMEvents();
     this.initGestureBlocker();
@@ -70,7 +89,6 @@ class BgDojoApp {
      DOMイベント初期化
      -------------------------------------------------------------------------- */
   initDOMEvents() {
-    // 画面切り替え & 設定UI
     this.setupMenuControls();
 
     // トップナビボタン
@@ -81,7 +99,8 @@ class BgDojoApp {
     const btnSound = document.getElementById('btn-sound');
     btnSound.addEventListener('click', () => {
       const state = sound.toggleSound();
-      btnSound.textContent = state ? '🔊 音ON' : '🔇 音OFF';
+      document.getElementById('nav-sound-icon').textContent = state ? '🔊' : '🔇';
+      document.getElementById('nav-sound-label').textContent = state ? '音ON' : '音OFF';
     });
 
     document.getElementById('btn-fullscreen').addEventListener('click', () => {
@@ -89,21 +108,26 @@ class BgDojoApp {
     });
 
     // ゲームアクションボタン
-    document.getElementById('btn-roll-dice').addEventListener('click', () => {
-      sound.playDiceRoll();
-      this.handleRollButtonClick();
+    const btnRoll = document.getElementById('btn-roll-dice');
+    btnRoll.addEventListener('click', () => {
+      if (this.canHumanRoll() && !this.isAnimating) {
+        this.handleRollAction();
+      }
     });
 
-    document.getElementById('btn-double-cube').addEventListener('click', () => {
-      this.handleHumanDoubleRequest();
+    const btnDouble = document.getElementById('btn-double-cube');
+    btnDouble.addEventListener('click', () => {
+      if (this.canHumanDouble() && !this.isAnimating) {
+        this.handleHumanDoubleRequest();
+      }
     });
 
     document.getElementById('btn-undo-move').addEventListener('click', () => {
-      this.handleUndoMove();
+      if (!this.isAnimating) this.handleUndoMove();
     });
 
     document.getElementById('btn-confirm-turn').addEventListener('click', () => {
-      this.handleConfirmTurn();
+      if (!this.isAnimating) this.handleConfirmTurn();
     });
 
     document.getElementById('btn-hint').addEventListener('click', () => {
@@ -147,7 +171,6 @@ class BgDojoApp {
   }
 
   setupMenuControls() {
-    // ボタンボタングループの選択切替汎用処理
     const setupButtonGroup = (groupId, onSelect) => {
       const group = document.getElementById(groupId);
       if (!group) return;
@@ -179,7 +202,6 @@ class BgDojoApp {
       this.config.aiLevel = parseInt(val, 10);
     });
 
-    // チェックボックス
     document.getElementById('chk-highlight').addEventListener('change', e => {
       this.config.assist.highlight = e.target.checked;
       this.refreshBoardUI();
@@ -190,14 +212,13 @@ class BgDojoApp {
     });
     document.getElementById('chk-undo').addEventListener('change', e => {
       this.config.assist.undo = e.target.checked;
-      document.getElementById('btn-undo-move').style.display = e.target.checked ? 'block' : 'none';
+      document.getElementById('btn-undo-move').style.display = e.target.checked ? 'flex' : 'none';
     });
     document.getElementById('chk-hint').addEventListener('change', e => {
       this.config.assist.hint = e.target.checked;
-      document.getElementById('btn-hint').style.display = e.target.checked ? 'block' : 'none';
+      document.getElementById('btn-hint').style.display = e.target.checked ? 'flex' : 'none';
     });
 
-    // 対局開始ボタン
     document.getElementById('btn-start-game').addEventListener('click', () => {
       this.startMatch();
     });
@@ -212,12 +233,10 @@ class BgDojoApp {
      誤操作・ジェスチャー・ズーム防止
      -------------------------------------------------------------------------- */
   initGestureBlocker() {
-    // 画面のダブルタップズームやピンチイン・アウトを抑止
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
 
-    // 意図しないドラッグ・スクロール防止 (盤面エリア)
     document.getElementById('game-screen').addEventListener('touchmove', (e) => {
       e.preventDefault();
     }, { passive: false });
@@ -227,10 +246,8 @@ class BgDojoApp {
      PWA インストール & フルスクリーン
      -------------------------------------------------------------------------- */
   initPWA() {
-    // Service Worker 登録
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js?v=20261123_1').then(reg => {
-        // キャッシュ更新チェック
+      navigator.serviceWorker.register('sw.js?v=20261129_2').then(reg => {
         reg.update();
       }).catch(err => console.log('SW registration failed:', err));
     }
@@ -263,8 +280,8 @@ class BgDojoApp {
 
     if (!doc.fullscreenElement && !doc.mozFullScreenElement && !doc.webkitFullscreenElement && !doc.msFullscreenElement) {
       if (requestFS) {
-        requestFS.call(docEl).catch(err => {
-          alert('全画面表示に切り替えます。iOS Safariの場合はホーム画面に追加すると全画面アプリとして起動できます。');
+        requestFS.call(docEl).catch(() => {
+          alert('全画面表示に切り替えます。iPad Safariの場合は共有ボタンから「ホーム画面に追加」すると全画面アプリとして起動できます。');
         });
       }
     } else {
@@ -291,7 +308,6 @@ class BgDojoApp {
     this.turnHistory = [];
     this.ui.clearSelection();
 
-    // クロフォードルールのチェック
     if (this.config.matchPoints > 1 && !this.matchState.isCrawford) {
       const wNeeds = this.config.matchPoints - this.matchState.whiteScore;
       const bNeeds = this.config.matchPoints - this.matchState.blackScore;
@@ -302,17 +318,16 @@ class BgDojoApp {
     }
 
     this.updateStatusHeader();
-    this.ui.renderCube(this.cube.value, this.cube.owner);
+    this.ui.renderCube(this.cube.value, this.cube.owner, false);
     this.refreshBoardUI();
 
-    // オープニングロール (先攻決め)
     this.runOpeningRoll();
   }
 
   updateStatusHeader() {
     const p1 = 'あなた';
-    const p2 = this.config.mode === 'ai' ? `AI (Lv.${this.config.aiLevel})` : 'プレイヤー2';
-    const matchText = `${p1} ${this.matchState.whiteScore} - ${this.matchState.blackScore} ${p2} (${this.config.matchPoints}ptマッチ)`;
+    const p2 = this.config.mode === 'ai' ? `AI (Lv.${this.config.aiLevel})` : 'P2';
+    const matchText = `${p1} ${this.matchState.whiteScore} - ${this.matchState.blackScore} ${p2} (${this.config.matchPoints}pt)`;
     document.getElementById('match-score-text').textContent = matchText;
   }
 
@@ -336,15 +351,15 @@ class BgDojoApp {
     document.getElementById('pip-white-text').textContent = `白: ${whitePip}`;
     document.getElementById('pip-black-text').textContent = `黒: ${blackPip}`;
     
-    let diffStr = '(同点)';
-    if (diff > 0) diffStr = `(白が ${diff} リード)`;
-    else if (diff < 0) diffStr = `(黒が ${-diff} リード)`;
+    let diffStr = '±0';
+    if (diff > 0) diffStr = `白+${diff}`;
+    else if (diff < 0) diffStr = `黒+${-diff}`;
 
     document.getElementById('pip-diff-text').textContent = diffStr;
   }
 
   /* --------------------------------------------------------------------------
-     オープニングロール (先手決め)
+     オープニングロール
      -------------------------------------------------------------------------- */
   runOpeningRoll() {
     this.turnPhase = 'opening';
@@ -360,36 +375,35 @@ class BgDojoApp {
       let dBlack = Math.floor(Math.random() * 6) + 1;
 
       sound.playDiceRoll();
-      this.ui.renderDice([dWhite, dBlack], [], PLAYER_WHITE);
+      this.ui.animateDiceRoll([dWhite, dBlack], PLAYER_WHITE, () => {
+        if (dWhite === dBlack) {
+          this.setMessage(`白: ${dWhite}, 黒: ${dBlack} (同点のため振り直し)`);
+          this.logMessage(`オープニング同点 (${dWhite}-${dBlack})。再ロール...`);
+          setTimeout(() => this.runOpeningRoll(), 900);
+          return;
+        }
 
-      if (dWhite === dBlack) {
-        this.setMessage(`白: ${dWhite}, 黒: ${dBlack} (同点のため振り直し)`);
-        this.logMessage(`オープニング同点 (${dWhite}-${dBlack})。再ロール...`);
-        setTimeout(() => this.runOpeningRoll(), 1200);
-        return;
-      }
+        if (dWhite > dBlack) {
+          this.activePlayer = PLAYER_WHITE;
+          this.setMessage(`白: ${dWhite}, 黒: ${dBlack} → 白 (あなた) の先手！`);
+          this.logMessage(`白 ${dWhite} vs 黒 ${dBlack} → 白が先手番を獲得 (${dWhite}-${dBlack})`);
+        } else {
+          this.activePlayer = PLAYER_BLACK;
+          const oppName = this.config.mode === 'ai' ? 'AI' : '黒';
+          this.setMessage(`白: ${dWhite}, 黒: ${dBlack} → ${oppName} の先手！`);
+          this.logMessage(`白 ${dWhite} vs 黒 ${dBlack} → ${oppName} が先手番を獲得 (${dBlack}-${dWhite})`);
+        }
 
-      if (dWhite > dBlack) {
-        this.activePlayer = PLAYER_WHITE;
-        this.setMessage(`白: ${dWhite}, 黒: ${dBlack} → 白 (あなた) の先手！`);
-        this.logMessage(`白 ${dWhite} vs 黒 ${dBlack} → 白が先手番を獲得 (${dWhite}-${dBlack})`);
-      } else {
-        this.activePlayer = PLAYER_BLACK;
-        const oppName = this.config.mode === 'ai' ? 'AI' : '黒';
-        this.setMessage(`白: ${dWhite}, 黒: ${dBlack} → ${oppName} の先手！`);
-        this.logMessage(`白 ${dWhite} vs 黒 ${dBlack} → ${oppName} が先手番を獲得 (${dBlack}-${dWhite})`);
-      }
+        this.currentDice = [dWhite, dBlack];
+        this.remainingDice = [dWhite, dBlack];
+        this.usedDiceIndices = [];
+        this.originalTurnBoard = this.board.clone();
 
-      // バックギャモン公式ルール: オープニングロールで出た2つの目をそのまま先手の手番として使用！
-      this.currentDice = [dWhite, dBlack];
-      this.remainingDice = [dWhite, dBlack];
-      this.usedDiceIndices = [];
-      this.originalTurnBoard = this.board.clone();
-
-      setTimeout(() => {
-        this.beginTurnMoving();
-      }, 1400);
-    }, 600);
+        setTimeout(() => {
+          this.beginTurnMoving();
+        }, 1000);
+      });
+    }, 500);
   }
 
   /* --------------------------------------------------------------------------
@@ -406,39 +420,54 @@ class BgDojoApp {
     const isAI = (this.config.mode === 'ai' && this.activePlayer === PLAYER_BLACK);
     this.updateTurnUI();
 
-    // ダブリングキューブの使用可否チェック
-    const canUseCube = this.config.useCube && 
-                       !this.matchState.isCrawford && 
-                       (this.cube.owner === 0 || this.cube.owner === this.activePlayer) &&
-                       (this.cube.value < 64);
+    const canDouble = this.canPlayerDouble(this.activePlayer);
 
     if (isAI) {
       this.setMessage('AIが思考中...');
-      // AI のダブリング判定
-      if (canUseCube) {
+      this.refreshBoardUI();
+
+      if (canDouble) {
         const action = AIEngine.evaluateCubeAction(this.board, PLAYER_BLACK, this.cube.value, this.config.aiLevel);
         if (action === 'double') {
           setTimeout(() => this.triggerAIDoubleRequest(), 800);
           return;
         }
       }
-      setTimeout(() => this.executeAIRollAndMove(), 900);
+      setTimeout(() => this.executeAIRollAndMove(), 800);
     } else {
-      // 人間プレイヤーの手番
-      this.setMessage('ダイスを振ってください');
+      this.setMessage('🎲 ダイスをタップして振ってください');
       document.getElementById('btn-roll-dice').disabled = false;
       document.getElementById('btn-confirm-turn').style.display = 'none';
       document.getElementById('btn-undo-move').disabled = true;
 
       const btnDouble = document.getElementById('btn-double-cube');
-      if (canUseCube) {
-        btnDouble.style.display = 'block';
-        btnDouble.textContent = `×${this.cube.value * 2} ダブル提案`;
+      if (canDouble) {
+        btnDouble.style.display = 'flex';
+        btnDouble.querySelector('.tool-label').textContent = `×${this.cube.value * 2}`;
         btnDouble.disabled = false;
       } else {
         btnDouble.style.display = 'none';
       }
+
+      this.refreshBoardUI();
     }
+  }
+
+  canHumanRoll() {
+    const isHuman = (this.config.mode === 'pvp' || this.activePlayer === PLAYER_WHITE);
+    return isHuman && (this.turnPhase === 'roll');
+  }
+
+  canHumanDouble() {
+    const isHuman = (this.config.mode === 'pvp' || this.activePlayer === PLAYER_WHITE);
+    return isHuman && (this.turnPhase === 'roll') && this.canPlayerDouble(this.activePlayer);
+  }
+
+  canPlayerDouble(player) {
+    return this.config.useCube &&
+           !this.matchState.isCrawford &&
+           (this.cube.owner === 0 || this.cube.owner === player) &&
+           (this.cube.value < 64);
   }
 
   updateTurnUI() {
@@ -452,32 +481,39 @@ class BgDojoApp {
   }
 
   /* --------------------------------------------------------------------------
-     ダイスロール & 移動フェーズ開始
+     ダイスロール操作 & クルクルアニメーション
      -------------------------------------------------------------------------- */
-  handleRollButtonClick() {
+  handleRollAction() {
     document.getElementById('btn-roll-dice').disabled = true;
     document.getElementById('btn-double-cube').style.display = 'none';
 
     const d1 = Math.floor(Math.random() * 6) + 1;
     const d2 = Math.floor(Math.random() * 6) + 1;
 
+    let rolledDice;
     if (d1 === d2) {
-      this.currentDice = [d1, d1, d1, d1];
-      this.remainingDice = [d1, d1, d1, d1];
+      rolledDice = [d1, d1, d1, d1];
       this.logMessage(`${this.getPlayerLabel()} がゾロ目を出しました！ [${d1}, ${d1}, ${d1}, ${d1}]`);
       this.setMessage(`ゾロ目！ ${d1} が4回使えます`);
     } else {
-      this.currentDice = [d1, d2];
-      this.remainingDice = [d1, d2];
+      rolledDice = [d1, d2];
       this.logMessage(`${this.getPlayerLabel()} のロール: [${d1}, ${d2}]`);
       this.setMessage(`出目: ${d1} と ${d2}`);
     }
 
+    this.currentDice = rolledDice;
+    this.remainingDice = [...rolledDice];
     this.usedDiceIndices = [];
     this.originalTurnBoard = this.board.clone();
 
-    this.ui.renderDice(this.currentDice, this.usedDiceIndices, this.activePlayer);
-    this.beginTurnMoving();
+    sound.playDiceRoll();
+    this.isAnimating = true;
+
+    // クルクル回転アニメーションを実行
+    this.ui.animateDiceRoll(this.currentDice, this.activePlayer, () => {
+      this.isAnimating = false;
+      this.beginTurnMoving();
+    });
   }
 
   getPlayerLabel() {
@@ -489,7 +525,6 @@ class BgDojoApp {
     this.turnPhase = 'moving';
     this.updateTurnUI();
 
-    // 合法手の存在確認
     const legalSeqs = this.board.getAllLegalTurnSequences(this.activePlayer, this.remainingDice);
     if (!legalSeqs || legalSeqs.length === 0) {
       sound.playHit();
@@ -508,10 +543,10 @@ class BgDojoApp {
   }
 
   /* --------------------------------------------------------------------------
-     人間プレイヤーの駒移動インタラクション
+     人間プレイヤーの駒移動 (ぴょんっぴょんジャンプ & すべるヒット演出)
      -------------------------------------------------------------------------- */
   handleCheckerClick(pointOrSlot) {
-    if (this.turnPhase !== 'moving') return;
+    if (this.turnPhase !== 'moving' || this.isAnimating) return;
     const isHuman = (this.config.mode === 'pvp' || this.activePlayer === PLAYER_WHITE);
     if (!isHuman) return;
 
@@ -524,25 +559,21 @@ class BgDojoApp {
       clickedNorm = BackgammonBoard.toNormalized(this.activePlayer, pointOrSlot);
     }
 
-    // 既に駒が選択されている状態で、クリック先が移動可能先ポイントの場合
     if (this.ui.selectedNormPoint !== null) {
       const targetDest = this.ui.highlightedDestinations.find(d => d.toNorm === clickedNorm);
       if (targetDest) {
-        // 移動実行
-        this.performStepMove(this.ui.selectedNormPoint, targetDest.toNorm, targetDest.die);
+        this.performStepMoveWithAnimation(this.ui.selectedNormPoint, targetDest.toNorm, targetDest.die);
         return;
       }
     }
 
-    // 新たな駒を選択
     const movableList = this.getCurrentlyMovableNormPoints();
     if (movableList.includes(clickedNorm)) {
       this.ui.clearSelection();
       const destinations = this.getDestinationsForNorm(clickedNorm);
 
       if (destinations.length === 1) {
-        // 行き先が1箇所しかない場合は直感操作として自動即移動！
-        this.performStepMove(clickedNorm, destinations[0].toNorm, destinations[0].die);
+        this.performStepMoveWithAnimation(clickedNorm, destinations[0].toNorm, destinations[0].die);
       } else {
         this.ui.setSelected(clickedNorm, destinations);
         this.refreshBoardUI();
@@ -574,15 +605,12 @@ class BgDojoApp {
 
       const res = this.board.checkSingleMove(this.activePlayer, fromNorm, die);
       if (res.valid) {
-        // その単発移動を行った後に、全体として合法なシーケンスが成立するか検証
         const testBoard = this.board.clone();
         testBoard.applyMove(this.activePlayer, fromNorm, res.toNorm);
         const nextDice = [...this.remainingDice];
         nextDice.splice(i, 1);
 
-        // 残りの目での合法手を検索
         const nextSeqs = testBoard.getAllLegalTurnSequences(this.activePlayer, nextDice);
-        // 全体の最大手数・最大出目ルールと整合するか
         const totalSeqs = this.board.getAllLegalTurnSequences(this.activePlayer, this.remainingDice);
         const maxMoves = totalSeqs.length > 0 ? totalSeqs[0].moves.length : 0;
 
@@ -602,30 +630,55 @@ class BgDojoApp {
     return destinations;
   }
 
-  performStepMove(fromNorm, toNorm, die) {
-    // Undo用に現在の状態を退避
-    this.turnHistory.push({
-      board: this.board.clone(),
-      remainingDice: [...this.remainingDice],
-      usedDiceIndices: [...this.usedDiceIndices]
-    });
+  performStepMoveWithAnimation(fromNorm, toNorm, die) {
+    this.isAnimating = true;
 
-    // 駒移動を実行
-    const moveRes = this.board.applyMove(this.activePlayer, fromNorm, toNorm);
-    if (toNorm === 0) {
-      sound.playBearOff();
-    } else if (moveRes.isHit) {
-      sound.playHit();
-    } else {
-      sound.playCheckerMove();
+    // 移動元と移動先の盤面表記
+    const fromBoard = (fromNorm === 25) ? 'bar' : BackgammonBoard.fromNormalized(this.activePlayer, fromNorm);
+    const toBoard = (toNorm === 0) ? 'off' : BackgammonBoard.fromNormalized(this.activePlayer, toNorm);
+
+    // 相手駒のヒットがあるか事前に確認
+    let hitCheck = false;
+    if (toNorm > 0) {
+      const bPt = BackgammonBoard.fromNormalized(this.activePlayer, toNorm);
+      hitCheck = (this.board.points[bPt].player === -this.activePlayer && this.board.points[bPt].count === 1);
     }
 
-    // ダイス消費処理
+    // 1. ぴょんっ！と跳ねるジャンプ移動アニメーション
+    this.ui.animateCheckerHop(fromBoard, toBoard, this.activePlayer, () => {
+      // 盤面データへの適用
+      this.turnHistory.push({
+        board: this.board.clone(),
+        remainingDice: [...this.remainingDice],
+        usedDiceIndices: [...this.usedDiceIndices]
+      });
+
+      const moveRes = this.board.applyMove(this.activePlayer, fromNorm, toNorm);
+
+      if (toNorm === 0) {
+        sound.playBearOff();
+      } else if (moveRes.isHit) {
+        sound.playHit();
+      } else {
+        sound.playCheckerMove();
+      }
+
+      // 2. もしヒットした場合は、弾かれた相手駒がバーへ「すべる」アニメーション！
+      if (hitCheck) {
+        this.ui.animateCheckerSlideToBar(toBoard, -this.activePlayer, () => {
+          this.finalizeStepAfterMove(die);
+        });
+      } else {
+        this.finalizeStepAfterMove(die);
+      }
+    });
+  }
+
+  finalizeStepAfterMove(die) {
     const dieIdx = this.remainingDice.indexOf(die);
     if (dieIdx !== -1) {
       this.remainingDice.splice(dieIdx, 1);
     }
-    // 未使用のダイスインデックスを1つ使用済みにする
     for (let i = 0; i < this.currentDice.length; i++) {
       if (this.currentDice[i] === die && !this.usedDiceIndices.includes(i)) {
         this.usedDiceIndices.push(i);
@@ -635,6 +688,7 @@ class BgDojoApp {
 
     this.ui.clearSelection();
     this.refreshBoardUI();
+    this.isAnimating = false;
 
     // 勝利判定
     const winCheck = this.board.checkWin();
@@ -643,18 +697,15 @@ class BgDojoApp {
       return;
     }
 
-    // ターン内Undoボタンの有効化
     if (this.config.assist.undo) {
       document.getElementById('btn-undo-move').disabled = false;
     }
 
-    // 残りダイスがあるか、または動かせる手があるか
     const nextLegalSeqs = this.board.getAllLegalTurnSequences(this.activePlayer, this.remainingDice);
     if (this.remainingDice.length === 0 || !nextLegalSeqs || nextLegalSeqs.length === 0) {
-      // ターン完了可能！確定ボタンを表示
       const btnConfirm = document.getElementById('btn-confirm-turn');
-      btnConfirm.style.display = 'block';
-      this.setMessage('すべての手を終えました。「ターン確定」を押してください');
+      btnConfirm.style.display = 'flex';
+      this.setMessage('すべての手を終えました。「確定」を押してください');
     } else {
       this.setMessage(`あと ${this.remainingDice.length} 個の出目を動かしてください`);
     }
@@ -678,12 +729,11 @@ class BgDojoApp {
   }
 
   handleConfirmTurn() {
-    // 悪手チェック（アシスト設定がONの場合）
     if (this.config.assist.hint && this.originalTurnBoard) {
       const blunder = AIEngine.checkBlunder(this.originalTurnBoard, this.board, this.activePlayer, this.currentDice);
       if (blunder && blunder.isBlunder) {
         if (!confirm(`${blunder.message}`)) {
-          return; // 確定をキャンセルして指し直す
+          return;
         }
       }
     }
@@ -694,35 +744,35 @@ class BgDojoApp {
   }
 
   /* --------------------------------------------------------------------------
-     AI の思考 & 移動実行
+     AI の思考 & 移動実行 (アニメーション付き)
      -------------------------------------------------------------------------- */
   executeAIRollAndMove() {
     const d1 = Math.floor(Math.random() * 6) + 1;
     const d2 = Math.floor(Math.random() * 6) + 1;
 
-    sound.playDiceRoll();
-
+    let rolledDice;
     if (d1 === d2) {
-      this.currentDice = [d1, d1, d1, d1];
-      this.remainingDice = [d1, d1, d1, d1];
+      rolledDice = [d1, d1, d1, d1];
       this.logMessage(`AI のロール: ゾロ目 [${d1}, ${d1}, ${d1}, ${d1}]`);
       this.setMessage(`AIのゾロ目！ ${d1} が4回`);
     } else {
-      this.currentDice = [d1, d2];
-      this.remainingDice = [d1, d2];
+      rolledDice = [d1, d2];
       this.logMessage(`AI のロール: [${d1}, ${d2}]`);
       this.setMessage(`AIの出目: ${d1} と ${d2}`);
     }
 
+    this.currentDice = rolledDice;
+    this.remainingDice = [...rolledDice];
     this.usedDiceIndices = [];
-    this.ui.renderDice(this.currentDice, this.usedDiceIndices, PLAYER_BLACK);
 
-    this.turnPhase = 'moving';
-    this.updateTurnUI();
-
-    setTimeout(() => {
-      this.executeAIMoves();
-    }, 600);
+    sound.playDiceRoll();
+    this.ui.animateDiceRoll(this.currentDice, PLAYER_BLACK, () => {
+      this.turnPhase = 'moving';
+      this.updateTurnUI();
+      setTimeout(() => {
+        this.executeAIMoves();
+      }, 500);
+    });
   }
 
   executeAIMoves() {
@@ -740,7 +790,6 @@ class BgDojoApp {
 
     const playNextStep = () => {
       if (stepIndex >= moves.length) {
-        // AIターン完了
         setTimeout(() => {
           const winCheck = this.board.checkWin();
           if (winCheck.gameOver) {
@@ -748,35 +797,55 @@ class BgDojoApp {
           } else {
             this.passTurn();
           }
-        }, 500);
+        }, 400);
         return;
       }
 
       const m = moves[stepIndex];
-      const moveRes = this.board.applyMove(PLAYER_BLACK, m.fromNorm, m.toNorm);
-      if (m.toNorm === 0) {
-        sound.playBearOff();
-      } else if (moveRes.isHit) {
-        sound.playHit();
-      } else {
-        sound.playCheckerMove();
+      const fromBoard = (m.fromNorm === 25) ? 'bar' : BackgammonBoard.fromNormalized(PLAYER_BLACK, m.fromNorm);
+      const toBoard = (m.toNorm === 0) ? 'off' : BackgammonBoard.fromNormalized(PLAYER_BLACK, m.toNorm);
+
+      let hitCheck = false;
+      if (m.toNorm > 0) {
+        const bPt = BackgammonBoard.fromNormalized(PLAYER_BLACK, m.toNorm);
+        hitCheck = (this.board.points[bPt].player === PLAYER_WHITE && this.board.points[bPt].count === 1);
       }
 
-      // 出目使用表示
-      if (this.usedDiceIndices.length < this.currentDice.length) {
-        this.usedDiceIndices.push(this.usedDiceIndices.length);
-      }
+      // AIの駒もぴょんっ！と跳ねる
+      this.ui.animateCheckerHop(fromBoard, toBoard, PLAYER_BLACK, () => {
+        const moveRes = this.board.applyMove(PLAYER_BLACK, m.fromNorm, m.toNorm);
+        if (m.toNorm === 0) {
+          sound.playBearOff();
+        } else if (moveRes.isHit) {
+          sound.playHit();
+        } else {
+          sound.playCheckerMove();
+        }
 
-      const fromName = m.fromBoard === 'bar' ? 'Bar' : `${m.fromBoard}pt`;
-      const toName = m.toBoard === 'off' ? 'Goal' : `${m.toBoard}pt`;
-      this.logMessage(`AI: ${fromName} → ${toName} (出目 ${m.die})${moveRes.isHit ? ' [HIT!]' : ''}`);
+        if (this.usedDiceIndices.length < this.currentDice.length) {
+          this.usedDiceIndices.push(this.usedDiceIndices.length);
+        }
 
-      this.refreshBoardUI();
-      stepIndex++;
-      setTimeout(playNextStep, 500);
+        const fromName = m.fromBoard === 'bar' ? 'Bar' : `${m.fromBoard}pt`;
+        const toName = m.toBoard === 'off' ? 'Goal' : `${m.toBoard}pt`;
+        this.logMessage(`AI: ${fromName} → ${toName} (出目 ${m.die})${moveRes.isHit ? ' [HIT!]' : ''}`);
+
+        const afterSlide = () => {
+          this.refreshBoardUI();
+          stepIndex++;
+          setTimeout(playNextStep, 400);
+        };
+
+        if (hitCheck) {
+          // 白駒がバーへすべる
+          this.ui.animateCheckerSlideToBar(toBoard, PLAYER_WHITE, afterSlide);
+        } else {
+          afterSlide();
+        }
+      });
     };
 
-    setTimeout(playNextStep, 400);
+    setTimeout(playNextStep, 350);
   }
 
   /* --------------------------------------------------------------------------
@@ -793,13 +862,17 @@ class BgDojoApp {
       ? this.getCurrentlyMovableNormPoints() 
       : [];
 
+    const canRoll = this.canHumanRoll();
+    const canDouble = this.canHumanDouble();
+
     this.ui.render(this.board, this.activePlayer, movableList);
-    this.ui.renderDice(this.currentDice, this.usedDiceIndices, this.activePlayer);
+    this.ui.renderDice(this.currentDice, this.usedDiceIndices, this.activePlayer, canRoll);
+    this.ui.renderCube(this.cube.value, this.cube.owner, canDouble);
     this.updatePipDisplays();
   }
 
   /* --------------------------------------------------------------------------
-     ダブリングキューブ処理
+     ダブリングキューブ処理 (キューブタップ対応)
      -------------------------------------------------------------------------- */
   handleHumanDoubleRequest() {
     sound.playCube();
@@ -808,25 +881,23 @@ class BgDojoApp {
     document.getElementById('btn-double-cube').style.display = 'none';
 
     if (this.config.mode === 'ai') {
-      // AI のテイク/ドロップ判断
       this.setMessage('AIがダブル提案を検討中...');
       setTimeout(() => {
         const resp = AIEngine.evaluateCubeResponse(this.board, PLAYER_BLACK, nextVal, this.config.aiLevel);
         if (resp === 'take') {
           sound.playCube();
           this.cube.value = nextVal;
-          this.cube.owner = PLAYER_BLACK; // テイクした側がキューブを保持
-          this.ui.renderCube(this.cube.value, this.cube.owner);
+          this.cube.owner = PLAYER_BLACK;
+          this.ui.renderCube(this.cube.value, this.cube.owner, false);
           this.logMessage(`AI はダブルを受託(Take)しました！ (キューブ: ×${nextVal})`);
           this.setMessage(`AIがダブルを受託しました (現在 ×${nextVal})`);
+          this.refreshBoardUI();
         } else {
-          // ドロップ (AIが投了)
           this.logMessage('AI はダブルを辞退(Drop)しました。');
           this.handleResign(PLAYER_BLACK, this.cube.value);
         }
-      }, 1000);
+      }, 900);
     } else {
-      // 2人対戦時の相手側確認モーダル
       this.showCubeModal(nextVal);
     }
   }
@@ -851,11 +922,13 @@ class BgDojoApp {
       sound.playCube();
       this.cube.value = nextVal;
       this.cube.owner = this.activePlayer;
-      this.ui.renderCube(this.cube.value, this.cube.owner);
+      this.ui.renderCube(this.cube.value, this.cube.owner, false);
       this.logMessage(`ダブルを受託(Take)しました。(キューブ: ×${nextVal})`);
       this.setMessage(`ダブル受託！ (現在 ×${nextVal})`);
       if (this.config.mode === 'ai' && this.activePlayer === PLAYER_BLACK) {
         this.executeAIRollAndMove();
+      } else {
+        this.refreshBoardUI();
       }
     } else {
       this.logMessage('ダブルを辞退(Drop)しました。');
@@ -941,7 +1014,7 @@ class BgDojoApp {
       let html = `<p style="font-weight: 700; color: var(--accent-gold); margin-bottom: 8px;">${hint.advice}</p>`;
       if (hint.topMoves && hint.topMoves.length > 0) {
         html += '<ol style="padding-left: 20px; line-height: 1.6;">';
-        hint.topMoves.forEach((item, idx) => {
+        hint.topMoves.forEach((item) => {
           const moveStrs = item.seq.moves.map(m => {
             const f = m.fromBoard === 'bar' ? 'Bar' : `${m.fromBoard}pt`;
             const t = m.toBoard === 'off' ? 'Goal' : `${m.toBoard}pt`;
