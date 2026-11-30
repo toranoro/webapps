@@ -989,6 +989,33 @@ function initEventListeners() {
     state.layers.userLocation.bringToFront();
   });
 
+  const sidebar = document.getElementById('sidebar');
+  const mobileCollapseBtn = document.getElementById('mobile-panel-collapse-btn');
+
+  const isMobileVerticalLayout = () => {
+    return window.matchMedia('(max-width: 768px), (max-width: 900px) and (orientation: portrait)').matches;
+  };
+
+  const syncCollapseButtonUI = () => {
+    if (!mobileCollapseBtn || !sidebar) return;
+    const isCollapsed = sidebar.classList.contains('mobile-collapsed');
+    mobileCollapseBtn.textContent = isCollapsed ? '▲' : '▼';
+    mobileCollapseBtn.title = isCollapsed ? 'パネルを開く' : 'パネルを折りたたむ';
+  };
+
+  const toggleSidebarPanel = () => {
+    if (!sidebar) return;
+    if (isMobileVerticalLayout()) {
+      sidebar.classList.toggle('mobile-collapsed');
+      syncCollapseButtonUI();
+    } else {
+      sidebar.classList.toggle('collapsed');
+    }
+    setTimeout(() => {
+      if (state.map) state.map.invalidateSize();
+    }, 320);
+  };
+
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -997,6 +1024,15 @@ function initEventListeners() {
       btn.classList.add('active');
       const targetId = btn.dataset.tab;
       document.getElementById(targetId).classList.add('active');
+
+      // スマホ縦向きで折りたたまれていた場合、タブタップで自動展開
+      if (isMobileVerticalLayout() && sidebar && sidebar.classList.contains('mobile-collapsed')) {
+        sidebar.classList.remove('mobile-collapsed');
+        syncCollapseButtonUI();
+        setTimeout(() => {
+          if (state.map) state.map.invalidateSize();
+        }, 320);
+      }
     });
   });
 
@@ -1059,17 +1095,27 @@ function initEventListeners() {
 
   // サイドバートグル（モバイル・タブレット横置き・PC共通）
   const sidebarBtn = document.getElementById('toggle-sidebar-btn');
-  const sidebar = document.getElementById('sidebar');
-  sidebarBtn.addEventListener('click', () => {
-    if (window.innerWidth <= 768) {
-      sidebar.classList.toggle('open');
-    } else {
-      sidebar.classList.toggle('collapsed');
-    }
-    setTimeout(() => {
+  if (sidebarBtn) {
+    sidebarBtn.addEventListener('click', toggleSidebarPanel);
+  }
+  if (mobileCollapseBtn) {
+    mobileCollapseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSidebarPanel();
+    });
+  }
+
+  // 画面回転・リサイズ時に地図サイズを再計算
+  let resizeTimer = null;
+  const handleLayoutChange = () => {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      syncCollapseButtonUI();
       if (state.map) state.map.invalidateSize();
-    }, 320);
-  });
+    }, 200);
+  };
+  window.addEventListener('resize', handleLayoutChange);
+  window.addEventListener('orientationchange', handleLayoutChange);
 
   document.getElementById('alert-close-btn').addEventListener('click', () => {
     document.getElementById('alert-banner').classList.add('hidden');

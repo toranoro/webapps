@@ -34,12 +34,18 @@
   box-sizing: border-box;
 }
 
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
 body {
   font-family: 'Inter', 'Noto Sans JP', sans-serif;
   background-color: var(--bg-primary);
   color: var(--text-main);
   height: 100vh;
-  overflow: hidden;
+  height: 100dvh;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -47,7 +53,10 @@ body {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 /* ヘッダー */
@@ -61,6 +70,8 @@ body {
   border-bottom: 1px solid var(--border-color);
   z-index: 1000;
   height: 60px;
+  width: 100%;
+  flex-shrink: 0;
 }
 
 .nav-left {
@@ -142,7 +153,9 @@ body {
 .nav-right {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
+  min-width: 0;
 }
 
 .nav-btn {
@@ -278,6 +291,25 @@ body {
   color: var(--accent-cyan);
   border-bottom-color: var(--accent-cyan);
   background: rgba(6, 182, 212, 0.05);
+}
+
+.mobile-collapse-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: none;
+  border-left: 1px solid var(--border-color);
+  color: var(--text-muted);
+  width: 44px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mobile-collapse-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .tab-content {
@@ -1131,29 +1163,189 @@ body {
   }
 }
 
-@media (max-width: 768px) {
-  .sidebar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 50vh;
-    border-left: none;
-    border-top: 1px solid var(--border-color);
-    box-shadow: 0 -10px 25px rgba(0, 0, 0, 0.5);
-    transform: translateY(calc(100% - 46px));
+@media (max-width: 768px), (max-width: 900px) and (orientation: portrait) {
+  .navbar {
+    height: 48px;
+    padding: 6px 8px;
+    gap: 6px;
   }
 
-  .sidebar.open {
-    transform: translateY(0);
+  .nav-left {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .logo-icon {
+    font-size: 1.05rem;
+  }
+
+  .logo-title {
+    font-size: 0.95rem;
+  }
+
+  .logo-badge {
+    display: none;
+  }
+
+  .status-indicator {
+    padding: 3px 5px;
+  }
+
+  .nav-right {
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-right::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-btn {
+    padding: 5px 6px;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+  }
+
+  .nav-btn .btn-label {
+    display: none;
+  }
+
+  .status-text {
+    display: none;
+  }
+
+  .main-container {
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #map-container {
+    flex: 1 1 42%;
+    min-height: 160px;
+    min-width: 0;
+    width: 100%;
+    height: auto;
+  }
+
+  .sidebar {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 58%;
+    flex: 0 0 58%;
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+    transform: none;
+    margin-right: 0;
+    transition: flex-basis 0.28s ease, height 0.28s ease;
+  }
+
+  .sidebar.collapsed {
+    transform: none;
+    margin-right: 0;
+  }
+
+  .sidebar.mobile-collapsed {
+    height: 44px;
+    flex: 0 0 44px;
+    overflow: hidden;
+  }
+
+  .mobile-collapse-btn {
+    display: flex;
   }
 
   .tab-container {
-    cursor: pointer;
+    width: 100%;
+  }
+
+  .tab-btn {
+    padding: 10px 6px;
+    font-size: 0.82rem;
+    min-width: 0;
+  }
+
+  .tab-content {
+    padding: 10px;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .control-section {
+    padding: 12px;
+  }
+
+  .chip {
+    padding: 7px 6px;
+    font-size: 0.75rem;
+  }
+
+  .list-section {
+    flex: none;
+    min-height: auto;
+  }
+
+  .quake-list, .log-list {
+    overflow-y: visible;
+    flex: none;
   }
 
   .map-legend {
-    bottom: 60px;
-    left: 10px;
+    bottom: 8px;
+    left: 8px;
+    padding: 5px 7px;
+    min-width: auto;
+    max-width: 68%;
+  }
+
+  .legend-title {
+    font-size: 0.7rem;
+    margin-bottom: 4px;
+  }
+
+  .legend-items {
+    gap: 4px;
+  }
+
+  .legend-item {
+    font-size: 0.66rem;
+  }
+
+  .legend-note {
+    display: none;
+  }
+
+  .tile-selector {
+    top: 8px;
+    right: 8px;
+    padding: 4px 6px;
+    max-width: 155px;
+  }
+
+  .tile-selector select {
+    width: 100%;
+    font-size: 0.72rem;
+  }
+
+  .alert-banner {
+    top: 8px;
+    width: 94%;
+    padding: 10px 12px;
+  }
+
+  .alert-place {
+    font-size: 1rem;
+  }
+
+  .leaflet-popup-content {
+    max-height: 170px;
+    overflow-y: auto;
   }
 }

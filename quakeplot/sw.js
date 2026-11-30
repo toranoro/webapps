@@ -2,7 +2,7 @@
  * QuakePlot Service Worker (PWA対応)
  */
 
-const CACHE_NAME = 'quakeplot-v3';
+const CACHE_NAME = 'quakeplot-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
