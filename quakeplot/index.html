@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>QuakePlot - 地震情報プロット＆リアルタイムモニター</title>
+  
+  <!-- PWA Manifest & Meta -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0a0f1d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- ヘッダーバー -->
+    <header class="navbar">
+      <div class="nav-left">
+        <div class="logo">
+          <span class="logo-icon">🌐</span>
+          <span class="logo-title">QuakePlot</span>
+          <span class="logo-badge">Live Beta</span>
+        </div>
+        <div class="status-indicator" id="ws-status" title="リアルタイム接続状態">
+          <span class="status-dot"></span>
+          <span class="status-text">接続待機中...</span>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <!-- PWA アプリインストールボタン -->
+        <button id="pwa-install-btn" class="nav-btn pwa-btn hidden" title="タブレットにアプリとしてインストール (全画面起動)">
+          <span class="btn-icon">📲</span>
+          <span class="btn-label">アプリ追加</span>
+        </button>
+
+        <!-- スリープ防止 (常時点灯モニター) -->
+        <button id="wakelock-btn" class="nav-btn" title="画面のスリープ防止 (常時点灯モード)">
+          <span class="btn-icon">💡</span>
+          <span class="btn-label">常時点灯</span>
+        </button>
+
+        <!-- 全画面表示切り替え -->
+        <button id="fullscreen-btn" class="nav-btn" title="全画面表示 (タブやアドレスバーを非表示)">
+          <span class="btn-icon">⛶</span>
+          <span class="btn-label">全画面</span>
+        </button>
+
+        <!-- 音声ミュートトグル -->
+        <button id="sound-toggle-btn" class="nav-btn" title="アラート音 ON/OFF">
+          <span class="btn-icon">🔊</span>
+          <span class="btn-label">音声 ON</span>
+        </button>
+
+        <!-- 現在地へジャンプ -->
+        <button id="locate-btn" class="nav-btn" title="現在地を表示">
+          <span class="btn-icon">🎯</span>
+          <span class="btn-label">現在地</span>
+        </button>
+
+        <!-- 最新情報に更新 -->
+        <button id="refresh-btn" class="nav-btn primary" title="地震情報を再取得">
+          <span class="btn-icon">🔄</span>
+          <span class="btn-label">更新</span>
+        </button>
+
+        <!-- サイドバー開閉トグル（タブレット・PC・スマホ共通） -->
+        <button id="toggle-sidebar-btn" class="nav-btn" title="パネル表示/非表示">
+          <span class="btn-icon">☰</span>
+          <span class="btn-label">パネル</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <div class="main-container">
+      <!-- 地図エリア -->
+      <div id="map-container">
+        <div id="map"></div>
+
+        <!-- リアルタイム緊急速報バナー（受信時にスライドイン） -->
+        <div id="alert-banner" class="alert-banner hidden">
+          <div class="alert-header">
+            <span class="alert-badge pulse-anim" id="alert-badge">🚨 地震速報 受信</span>
+            <span class="alert-time" id="alert-time">--:--</span>
+            <button class="alert-close" id="alert-close-btn">&times;</button>
+          </div>
+          <div class="alert-body">
+            <div class="alert-main-info">
+              <span class="alert-place" id="alert-place">震源地: --</span>
+              <div class="alert-specs">
+                <span class="alert-scale-badge" id="alert-scale">最大震度: --</span>
+                <span class="alert-mag" id="alert-mag">M--</span>
+                <span class="alert-depth" id="alert-depth">深さ --km</span>
+              </div>
+            </div>
+            <p class="alert-tsunami" id="alert-tsunami">津波の心配なし</p>
+          </div>
+        </div>
+
+        <!-- 地図上の凡例（レジェンド） -->
+        <div class="map-legend card-blur">
+          <div class="legend-title">震度凡例</div>
+          <div class="legend-items">
+            <div class="legend-item"><span class="legend-color scale-7"></span>7</div>
+            <div class="legend-item"><span class="legend-color scale-6"></span>6弱/強</div>
+            <div class="legend-item"><span class="legend-color scale-5"></span>5弱/強</div>
+            <div class="legend-item"><span class="legend-color scale-4"></span>4</div>
+            <div class="legend-item"><span class="legend-color scale-3"></span>3</div>
+            <div class="legend-item"><span class="legend-color scale-2"></span>2</div>
+            <div class="legend-item"><span class="legend-color scale-1"></span>1</div>
+          </div>
+          <div class="legend-note">※ 円の半径はマグニチュードに連動</div>
+        </div>
+
+        <!-- マップタイル切り替え -->
+        <div class="tile-selector card-blur">
+          <select id="tile-select">
+            <option value="gsi-dark">ダークマップ (地理院反転・推奨)</option>
+            <option value="gsi-pale">国土地理院 淡色地図</option>
+            <option value="gsi-std">国土地理院 標準地図</option>
+            <option value="osm">OpenStreetMap</option>
+            <option value="gsi-photo">国土地理院 航空写真</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- サイドパネル（コントロール ＆ リスト） -->
+      <aside class="sidebar" id="sidebar">
+        <!-- モード切替タブ -->
+        <div class="tab-container">
+          <button class="tab-btn active" data-tab="history-tab">過去地震モード</button>
+          <button class="tab-btn" data-tab="realtime-tab">リアルタイム監視</button>
+        </div>
+
+        <!-- 過去地震タブ -->
+        <div class="tab-content active" id="history-tab">
+          <!-- フィルターコントロール -->
+          <div class="control-section card-blur">
+            <h3 class="section-title">抽出フィルター</h3>
+
+            <!-- 期間フィルター -->
+            <div class="filter-group">
+              <label class="filter-label">対象期間</label>
+              <div class="chip-group" id="time-chips">
+                <button class="chip active" data-period="24">24時間以内</button>
+                <button class="chip" data-period="48">48時間以内</button>
+                <button class="chip" data-period="168">1週間以内</button>
+                <button class="chip" data-period="all">全件(直近100件)</button>
+              </div>
+            </div>
+
+            <!-- 震度フィルター -->
+            <div class="filter-group">
+              <div class="label-with-value">
+                <label class="filter-label">最小震度</label>
+                <span class="filter-value-badge" id="scale-filter-val">震度1以上</span>
+              </div>
+              <input type="range" id="scale-slider" min="0" max="4" step="1" value="0" class="custom-slider">
+              <div class="slider-marks">
+                <span>1以上</span>
+                <span>2以上</span>
+                <span>3以上</span>
+                <span>4以上</span>
+                <span>5弱以上</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 統計サマリー -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-num" id="stat-count">0</div>
+              <div class="stat-title">表示地震数</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="stat-max-scale">-</div>
+              <div class="stat-title">最大震度</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="stat-max-mag">M-</div>
+              <div class="stat-title">最大規模</div>
+            </div>
+          </div>
+
+          <!-- 地震リスト -->
+          <div class="list-section">
+            <div class="list-header">
+              <h3>地震履歴 (<span id="list-count">0</span>件)</h3>
+              <span class="list-hint">クリックで地図へ移動</span>
+            </div>
+            <div class="quake-list" id="quake-list">
+              <div class="loading-state">
+                <div class="spinner"></div>
+                <p>地震データを取得中...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- リアルタイムタブ -->
+        <div class="tab-content" id="realtime-tab">
+          <div class="control-section card-blur">
+            <h3 class="section-title">リアルタイム受信モニター</h3>
+            <p class="realtime-desc">
+              P2P地震情報のWebSocketサーバーに常時接続し、気象庁の地震情報・緊急地震速報・揺れ感知を瞬時に受信して地図に波紋アニメーションを描画します。
+            </p>
+
+            <div class="realtime-options">
+              <label class="checkbox-container">
+                <input type="checkbox" id="auto-zoom-toggle" checked>
+                <span class="checkmark"></span>
+                <span class="checkbox-text">地震受信時に自動で震源へズーム</span>
+              </label>
+              <label class="checkbox-container">
+                <input type="checkbox" id="ripple-anim-toggle" checked>
+                <span class="checkmark"></span>
+                <span class="checkbox-text">P波/S波の波紋アニメーション演出</span>
+              </label>
+              <label class="checkbox-container">
+                <input type="checkbox" id="eew-forecast-toggle" checked>
+                <span class="checkmark"></span>
+                <span class="checkbox-text">⚡ 緊急地震速報（予報・震度3等）も受信</span>
+              </label>
+              <div class="wolfx-status-line" id="wolfx-status-line" title="非公式の予報配信チャンネル接続状態">
+                <span class="wolfx-dot"></span>
+                <span id="wolfx-status-text">予報チャンネル (Wolfx): 接続待機中...</span>
+              </div>
+            </div>
+
+            <!-- 音声読み上げ設定 -->
+            <div class="speech-settings-box">
+              <label class="checkbox-container">
+                <input type="checkbox" id="speech-enabled-toggle" checked>
+                <span class="checkmark"></span>
+                <span class="checkbox-text">🗣️ 音声読み上げを有効にする</span>
+              </label>
+
+              <div class="speech-select-row">
+                <select id="speech-min-scale" class="custom-select" title="読み上げを行う最小震度">
+                  <option value="10" selected>すべて (震度1以上＋緊急地震速報)</option>
+                  <option value="20">震度2以上＋緊急地震速報</option>
+                  <option value="30">震度3以上＋緊急地震速報</option>
+                  <option value="40">震度4以上＋緊急地震速報</option>
+                  <option value="45">震度5弱以上＋緊急地震速報</option>
+                  <option value="eew">緊急地震速報のみ</option>
+                </select>
+                <button type="button" id="speech-test-btn" class="speech-test-btn" title="読み上げのテスト再生">
+                  🗣️ 声テスト
+                </button>
+              </div>
+              <div class="speech-status-note hidden" id="speech-status-note"></div>
+            </div>
+
+            <!-- 動作確認シミュレーションボタン -->
+            <div class="simulation-box">
+              <div class="sim-label">動作テスト・デモ演出</div>
+              <div class="sim-btn-group">
+                <button id="sim-quake-btn" class="sim-btn">
+                  <span>⚡ 模擬地震速報を受信してみる (2段階・読み上げ付)</span>
+                </button>
+                <button id="sim-eew-forecast-btn" class="sim-btn forecast-sim-btn">
+                  <span>📡 模擬「緊急地震速報 (予報・震度3)」を受信 (テスト)</span>
+                </button>
+                <button id="sim-eew-btn" class="sim-btn eew-sim-btn">
+                  <span>🚨 模擬「緊急地震速報 (警報)」を受信してみる (テスト)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- リアルタイムイベントログ -->
+          <div class="list-section">
+            <div class="list-header">
+              <h3>リアルタイム受信ログ</h3>
+              <button id="clear-log-btn" class="clear-btn">クリア</button>
+            </div>
+            <div class="log-list" id="realtime-logs">
+              <div class="log-empty">受信待機中...地震情報や感知情報を受信するとここに記録されます。</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js"></script>
+</body>
+</html>
