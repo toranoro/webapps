@@ -17,10 +17,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ぷにスクイーズ">
 
-  <link rel="manifest" href="./manifest.webmanifest?v=20261126221144">
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=20261126221144">
-  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=20261126221144">
-  <link rel="stylesheet" href="./css/style.css?v=20261126221144">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261206232130">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=20261206232130">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=20261206232130">
+  <link rel="stylesheet" href="./css/style.css?v=20261206232130">
 </head>
 <body>
   <!-- ふんわり背景 -->
@@ -34,25 +34,8 @@
     <main class="game-layout">
       <!-- 縦向き（スマホ / タブレット縦）用コンパクトヘッダー -->
       <header class="mobile-topbar">
-        <div class="topbar-row">
+        <div class="topbar-row topbar-head">
           <div class="brand-mini">🍡 ぷにスクイーズ</div>
-          <div class="score-pills">
-            <div class="pill-card">
-              <span class="pill-label">SCORE</span>
-              <span class="pill-value" id="scoreMobile">0</span>
-            </div>
-            <div class="pill-card">
-              <span class="pill-label">BEST</span>
-              <span class="pill-value" id="bestMobile">0</span>
-            </div>
-            <div class="next-mini" title="つぎのスクイーズ">
-              <span class="pill-label">NEXT</span>
-              <canvas id="nextCanvasMobile" width="52" height="52"></canvas>
-            </div>
-          </div>
-        </div>
-        <div class="action-strip">
-          <div class="mini-evo-bar" id="miniEvoBar" aria-label="進化のじゅんばん"></div>
           <div class="icon-btn-group">
             <button type="button" class="icon-btn" data-action="rules" title="あそびかた" aria-label="あそびかた">❓</button>
             <button type="button" class="icon-btn" data-action="mute" title="サウンド切替" aria-label="サウンド切替">🔊</button>
@@ -60,6 +43,21 @@
             <button type="button" class="icon-btn" data-action="restart" title="やりなおす" aria-label="やりなおす">🔄</button>
           </div>
         </div>
+        <div class="topbar-row topbar-stats">
+          <div class="pill-card pill-score">
+            <span class="pill-label">SCORE</span>
+            <span class="pill-value" id="scoreMobile">0</span>
+          </div>
+          <div class="pill-card pill-score">
+            <span class="pill-label">BEST</span>
+            <span class="pill-value" id="bestMobile">0</span>
+          </div>
+          <div class="next-mini" title="つぎのスクイーズ">
+            <span class="pill-label">NEXT</span>
+            <canvas id="nextCanvasMobile" width="52" height="52"></canvas>
+          </div>
+        </div>
+        <div class="mini-evo-bar" id="miniEvoBar" aria-label="進化のじゅんばん"></div>
       </header>
 
       <!-- 横向き（PC / タブレット横）用 左パネル -->
@@ -98,7 +96,7 @@
             <button type="button" class="btn btn-secondary" data-action="rules">❓ あそびかた</button>
             <button type="button" class="btn btn-secondary" data-action="mute">🔊 サウンド</button>
             <button type="button" class="btn btn-mint" data-action="fullscreen">⛶ 全画面</button>
-            <a class="btn btn-secondary" href="./manual/index.html?v=20261126221144">📖 マニュアル</a>
+            <a class="btn btn-secondary" href="./manual/index.html?v=20261206232130">📖 マニュアル</a>
             <button type="button" class="btn btn-primary btn-full" data-action="install" style="display:none;">📲 アプリ追加</button>
           </div>
         </section>
@@ -133,12 +131,20 @@
         </section>
       </aside>
 
-      <!-- 縦向き用フッター -->
+      <!-- 縦向き用フッター（親指操作スライダー＆メニュー） -->
       <footer class="mobile-footer">
-        <span class="mobile-footer-hint">おなじスクイーズをくっつけよう！</span>
-        <div class="mobile-footer-actions">
-          <button type="button" class="btn btn-mint btn-xs" data-action="install" style="display:none;">📲 アプリ化</button>
-          <a class="btn btn-secondary btn-xs" href="./manual/index.html?v=20261126221144">📖 マニュアル</a>
+        <div class="touch-slider-pad" id="touchSliderPad" aria-label="左右スライドで位置を決めて離すと落ちます">
+          <div class="touch-slider-track">
+            <div class="touch-slider-thumb" id="touchSliderThumb"></div>
+          </div>
+          <span class="touch-slider-label">👆 ここをなぞって おとす（盤面タッチもOK）</span>
+        </div>
+        <div class="mobile-footer-meta">
+          <span class="mobile-footer-hint">おなじコをくっつけよう！</span>
+          <div class="mobile-footer-actions">
+            <button type="button" class="btn btn-mint btn-xs" data-action="install" style="display:none;">📲 アプリ化</button>
+            <a class="btn btn-secondary btn-xs" href="./manual/index.html?v=20261206232130">📖 マニュアル</a>
+          </div>
         </div>
       </footer>
     </main>
@@ -188,7 +194,7 @@
         <div class="evo-grid" id="ruleEvoGrid"></div>
       </div>
       <div class="modal-footer">
-        <a class="btn btn-secondary" href="./manual/index.html?v=20261126221144">📖 くわしいマニュアル</a>
+        <a class="btn btn-secondary" href="./manual/index.html?v=20261206232130">📖 くわしいマニュアル</a>
         <button type="button" class="btn btn-primary" data-action="close-modal">あそぶ！</button>
       </div>
     </div>
@@ -247,6 +253,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/main.js?v=20261126221144"></script>
+  <script type="module" src="./js/main.js?v=20261206232130"></script>
 </body>
 </html>

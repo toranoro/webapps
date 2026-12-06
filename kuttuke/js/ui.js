@@ -33,6 +33,8 @@ export class UIController {
       stageArea: document.getElementById("stageArea"),
       canvas: document.getElementById("gameCanvas"),
       hintBanner: document.getElementById("hintBanner"),
+      touchSliderPad: document.getElementById("touchSliderPad"),
+      touchSliderThumb: document.getElementById("touchSliderThumb"),
       scoreMobile: document.getElementById("scoreMobile"),
       bestMobile: document.getElementById("bestMobile"),
       scoreDesktop: document.getElementById("scoreDesktop"),
@@ -238,11 +240,20 @@ export class UIController {
     );
   }
 
+  /** visualViewport に合わせた実表示高さの同期（Safari/Chromeアドレスバー対策） */
+  syncViewportHeight() {
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    if (vh > 0) {
+      document.documentElement.style.setProperty("--app-height", `${Math.floor(vh)}px`);
+    }
+  }
+
   /** ステージ領域に収まる最大Canvas CSSサイズを計算 */
   computeCanvasSize() {
     const rect = this.els.stageArea.getBoundingClientRect();
-    const availW = Math.max(200, rect.width - 16);
-    const availH = Math.max(240, rect.height - 16);
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const availW = Math.max(180, Math.min(rect.width, vw - 12) - 20);
+    const availH = Math.max(220, rect.height - 20);
     const aspect = WORLD.WIDTH / WORLD.HEIGHT;
 
     let cssW = availW;
@@ -255,6 +266,13 @@ export class UIController {
       width: Math.floor(cssW),
       height: Math.floor(cssH)
     };
+  }
+
+  /** 下部スライド操作バーのつまみ位置を更新 */
+  updateTouchPadIndicator(worldX, minX, maxX) {
+    if (!this.els.touchSliderThumb || maxX <= minX) return;
+    const ratio = Math.max(0, Math.min(1, (worldX - minX) / (maxX - minX)));
+    this.els.touchSliderThumb.style.left = `${(ratio * 100).toFixed(2)}%`;
   }
 
   /** 進化チャート（ミニバー・サイドリスト・ルール図鑑）を描画 */

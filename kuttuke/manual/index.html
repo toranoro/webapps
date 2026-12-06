@@ -7,13 +7,13 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <link rel="stylesheet" href="./manual.css?v=20261126221144">
+  <link rel="stylesheet" href="./manual.css?v=20261206232130">
 </head>
 <body>
   <header class="manual-header">
     <div class="header-inner">
       <h1 class="header-title">📖 くっつけ！ぷにスクイーズ オンラインマニュアル</h1>
-      <a class="back-btn" href="../index.html?v=20261126221144">🎮 ゲームにもどる</a>
+      <a class="back-btn" href="../index.html?v=20261206232130">🎮 ゲームにもどる</a>
     </div>
   </header>
 
@@ -98,7 +98,7 @@
         <div class="device-box">
           <h3>📱 Android（Chromeブラウザ）</h3>
           <ul style="margin:0;padding-left:18px;font-size:0.86rem;">
-            <li><strong>操作：</strong> 画面をゆびで左右になぞって、はなすと落ちます（縦・横どちらでも遊べます。スマホは縦向き推奨）。</li>
+            <li><strong>操作：</strong> 盤面または盤面下の「スライド操作バー」をゆびで左右になぞって、はなすと落ちます（スライド操作バーを使うと指で盤面が隠れません！）。</li>
             <li><strong>全画面：</strong> 「⛶ 全画面」ボタン</li>
             <li><strong>アプリ化：</strong> 「📲 アプリ追加」または Chrome右上のメニュー →「アプリをインストール」</li>
           </ul>
@@ -106,7 +106,7 @@
         <div class="device-box">
           <h3>🍎 iPad / iPhone（Safariブラウザ）</h3>
           <ul style="margin:0;padding-left:18px;font-size:0.86rem;">
-            <li><strong>操作：</strong> 画面をゆびで左右になぞって、はなすと落ちます（iPadは縦・横どちらも対応、iPhoneは縦向き専用）。</li>
+            <li><strong>操作：</strong> 盤面または盤面下の「スライド操作バー」をゆびで左右になぞって、はなすと落ちます（iPadは縦・横どちらも対応、iPhoneは縦向き専用）。</li>
             <li><strong>全画面アプリ化：</strong> Safariの「共有（□に↑）」→「ホーム画面に追加」から起動すると、上下のバーが消えて完全な全画面になります！</li>
           </ul>
         </div>
@@ -115,8 +115,8 @@
   </main>
 
   <script type="module">
-    import { SQUEEZE_TYPES } from "../js/config.js?v=20261126221144";
-    import { drawSqueezeCharacter } from "../js/renderer.js?v=20261126221144";
+    import { SQUEEZE_TYPES } from "../js/config.js?v=20261206232130";
+    import { drawSqueezeCharacter } from "../js/renderer.js?v=20261206232130";
 
     const grid = document.getElementById("manualCharGrid");
     SQUEEZE_TYPES.forEach((def, idx) => {

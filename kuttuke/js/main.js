@@ -64,6 +64,7 @@ class SqueezeGameApp {
     this._registerServiceWorker();
 
     this.ui.updateQueuePreview(this.aimState.currentLevel, this.aimState.nextLevel);
+    this._syncAimThumb();
     if (!this.ui.shouldShowHint()) {
       this.ui.hideHintBanner();
     }
@@ -75,11 +76,27 @@ class SqueezeGameApp {
     return Math.floor(Math.random() * (WORLD.MAX_SPAWN_LEVEL + 1));
   }
 
-  _clampAimX(x) {
+  _getAimBounds() {
     const r = SQUEEZE_TYPES[this.aimState.currentLevel].radius;
-    const minX = WORLD.WALL_THICKNESS + r + 3;
-    const maxX = WORLD.WIDTH - WORLD.WALL_THICKNESS - r - 3;
+    return {
+      minX: WORLD.WALL_THICKNESS + r + 3,
+      maxX: WORLD.WIDTH - WORLD.WALL_THICKNESS - r - 3
+    };
+  }
+
+  _clampAimX(x) {
+    const { minX, maxX } = this._getAimBounds();
     return Math.max(minX, Math.min(maxX, x));
+  }
+
+  _setAimX(x) {
+    this.aimState.x = this._clampAimX(x);
+    this._syncAimThumb();
+  }
+
+  _syncAimThumb() {
+    const { minX, maxX } = this._getAimBounds();
+    this.ui.updateTouchPadIndicator(this.aimState.x, minX, maxX);
   }
 
   _clientToWorldX(clientX) {
@@ -89,29 +106,39 @@ class SqueezeGameApp {
     return this._clampAimX(norm * WORLD.WIDTH);
   }
 
-  _bindGameInputs() {
-    const stage = document.getElementById("stageArea");
+  _sliderClientToWorldX(clientX, padEl) {
+    const track = padEl.querySelector(".touch-slider-track") || padEl;
+    const rect = track.getBoundingClientRect();
+    if (!rect.width) return WORLD.WIDTH * 0.5;
+    const norm = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const { minX, maxX } = this._getAimBounds();
+    return minX + norm * (maxX - minX);
+  }
 
-    stage.addEventListener("pointerdown", (e) => {
+  _bindPointerSurface(surface, mapClientX, allowHover = false) {
+    if (!surface) return;
+
+    surface.addEventListener("pointerdown", (e) => {
       if (this.ui.isModalOpen() || this.world.gameOver) return;
       if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
       this.sound.unlock();
       this.isPointerDown = true;
       this.activePointerId = e.pointerId;
-      if (stage.setPointerCapture) {
+      if (surface.setPointerCapture) {
         try {
-          stage.setPointerCapture(e.pointerId);
+          surface.setPointerCapture(e.pointerId);
         } catch {
           // ignore
         }
       }
-      this.aimState.x = this._clientToWorldX(e.clientX);
+      this._setAimX(mapClientX(e.clientX));
     });
 
-    stage.addEventListener("pointermove", (e) => {
+    surface.addEventListener("pointermove", (e) => {
       if (this.ui.isModalOpen() || this.world.gameOver) return;
-      if (e.pointerType === "mouse" || (this.isPointerDown && e.pointerId === this.activePointerId)) {
-        this.aimState.x = this._clientToWorldX(e.clientX);
+      const isHover = allowHover && e.pointerType === "mouse";
+      if (isHover || (this.isPointerDown && e.pointerId === this.activePointerId)) {
+        this._setAimX(mapClientX(e.clientX));
       }
     });
 
@@ -120,16 +147,24 @@ class SqueezeGameApp {
       this.isPointerDown = false;
       this.activePointerId = null;
       if (!this.ui.isModalOpen() && !this.world.gameOver) {
-        this.aimState.x = this._clientToWorldX(e.clientX);
+        this._setAimX(mapClientX(e.clientX));
         this.dropCurrent();
       }
     };
 
-    stage.addEventListener("pointerup", releaseDrop);
-    stage.addEventListener("pointercancel", () => {
+    surface.addEventListener("pointerup", releaseDrop);
+    surface.addEventListener("pointercancel", () => {
       this.isPointerDown = false;
       this.activePointerId = null;
     });
+  }
+
+  _bindGameInputs() {
+    const stage = document.getElementById("stageArea");
+    const sliderPad = document.getElementById("touchSliderPad");
+
+    this._bindPointerSurface(stage, (cx) => this._clientToWorldX(cx), true);
+    this._bindPointerSurface(sliderPad, (cx) => this._sliderClientToWorldX(cx, sliderPad), false);
 
     // キーボード操作（PC向け）
     window.addEventListener("keydown", (e) => {
@@ -165,7 +200,7 @@ class SqueezeGameApp {
     this.aimState.cooldownTimer = WORLD.DROP_COOLDOWN_SEC;
     this.aimState.currentLevel = this.aimState.nextLevel;
     this.aimState.nextLevel = this._randomSpawnLevel();
-    this.aimState.x = this._clampAimX(this.aimState.x);
+    this._setAimX(this.aimState.x);
     this.ui.updateQueuePreview(this.aimState.currentLevel, this.aimState.nextLevel);
   }
 
@@ -175,7 +210,7 @@ class SqueezeGameApp {
     this.effects.clear();
     this.aimState.currentLevel = this._randomSpawnLevel();
     this.aimState.nextLevel = this._randomSpawnLevel();
-    this.aimState.x = WORLD.WIDTH * 0.5;
+    this._setAimX(WORLD.WIDTH * 0.5);
     this.aimState.canDrop = true;
     this.aimState.cooldownTimer = 0;
     this.ui.updateQueuePreview(this.aimState.currentLevel, this.aimState.nextLevel);
@@ -183,13 +218,17 @@ class SqueezeGameApp {
 
   _initResizeHandling() {
     const updateSize = () => {
+      this.ui.syncViewportHeight();
       const { width, height } = this.ui.computeCanvasSize();
       this.renderer.resizeDisplay(width, height);
     };
 
     updateSize();
+    requestAnimationFrame(() => updateSize());
+    setTimeout(updateSize, 180);
+
     window.addEventListener("resize", updateSize);
-    window.addEventListener("orientationchange", () => setTimeout(updateSize, 120));
+    window.addEventListener("orientationchange", () => setTimeout(updateSize, 150));
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", updateSize);
     }
@@ -222,8 +261,8 @@ class SqueezeGameApp {
     // キーボードでの左右移動
     if (!this.ui.isModalOpen() && !this.world.gameOver) {
       const moveSpeed = 260;
-      if (this.keys.left) this.aimState.x = this._clampAimX(this.aimState.x - moveSpeed * dt);
-      if (this.keys.right) this.aimState.x = this._clampAimX(this.aimState.x + moveSpeed * dt);
+      if (this.keys.left) this._setAimX(this.aimState.x - moveSpeed * dt);
+      if (this.keys.right) this._setAimX(this.aimState.x + moveSpeed * dt);
     }
 
     // ドロップクールダウン
