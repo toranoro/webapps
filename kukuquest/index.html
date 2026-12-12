@@ -10,15 +10,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="九九クエスト">
-  <title>KUKU QUEST - 九九クエスト</title>
-  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=20261212212818">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261212212818">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261212212818">
+  <meta name="apple-mobile-web-app-title" content="くくクエスト">
+  <title>KUKU QUEST - くくクエスト</title>
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=20261213074359">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261213074359">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261213074359">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/style.css?v=20261212212818">
+  <link rel="stylesheet" href="./css/style.css?v=20261213074359">
 </head>
 <body>
   <div id="flash-overlay" aria-hidden="true"></div>
@@ -28,18 +28,23 @@
     <header id="top-bar" class="fc-box">
       <div class="status-cluster">
         <span class="badge-lv">LV <strong id="ui-lv">1</strong></span>
-        <div class="hp-wrap" title="ゆうしゃのHP">
+        <div class="hp-wrap" title="HP">
           <span class="hp-label">HP</span>
           <div class="bar-track"><div id="ui-hp-bar" class="bar-fill hp-fill"></div></div>
-          <span id="ui-hp-text" class="hp-num">40/40</span>
+          <span id="ui-hp-text" class="hp-num">42/42</span>
+        </div>
+        <div class="hp-wrap" title="MP">
+          <span class="mp-label">MP</span>
+          <div class="bar-track bar-mp-track"><div id="ui-mp-bar" class="bar-fill mp-fill"></div></div>
+          <span id="ui-mp-text" class="hp-num">14/14</span>
         </div>
         <span class="badge-herb" title="やくそう">🌿<strong id="ui-herbs">3</strong></span>
       </div>
       <div class="tool-cluster">
-        <button id="btn-install" class="fc-btn fc-btn-sm hidden" type="button" title="アプリをインストール">📲いれる</button>
+        <button id="btn-install" class="fc-btn fc-btn-sm hidden" type="button" title="アプリをいれる">📲いれる</button>
         <button id="btn-mute" class="fc-btn fc-btn-sm" type="button" title="おとのオン/オフ">🔊おと</button>
-        <button id="btn-fullscreen" class="fc-btn fc-btn-sm" type="button" title="ぜんがめん表示">⛶全画面</button>
-        <button id="btn-settings" class="fc-btn fc-btn-sm" type="button" title="せってい・ヘルプ">⚙</button>
+        <button id="btn-fullscreen" class="fc-btn fc-btn-sm" type="button" title="ぜんがめん">⛶全画面</button>
+        <button id="btn-settings" class="fc-btn fc-btn-sm" type="button" title="せってい">⚙</button>
       </div>
     </header>
 
@@ -49,65 +54,83 @@
       <section id="view-title" class="view active">
         <div class="title-card fc-box">
           <div class="title-sub">8-BIT かけざんくく RPG</div>
-          <h1 class="title-logo">KUKU QUEST<br><span>〜 九九クエスト 〜</span></h1>
+          <h1 class="title-logo">KUKU QUEST<br><span>〜 くくクエスト 〜</span></h1>
           <div class="title-sprites">
             <canvas id="title-canvas" width="280" height="96"></canvas>
           </div>
-          <p class="title-desc">9つの島を めぐり、無限城の 魔王を たおせ！</p>
+          <p class="title-desc">9つの ダンジョンを あるき、81たいの モンスターを カードに ふういんせよ！</p>
           <div class="title-actions">
             <button id="btn-start-game" class="fc-btn fc-btn-primary fc-btn-lg" type="button">▶ ぼうけんへ！</button>
+            <button id="btn-choose-char" class="fc-btn fc-btn-lg hidden" type="button">🧙 キャラを えらぶ</button>
             <button id="btn-title-password" class="fc-btn fc-btn-lg" type="button">📜 ふっかつのじゅもん</button>
             <a class="fc-btn fc-btn-lg" href="./manual/index.html" target="_blank" rel="noopener">📖 あそびかた（マニュアル）</a>
           </div>
-          <div class="title-version">Ver <span id="ui-version">20261212212818</span></div>
+          <div class="title-version">Ver <span id="ui-version">20261213074359</span></div>
         </div>
       </section>
 
-      <!-- WORLD MAP SCREEN -->
-      <section id="view-map" class="view">
-        <div class="map-layout">
-          <div class="map-canvas-panel fc-box">
+      <!-- CHARACTER SELECT SCREEN -->
+      <section id="view-charselect" class="view">
+        <div class="char-card fc-box">
+          <h2 class="char-title">🧙 きみの キャラクターを えらぼう！</h2>
+          <p class="char-sub">すきな しょくぎょうを タップしてね（あとから せっていでも かえられるよ）</p>
+          <div id="char-grid" class="char-grid"></div>
+          <button id="btn-confirm-char" class="fc-btn fc-btn-primary fc-btn-lg" type="button">▶ このキャラで しゅっぱつ！</button>
+        </div>
+      </section>
+
+      <!-- NETHACK DUNGEON VIEW -->
+      <section id="view-dungeon" class="view">
+        <div class="dungeon-layout">
+          <!-- Dungeon Canvas Panel -->
+          <div class="dungeon-map-panel fc-box">
             <div class="panel-header">
-              <span>🗺 9つの島 ワールドマップ</span>
-              <span id="ui-map-progress" class="tag-gold">クリア: 0/9</span>
+              <span id="ui-dungeon-title">1のだん：はじまりの そうげん</span>
+              <span id="ui-map-progress" class="tag-gold">ふういん: 0/84</span>
             </div>
             <div class="canvas-holder">
-              <canvas id="map-canvas" width="480" height="300"></canvas>
+              <canvas id="dungeon-canvas" width="510" height="390"></canvas>
             </div>
             <div class="dan-pills" id="dan-pills"></div>
           </div>
 
-          <div class="map-info-panel fc-box">
-            <div class="area-head">
-              <div>
-                <div id="ui-area-dan" class="area-dan-tag">1の段</div>
-                <h2 id="ui-area-title" class="area-title">はじまりの草原（スライム島）</h2>
+          <!-- Dungeon Controls & Status Panel -->
+          <div class="dungeon-ctrl-panel fc-box">
+            <div class="d-msg-box">
+              <p id="ui-dungeon-msg" class="d-msg">じゅうじキー か マップを タップして あるこう！</p>
+            </div>
+
+            <div class="dpad-and-info">
+              <div class="dpad" aria-label="いどうキー">
+                <button class="fc-btn dpad-btn dpad-up" data-dir="0,-1" type="button">▲</button>
+                <button class="fc-btn dpad-btn dpad-left" data-dir="-1,0" type="button">◀</button>
+                <div class="dpad-center">🚶</div>
+                <button class="fc-btn dpad-btn dpad-right" data-dir="1,0" type="button">▶</button>
+                <button class="fc-btn dpad-btn dpad-down" data-dir="0,1" type="button">▼</button>
               </div>
-              <canvas id="area-preview-canvas" width="56" height="56"></canvas>
-            </div>
 
-            <div class="area-details">
-              <div><strong>しゅぞく：</strong><span id="ui-area-tribe">スライム族</span></div>
-              <div><strong>とくちょう：</strong><span id="ui-area-gimmick">基本操作に慣れるチュートリアル島。</span></div>
-              <div class="exp-row">
-                <strong>つぎのLV：</strong>
-                <div class="bar-track bar-exp"><div id="ui-exp-bar" class="bar-fill exp-fill"></div></div>
-                <span id="ui-exp-text">0/25</span>
+              <div class="d-side-stats">
+                <div id="ui-hero-badge" class="hero-badge">ゆうしゃ</div>
+                <div class="exp-row-col">
+                  <span>つぎのLV: <strong id="ui-exp-text">0/25</strong></span>
+                  <div class="bar-track bar-exp"><div id="ui-exp-bar" class="bar-fill exp-fill"></div></div>
+                </div>
+                <div class="d-legend">
+                  <span>🟨たから</span>
+                  <span>🟦いずみ</span>
+                  <span>👑ボス</span>
+                </div>
               </div>
             </div>
 
-            <div class="mode-row">
-              <span>しゅつだい：</span>
-              <button id="btn-mode-order" class="fc-btn fc-btn-sm active" type="button">じゅんばん</button>
-              <button id="btn-mode-shuffle" class="fc-btn fc-btn-sm" type="button">シャッフル</button>
-            </div>
-
-            <div class="map-cta-grid">
-              <button id="btn-enter-area" class="fc-btn fc-btn-primary" type="button">⚔ しゅっぱつ！</button>
-              <button id="btn-weak-train" class="fc-btn fc-btn-warn" type="button">🔥 宿敵とっくん</button>
-              <button id="btn-infinity-rush" class="fc-btn fc-btn-boss hidden" type="button">🏯 無限城へ！</button>
-              <button id="btn-open-zukan" class="fc-btn" type="button">📘 モンスター図鑑</button>
-              <button id="btn-open-password" class="fc-btn" type="button">📜 じゅもん</button>
+            <div class="d-actions-grid">
+              <button id="btn-dungeon-herb" class="fc-btn fc-btn-sm" type="button">🌿やくそう(<span id="ui-d-herbs">3</span>)</button>
+              <button id="btn-dungeon-mp" class="fc-btn fc-btn-sm" type="button">💧まほうみず(<span id="ui-d-mppot">2</span>)</button>
+              <button id="btn-new-floor" class="fc-btn fc-btn-sm" type="button">🔄ちけいかえる</button>
+              <button id="btn-weak-train" class="fc-btn fc-btn-sm fc-btn-warn" type="button">🔥しゅくてき</button>
+              <button id="btn-infinity-rush" class="fc-btn fc-btn-sm fc-btn-boss hidden" type="button">🏯むげんじょう</button>
+              <button id="btn-open-zukan" class="fc-btn fc-btn-sm" type="button">📘ずかん</button>
+              <button id="btn-open-password" class="fc-btn fc-btn-sm" type="button">📜じゅもん</button>
             </div>
           </div>
         </div>
@@ -116,15 +139,14 @@
       <!-- BATTLE SCREEN -->
       <section id="view-battle" class="view">
         <div class="battle-layout">
-          <!-- Left / Top Visual Column -->
           <div class="battle-visual-col">
             <div id="battle-scene-box" class="fc-box battle-scene-box">
               <div class="battle-hud-top">
-                <span id="ui-battle-stage" class="stage-pill">1の段 (1/9)</span>
+                <span id="ui-battle-stage" class="stage-pill">1のだん</span>
                 <span id="ui-enemy-name" class="enemy-name">イチスライム</span>
               </div>
               <div class="battle-canvas-wrap">
-                <canvas id="battle-canvas" width="420" height="240"></canvas>
+                <canvas id="battle-canvas" width="460" height="240"></canvas>
               </div>
               <div class="battle-bars">
                 <div class="enemy-hp-row">
@@ -149,7 +171,6 @@
             </div>
           </div>
 
-          <!-- Right / Bottom Control Column -->
           <div class="battle-ctrl-col fc-box">
             <div class="question-panel">
               <div id="ui-question-expr" class="question-expr">7 × 8 =</div>
@@ -157,8 +178,9 @@
             </div>
 
             <div class="battle-sub-actions">
-              <button id="btn-use-herb" class="fc-btn fc-btn-sm" type="button">🌿やくそう(<span id="ui-battle-herbs">3</span>)</button>
-              <button id="btn-voice" class="fc-btn fc-btn-sm" type="button">🎤おんせい</button>
+              <button id="btn-use-herb" class="fc-btn fc-btn-sm" type="button">🌿やく(<span id="ui-battle-herbs">3</span>)</button>
+              <button id="btn-open-spell" class="fc-btn fc-btn-sm" type="button">✨じゅもん</button>
+              <button id="btn-voice" class="fc-btn fc-btn-sm" type="button">🎤こえ</button>
               <button id="btn-retreat" class="fc-btn fc-btn-sm" type="button">🏃にげる</button>
             </div>
 
@@ -184,7 +206,7 @@
       <section id="view-ending" class="view">
         <div class="ending-card fc-box">
           <div class="ending-tag">★ CONGRATULATIONS ★</div>
-          <h2 class="ending-title">真・無限大魔王 Ω を うちたおした！</h2>
+          <h2 class="ending-title">しん・むげんだいまおう Ω を カードに ふういんした！</h2>
           <canvas id="ending-canvas" width="240" height="96"></canvas>
           <p id="ui-ending-summary" class="ending-summary"></p>
           <div class="ending-pw-box">
@@ -192,25 +214,36 @@
             <strong id="ui-ending-password" class="pw-text"></strong>
           </div>
           <div class="ending-actions">
-            <button id="btn-ending-map" class="fc-btn fc-btn-primary fc-btn-lg" type="button">🗺 ワールドマップへ</button>
+            <button id="btn-ending-map" class="fc-btn fc-btn-primary fc-btn-lg" type="button">🏰 ダンジョンへ もどる</button>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- MODAL: ZUKAN (Monster Encyclopedia) -->
+  <!-- MODAL: SPELL SELECT -->
+  <div id="modal-spell" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card fc-box modal-xs">
+      <div class="modal-head">
+        <h3>✨ じゅもんを えらぶ</h3>
+        <button class="fc-btn fc-btn-sm modal-close" data-close="modal-spell" type="button">✕</button>
+      </div>
+      <div id="spell-list" class="spell-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ZUKAN -->
   <div id="modal-zukan" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card fc-box">
       <div class="modal-head">
-        <h3>📘 九九モンスター図鑑 (<span id="ui-zukan-count">0</span>/84)</h3>
+        <h3>📘 ふういんカードずかん (<span id="ui-zukan-count">0</span>/84)</h3>
         <button class="fc-btn fc-btn-sm modal-close" data-close="modal-zukan" type="button">✕ とじる</button>
       </div>
       <div id="zukan-grid" class="scrollable-modal-body zukan-grid"></div>
     </div>
   </div>
 
-  <!-- MODAL: PASSWORD (ふっかつのじゅもん) -->
+  <!-- MODAL: PASSWORD -->
   <div id="modal-password" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card fc-box modal-sm">
       <div class="modal-head">
@@ -232,7 +265,7 @@
     </div>
   </div>
 
-  <!-- MODAL: SETTINGS & INFO -->
+  <!-- MODAL: SETTINGS -->
   <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card fc-box modal-sm">
       <div class="modal-head">
@@ -245,16 +278,24 @@
           <button id="btn-setting-mute" class="fc-btn fc-btn-sm" type="button">ON</button>
         </label>
         <label class="setting-row">
-          <span>全エリア解放（先生・テスト用）</span>
+          <span>しゅつだい じゅんばん</span>
+          <button id="btn-setting-order" class="fc-btn fc-btn-sm" type="button">じゅんばん</button>
+        </label>
+        <label class="setting-row">
+          <span>ぜんフロア かいほう（テスト・せんせい用）</span>
           <button id="btn-setting-unlock" class="fc-btn fc-btn-sm" type="button">OFF</button>
         </label>
+        <div class="setting-row">
+          <span>キャラクターを かえる</span>
+          <button id="btn-setting-char" class="fc-btn fc-btn-sm" type="button">🧙えらぶ</button>
+        </div>
         <div class="setting-row">
           <span>オンラインマニュアル</span>
           <a class="fc-btn fc-btn-sm" href="./manual/index.html" target="_blank" rel="noopener">📖 ひらく</a>
         </div>
         <div class="ios-guide-box">
-          <strong>📱 iPad / iPhone (Safari) 全画面のやりかた：</strong>
-          <p>Safariの共有ボタン［□↑］→「ホーム画面に追加」を押して起動すると、全画面アプリとして遊べます。</p>
+          <strong>📱 iPad / iPhone (Safari) ぜんがめんの やりかた：</strong>
+          <p>Safariの きょうゆうボタン［□↑］→「ホームがめんに ついか」を おすと、ぜんがめんアプリで あそべるよ！</p>
         </div>
         <div class="setting-danger">
           <button id="btn-reset-save" class="fc-btn fc-btn-sm fc-btn-danger" type="button">🗑 セーブデータを さいしょからにする</button>
@@ -263,7 +304,7 @@
     </div>
   </div>
 
-  <!-- MODAL: GENERIC ALERT/CONFIRM -->
+  <!-- MODAL: DIALOG -->
   <div id="modal-dialog" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card fc-box modal-xs">
       <div class="modal-head">
@@ -277,10 +318,11 @@
     </div>
   </div>
 
-  <script defer src="./js/audio.js?v=20261212212818"></script>
-  <script defer src="./js/sprites.js?v=20261212212818"></script>
-  <script defer src="./js/data.js?v=20261212212818"></script>
-  <script defer src="./js/storage.js?v=20261212212818"></script>
-  <script defer src="./js/app.js?v=20261212212818"></script>
+  <script defer src="./js/audio.js?v=20261213074359"></script>
+  <script defer src="./js/sprites.js?v=20261213074359"></script>
+  <script defer src="./js/data.js?v=20261213074359"></script>
+  <script defer src="./js/dungeon.js?v=20261213074359"></script>
+  <script defer src="./js/storage.js?v=20261213074359"></script>
+  <script defer src="./js/app.js?v=20261213074359"></script>
 </body>
 </html>

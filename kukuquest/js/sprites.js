@@ -1,8 +1,7 @@
-/* KUKU QUEST - 8-bit Pixel Sprite & Canvas Scene Renderer */
+/* KUKU QUEST - 8-bit Pixel Sprite, Dungeon & Multi-Enemy Battle Renderer */
 (function (global) {
   'use strict';
 
-  // Character-encoded pixel templates ('.' is transparent)
   const TEMPLATES = {
     slime: [
       '.......AA.......',
@@ -41,20 +40,20 @@
       '................'
     ],
     bug: [
-      '..Y..........Y..',
-      '...Y..AAAA..Y...',
-      '....YAAAAAEY....',
-      '...AAAAAAAAAA...',
-      '..BBAAWKKWAAABB.',
-      '.BBBBAAAAAAABBBB',
-      '.BBBAAACCCCABBB.',
-      '..BBAAACCCCAABB.',
-      '...AAAAAAAAAAAA.',
-      '..C.AAACCCCAA.C.',
-      '.C..AAACCCCAA..C',
-      '.C...AAAAAA...C.',
-      '....C......C....',
-      '...C........C...',
+      '...W........W...',
+      '..WWW..KK..WWW..',
+      '..WCW.KYYK.WCW..',
+      '...WW.YYYY.WW...',
+      '.....YYKKYY.....',
+      '....YYYYYYYY....',
+      '...YYKKKKKKYY...',
+      '...YYAAYYAAYY...',
+      '...YYKKKKKKYY...',
+      '....YYYYYYYY....',
+      '.....KKKKKK.....',
+      '......YYYY......',
+      '.......KK.......',
+      '.......K........',
       '................',
       '................'
     ],
@@ -233,31 +232,69 @@
       '..........................'
     ],
     hero: [
-      '.....BBBBBB.....',
+      '.....YYYYYY.....',
       '....BBBBBBBB....',
       '....AAWWWWAA....',
       '....AAWKKWAA....',
       '....AAAAAAAA....',
-      '...CCCCCCCCCC...',
-      '..YYCCCCCCCCYY..',
-      '..Y.CCCCCCCC.Y..',
+      '..WCCCCCCCCCCW..',
+      '.WWYCCCCCCCCYWW.',
+      '....CCCCCCCC....',
       '....BBBBBBBB....',
       '....CCC..CCC....',
       '....DDD..DDD....'
+    ],
+    knight: [
+      '....CCCCCCCC....',
+      '...CCCCCCCCCC...',
+      '...CCKKKKKKCC...',
+      '...CCKYYYYKCC...',
+      '..WCCCCCCCCCCW..',
+      '.WWBBBBBBBBBBWW.',
+      '.W.BBBBYYBBBB.W.',
+      '....BBBBBBBB....',
+      '....CCCCCCCC....',
+      '....CCC..CCC....',
+      '....DDD..DDD....'
+    ],
+    mage: [
+      '......PPPP......',
+      '.....PPPPPP.....',
+      '...PPPPPPPPPP...',
+      '....AAWWWWAA....',
+      '....AAWKKWAA....',
+      '...YPPPPPPPP....',
+      '..YYPPPPPPPP....',
+      '..Y.CCCCCCCC....',
+      '....PPPPPPPP....',
+      '....PPP..PPP....',
+      '....DDD..DDD....'
+    ],
+    thief: [
+      '....GGGGGGGG....',
+      '...GGGGGGGGGG...',
+      '....AAWWWWAA....',
+      '....AAWKKWAA....',
+      '....DDDDDDDD....',
+      '..GGGGGGGGGGGG..',
+      '..Y.GGGGGGGG.Y..',
+      '....GGGGGGGG....',
+      '....DDDDDDDD....',
+      '....DDD..DDD....',
+      '....KKK..KKK....'
     ]
   };
 
-  // Palettes per dan (1..9), shifted slightly by sub-index (1..9)
   const TRIBE_PALETTES = {
-    1: ['#2ec4ff', '#1670c8', '#7ce8ff', '#0b3870', '#ffe040'], // Slime
-    2: ['#ff9c38', '#c85010', '#ffe090', '#682008', '#fff040'], // Bird
-    3: ['#48d848', '#1e8828', '#a0ff80', '#104418', '#ffd838'], // Bug
-    4: ['#c07840', '#7c4018', '#e8b078', '#482008', '#ff5840'], // Goblin
-    5: ['#ff78d8', '#b83098', '#ffd0f8', '#681058', '#80ffff'], // Fairy
-    6: ['#b898ff', '#6848c0', '#e8dcff', '#382070', '#ff4070'], // Ghost
-    7: ['#98a8b8', '#586878', '#d8e4f0', '#303848', '#ff7020'], // Golem
-    8: ['#e04060', '#881838', '#ff98b0', '#480820', '#ffe848'], // Wizard
-    9: ['#ff3838', '#981018', '#ffa848', '#480808', '#ffe838']  // Dragon
+    1: ['#2ec4ff', '#1670c8', '#7ce8ff', '#0b3870', '#ffe040'],
+    2: ['#ff9c38', '#c85010', '#ffe090', '#682008', '#fff040'],
+    3: ['#ffaa20', '#202028', '#a0f0ff', '#104418', '#ffe038'],
+    4: ['#c07840', '#7c4018', '#e8b078', '#482008', '#ff5840'],
+    5: ['#ff78d8', '#b83098', '#ffd0f8', '#681058', '#80ffff'],
+    6: ['#b898ff', '#6848c0', '#e8dcff', '#382070', '#ff4070'],
+    7: ['#98a8b8', '#586878', '#d8e4f0', '#303848', '#ff7020'],
+    8: ['#e04060', '#881838', '#ff98b0', '#480820', '#ffe848'],
+    9: ['#ff3838', '#981018', '#ffa848', '#480808', '#ffe838']
   };
 
   const BOSS_PALETTES = {
@@ -266,13 +303,25 @@
     true_boss:   ['#ff48f0', '#6018b8', '#ffffff', '#280858', '#ffe840']
   };
 
+  const HERO_PALETTE = {
+    A: '#ffd2a8',
+    B: '#2878e8',
+    C: '#80d8ff',
+    D: '#704020',
+    G: '#38c858',
+    P: '#a848e8',
+    Y: '#ffe038',
+    W: '#ffffff',
+    K: '#101018',
+    E: '#ff3040'
+  };
+
   function adjustColor(hex, shift) {
     if (!shift) return hex;
     const n = parseInt(hex.slice(1), 16);
     let r = (n >> 16) & 255;
     let g = (n >> 8) & 255;
     let b = n & 255;
-    // Rotate hue subtly based on rank 1..9
     if (shift % 3 === 1) {
       r = Math.min(255, Math.max(0, r + shift * 6));
       b = Math.min(255, Math.max(0, b - shift * 4));
@@ -285,7 +334,10 @@
     return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
   }
 
-  function getPalette(dan, subIndex, bossType) {
+  function getPalette(dan, subIndex, bossType, templateKey) {
+    if (templateKey === 'hero' || templateKey === 'knight' || templateKey === 'mage' || templateKey === 'thief') {
+      return HERO_PALETTE;
+    }
     let base;
     if (bossType && BOSS_PALETTES[bossType]) {
       base = BOSS_PALETTES[bossType];
@@ -315,12 +367,7 @@
     const y0 = Math.round(cy - height / 2);
 
     ctx.save();
-    if (options.flashWhite) {
-      ctx.globalAlpha = 0.95;
-    }
-    if (options.alpha !== undefined) {
-      ctx.globalAlpha = options.alpha;
-    }
+    if (options.alpha !== undefined) ctx.globalAlpha = options.alpha;
 
     for (let r = 0; r < rows; r++) {
       const row = grid[r];
@@ -332,13 +379,8 @@
       }
     }
 
-    // Draw golden boss crown above area boss (subIndex === 9)
     if (options.isAreaBoss) {
-      const crown = [
-        'Y.YY.Y',
-        'YYYYYY',
-        'YWWWWY'
-      ];
+      const crown = ['Y.YY.Y', 'YYYYYY', 'YWWWWY'];
       const cw = crown[0].length * pixelSize;
       const cx0 = Math.round(cx - cw / 2);
       const cy0 = y0 - crown.length * pixelSize - pixelSize;
@@ -351,22 +393,113 @@
         }
       }
     }
-
     ctx.restore();
   }
 
-  // Area background color schemes
   const AREA_THEMES = {
-    1: { skyTop: '#081838', skyBot: '#184880', ground: '#186828', accent: '#38a848' },
-    2: { skyTop: '#102848', skyBot: '#3878a8', ground: '#886838', accent: '#c09858' },
-    3: { skyTop: '#081c18', skyBot: '#144430', ground: '#183820', accent: '#287838' },
-    4: { skyTop: '#241418', skyBot: '#583028', ground: '#503828', accent: '#886048' },
-    5: { skyTop: '#0c2040', skyBot: '#206898', ground: '#185868', accent: '#48c8d8' },
-    6: { skyTop: '#0a0818', skyBot: '#201840', ground: '#242034', accent: '#504470' },
-    7: { skyTop: '#1c0808', skyBot: '#581810', ground: '#342424', accent: '#ff5018' },
-    8: { skyTop: '#100824', skyBot: '#381868', ground: '#241840', accent: '#9840e8' },
-    9: { skyTop: '#18040c', skyBot: '#480818', ground: '#280c14', accent: '#c82038' }
+    1: { skyTop: '#081838', skyBot: '#184880', ground: '#186828', accent: '#38a848', wall: '#205028', floor: '#0f2816' },
+    2: { skyTop: '#102848', skyBot: '#3878a8', ground: '#886838', accent: '#c09858', wall: '#506880', floor: '#182436' },
+    3: { skyTop: '#081c18', skyBot: '#144430', ground: '#183820', accent: '#287838', wall: '#1a4c28', floor: '#0c2014' },
+    4: { skyTop: '#241418', skyBot: '#583028', ground: '#503828', accent: '#886048', wall: '#684430', floor: '#261812' },
+    5: { skyTop: '#0c2040', skyBot: '#206898', ground: '#185868', accent: '#48c8d8', wall: '#285878', floor: '#0e2438' },
+    6: { skyTop: '#0a0818', skyBot: '#201840', ground: '#242034', accent: '#504470', wall: '#3c3058', floor: '#141024' },
+    7: { skyTop: '#1c0808', skyBot: '#581810', ground: '#342424', accent: '#ff5018', wall: '#682418', floor: '#241212' },
+    8: { skyTop: '#100824', skyBot: '#381868', ground: '#241840', accent: '#9840e8', wall: '#482078', floor: '#180c2e' },
+    9: { skyTop: '#18040c', skyBot: '#480818', ground: '#280c14', accent: '#c82038', wall: '#681024', floor: '#200810' }
   };
+
+  function drawDungeon(ctx, w, h, dungeon, heroSpriteKey, time) {
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#04060d';
+    ctx.fillRect(0, 0, w, h);
+    if (!dungeon) return;
+
+    const theme = AREA_THEMES[dungeon.dan] || AREA_THEMES[1];
+    const tileW = Math.floor(w / dungeon.cols);
+    const tileH = Math.floor(h / dungeon.rows);
+    const tile = Math.max(12, Math.min(tileW, tileH));
+    const ox = Math.floor((w - tile * dungeon.cols) / 2);
+    const oy = Math.floor((h - tile * dungeon.rows) / 2);
+
+    for (let r = 0; r < dungeon.rows; r++) {
+      for (let c = 0; c < dungeon.cols; c++) {
+        if (!dungeon.seen[r][c]) continue;
+        const vis = dungeon.visible[r][c];
+        const ch = dungeon.grid[r][c];
+        const x = ox + c * tile;
+        const y = oy + r * tile;
+
+        ctx.save();
+        if (!vis) ctx.globalAlpha = 0.35;
+
+        if (ch === '#') {
+          ctx.fillStyle = theme.wall;
+          ctx.fillRect(x, y, tile, tile);
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.fillRect(x + 1, y + 1, tile - 2, 2);
+        } else {
+          ctx.fillStyle = theme.floor;
+          ctx.fillRect(x, y, tile, tile);
+          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          ctx.fillRect(x + Math.floor(tile / 2), y + Math.floor(tile / 2), 2, 2);
+
+          // Goddess sanctuary tile at start
+          if (c === dungeon.startX && r === dungeon.startY) {
+            ctx.strokeStyle = '#78ff98';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 2, y + 2, tile - 4, tile - 4);
+          }
+
+          if (ch === 'C') {
+            ctx.fillStyle = '#e0a028';
+            ctx.fillRect(x + 4, y + 5, tile - 8, tile - 9);
+            ctx.fillStyle = '#ffe868';
+            ctx.fillRect(x + 4, y + 5, tile - 8, 3);
+          } else if (ch === '~') {
+            const pulse = Math.floor((time || 0) / 280) % 2 === 0;
+            ctx.fillStyle = pulse ? '#48d8ff' : '#80f0ff';
+            ctx.fillRect(x + 3, y + 4, tile - 6, tile - 8);
+          } else if (ch === 'S') {
+            ctx.fillStyle = dungeon.bossDefeated ? '#ffe038' : '#707890';
+            ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
+            ctx.fillStyle = '#000000';
+            ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.6))}px monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(dungeon.bossDefeated ? '▶' : '🔒', x + tile / 2, y + tile / 2 + 1);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Draw monsters on visible tiles
+    const area = global.KukuData ? global.KukuData.getArea(dungeon.dan) : { spriteKey: 'slime' };
+    const pxUnit = Math.max(1, Math.floor((tile - 4) / 16));
+    dungeon.monsters.forEach((m) => {
+      if (!dungeon.visible[m.y][m.x]) return;
+      const mx = ox + m.x * tile + tile / 2;
+      const my = oy + m.y * tile + tile / 2;
+      const bob = Math.round(Math.sin((time || 0) * 0.006 + m.x) * 2);
+      const pal = getPalette(m.dan, m.subIndices[0], m.isBoss ? null : null, area.spriteKey);
+      drawSprite(ctx, area.spriteKey, pal, mx, my + bob, pxUnit, {
+        isAreaBoss: m.isBoss
+      });
+      if (m.subIndices.length > 1) {
+        ctx.fillStyle = '#ffe038';
+        ctx.font = `bold ${Math.max(9, Math.floor(tile * 0.36))}px monospace`;
+        ctx.textAlign = 'right';
+        ctx.fillText(`×${m.subIndices.length}`, ox + (m.x + 1) * tile - 1, oy + (m.y + 1) * tile - 2);
+      }
+    });
+
+    // Draw Player Hero
+    const hx = ox + dungeon.playerX * tile + tile / 2;
+    const hy = oy + dungeon.playerY * tile + tile / 2;
+    const hBob = Math.round(Math.sin((time || 0) * 0.008) * 1.5);
+    const hPx = Math.max(1, Math.floor((tile - 2) / 16));
+    drawSprite(ctx, heroSpriteKey || 'hero', HERO_PALETTE, hx, hy + hBob, hPx);
+  }
 
   function drawBattleScene(ctx, w, h, state) {
     ctx.imageSmoothingEnabled = false;
@@ -378,10 +511,8 @@
     const t = state.time || 0;
 
     if (isInfinity) {
-      // Infinity Castle geometric shifting dimension!
       ctx.fillStyle = '#070310';
       ctx.fillRect(0, 0, w, h);
-
       const cx = w / 2;
       const cy = h * 0.44;
       const phase = (t * 0.0012) % 1;
@@ -396,16 +527,6 @@
         ctx.lineWidth = Math.max(1, Math.floor(scale * 3));
         ctx.strokeRect(Math.round(cx - rw / 2), Math.round(cy - rh / 2), Math.round(rw), Math.round(rh));
       }
-      // Diagonal perspective lines
-      ctx.strokeStyle = 'rgba(255, 190, 64, 0.22)';
-      ctx.lineWidth = 1;
-      [[0, 0], [w, 0], [0, h], [w, h]].forEach(([px, py]) => {
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(px, py);
-        ctx.stroke();
-      });
-      // Floating inverted floor tiles
       ctx.fillStyle = 'rgba(40, 14, 68, 0.72)';
       ctx.fillRect(0, Math.round(h * 0.72), w, Math.round(h * 0.28));
       ctx.fillStyle = '#b038e0';
@@ -413,93 +534,134 @@
         ctx.fillRect(Math.round(gx), Math.round(h * 0.72), 12, 3);
       }
     } else {
-      // Classic 8-bit area backdrop
       ctx.fillStyle = theme.skyTop;
       ctx.fillRect(0, 0, w, Math.round(h * 0.42));
       ctx.fillStyle = theme.skyBot;
       ctx.fillRect(0, Math.round(h * 0.42), w, Math.round(h * 0.30));
 
-      // Twinkling stars / embers / particles
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 14; i++) {
         const sx = ((i * 73 + dan * 31) % Math.max(1, w - 8)) + 4;
-        const sy = ((i * 41 + dan * 17) % Math.max(1, Math.round(h * 0.55))) + 4;
-        const blink = Math.floor(t / 350 + i) % 3 !== 0;
-        if (blink) {
+        const sy = ((i * 41 + dan * 17) % Math.max(1, Math.round(h * 0.48))) + 4;
+        if (Math.floor(t / 350 + i) % 3 !== 0) {
           ctx.fillStyle = dan === 7 ? '#ff8830' : '#ffffff';
           ctx.fillRect(sx, sy, 2, 2);
         }
       }
 
-      // Ground
       const gy = Math.round(h * 0.70);
       ctx.fillStyle = theme.ground;
       ctx.fillRect(0, gy, w, h - gy);
       ctx.fillStyle = theme.accent;
       ctx.fillRect(0, gy, w, 4);
-      // Pixel horizon silhouette (hills / castle / volcano)
       for (let hx = 0; hx < w; hx += 32) {
-        const bh = 8 + ((hx * 13 + dan * 7) % 18);
+        const bh = 8 + ((hx * 13 + dan * 7) % 16);
         ctx.fillStyle = theme.accent;
         ctx.fillRect(hx, gy - bh, 24, bh);
       }
     }
 
-    // Draw monster sprite
-    if (state.spriteKey) {
-      const grid = TEMPLATES[state.spriteKey] || TEMPLATES.slime;
+    // Draw 1..3 enemies across the arena!
+    const enemies = state.enemies && state.enemies.length > 0 ? state.enemies : [];
+    const count = enemies.length;
+
+    enemies.forEach((e, idx) => {
+      const slotX = count === 1 ? w * 0.5 : (w / (count + 1)) * (idx + 1);
+      const slotY = h * 0.50;
+      const grid = TEMPLATES[e.spriteKey] || TEMPLATES.slime;
       const maxDim = Math.max(grid.length, grid[0].length);
-      const targetPx = Math.min(w * 0.48, h * 0.56);
-      const pixelSize = Math.max(3, Math.floor(targetPx / maxDim));
-      const bob = state.enemyDefeated ? 0 : Math.round(Math.sin(t * 0.005) * 4);
-      const shakeX = state.shakeMs > 0 ? Math.round((Math.random() - 0.5) * 12) : 0;
-      const palette = getPalette(dan, state.subIndex || 1, state.bossType);
+      const maxWidthPerEnemy = count === 1 ? w * 0.44 : (w / count) * 0.68;
+      const targetPx = Math.min(maxWidthPerEnemy, h * 0.46);
+      const pixelSize = Math.max(2, Math.floor(targetPx / maxDim));
+      const alive = e.hp > 0;
+      const bob = alive ? Math.round(Math.sin(t * 0.005 + idx * 1.7) * 4) : 0;
+      const isHit = e.hitFlashMs > 0;
+      const shakeX = isHit ? Math.round((Math.random() - 0.5) * 10) : 0;
+      const palette = getPalette(dan, e.subIndex || 1, e.bossType, e.spriteKey);
 
-      if (!state.enemyDefeated || Math.floor(t / 60) % 2 === 0) {
-        drawSprite(
-          ctx,
-          state.spriteKey,
-          palette,
-          w / 2 + shakeX,
-          h * 0.46 + bob,
-          pixelSize,
-          {
-            flashWhite: state.flashMs > 0,
-            isAreaBoss: state.isAreaBoss && !state.bossType,
-            alpha: state.enemyDefeated ? 0.35 : 1
-          }
-        );
+      if (alive || (e.sealAnimMs > 0 && Math.floor(t / 50) % 2 === 0)) {
+        drawSprite(ctx, e.spriteKey, palette, slotX + shakeX, slotY + bob, pixelSize, {
+          flashWhite: isHit,
+          isAreaBoss: e.isAreaBoss && !e.bossType,
+          alpha: alive ? 1 : 0.45
+        });
       }
-    }
 
-    // Slash / Crit animation overlay
+      // Draw Expression Badge above each living enemy!
+      if (alive) {
+        const expr = e.isInfinityBoss && state.activeBossExpr ? state.activeBossExpr : `${e.a}×${e.b}`;
+        const pillW = Math.max(54, Math.min(92, w / (count + 0.4)));
+        const pillH = 22;
+        const px = Math.round(slotX - pillW / 2);
+        const py = 8;
+
+        ctx.fillStyle = '#081028';
+        ctx.fillRect(px, py, pillW, pillH);
+        ctx.strokeStyle = count > 1 ? '#48d8ff' : '#ffe038';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px, py, pillW, pillH);
+
+        ctx.fillStyle = '#ffe038';
+        ctx.font = `bold ${count >= 3 ? 13 : 15}px "DotGothic16", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(expr, slotX, py + pillH / 2 + 1);
+
+        // Mini HP bar under enemy
+        const bw = Math.max(44, pillW - 6);
+        const bx = Math.round(slotX - bw / 2);
+        const by = Math.round(h * 0.80);
+        ctx.fillStyle = '#141828';
+        ctx.fillRect(bx, by, bw, 7);
+        ctx.fillStyle = '#ff4860';
+        ctx.fillRect(bx, by, Math.round(bw * Math.max(0, e.hp / e.maxHp)), 7);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, bw, 7);
+      }
+
+      // Card Throw Sealing FX!
+      if (e.sealAnimMs > 0) {
+        const prog = 1 - e.sealAnimMs / 550;
+        const cardX = slotX;
+        const cardY = h * 0.85 - prog * (h * 0.36);
+        ctx.save();
+        ctx.translate(cardX, cardY);
+        ctx.rotate(prog * Math.PI * 2);
+        ctx.fillStyle = '#ffe038';
+        ctx.fillRect(-10, -14, 20, 28);
+        ctx.fillStyle = '#38b8ff';
+        ctx.fillRect(-7, -11, 14, 22);
+        ctx.restore();
+      }
+    });
+
+    // Slash / Fire Spell FX
     if (state.slashMs > 0) {
+      const targetIdx = state.lastHitIndex >= 0 ? state.lastHitIndex : 0;
+      const tx = count <= 1 ? w * 0.5 : (w / (count + 1)) * (targetIdx + 1);
       const p = 1 - state.slashMs / 260;
       ctx.save();
       ctx.strokeStyle = state.lastWasCrit ? '#ffe848' : '#ffffff';
       ctx.lineWidth = state.lastWasCrit ? 6 : 4;
-      const sx0 = w * 0.28;
-      const sy0 = h * 0.22;
-      const sx1 = sx0 + (w * 0.44) * Math.min(1, p * 1.4);
-      const sy1 = sy0 + (h * 0.46) * Math.min(1, p * 1.4);
+      const span = count === 1 ? w * 0.2 : w * 0.12;
       ctx.beginPath();
-      ctx.moveTo(sx0, sy0);
-      ctx.lineTo(sx1, sy1);
+      ctx.moveTo(tx - span, h * 0.25);
+      ctx.lineTo(tx - span + span * 2 * Math.min(1, p * 1.4), h * 0.65);
       ctx.stroke();
-
       if (state.lastWasCrit) {
         ctx.beginPath();
-        ctx.moveTo(w * 0.72, h * 0.22);
-        ctx.lineTo(w * 0.72 - (w * 0.44) * Math.min(1, p * 1.4), sy1);
+        ctx.moveTo(tx + span, h * 0.25);
+        ctx.lineTo(tx + span - span * 2 * Math.min(1, p * 1.4), h * 0.65);
         ctx.stroke();
       }
       ctx.restore();
     }
 
-    // Floating damage text
+    // Floating Damage / Sealing Popup
     if (state.popupText && state.popupMs > 0) {
       ctx.save();
-      const lift = (1 - state.popupMs / 900) * 18;
-      ctx.font = `bold ${Math.max(16, Math.round(h * 0.095))}px "DotGothic16", monospace`;
+      const lift = (1 - state.popupMs / 950) * 18;
+      ctx.font = `bold ${Math.max(15, Math.round(h * 0.088))}px "DotGothic16", monospace`;
       ctx.textAlign = 'center';
       ctx.fillStyle = '#000000';
       ctx.fillText(state.popupText, w / 2 + 2, h * 0.30 - lift + 2);
@@ -517,103 +679,16 @@
     const grid = TEMPLATES[templateKey] || TEMPLATES.slime;
     const maxDim = Math.max(grid.length, grid[0].length);
     const px = Math.max(1, Math.floor((Math.min(canvas.width, canvas.height) - 4) / maxDim));
-    const palette = getPalette(dan, subIndex || 1, bossType);
+    const palette = getPalette(dan, subIndex || 1, bossType, templateKey);
     drawSprite(ctx, templateKey, palette, canvas.width / 2, canvas.height / 2, px, {
       isAreaBoss: subIndex === 9 && !bossType
     });
   }
 
-  function drawWorldMap(ctx, w, h, areas, progress, selectedDan, time) {
-    ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#07142e';
-    ctx.fillRect(0, 0, w, h);
-
-    // 8-bit ocean waves
-    ctx.fillStyle = '#0e2858';
-    const waveShift = Math.floor((time || 0) / 450) % 2;
-    for (let y = 12; y < h; y += 20) {
-      for (let x = (y % 40 === 12 ? 8 : 0) + waveShift * 8; x < w; x += 28) {
-        ctx.fillRect(x, y, 8, 2);
-      }
-    }
-
-    // Island coordinates (normalized 0..1) arranged as an adventurous 9-island archipelago
-    const coords = [
-      [0.14, 0.78], // 1
-      [0.29, 0.62], // 2
-      [0.18, 0.36], // 3
-      [0.42, 0.24], // 4
-      [0.48, 0.56], // 5
-      [0.64, 0.78], // 6
-      [0.72, 0.44], // 7
-      [0.62, 0.18], // 8
-      [0.86, 0.26]  // 9 (Maou Castle)
-    ];
-
-    // Dotted sea routes between islands 1 -> 9
-    ctx.save();
-    ctx.strokeStyle = '#6098d8';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    coords.forEach(([nx, ny], idx) => {
-      const px = nx * w;
-      const py = ny * h;
-      if (idx === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.stroke();
-    ctx.restore();
-
-    const maxUnlocked = progress.unlockAll ? 9 : progress.unlockedDan;
-
-    areas.forEach((area, idx) => {
-      const [nx, ny] = coords[idx];
-      const px = Math.round(nx * w);
-      const py = Math.round(ny * h);
-      const unlocked = area.dan <= maxUnlocked;
-      const cleared = progress.clearedDans.includes(area.dan);
-      const isSelected = area.dan === selectedDan;
-      const r = Math.max(14, Math.min(w, h) * 0.065);
-
-      // Island land mass
-      ctx.fillStyle = unlocked ? (area.dan === 9 ? '#581428' : '#287838') : '#283040';
-      ctx.fillRect(px - r, py - r * 0.65, r * 2, r * 1.3);
-      ctx.fillStyle = unlocked ? (area.dan === 9 ? '#a82040' : '#48b848') : '#384458';
-      ctx.fillRect(px - r + 3, py - r * 0.65 + 2, r * 2 - 6, r * 1.1 - 4);
-
-      // Selection cursor box
-      if (isSelected) {
-        const blink = Math.floor((time || 0) / 260) % 2 === 0;
-        ctx.strokeStyle = blink ? '#ffe840' : '#ffffff';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(px - r - 4, py - r * 0.65 - 4, r * 2 + 8, r * 1.3 + 8);
-      }
-
-      // Dan number / Cleared star
-      ctx.font = `bold ${Math.max(11, Math.round(r * 0.85))}px "DotGothic16", monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#000000';
-      ctx.fillText(`${area.dan}`, px + 1, py + 1);
-      ctx.fillStyle = unlocked ? '#ffffff' : '#808898';
-      ctx.fillText(`${area.dan}`, px, py);
-
-      if (cleared) {
-        ctx.fillStyle = '#ffe840';
-        ctx.fillText('★', px + r - 2, py - r * 0.7);
-      } else if (!unlocked) {
-        ctx.fillStyle = '#a0a8b8';
-        ctx.font = `${Math.max(10, Math.round(r * 0.6))}px monospace`;
-        ctx.fillText('🔒', px + r - 2, py - r * 0.7);
-      }
-    });
-  }
-
   global.KukuSprites = {
+    drawDungeon,
     drawBattleScene,
     drawMiniSprite,
-    drawWorldMap,
     getPalette
   };
 })(window);

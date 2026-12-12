@@ -213,6 +213,25 @@
           win.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.23));
           break;
         }
+        case 'card':
+          this._noise(0, 0.08, 0.18, 2400);
+          [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
+            this._tone(f, i * 0.05, 0.12, 'triangle', 0.22);
+          });
+          break;
+        case 'spell':
+          [440, 587.33, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            this._tone(f, i * 0.045, 0.14, 'square', 0.16);
+          });
+          break;
+        case 'goddess':
+          [523.25, 659.25, 783.99, 1046.5, 1318.5, 1046.5].forEach((f, i) => {
+            this._tone(f, i * 0.11, 0.22, 'triangle', 0.22);
+          });
+          break;
+        case 'step':
+          this._tone(190, 0, 0.025, 'triangle', 0.08);
+          break;
       }
     }
 

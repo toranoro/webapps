@@ -2,36 +2,39 @@
 (function (global) {
   'use strict';
 
-  const SAVE_KEY = 'kukuquest_save_v1';
+  const SAVE_KEY = 'kukuquest_save_v2';
 
-  // 32 hiragana alphabet for 5-bit encoding ("ふっかつのじゅもん")
   const HIRAGANA_CHARS =
     'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみ';
 
   function createDefaultSave() {
     return {
-      version: 1,
-      heroName: 'ゆうしゃ',
+      version: 2,
+      heroClass: 'hero',
+      heroChosen: false,
       level: 1,
       exp: 0,
-      hp: 40,
+      hp: 42,
+      mp: 14,
       herbs: 3,
+      mpPotions: 2,
       unlockedDan: 1,
       clearedDans: [],
       infinityCleared: false,
       unlockAll: false,
-      voiceEnabled: false,
-      orderMode: 'order', // 'order' | 'shuffle'
-      zukan: {}, // id -> { count, bestMs }
-      weakStats: {}, // "a*b" -> { misses, slowCount, attempts }
+      orderMode: 'order',
+      zukan: {},
+      weakStats: {},
       totalWins: 0,
-      totalCrits: 0
+      totalCrits: 0,
+      playMinutesToday: 0,
+      lastPlayDate: ''
     };
   }
 
   function loadSave() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('kukuquest_save_v1');
       if (!raw) return createDefaultSave();
       const parsed = JSON.parse(raw);
       return Object.assign(createDefaultSave(), parsed);
@@ -95,11 +98,8 @@
     return entries.slice(0, limit);
   }
 
-  // Encode core RPG progress into a 12-char Famicom Hiragana Password
-  // Bit layout (55 bits -> 11 chars + 1 checksum char = 12 chars):
-  // level (6 bits: 1..63), unlockedDan (4 bits: 1..9), clearedMask (9 bits),
-  // infinityCleared (1 bit), herbs (4 bits: 0..15), exp (12 bits: 0..4095),
-  // totalWins (12 bits: 0..4095), salt (7 bits)
+  const CLASS_ORDER = ['hero', 'knight', 'mage', 'thief'];
+
   function encodePassword(save) {
     const lv = Math.max(1, Math.min(63, save.level || 1));
     const ud = Math.max(1, Math.min(9, save.unlockedDan || 1));
@@ -111,8 +111,8 @@
     const herbs = Math.max(0, Math.min(15, save.herbs || 0));
     const exp = Math.max(0, Math.min(4095, save.exp || 0));
     const wins = Math.max(0, Math.min(4095, save.totalWins || 0));
+    const clsIdx = Math.max(0, CLASS_ORDER.indexOf(save.heroClass || 'hero'));
 
-    // Pack into 11 5-bit numbers
     const words = [
       lv & 31,
       ((lv >> 5) & 1) | ((ud & 15) << 1),
@@ -123,8 +123,8 @@
       (exp >> 6) & 31,
       ((exp >> 11) & 1) | ((wins & 15) << 1),
       (wins >> 4) & 31,
-      ((wins >> 9) & 7) | ((lv ^ ud ^ mask) & 3) << 3,
-      (lv + ud * 3 + mask + inf * 7) & 31
+      ((wins >> 9) & 7) | ((clsIdx & 3) << 3),
+      (lv + ud * 3 + mask + inf * 7 + clsIdx * 5) & 31
     ];
     let sum = 7;
     words.forEach((w, i) => {
@@ -158,6 +158,7 @@
     const herbs = words[4] & 15;
     const exp = ((words[4] >> 4) & 1) | (words[5] << 1) | (words[6] << 6) | ((words[7] & 1) << 11);
     const wins = ((words[7] >> 1) & 15) | (words[8] << 4) | ((words[9] & 7) << 9);
+    const clsIdx = (words[9] >> 3) & 3;
 
     if (lv < 1 || ud < 1 || ud > 9) return null;
     const clearedDans = [];
@@ -165,6 +166,8 @@
       if (mask & (1 << (d - 1))) clearedDans.push(d);
     }
     return {
+      heroClass: CLASS_ORDER[clsIdx] || 'hero',
+      heroChosen: true,
       level: lv,
       unlockedDan: ud,
       clearedDans,

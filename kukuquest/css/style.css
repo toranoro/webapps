@@ -1,4 +1,4 @@
-/* KUKU QUEST - Famicom 8-bit RPG Responsive Stylesheet */
+/* KUKU QUEST - Famicom 8-bit RPG Responsive Stylesheet (Dungeon + Multi-Enemy) */
 :root {
   --bg: #000000;
   --panel: #050712;
@@ -49,7 +49,6 @@ textarea {
   display: none !important;
 }
 
-/* Famicom Double-Border Window */
 .fc-box {
   background: var(--panel);
   border: 3px solid var(--border);
@@ -57,7 +56,6 @@ textarea {
   border-radius: 6px;
 }
 
-/* Buttons */
 .fc-btn {
   font-family: var(--font-fc);
   background: #10162a;
@@ -88,24 +86,20 @@ textarea {
 }
 
 .fc-btn-sm {
-  padding: 4px 8px;
-  font-size: 0.8rem;
-  min-height: 32px;
+  padding: 4px 7px;
+  font-size: 0.78rem;
+  min-height: 30px;
 }
 
 .fc-btn-lg {
-  padding: 11px 16px;
-  font-size: 1.05rem;
+  padding: 10px 15px;
+  font-size: 1.02rem;
 }
 
 .fc-btn-primary {
   background: #154c28;
   border-color: #78ff98;
   color: #ffffff;
-}
-
-.fc-btn-primary:active {
-  background: #1f723c;
 }
 
 .fc-btn-warn {
@@ -159,60 +153,62 @@ textarea {
 #app-shell {
   width: 100%;
   height: 100dvh;
-  padding: max(6px, env(safe-area-inset-top))
-           max(6px, env(safe-area-inset-right))
-           max(6px, env(safe-area-inset-bottom))
-           max(6px, env(safe-area-inset-left));
+  padding: max(5px, env(safe-area-inset-top))
+           max(5px, env(safe-area-inset-right))
+           max(5px, env(safe-area-inset-bottom))
+           max(5px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   max-width: 1200px;
   margin: 0 auto;
 }
 
 /* Top Bar */
 #top-bar {
-  padding: 6px 10px;
+  padding: 5px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
-  min-height: 44px;
+  min-height: 40px;
 }
 
 .status-cluster {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   flex-wrap: nowrap;
   min-width: 0;
 }
 
 .badge-lv {
   color: var(--gold);
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   white-space: nowrap;
 }
 
 .hp-wrap {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
-.hp-label {
-  color: var(--cyan);
-  font-size: 0.82rem;
-}
+.hp-label { color: var(--green); font-size: 0.76rem; }
+.mp-label { color: var(--cyan); font-size: 0.76rem; }
 
 .bar-track {
-  width: 84px;
-  height: 11px;
+  width: 68px;
+  height: 10px;
   background: #1a1f30;
   border: 2px solid #ffffff;
   position: relative;
   overflow: hidden;
+}
+
+.bar-mp-track {
+  width: 48px;
 }
 
 .bar-fill {
@@ -222,17 +218,18 @@ textarea {
 }
 
 .hp-fill { background: var(--green); }
+.mp-fill { background: var(--cyan); }
 .exp-fill { background: var(--cyan); }
 .enemy-fill { background: #ff4860; }
 .timer-fill { background: var(--gold); transition: none; }
 
 .hp-num {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   white-space: nowrap;
 }
 
 .badge-herb {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: #88ff98;
   white-space: nowrap;
 }
@@ -240,7 +237,7 @@ textarea {
 .tool-cluster {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
@@ -272,24 +269,24 @@ textarea {
 .title-card {
   width: min(520px, 100%);
   max-height: 100%;
-  padding: 18px 20px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 10px;
+  gap: 9px;
   overflow-y: auto;
 }
 
 .title-sub {
   color: var(--cyan);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   letter-spacing: 0.12em;
 }
 
 .title-logo {
   margin: 0;
-  font-size: clamp(1.7rem, 5vw, 2.5rem);
+  font-size: clamp(1.65rem, 5vw, 2.45rem);
   color: var(--gold);
   text-shadow: 3px 3px 0 #701820;
   line-height: 1.15;
@@ -309,7 +306,7 @@ textarea {
 
 .title-desc {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   color: #e4ecff;
 }
 
@@ -317,7 +314,7 @@ textarea {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   max-width: 340px;
 }
 
@@ -326,22 +323,96 @@ textarea {
   color: var(--muted);
 }
 
-/* WORLD MAP VIEW */
-.map-layout {
+/* CHARACTER SELECT VIEW */
+#view-charselect {
+  align-items: center;
+  justify-content: center;
+}
+
+.char-card {
+  width: min(680px, 100%);
+  max-height: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.char-title {
+  margin: 0;
+  color: var(--gold);
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.char-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.char-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.char-option {
+  background: #0c1428;
+  border: 2px solid #506898;
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  color: #ffffff;
+  font-family: var(--font-fc);
+}
+
+.char-option.selected {
+  border-color: var(--gold);
+  background: #1c2448;
+  box-shadow: 0 0 0 2px rgba(255, 224, 56, 0.35);
+}
+
+.char-option canvas {
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.char-option strong {
+  color: var(--gold);
+  font-size: 1rem;
+  display: block;
+}
+
+.char-option span {
+  font-size: 0.78rem;
+  color: #d0dcff;
+}
+
+/* NETHACK DUNGEON VIEW */
+.dungeon-layout {
   width: 100%;
   height: 100%;
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 8px;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 7px;
   min-height: 0;
 }
 
-.map-canvas-panel,
-.map-info-panel {
-  padding: 10px 12px;
+.dungeon-map-panel,
+.dungeon-ctrl-panel {
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   min-height: 0;
 }
 
@@ -349,12 +420,11 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  gap: 6px;
 }
 
-.tag-gold {
-  color: var(--gold);
-}
+.tag-gold { color: var(--gold); white-space: nowrap; }
 
 .canvas-holder {
   flex: 1 1 auto;
@@ -362,11 +432,11 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #07142e;
+  background: #04060d;
   border: 2px solid #3c5488;
 }
 
-#map-canvas {
+#dungeon-canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -377,14 +447,14 @@ textarea {
 .dan-pills {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
-  gap: 4px;
+  gap: 3px;
   flex-shrink: 0;
 }
 
 .dan-pill {
   font-family: var(--font-fc);
-  padding: 6px 2px;
-  font-size: 0.88rem;
+  padding: 5px 1px;
+  font-size: 0.84rem;
   background: #101a34;
   color: #ffffff;
   border: 2px solid #6078a8;
@@ -407,81 +477,105 @@ textarea {
   opacity: 0.45;
 }
 
-.area-head {
+.d-msg-box {
+  background: #0a1024;
+  border: 2px solid #506898;
+  border-radius: 4px;
+  padding: 7px 9px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+}
+
+.d-msg {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #ffffff;
+}
+
+.dpad-and-info {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
-.area-dan-tag {
-  display: inline-block;
-  padding: 2px 8px;
-  background: #1a3060;
-  border: 1px solid var(--cyan);
-  color: var(--cyan);
-  font-size: 0.78rem;
-  margin-bottom: 3px;
-}
-
-.area-title {
-  margin: 0;
-  font-size: 1.08rem;
-  color: var(--gold);
-}
-
-#area-preview-canvas {
-  image-rendering: pixelated;
-  border: 2px solid #506898;
-  background: #0a1024;
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 42px);
+  gap: 4px;
+  align-items: center;
+  justify-items: center;
   flex-shrink: 0;
 }
 
-.area-details {
-  font-size: 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: #e4ecff;
+.dpad-btn {
+  width: 46px;
+  height: 42px;
+  padding: 0;
+  font-size: 1.05rem;
 }
 
-.exp-row {
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-center { grid-column: 2; grid-row: 2; font-size: 1.1rem; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 3; }
+
+.d-side-stats {
+  flex: 1;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 6px;
+  font-size: 0.82rem;
+}
+
+.hero-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 8px;
+  background: #182b54;
+  border: 1px solid var(--cyan);
+  color: var(--gold);
+  border-radius: 4px;
+}
+
+.exp-row-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .bar-exp {
-  width: 100px;
+  width: 100%;
+  max-width: 140px;
 }
 
-.mode-row {
+.d-legend {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
+  color: var(--muted);
 }
 
-.map-cta-grid {
-  margin-top: auto;
+.d-actions-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: auto;
 }
 
-.map-cta-grid #btn-enter-area {
-  grid-column: 1 / -1;
-  padding: 11px;
-  font-size: 1.08rem;
-}
-
-/* BATTLE VIEW (Landscape Default) */
+/* BATTLE VIEW */
 .battle-layout {
   width: 100%;
   height: 100%;
   display: grid;
   grid-template-columns: 1.25fr 0.95fr;
-  gap: 8px;
+  gap: 7px;
   min-height: 0;
 }
 
@@ -495,10 +589,10 @@ textarea {
 .battle-scene-box {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 8px 10px;
+  padding: 7px 9px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .battle-hud-top {
@@ -513,13 +607,13 @@ textarea {
   border: 1px solid var(--cyan);
   color: var(--cyan);
   padding: 1px 7px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   white-space: nowrap;
 }
 
 .enemy-name {
   color: var(--gold);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -553,10 +647,10 @@ textarea {
 .enemy-hp-row,
 .timer-row {
   display: grid;
-  grid-template-columns: 56px 1fr 48px;
+  grid-template-columns: 54px 1fr 48px;
   align-items: center;
   gap: 6px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
 .enemy-hp-row .bar-track,
@@ -574,9 +668,9 @@ textarea {
 }
 
 .msg-box {
-  min-height: 70px;
-  max-height: 92px;
-  padding: 8px 12px;
+  min-height: 64px;
+  max-height: 86px;
+  padding: 7px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -586,16 +680,16 @@ textarea {
 
 .battle-msg {
   margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.38;
+  font-size: 0.9rem;
+  line-height: 1.35;
   flex: 1;
 }
 
 .battle-ctrl-col {
-  padding: 10px;
+  padding: 9px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   min-height: 0;
 }
 
@@ -603,8 +697,8 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 8px;
+  gap: 8px;
+  padding: 6px 8px;
   background: #0b1228;
   border: 2px solid var(--cyan);
   border-radius: 5px;
@@ -612,15 +706,16 @@ textarea {
 }
 
 .question-expr {
-  font-size: clamp(1.35rem, 3.2vw, 1.95rem);
+  font-size: clamp(1rem, 2.4vw, 1.45rem);
   color: #ffffff;
+  text-align: center;
 }
 
 .answer-display {
-  min-width: 72px;
-  padding: 2px 10px;
+  min-width: 64px;
+  padding: 2px 8px;
   text-align: center;
-  font-size: clamp(1.45rem, 3.4vw, 2.05rem);
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
   color: var(--gold);
   background: #000000;
   border: 2px solid var(--gold);
@@ -629,8 +724,8 @@ textarea {
 
 .battle-sub-actions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
   flex-shrink: 0;
 }
 
@@ -640,24 +735,24 @@ textarea {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(4, 1fr);
-  gap: 6px;
+  gap: 5px;
 }
 
 .num-key,
 .num-fn {
-  font-size: clamp(1.1rem, 2.8vw, 1.55rem);
+  font-size: clamp(1.08rem, 2.6vw, 1.5rem);
   padding: 4px;
-  min-height: 40px;
+  min-height: 36px;
 }
 
 .num-clear {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   background: #3a1a20;
   border-color: #ff8898;
 }
 
 .num-enter {
-  font-size: 0.98rem;
+  font-size: 0.92rem;
   background: #145028;
   border-color: #78ff98;
   color: var(--gold);
@@ -679,22 +774,9 @@ textarea {
   gap: 10px;
 }
 
-.ending-tag {
-  color: var(--gold);
-  letter-spacing: 0.14em;
-}
-
-.ending-title {
-  margin: 0;
-  color: #78ff98;
-  font-size: 1.25rem;
-}
-
-.ending-summary {
-  margin: 0;
-  font-size: 0.92rem;
-  white-space: pre-line;
-}
+.ending-tag { color: var(--gold); letter-spacing: 0.14em; }
+.ending-title { margin: 0; color: #78ff98; font-size: 1.15rem; }
+.ending-summary { margin: 0; font-size: 0.9rem; white-space: pre-line; }
 
 .ending-pw-box {
   background: #0c1428;
@@ -705,7 +787,7 @@ textarea {
 
 .pw-text {
   color: var(--gold);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   letter-spacing: 0.08em;
 }
 
@@ -717,7 +799,7 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 10px;
   z-index: 500;
 }
 
@@ -727,7 +809,7 @@ textarea {
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .modal-sm { width: min(460px, 100%); }
@@ -755,9 +837,21 @@ textarea {
   min-height: 0;
 }
 
+.spell-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.spell-btn {
+  justify-content: space-between;
+  padding: 9px 11px;
+  font-size: 0.88rem;
+}
+
 .zukan-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
   gap: 7px;
   padding-right: 4px;
 }
@@ -772,27 +866,19 @@ textarea {
   align-items: center;
   text-align: center;
   gap: 3px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
 }
 
-.zukan-item.caught {
-  border-color: var(--cyan);
-}
-
-.zukan-item.crown {
-  border-color: var(--gold);
-}
-
-.zukan-item canvas {
-  image-rendering: pixelated;
-}
+.zukan-item.caught { border-color: var(--cyan); }
+.zukan-item.crown { border-color: var(--gold); }
+.zukan-item canvas { image-rendering: pixelated; }
 
 .pw-body,
 .settings-body {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .pw-display-wrap {
@@ -815,17 +901,8 @@ textarea {
   width: 100%;
 }
 
-.fc-hr {
-  border: none;
-  border-top: 1px dashed #485880;
-  width: 100%;
-}
-
-.pw-status {
-  min-height: 20px;
-  color: #ff8898;
-  font-size: 0.84rem;
-}
+.fc-hr { border: none; border-top: 1px dashed #485880; width: 100%; }
+.pw-status { min-height: 20px; color: #ff8898; font-size: 0.82rem; }
 
 .setting-row {
   display: flex;
@@ -841,200 +918,86 @@ textarea {
   border: 1px solid var(--cyan);
   padding: 8px;
   border-radius: 4px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
-.ios-guide-box p {
-  margin: 4px 0 0;
-}
-
-.setting-danger {
-  padding-top: 4px;
-}
-
-.dialog-msg {
-  margin: 0;
-  font-size: 0.92rem;
-  white-space: pre-line;
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
+.ios-guide-box p { margin: 4px 0 0; }
+.setting-danger { padding-top: 4px; }
+.dialog-msg { margin: 0; font-size: 0.9rem; white-space: pre-line; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* =========================================================
    PORTRAIT RESPONSIVE (iPad Portrait, iPhone / Android)
    ========================================================= */
 @media (orientation: portrait), (max-width: 760px) {
-  #top-bar {
-    padding: 4px 7px;
-    min-height: 38px;
-  }
+  #top-bar { padding: 4px 6px; min-height: 36px; }
+  .bar-track { width: 52px; }
+  .bar-mp-track { width: 38px; }
+  .tool-cluster .fc-btn-sm { padding: 3px 5px; font-size: 0.7rem; }
 
-  .bar-track {
-    width: 60px;
-  }
+  .char-grid { grid-template-columns: 1fr; }
 
-  .tool-cluster .fc-btn-sm {
-    padding: 3px 6px;
-    font-size: 0.72rem;
-  }
-
-  .map-layout {
+  .dungeon-layout {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr auto;
-    gap: 6px;
-  }
-
-  .map-canvas-panel {
-    padding: 7px;
+    grid-template-rows: 1.05fr auto;
     gap: 5px;
   }
 
-  .map-info-panel {
-    padding: 8px 10px;
-    gap: 5px;
-  }
+  .dungeon-map-panel { padding: 6px; gap: 4px; }
+  .dungeon-ctrl-panel { padding: 7px 8px; gap: 5px; }
+  .d-msg-box { min-height: 38px; padding: 5px 8px; }
+  .d-msg { font-size: 0.8rem; }
 
-  .area-title {
-    font-size: 0.95rem;
+  .dpad {
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(3, 36px);
   }
+  .dpad-btn { width: 40px; height: 36px; font-size: 0.95rem; }
 
-  .area-details {
-    font-size: 0.78rem;
-  }
-
-  /* Battle Portrait Stack */
   .battle-layout {
     grid-template-columns: 1fr;
-    grid-template-rows: 1.05fr 1fr;
-    gap: 6px;
-  }
-
-  .battle-visual-col {
+    grid-template-rows: 1.02fr 1fr;
     gap: 5px;
   }
-
-  .battle-scene-box {
-    padding: 6px 8px;
-    gap: 4px;
-  }
-
-  .msg-box {
-    min-height: 48px;
-    max-height: 62px;
-    padding: 6px 9px;
-  }
-
-  .battle-msg {
-    font-size: 0.82rem;
-  }
-
-  .battle-ctrl-col {
-    padding: 7px;
-    gap: 5px;
-  }
-
-  .question-panel {
-    padding: 4px 8px;
-  }
-
-  .question-expr {
-    font-size: 1.35rem;
-  }
-
-  .answer-display {
-    font-size: 1.4rem;
-    min-width: 60px;
-  }
-
-  .numpad {
-    gap: 5px;
-  }
-
-  .num-key,
-  .num-fn {
-    min-height: 38px;
-  }
+  .battle-scene-box { padding: 6px 7px; gap: 4px; }
+  .msg-box { min-height: 46px; max-height: 58px; padding: 5px 8px; }
+  .battle-msg { font-size: 0.8rem; }
+  .battle-ctrl-col { padding: 6px; gap: 5px; }
+  .question-panel { padding: 4px 6px; }
 }
 
-/* Very Compact Smartphone Portrait (e.g. iPhone SE 375x667) */
+/* Very Compact Smartphone Portrait (e.g. 375x667 / 390x844) */
 @media (max-width: 420px) and (orientation: portrait) {
-  .hp-num,
-  .badge-herb {
-    font-size: 0.74rem;
-  }
-
-  .bar-track {
-    width: 46px;
-    height: 9px;
-  }
-
-  #btn-fullscreen,
-  #btn-mute {
-    font-size: 0.7rem;
-    padding: 3px 5px;
-  }
-
-  .battle-layout {
-    grid-template-rows: 0.92fr 1.08fr;
-  }
-
-  .enemy-hp-row,
-  .timer-row {
-    grid-template-columns: 48px 1fr 42px;
-    font-size: 0.72rem;
-  }
-
-  .num-key,
-  .num-fn {
-    min-height: 34px;
-    font-size: 1.12rem;
-  }
-
-  .num-clear,
-  .num-enter {
-    font-size: 0.84rem;
-  }
+  .badge-lv { font-size: 0.76rem; }
+  .hp-label, .mp-label { font-size: 0.68rem; }
+  .hp-num, .badge-herb { font-size: 0.68rem; }
+  .bar-track { width: 38px; height: 8px; }
+  .bar-mp-track { width: 28px; }
+  #btn-fullscreen, #btn-mute { font-size: 0.68rem; padding: 2px 4px; }
 
   .battle-sub-actions .fc-btn-sm {
-    font-size: 0.7rem;
-    padding: 3px 4px;
+    font-size: 0.68rem;
+    padding: 3px 2px;
     white-space: nowrap;
   }
+
+  .d-actions-grid .fc-btn-sm {
+    font-size: 0.68rem;
+    padding: 3px 2px;
+    white-space: nowrap;
+  }
+
+  .num-key, .num-fn {
+    min-height: 32px;
+    font-size: 1.08rem;
+  }
+  .num-clear, .num-enter { font-size: 0.82rem; }
 }
 
-/* Compact Mobile Landscape (e.g. phone rotated sideways) */
+/* Compact Mobile Landscape */
 @media (max-height: 460px) and (orientation: landscape) {
-  #top-bar {
-    min-height: 34px;
-    padding: 3px 8px;
-  }
-
-  .msg-box {
-    min-height: 44px;
-    max-height: 56px;
-    padding: 5px 8px;
-  }
-
-  .battle-msg {
-    font-size: 0.8rem;
-  }
-
-  .battle-ctrl-col {
-    padding: 6px;
-    gap: 5px;
-  }
-
-  .question-panel {
-    padding: 3px 6px;
-  }
-
-  .num-key,
-  .num-fn {
-    min-height: 28px;
-    font-size: 1rem;
-  }
+  #top-bar { min-height: 34px; padding: 3px 7px; }
+  .msg-box { min-height: 40px; max-height: 50px; padding: 4px 8px; }
+  .battle-ctrl-col { padding: 5px; gap: 4px; }
+  .num-key, .num-fn { min-height: 26px; font-size: 0.96rem; }
 }
