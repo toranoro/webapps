@@ -18,6 +18,10 @@
       mp: 14,
       herbs: 3,
       mpPotions: 2,
+      gold: 30,
+      shopUpgrades: { sword: 0, charm: 0, mpring: 0, crown: 0 },
+      goddessBlessed: false,
+      currentDan: 1,
       unlockedDan: 1,
       clearedDans: [],
       infinityCleared: false,
@@ -102,7 +106,7 @@
 
   function encodePassword(save) {
     const lv = Math.max(1, Math.min(63, save.level || 1));
-    const ud = Math.max(1, Math.min(9, save.unlockedDan || 1));
+    const ud = Math.max(1, Math.min(10, save.unlockedDan || 1));
     let mask = 0;
     (save.clearedDans || []).forEach((d) => {
       if (d >= 1 && d <= 9) mask |= (1 << (d - 1));
@@ -160,7 +164,7 @@
     const wins = ((words[7] >> 1) & 15) | (words[8] << 4) | ((words[9] & 7) << 9);
     const clsIdx = (words[9] >> 3) & 3;
 
-    if (lv < 1 || ud < 1 || ud > 9) return null;
+    if (lv < 1 || ud < 1 || ud > 10) return null;
     const clearedDans = [];
     for (let d = 1; d <= 9; d++) {
       if (mask & (1 << (d - 1))) clearedDans.push(d);
@@ -169,6 +173,7 @@
       heroClass: CLASS_ORDER[clsIdx] || 'hero',
       heroChosen: true,
       level: lv,
+      currentDan: ud,
       unlockedDan: ud,
       clearedDans,
       infinityCleared: inf === 1,

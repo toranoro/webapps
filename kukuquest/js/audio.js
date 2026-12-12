@@ -232,6 +232,10 @@
         case 'step':
           this._tone(190, 0, 0.025, 'triangle', 0.08);
           break;
+        case 'coin':
+          this._tone(987.77, 0, 0.06, 'square', 0.16);
+          this._tone(1318.51, 0.06, 0.14, 'square', 0.16);
+          break;
       }
     }
 

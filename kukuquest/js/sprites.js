@@ -282,6 +282,34 @@
       '....DDDDDDDD....',
       '....DDD..DDD....',
       '....KKK..KKK....'
+    ],
+    peddler: [
+      '....YYYYYYYY....',
+      '...YYYYYYYYYY...',
+      '....AAWWWWAA....',
+      '....AAWKKWAA....',
+      '..DDBBBBBBBBDD..',
+      '.DDDBBYYYYBBDDD.',
+      '.DD.BBBBBBBB.DD.',
+      '....BBBBBBBB....',
+      '....DDD..DDD....',
+      '....KKK..KKK....'
+    ],
+    temple_boss: [
+      '......YYYYYY......',
+      '....YYYYAAYYYY....',
+      '...YYYAAAAAAYYY...',
+      '..YYAAWWKKWWAAYY..',
+      '..YYAAWKKKKWAAYY..',
+      '...YAAACCCCAAAY...',
+      '..BBBBYYYYYYBBBB..',
+      '.BBBBBCCCCCCBBBBB.',
+      'BBBBBBBBBBBBBBBBBB',
+      'BB.BBBCCCCCCBBB.BB',
+      '....AACCCCCCAA....',
+      '...AAACCCCCCAAA...',
+      '...YYYY....YYYY...',
+      '..DDDDD....DDDDD..'
     ]
   };
 
@@ -300,7 +328,8 @@
   const BOSS_PALETTES = {
     hidden_boss: ['#40d8ff', '#184898', '#c0f4ff', '#0c1c48', '#ff3878'],
     maou:        ['#d82848', '#680828', '#ff8868', '#2c0410', '#ffe030'],
-    true_boss:   ['#ff48f0', '#6018b8', '#ffffff', '#280858', '#ffe840']
+    true_boss:   ['#ff48f0', '#6018b8', '#ffffff', '#280858', '#ffe840'],
+    temple_boss: ['#f0c038', '#8c5810', '#fff0a0', '#482808', '#40e8ff']
   };
 
   const HERO_PALETTE = {
@@ -335,7 +364,7 @@
   }
 
   function getPalette(dan, subIndex, bossType, templateKey) {
-    if (templateKey === 'hero' || templateKey === 'knight' || templateKey === 'mage' || templateKey === 'thief') {
+    if (templateKey === 'hero' || templateKey === 'knight' || templateKey === 'mage' || templateKey === 'thief' || templateKey === 'peddler') {
       return HERO_PALETTE;
     }
     let base;
@@ -357,43 +386,69 @@
     };
   }
 
-  function drawSprite(ctx, templateKey, palette, cx, cy, pixelSize, options = {}) {
+  const spriteCache = new Map();
+
+  function getCachedSpriteCanvas(templateKey, palette, options = {}) {
+    const cacheKey = `${templateKey}|${JSON.stringify(palette)}|${options.flashWhite ? 1 : 0}|${options.isAreaBoss ? 1 : 0}`;
+    if (spriteCache.has(cacheKey)) return spriteCache.get(cacheKey);
+
     const grid = TEMPLATES[templateKey] || TEMPLATES.slime;
     const rows = grid.length;
     const cols = grid[0].length;
-    const width = cols * pixelSize;
-    const height = rows * pixelSize;
-    const x0 = Math.round(cx - width / 2);
-    const y0 = Math.round(cy - height / 2);
-
-    ctx.save();
-    if (options.alpha !== undefined) ctx.globalAlpha = options.alpha;
+    const topPad = options.isAreaBoss ? 4 : 0;
+    const c = document.createElement('canvas');
+    c.width = cols;
+    c.height = rows + topPad;
+    const gctx = c.getContext('2d');
+    gctx.imageSmoothingEnabled = false;
 
     for (let r = 0; r < rows; r++) {
       const row = grid[r];
-      for (let c = 0; c < cols; c++) {
-        const ch = row[c];
+      for (let col = 0; col < cols; col++) {
+        const ch = row[col];
         if (ch === '.') continue;
-        ctx.fillStyle = options.flashWhite ? '#ffffff' : (palette[ch] || '#ffffff');
-        ctx.fillRect(x0 + c * pixelSize, y0 + r * pixelSize, pixelSize, pixelSize);
+        gctx.fillStyle = options.flashWhite ? '#ffffff' : (palette[ch] || '#ffffff');
+        gctx.fillRect(col, r + topPad, 1, 1);
       }
     }
 
     if (options.isAreaBoss) {
       const crown = ['Y.YY.Y', 'YYYYYY', 'YWWWWY'];
-      const cw = crown[0].length * pixelSize;
-      const cx0 = Math.round(cx - cw / 2);
-      const cy0 = y0 - crown.length * pixelSize - pixelSize;
+      const cx0 = Math.floor((cols - crown[0].length) / 2);
       for (let r = 0; r < crown.length; r++) {
-        for (let c = 0; c < crown[r].length; c++) {
-          const ch = crown[r][c];
+        for (let col = 0; col < crown[r].length; col++) {
+          const ch = crown[r][col];
           if (ch === '.') continue;
-          ctx.fillStyle = ch === 'Y' ? '#ffe038' : '#ffffff';
-          ctx.fillRect(cx0 + c * pixelSize, cy0 + r * pixelSize, pixelSize, pixelSize);
+          gctx.fillStyle = ch === 'Y' ? '#ffe038' : '#ffffff';
+          gctx.fillRect(cx0 + col, r, 1, 1);
         }
       }
     }
+
+    spriteCache.set(cacheKey, c);
+    return c;
+  }
+
+  // Exact proportional tile-filling draw (fills boxSize cleanly on every device!)
+  function drawSpriteBox(ctx, templateKey, palette, cx, cy, boxSize, options = {}) {
+    const spr = getCachedSpriteCanvas(templateKey, palette, options);
+    const scale = boxSize / Math.max(spr.width, spr.height);
+    const dw = Math.round(spr.width * scale);
+    const dh = Math.round(spr.height * scale);
+    const x0 = Math.round(cx - dw / 2);
+    const y0 = Math.round(cy - dh / 2);
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    if (options.alpha !== undefined) ctx.globalAlpha = options.alpha;
+    ctx.drawImage(spr, x0, y0, dw, dh);
     ctx.restore();
+  }
+
+  function drawSprite(ctx, templateKey, palette, cx, cy, pixelSize, options = {}) {
+    const grid = TEMPLATES[templateKey] || TEMPLATES.slime;
+    const boxSize = Math.max(grid.length, grid[0].length) * pixelSize;
+    drawSpriteBox(ctx, templateKey, palette, cx, cy, boxSize, options);
   }
 
   const AREA_THEMES = {
@@ -405,8 +460,130 @@
     6: { skyTop: '#0a0818', skyBot: '#201840', ground: '#242034', accent: '#504470', wall: '#3c3058', floor: '#141024' },
     7: { skyTop: '#1c0808', skyBot: '#581810', ground: '#342424', accent: '#ff5018', wall: '#682418', floor: '#241212' },
     8: { skyTop: '#100824', skyBot: '#381868', ground: '#241840', accent: '#9840e8', wall: '#482078', floor: '#180c2e' },
-    9: { skyTop: '#18040c', skyBot: '#480818', ground: '#280c14', accent: '#c82038', wall: '#681024', floor: '#200810' }
+    9: { skyTop: '#18040c', skyBot: '#480818', ground: '#280c14', accent: '#c82038', wall: '#681024', floor: '#200810' },
+    10: { skyTop: '#241c08', skyBot: '#685018', ground: '#483814', accent: '#f0c038', wall: '#8c6e28', floor: '#282010' }
   };
+
+  function drawBiomeWallTile(ctx, dan, x, y, tile, r, c, theme) {
+    const u = Math.max(2, Math.floor(tile / 6));
+    if (dan === 1) {
+      // Tall waving prairie grass & tiny flowers
+      ctx.fillStyle = '#0e3014';
+      ctx.fillRect(x, y, tile, tile);
+      ctx.fillStyle = '#288834';
+      for (let i = 0; i < 4; i++) {
+        const gx = x + Math.floor((tile * (i + 0.3)) / 4.2);
+        const gh = Math.floor(tile * (0.62 + ((i + r + c) % 3) * 0.1));
+        ctx.fillRect(gx, y + tile - gh, u, gh);
+      }
+      ctx.fillStyle = '#68d850';
+      ctx.fillRect(x + u, y + u, u, Math.floor(tile * 0.45));
+      ctx.fillRect(x + tile - u * 2, y + u * 2, u, Math.floor(tile * 0.4));
+      if ((r + c) % 3 === 0) {
+        ctx.fillStyle = '#ffe860';
+        ctx.fillRect(x + Math.floor(tile * 0.45), y + u * 2, u, u);
+      }
+    } else if (dan === 3) {
+      // Dense forest canopy trees
+      ctx.fillStyle = '#091f10';
+      ctx.fillRect(x, y, tile, tile);
+      ctx.fillStyle = '#482814';
+      ctx.fillRect(x + Math.floor(tile * 0.4), y + Math.floor(tile * 0.62), Math.max(3, u), Math.floor(tile * 0.38));
+      ctx.fillStyle = '#185828';
+      ctx.fillRect(x + 2, y + 3, tile - 4, Math.floor(tile * 0.68));
+      ctx.fillStyle = '#28903c';
+      ctx.fillRect(x + 4, y + 1, tile - 8, Math.floor(tile * 0.48));
+      ctx.fillStyle = '#50c858';
+      ctx.fillRect(x + Math.floor(tile * 0.25), y + 2, Math.floor(tile * 0.35), u);
+    } else if (dan === 2) {
+      // Stratified canyon cliff rocks
+      ctx.fillStyle = '#38485c';
+      ctx.fillRect(x, y, tile, tile);
+      ctx.fillStyle = '#607890';
+      ctx.fillRect(x + 1, y + 2, tile - 2, u);
+      ctx.fillStyle = '#8aa4be';
+      ctx.fillRect(x + 2, y + Math.floor(tile * 0.45), tile - 4, u);
+      ctx.fillStyle = '#243040';
+      ctx.fillRect(x + Math.floor(tile * 0.5), y + u, 2, tile - u);
+    } else if (dan === 5) {
+      // Crystal hedges
+      ctx.fillStyle = '#123850';
+      ctx.fillRect(x, y, tile, tile);
+      ctx.fillStyle = '#2888b8';
+      ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
+      ctx.fillStyle = '#80f4ff';
+      ctx.fillRect(x + 5, y + 2, u, Math.floor(tile * 0.55));
+    } else if (dan === 7) {
+      // Volcanic basalt + glowing magma cracks
+      ctx.fillStyle = '#2c1412';
+      ctx.fillRect(x, y, tile, tile);
+      ctx.fillStyle = '#54241c';
+      ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4);
+      ctx.fillStyle = '#ff5818';
+      ctx.fillRect(x + 2, y + Math.floor(tile * 0.5), tile - 6, 2);
+      ctx.fillStyle = '#ffc030';
+      ctx.fillRect(x + Math.floor(tile * 0.5), y + 3, 2, Math.floor(tile * 0.55));
+    } else if (dan === 8) {
+      // Arcane tower rune bricks
+      ctx.fillStyle = '#2c1248';
+      ctx.fillRect(x, y, tile, tile);
+      ctx.strokeStyle = '#6830a8';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 1, y + 1, tile - 2, tile - 2);
+      ctx.fillStyle = '#d068ff';
+      ctx.fillRect(x + Math.floor(tile * 0.4), y + Math.floor(tile * 0.4), u, u);
+    } else if (dan === 9) {
+      // Crimson Demon Castle blocks
+      ctx.fillStyle = '#380814';
+      ctx.fillRect(x, y, tile, tile);
+      ctx.fillStyle = '#701428';
+      ctx.fillRect(x + 2, y + 2, tile - 4, Math.floor(tile * 0.4));
+      ctx.fillRect(x + 2, y + Math.floor(tile * 0.55), tile - 4, Math.floor(tile * 0.38));
+      ctx.fillStyle = '#d82848';
+      ctx.fillRect(x + 3, y + 2, u, 2);
+    } else if (dan === 10) {
+      // Ancient Temple golden marble pillars
+      ctx.fillStyle = '#4c3a14';
+      ctx.fillRect(x, y, tile, tile);
+      ctx.fillStyle = '#b88e2c';
+      ctx.fillRect(x + 3, y + 1, tile - 6, tile - 2);
+      ctx.fillStyle = '#ffe078';
+      ctx.fillRect(x + 4, y + 2, u, tile - 4);
+      ctx.fillStyle = '#389048';
+      if ((r + c) % 2 === 0) ctx.fillRect(x + 2, y + tile - u, u * 2, u);
+    } else {
+      // Fortress / Crypt stone masonry (Dan 4, 6)
+      ctx.fillStyle = theme.wall;
+      ctx.fillRect(x, y, tile, tile);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(x, y + Math.floor(tile / 2), tile, 2);
+      ctx.fillRect(x + ((r % 2) * Math.floor(tile / 2)), y, 2, tile);
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(x + 2, y + 2, tile - 4, 2);
+    }
+  }
+
+  function getDungeonCamera(w, h, dungeon) {
+    const tile = Math.max(28, Math.min(44, Math.floor(Math.min(w, h) / 10)));
+    const worldW = dungeon.cols * tile;
+    const worldH = dungeon.rows * tile;
+    const heroPx = (dungeon.playerX + 0.5) * tile;
+    const heroPy = (dungeon.playerY + 0.5) * tile;
+
+    let camX = Math.round(heroPx - w / 2);
+    let camY = Math.round(heroPy - h / 2);
+    if (worldW <= w) {
+      camX = -Math.floor((w - worldW) / 2);
+    } else {
+      camX = Math.max(0, Math.min(worldW - w, camX));
+    }
+    if (worldH <= h) {
+      camY = -Math.floor((h - worldH) / 2);
+    } else {
+      camY = Math.max(0, Math.min(worldH - h, camY));
+    }
+    return { tile, camX, camY };
+  }
 
   function drawDungeon(ctx, w, h, dungeon, heroSpriteKey, time) {
     ctx.imageSmoothingEnabled = false;
@@ -415,55 +592,66 @@
     if (!dungeon) return;
 
     const theme = AREA_THEMES[dungeon.dan] || AREA_THEMES[1];
-    const tileW = Math.floor(w / dungeon.cols);
-    const tileH = Math.floor(h / dungeon.rows);
-    const tile = Math.max(12, Math.min(tileW, tileH));
-    const ox = Math.floor((w - tile * dungeon.cols) / 2);
-    const oy = Math.floor((h - tile * dungeon.rows) / 2);
+    const { tile, camX, camY } = getDungeonCamera(w, h, dungeon);
 
-    for (let r = 0; r < dungeon.rows; r++) {
-      for (let c = 0; c < dungeon.cols; c++) {
+    const cStart = Math.max(0, Math.floor(camX / tile));
+    const cEnd = Math.min(dungeon.cols - 1, Math.floor((camX + w) / tile));
+    const rStart = Math.max(0, Math.floor(camY / tile));
+    const rEnd = Math.min(dungeon.rows - 1, Math.floor((camY + h) / tile));
+
+    for (let r = rStart; r <= rEnd; r++) {
+      for (let c = cStart; c <= cEnd; c++) {
         if (!dungeon.seen[r][c]) continue;
         const vis = dungeon.visible[r][c];
         const ch = dungeon.grid[r][c];
-        const x = ox + c * tile;
-        const y = oy + r * tile;
+        const x = c * tile - camX;
+        const y = r * tile - camY;
 
         ctx.save();
-        if (!vis) ctx.globalAlpha = 0.35;
+        ctx.globalAlpha = vis ? 1.0 : 0.88;
 
         if (ch === '#') {
-          ctx.fillStyle = theme.wall;
-          ctx.fillRect(x, y, tile, tile);
-          ctx.fillStyle = 'rgba(255,255,255,0.12)';
-          ctx.fillRect(x + 1, y + 1, tile - 2, 2);
+          drawBiomeWallTile(ctx, dungeon.dan, x, y, tile, r, c, theme);
         } else {
           ctx.fillStyle = theme.floor;
           ctx.fillRect(x, y, tile, tile);
-          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          if (vis) {
+            ctx.fillStyle = 'rgba(255, 240, 160, 0.06)';
+            ctx.fillRect(x, y, tile, tile);
+          }
+          ctx.fillStyle = 'rgba(255,255,255,0.08)';
           ctx.fillRect(x + Math.floor(tile / 2), y + Math.floor(tile / 2), 2, 2);
 
-          // Goddess sanctuary tile at start
           if (c === dungeon.startX && r === dungeon.startY) {
             ctx.strokeStyle = '#78ff98';
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 2;
             ctx.strokeRect(x + 2, y + 2, tile - 4, tile - 4);
           }
 
           if (ch === 'C') {
             ctx.fillStyle = '#e0a028';
-            ctx.fillRect(x + 4, y + 5, tile - 8, tile - 9);
+            ctx.fillRect(x + 4, y + 6, tile - 8, tile - 10);
             ctx.fillStyle = '#ffe868';
-            ctx.fillRect(x + 4, y + 5, tile - 8, 3);
+            ctx.fillRect(x + 4, y + 6, tile - 8, 4);
           } else if (ch === '~') {
             const pulse = Math.floor((time || 0) / 280) % 2 === 0;
             ctx.fillStyle = pulse ? '#48d8ff' : '#80f0ff';
             ctx.fillRect(x + 3, y + 4, tile - 6, tile - 8);
+          } else if (ch === '$') {
+            ctx.fillStyle = '#a83820';
+            ctx.fillRect(x + 2, y + 2, tile - 4, Math.floor(tile * 0.36));
+            ctx.fillStyle = '#ffe038';
+            ctx.fillRect(x + 4, y + Math.floor(tile * 0.42), tile - 8, Math.floor(tile * 0.48));
+            ctx.fillStyle = '#000000';
+            ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.45))}px monospace`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('店', x + tile / 2, y + Math.floor(tile * 0.66));
           } else if (ch === 'S') {
             ctx.fillStyle = dungeon.bossDefeated ? '#ffe038' : '#707890';
             ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
             ctx.fillStyle = '#000000';
-            ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.6))}px monospace`;
+            ctx.font = `bold ${Math.max(11, Math.floor(tile * 0.58))}px monospace`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(dungeon.bossDefeated ? '▶' : '🔒', x + tile / 2, y + tile / 2 + 1);
@@ -473,32 +661,84 @@
       }
     }
 
-    // Draw monsters on visible tiles
+    // Tile-filling sprite size (~92% of tile!) so sprites fill their cell consistently on every device
+    const spriteBox = Math.max(14, tile - 2);
+
+    // Draw Wandering Peddlers on seen tiles
+    (dungeon.peddlers || []).forEach((pd) => {
+      if (!dungeon.seen[pd.y] || !dungeon.seen[pd.y][pd.x]) return;
+      const pmx = pd.x * tile - camX + tile / 2;
+      const pmy = pd.y * tile - camY + tile / 2;
+      if (pmx < -tile || pmx > w + tile || pmy < -tile || pmy > h + tile) return;
+      const pBob = Math.round(Math.sin((time || 0) * 0.005) * 1.5);
+      drawSpriteBox(ctx, 'peddler', HERO_PALETTE, pmx, pmy + pBob, spriteBox);
+    });
+
+    // Draw monsters on seen tiles
     const area = global.KukuData ? global.KukuData.getArea(dungeon.dan) : { spriteKey: 'slime' };
-    const pxUnit = Math.max(1, Math.floor((tile - 4) / 16));
     dungeon.monsters.forEach((m) => {
-      if (!dungeon.visible[m.y][m.x]) return;
-      const mx = ox + m.x * tile + tile / 2;
-      const my = oy + m.y * tile + tile / 2;
+      if (!dungeon.seen[m.y] || !dungeon.seen[m.y][m.x]) return;
+      const mx = m.x * tile - camX + tile / 2;
+      const my = m.y * tile - camY + tile / 2;
+      if (mx < -tile || mx > w + tile || my < -tile || my > h + tile) return;
       const bob = Math.round(Math.sin((time || 0) * 0.006 + m.x) * 2);
-      const pal = getPalette(m.dan, m.subIndices[0], m.isBoss ? null : null, area.spriteKey);
-      drawSprite(ctx, area.spriteKey, pal, mx, my + bob, pxUnit, {
-        isAreaBoss: m.isBoss
+      const spriteKey = m.isTempleBoss ? 'temple_boss' : area.spriteKey;
+      const bossType = m.isTempleBoss ? 'temple_boss' : null;
+      const pal = getPalette(m.dan, m.subIndices[0], bossType, spriteKey);
+      drawSpriteBox(ctx, spriteKey, pal, mx, my + bob, spriteBox, {
+        isAreaBoss: m.isBoss && !m.isTempleBoss
       });
-      if (m.subIndices.length > 1) {
+      const badgeCount = m.totalCards || m.subIndices.length;
+      if (badgeCount > 1) {
         ctx.fillStyle = '#ffe038';
-        ctx.font = `bold ${Math.max(9, Math.floor(tile * 0.36))}px monospace`;
+        ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.34))}px monospace`;
         ctx.textAlign = 'right';
-        ctx.fillText(`×${m.subIndices.length}`, ox + (m.x + 1) * tile - 1, oy + (m.y + 1) * tile - 2);
+        ctx.fillText(`🃏${badgeCount}`, m.x * tile - camX + tile - 1, m.y * tile - camY + tile - 2);
       }
     });
 
-    // Draw Player Hero
-    const hx = ox + dungeon.playerX * tile + tile / 2;
-    const hy = oy + dungeon.playerY * tile + tile / 2;
+    // Draw Player Hero filling tile cleanly!
+    const hx = dungeon.playerX * tile - camX + tile / 2;
+    const hy = dungeon.playerY * tile - camY + tile / 2;
     const hBob = Math.round(Math.sin((time || 0) * 0.008) * 1.5);
-    const hPx = Math.max(1, Math.floor((tile - 2) / 16));
-    drawSprite(ctx, heroSpriteKey || 'hero', HERO_PALETTE, hx, hy + hBob, hPx);
+    drawSpriteBox(ctx, heroSpriteKey || 'hero', HERO_PALETTE, hx, hy + hBob, spriteBox);
+
+    // Draw seen-only corner radar minimap so kids can see where they explored inside the 55x41 maze
+    const mmScale = w < 440 ? 2 : 2.5;
+    const mmW = Math.round(dungeon.cols * mmScale);
+    const mmH = Math.round(dungeon.rows * mmScale);
+    const mmX = w - mmW - 8;
+    const mmY = 8;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 6, 14, 0.82)';
+    ctx.fillRect(mmX - 2, mmY - 2, mmW + 4, mmH + 4);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(mmX - 2, mmY - 2, mmW + 4, mmH + 4);
+
+    for (let r = 0; r < dungeon.rows; r++) {
+      for (let c = 0; c < dungeon.cols; c++) {
+        if (!dungeon.seen[r][c]) continue;
+        const ch = dungeon.grid[r][c];
+        if (ch === '#') {
+          ctx.fillStyle = '#384c68';
+        } else if (ch === 'S') {
+          ctx.fillStyle = dungeon.bossDefeated ? '#ffe038' : '#a0a8b8';
+        } else if (ch === '$') {
+          ctx.fillStyle = '#ff9838';
+        } else if (ch === '~') {
+          ctx.fillStyle = '#48d8ff';
+        } else {
+          ctx.fillStyle = '#182c40';
+        }
+        ctx.fillRect(mmX + c * mmScale, mmY + r * mmScale, mmScale, mmScale);
+      }
+    }
+    // Player dot on minimap
+    ctx.fillStyle = Math.floor((time || 0) / 250) % 2 === 0 ? '#ffffff' : '#ffe038';
+    ctx.fillRect(mmX + dungeon.playerX * mmScale - 1, mmY + dungeon.playerY * mmScale - 1, mmScale + 2, mmScale + 2);
+    ctx.restore();
   }
 
   function drawBattleScene(ctx, w, h, state) {
@@ -586,13 +826,24 @@
         });
       }
 
-      // Draw Expression Badge above each living enemy!
+      // Draw Expression Badge + Remaining Card count above each living enemy with >= 4px spacing!
       if (alive) {
-        const expr = e.isInfinityBoss && state.activeBossExpr ? state.activeBossExpr : `${e.a}×${e.b}`;
-        const pillW = Math.max(54, Math.min(92, w / (count + 0.4)));
-        const pillH = 22;
+        const cardsLeft = e.cardQueue ? e.cardQueue.length : 1;
+        const parts = e.isInfinityBoss && state.activeBossExpr
+          ? [state.activeBossExpr]
+          : [String(e.a), '×', String(e.b)];
+        if (cardsLeft > 1) parts.push(`🃏${cardsLeft}`);
+
+        const fontSize = count >= 3 ? 12 : 15;
+        ctx.font = `bold ${fontSize}px "DotGothic16", monospace`;
+        const gap = 4; // >= 3px clear gap between numbers and symbols!
+        const widths = parts.map((p) => ctx.measureText(p).width);
+        const totalTextW = widths.reduce((s, cw) => s + cw, 0) + gap * (parts.length - 1);
+
+        const pillW = Math.max(70, totalTextW + 16);
+        const pillH = 24;
         const px = Math.round(slotX - pillW / 2);
-        const py = 8;
+        const py = 7;
 
         ctx.fillStyle = '#081028';
         ctx.fillRect(px, py, pillW, pillH);
@@ -601,10 +852,14 @@
         ctx.strokeRect(px, py, pillW, pillH);
 
         ctx.fillStyle = '#ffe038';
-        ctx.font = `bold ${count >= 3 ? 13 : 15}px "DotGothic16", monospace`;
-        ctx.textAlign = 'center';
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(expr, slotX, py + pillH / 2 + 1);
+        let curX = slotX - totalTextW / 2;
+        parts.forEach((p, idx) => {
+          ctx.fillStyle = p === '×' ? '#ffffff' : (p.startsWith('🃏') ? '#48d8ff' : '#ffe038');
+          ctx.fillText(p, curX, py + pillH / 2 + 1);
+          curX += widths[idx] + gap;
+        });
 
         // Mini HP bar under enemy
         const bw = Math.max(44, pillW - 6);
@@ -687,6 +942,7 @@
 
   global.KukuSprites = {
     drawDungeon,
+    getDungeonCamera,
     drawBattleScene,
     drawMiniSprite,
     getPalette

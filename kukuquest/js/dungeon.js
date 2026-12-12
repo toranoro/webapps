@@ -1,9 +1,9 @@
-/* KUKU QUEST - NetHack-style Procedural Dungeon Generator & Turn Engine */
+/* KUKU QUEST - NetHack-style 55x41 Labyrinth Generator (10x Scale) & Turn Engine */
 (function (global) {
   'use strict';
 
-  const COLS = 17;
-  const ROWS = 13;
+  const COLS = 55;
+  const ROWS = 41;
 
   function randInt(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -39,15 +39,24 @@
   function carveCorridor(grid, x1, y1, x2, y2) {
     let x = x1;
     let y = y1;
-    while (x !== x2) {
-      grid[y][x] = '.';
-      x += x < x2 ? 1 : -1;
-    }
-    while (y !== y2) {
-      grid[y][x] = '.';
-      y += y < y2 ? 1 : -1;
+    const horizFirst = Math.random() < 0.5;
+    if (horizFirst) {
+      while (x !== x2) { grid[y][x] = '.'; x += x < x2 ? 1 : -1; }
+      while (y !== y2) { grid[y][x] = '.'; y += y < y2 ? 1 : -1; }
+    } else {
+      while (y !== y2) { grid[y][x] = '.'; y += y < y2 ? 1 : -1; }
+      while (x !== x2) { grid[y][x] = '.'; x += x < x2 ? 1 : -1; }
     }
     grid[y][x] = '.';
+  }
+
+  function roomsOverlap(a, b, pad = 2) {
+    return !(
+      a.x + a.w + pad <= b.x ||
+      b.x + b.w + pad <= a.x ||
+      a.y + a.h + pad <= b.y ||
+      b.y + b.h + pad <= a.y
+    );
   }
 
   function createDungeon(dan, orderMode = 'order') {
@@ -55,82 +64,85 @@
     const seen = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
     const visible = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
 
-    // 4 quadrant rooms
-    const r0 = carveRoom(grid, randInt(1, 2), randInt(1, 2), randInt(4, 5), randInt(3, 4));
-    const r1 = carveRoom(grid, randInt(9, 10), randInt(1, 2), randInt(4, 5), randInt(3, 4));
-    const r2 = carveRoom(grid, randInt(1, 2), randInt(7, 8), randInt(4, 5), randInt(3, 4));
-    const r3 = carveRoom(grid, randInt(9, 10), randInt(7, 8), randInt(5, 6), randInt(3, 4));
+    // Carve 14..18 varied non-overlapping rooms across 55x41
+    const rooms = [];
+    for (let attempt = 0; attempt < 95 && rooms.length < 18; attempt++) {
+      const w = randInt(5, 9);
+      const h = randInt(4, 7);
+      const x = randInt(1, COLS - w - 2);
+      const y = randInt(1, ROWS - h - 2);
+      const cand = { x, y, w, h, cx: Math.floor(x + w / 2), cy: Math.floor(y + h / 2) };
+      if (!rooms.some((r) => roomsOverlap(r, cand, 2))) {
+        rooms.push(carveRoom(grid, x, y, w, h));
+      }
+    }
 
-    carveCorridor(grid, r0.cx, r0.cy, r1.cx, r1.cy);
-    carveCorridor(grid, r0.cx, r0.cy, r2.cx, r2.cy);
-    carveCorridor(grid, r1.cx, r1.cy, r3.cx, r3.cy);
-    carveCorridor(grid, r2.cx, r2.cy, r3.cx, r3.cy);
+    // Fallback rooms if random placement got fewer than 8
+    if (rooms.length < 8) {
+      rooms.push(carveRoom(grid, 2, 2, 6, 5));
+      rooms.push(carveRoom(grid, 45, 32, 7, 6));
+    }
 
-    const startX = r0.cx;
-    const startY = r0.cy;
-
-    // Stairs in Room 3 corner
-    const stairsX = r3.x + r3.w - 1;
-    const stairsY = r3.y + r3.h - 1;
-    grid[stairsY][stairsX] = 'S';
-
-    // Healing spring in Room 1 or 2
-    const springRoom = Math.random() < 0.5 ? r1 : r2;
-    const springX = springRoom.x;
-    const springY = springRoom.y;
-    grid[springY][springX] = '~';
-
-    // Treasure chests in other spots
-    const chests = [];
-    const chestSpot1 = { x: r1.x + r1.w - 1, y: r1.y };
-    const chestSpot2 = { x: r2.x, y: r2.y + r2.h - 1 };
-    [chestSpot1, chestSpot2].forEach((spot, idx) => {
-      if (grid[spot.y][spot.x] === '.') {
-        grid[spot.y][spot.x] = 'C';
-        chests.push({
-          x: spot.x,
-          y: spot.y,
-          reward: idx === 0 ? 'herb' : 'mp'
+    // Connect rooms via randomized nearest-neighbor chain + extra maze loops
+    const connected = [rooms[0]];
+    const remaining = rooms.slice(1);
+    while (remaining.length > 0) {
+      let bestPair = null;
+      let bestDist = Infinity;
+      connected.forEach((a) => {
+        remaining.forEach((b, idx) => {
+          const d = Math.abs(a.cx - b.cx) + Math.abs(a.cy - b.cy);
+          if (d < bestDist) {
+            bestDist = d;
+            bestPair = { a, b, idx };
+          }
         });
+      });
+      carveCorridor(grid, bestPair.a.cx, bestPair.a.cy, bestPair.b.cx, bestPair.b.cy);
+      connected.push(bestPair.b);
+      remaining.splice(bestPair.idx, 1);
+    }
+
+    // Extra maze loops & confusing dead-end corridors!
+    for (let i = 0; i < 6 && rooms.length >= 4; i++) {
+      const rA = rooms[randInt(0, rooms.length - 1)];
+      const rB = rooms[randInt(0, rooms.length - 1)];
+      if (rA !== rB) {
+        carveCorridor(grid, rA.cx, rA.cy, rB.cx, rB.cy);
+      }
+    }
+    for (let i = 0; i < 6; i++) {
+      const rm = rooms[randInt(0, rooms.length - 1)];
+      const dx = randInt(-10, 10);
+      const dy = randInt(-8, 8);
+      const tx = Math.max(2, Math.min(COLS - 3, rm.cx + dx));
+      const ty = Math.max(2, Math.min(ROWS - 3, rm.cy + dy));
+      carveCorridor(grid, rm.cx, rm.cy, tx, ty);
+    }
+
+    // Start in Room 0; place Boss & Stairs in the FARTHEST room!
+    const startRoom = rooms[0];
+    const startX = startRoom.cx;
+    const startY = startRoom.cy;
+
+    let bossRoom = rooms[rooms.length - 1];
+    let maxDist = -1;
+    rooms.slice(1).forEach((rm) => {
+      const d = Math.hypot(rm.cx - startX, rm.cy - startY);
+      if (d > maxDist) {
+        maxDist = d;
+        bossRoom = rm;
       }
     });
 
-    // Build monster groups covering 1..8 across Rooms 1, 2, 3
-    let nums = [1, 2, 3, 4, 5, 6, 7, 8];
-    if (orderMode === 'shuffle') {
-      nums = shuffle(nums);
-    }
+    const stairsX = bossRoom.x + bossRoom.w - 1;
+    const stairsY = bossRoom.y + bossRoom.h - 1;
+    grid[stairsY][stairsX] = 'S';
 
-    // Group sizes grow deeper in the dungeon & higher dan
-    let groups = [];
-    if (dan === 1) {
-      // 1-2 per group on floor 1? Actually 1 each in early rooms, 2 in deeper room so 6 encounters
-      groups = nums.slice(0, 4).map((n) => [n]);
-      groups.push([nums[4], nums[5]]);
-      groups.push([nums[6], nums[7]]);
-    } else if (dan <= 4) {
-      groups = [
-        [nums[0]],
-        [nums[1], nums[2]],
-        [nums[3], nums[4]],
-        [nums[5], nums[6]],
-        [nums[7]]
-      ];
-    } else {
-      // Deep floors: 2-3 monsters per battle!
-      groups = [
-        [nums[0], nums[1]],
-        [nums[2], nums[3], nums[4]],
-        [nums[5], nums[6], nums[7]]
-      ];
-    }
-
-    // Collect valid floor spawn points in Rooms 1, 2, 3 (avoiding start, stairs, chests, spring)
     const occupied = new Set([
       `${startX},${startY}`,
       `${stairsX},${stairsY}`,
-      `${springX},${springY}`,
-      ...chests.map((c) => `${c.x},${c.y}`)
+      `${bossRoom.cx},${bossRoom.cy}`
     ]);
 
     function pickTileInRoom(room) {
@@ -149,34 +161,142 @@
       return chosen;
     }
 
-    const spawnRooms = [r1, r2, r3];
-    const monsters = [];
-    groups.forEach((subIndices, idx) => {
-      const room = spawnRooms[idx % spawnRooms.length];
-      const pos = pickTileInRoom(room) || pickTileInRoom(r3) || pickTileInRoom(r1);
+    // Place 2 Healing Springs
+    const otherRooms = shuffle(rooms.filter((rm) => rm !== startRoom && rm !== bossRoom));
+    for (let i = 0; i < 2 && i < otherRooms.length; i++) {
+      const sp = pickTileInRoom(otherRooms[i]);
+      if (sp) grid[sp.y][sp.x] = '~';
+    }
+
+    // Place 6 Treasure Chests across the maze
+    const chests = [];
+    for (let i = 0; i < 6 && otherRooms.length > 0; i++) {
+      const rm = otherRooms[(i + 2) % otherRooms.length];
+      const pos = pickTileInRoom(rm);
       if (pos) {
-        monsters.push({
-          uid: `m_${idx}`,
+        grid[pos.y][pos.x] = 'C';
+        const r = Math.random();
+        chests.push({
           x: pos.x,
           y: pos.y,
-          dan,
-          subIndices,
+          reward: r < 0.4 ? 'herb' : (r < 0.75 ? 'mp' : 'gold')
+        });
+      }
+    }
+
+    // Place 1-2 Shop Stalls ('$') and 1-2 Wandering Peddlers
+    const shopCount = randInt(1, 2);
+    for (let i = 0; i < shopCount && otherRooms.length > 0; i++) {
+      const rm = otherRooms[(i + 4) % otherRooms.length];
+      const spot = pickTileInRoom(rm);
+      if (spot) grid[spot.y][spot.x] = '$';
+    }
+    const peddlers = [];
+    const pedCount = randInt(1, 2);
+    for (let i = 0; i < pedCount && otherRooms.length > 0; i++) {
+      const rm = otherRooms[(i + 6) % otherRooms.length];
+      const pSpot = pickTileInRoom(rm);
+      if (pSpot) peddlers.push({ x: pSpot.x, y: pSpot.y });
+    }
+
+    // Build 16..22 Monster Encounters across the labyrinth (preserving encounter frequency per room!)
+    let nums = [1, 2, 3, 4, 5, 6, 7, 8];
+    if (orderMode === 'shuffle') nums = shuffle(nums);
+
+    const monsters = [];
+    const monsterRooms = rooms.filter((rm) => rm !== startRoom);
+    let seq = 0;
+    const nextB = () => nums[(seq++) % nums.length];
+
+    monsterRooms.forEach((rm, rIdx) => {
+      const spawnsHere = rm === bossRoom ? 1 : (rIdx % 2 === 0 ? 2 : 1);
+      for (let s = 0; s < spawnsHere; s++) {
+        const pos = pickTileInRoom(rm);
+        if (!pos) continue;
+
+        let monsterDefs;
+        if (dan === 10) {
+          // Ancient Temple: Mixed-dan 2-3 enemies with 1-2 cards!
+          const gCount = randInt(1, 3);
+          monsterDefs = [];
+          const usedAns = new Set();
+          for (let g = 0; g < gCount; g++) {
+            let d1 = randInt(5, 9), b1 = randInt(2, 9);
+            let tries = 0;
+            while (usedAns.has(d1 * b1) && tries < 10) {
+              d1 = randInt(5, 9); b1 = randInt(2, 9); tries++;
+            }
+            usedAns.add(d1 * b1);
+            const cards = [{ dan: d1, b: b1 }];
+            if (Math.random() < 0.55) {
+              cards.push({ dan: randInt(6, 9), b: randInt(3, 9) });
+            }
+            monsterDefs.push({ cards });
+          }
+        } else if (dan === 1) {
+          const b1 = nextB();
+          const cards = Math.random() < 0.3 ? [{ dan, b: b1 }, { dan, b: nextB() }] : [{ dan, b: b1 }];
+          monsterDefs = [{ cards }];
+        } else if (dan <= 4) {
+          const gCount = Math.random() < 0.45 ? 2 : 1;
+          monsterDefs = [];
+          for (let g = 0; g < gCount; g++) {
+            const b1 = nextB();
+            const cards = Math.random() < 0.45 ? [{ dan, b: b1 }, { dan, b: nextB() }] : [{ dan, b: b1 }];
+            monsterDefs.push({ cards });
+          }
+        } else {
+          const gCount = randInt(1, 3);
+          monsterDefs = [];
+          for (let g = 0; g < gCount; g++) {
+            const b1 = nextB();
+            const cCount = Math.random() < 0.6 ? 2 : 1;
+            const cards = [{ dan, b: b1 }];
+            for (let c = 1; c < cCount; c++) cards.push({ dan, b: nextB() });
+            monsterDefs.push({ cards });
+          }
+        }
+
+        monsters.push({
+          uid: `m_${monsters.length}`,
+          x: pos.x,
+          y: pos.y,
+          dan: dan === 10 ? monsterDefs[0].cards[0].dan : dan,
+          monsterDefs,
+          subIndices: monsterDefs.map((gm) => gm.cards[0].b),
+          totalCards: monsterDefs.reduce((acc, gm) => acc + gm.cards.length, 0),
           isBoss: false
         });
       }
     });
 
-    // Place Floor Boss (×9) guarding Room 3 near stairs
-    const bossPos = { x: r3.cx, y: r3.cy };
-    occupied.add(`${bossPos.x},${bossPos.y}`);
-    monsters.push({
-      uid: 'boss',
-      x: bossPos.x,
-      y: bossPos.y,
-      dan,
-      subIndices: [9],
-      isBoss: true
-    });
+    // Place Floor Boss at Boss Room center
+    if (dan === 10) {
+      monsters.push({
+        uid: 'boss',
+        x: bossRoom.cx,
+        y: bossRoom.cy,
+        dan: 10,
+        monsterDefs: [{ cards: [{ dan: 7, b: 8 }, { dan: 8, b: 6 }, { dan: 9, b: 7 }, { dan: 6, b: 9 }] }],
+        subIndices: [9],
+        totalCards: 4,
+        isBoss: true,
+        isTempleBoss: true
+      });
+    } else {
+      const bossCards = dan >= 5 ? [{ dan, b: 9 }, { dan, b: randInt(6, 8) }] : [{ dan, b: 9 }];
+      monsters.push({
+        uid: 'boss',
+        x: bossRoom.cx,
+        y: bossRoom.cy,
+        dan,
+        monsterDefs: [{ cards: bossCards }],
+        subIndices: [9],
+        totalCards: bossCards.length,
+        isBoss: true,
+        isTempleBoss: false
+      });
+    }
 
     const dungeon = {
       dan,
@@ -185,7 +305,7 @@
       grid,
       seen,
       visible,
-      rooms: [r0, r1, r2, r3],
+      rooms,
       startX,
       startY,
       playerX: startX,
@@ -194,8 +314,8 @@
       stairsY,
       bossDefeated: false,
       monsters,
-      chests,
-      springUsed: false
+      peddlers,
+      chests
     };
 
     updateVisibility(dungeon);
@@ -212,13 +332,12 @@
     const py = dungeon.playerY;
     for (let r = 0; r < dungeon.rows; r++) {
       for (let c = 0; c < dungeon.cols; c++) {
-        if (Math.hypot(c - px, r - py) <= 3.6) {
+        if (Math.hypot(c - px, r - py) <= 4.0) {
           dungeon.visible[r][c] = true;
           dungeon.seen[r][c] = true;
         }
       }
     }
-    // Reveal entire room if player is inside it
     dungeon.rooms.forEach((rm) => {
       if (px >= rm.x && px < rm.x + rm.w && py >= rm.y && py < rm.y + rm.h) {
         for (let r = rm.y - 1; r <= rm.y + rm.h; r++) {
@@ -237,6 +356,10 @@
     return dungeon.monsters.find((m) => m.x === x && m.y === y) || null;
   }
 
+  function getPeddlerAt(dungeon, x, y) {
+    return (dungeon.peddlers || []).find((p) => p.x === x && p.y === y) || null;
+  }
+
   function stepPlayer(dungeon, dx, dy) {
     const nx = dungeon.playerX + dx;
     const ny = dungeon.playerY + dy;
@@ -252,6 +375,14 @@
       return { type: 'encounter', monsterGroup: hitMonster };
     }
 
+    if (getPeddlerAt(dungeon, nx, ny)) {
+      return { type: 'shop', source: 'peddler' };
+    }
+
+    if (dungeon.grid[ny][nx] === '$') {
+      return { type: 'shop', source: 'stall' };
+    }
+
     dungeon.playerX = nx;
     dungeon.playerY = ny;
     updateVisibility(dungeon);
@@ -265,22 +396,42 @@
         dungeon.chests.splice(chestIdx, 1);
       }
       dungeon.grid[ny][nx] = '.';
-    } else if (tile === '~' && !dungeon.springUsed) {
-      dungeon.springUsed = true;
+    } else if (tile === '~') {
       pickup = { kind: 'spring' };
       dungeon.grid[ny][nx] = '.';
     } else if (tile === 'S') {
       return { type: 'stairs', unlocked: dungeon.bossDefeated };
     }
 
-    // Wandering monsters (skip boss so boss stays near throne/stairs)
+    // Wandering Peddlers step slowly
+    (dungeon.peddlers || []).forEach((pd) => {
+      if (Math.random() < 0.4) {
+        const pDirs = shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]);
+        for (const [px, py] of pDirs) {
+          const tx = pd.x + px;
+          const ty = pd.y + py;
+          if (
+            dungeon.grid[ty] &&
+            dungeon.grid[ty][tx] === '.' &&
+            !(tx === dungeon.playerX && ty === dungeon.playerY) &&
+            !getMonsterAt(dungeon, tx, ty) &&
+            !getPeddlerAt(dungeon, tx, ty)
+          ) {
+            pd.x = tx;
+            pd.y = ty;
+            break;
+          }
+        }
+      }
+    });
+
+    // Nearby wandering monsters
     let ambush = null;
     for (const m of dungeon.monsters) {
       if (m.isBoss) continue;
       const dist = Math.abs(m.x - dungeon.playerX) + Math.abs(m.y - dungeon.playerY);
-      if (dist <= 4 && Math.random() < 0.35) {
+      if (dist <= 5 && Math.random() < 0.32) {
         const dirs = shuffle([[1, 0], [-1, 0], [0, 1], [0, -1]]);
-        // Prefer stepping closer
         dirs.sort((a, b) => {
           const da = Math.abs(m.x + a[0] - dungeon.playerX) + Math.abs(m.y + a[1] - dungeon.playerY);
           const db = Math.abs(m.x + b[0] - dungeon.playerX) + Math.abs(m.y + b[1] - dungeon.playerY);
@@ -296,7 +447,8 @@
           if (
             dungeon.grid[ty] &&
             dungeon.grid[ty][tx] === '.' &&
-            !getMonsterAt(dungeon, tx, ty)
+            !getMonsterAt(dungeon, tx, ty) &&
+            !getPeddlerAt(dungeon, tx, ty)
           ) {
             m.x = tx;
             m.y = ty;
@@ -307,11 +459,7 @@
       if (ambush) break;
     }
 
-    return {
-      type: 'moved',
-      pickup,
-      encounter: ambush
-    };
+    return { type: 'moved', pickup, encounter: ambush };
   }
 
   function removeMonster(dungeon, uid) {

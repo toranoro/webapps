@@ -48,21 +48,78 @@
   const SPELLS = [
     {
       id: 'heal',
-      name: 'ホイミ',
+      name: 'いやしの ひかり',
       mpCost: 4,
       desc: 'HPを 30 かいふく'
     },
     {
       id: 'timestop',
-      name: 'ストップ',
+      name: 'とけいの まほう',
       mpCost: 5,
       desc: 'じかんを のばす！'
     },
     {
-      id: 'fire',
-      name: 'メラバーン',
+      id: 'flare',
+      name: 'くくフレア',
       mpCost: 6,
-      desc: 'ぜんたいに ほのお！'
+      desc: 'ぜんたいに すうじの ひかり！'
+    }
+  ];
+
+  const SHOP_ITEMS = [
+    {
+      id: 'herb',
+      name: '🌿 やくそう',
+      basePrice: 35,
+      stepPrice: 0,
+      maxLevel: 9,
+      kind: 'consumable',
+      desc: 'HPを 25 かいふくする どうぐ'
+    },
+    {
+      id: 'mppot',
+      name: '💧 まほうのみず',
+      basePrice: 55,
+      stepPrice: 0,
+      maxLevel: 9,
+      kind: 'consumable',
+      desc: 'MPを 10 かいふくする どうぐ'
+    },
+    {
+      id: 'mpring',
+      name: '💎 ほしの リング',
+      basePrice: 250,
+      stepPrice: 200,
+      maxLevel: 3,
+      kind: 'upgrade',
+      desc: 'さいだいMP +4！（さいだい Lv3）'
+    },
+    {
+      id: 'charm',
+      name: '🃏 かいしんの おまもり',
+      basePrice: 400,
+      stepPrice: 350,
+      maxLevel: 3,
+      kind: 'upgrade',
+      desc: 'かいしん じかん +0.3s！（さいだい Lv3）'
+    },
+    {
+      id: 'sword',
+      name: '🗡 きらめきの けん',
+      basePrice: 600,
+      stepPrice: 500,
+      maxLevel: 5,
+      kind: 'upgrade',
+      desc: 'こうげき +4！（さいだい Lv5）'
+    },
+    {
+      id: 'crown',
+      name: '👑 めがみさまの かんむり',
+      basePrice: 1500,
+      stepPrice: 0,
+      maxLevel: 1,
+      kind: 'upgrade',
+      desc: 'でんせつの かんむり！ HP+20 / MP+6 / こうげき+6'
     }
   ];
 
@@ -202,16 +259,48 @@
       tribe: 'ドラゴンぞく',
       spriteKey: 'dragon',
       gimmick: 'boss_castle',
-      gimmickDesc: 'まおうに であうと「むげんじょう」の とびらが ひらく…！',
+      gimmickDesc: 'ドラゴンぐんだんを ぬけると「こだいしんでん」への とびらが ひらく！',
       timeLimit: 10.0,
       critSec: 3.0,
       baseHp: 32,
       baseAtk: 14,
       baseExp: 45,
-      title: 'くくマスター',
+      title: 'りゅうの ゆうしゃ',
+      maxGroup: 3
+    },
+    {
+      dan: 10,
+      name: 'こだいしんでん',
+      islandName: 'しんぴの せきばん',
+      tribe: 'こだいしゅごぞく',
+      spriteKey: 'temple_boss',
+      gimmick: 'mixed',
+      gimmickDesc: 'ふくごうの だんが でる こだいしんでん！ ボスの おくに まおうの ぎょくざが！',
+      timeLimit: 10.0,
+      critSec: 3.0,
+      baseHp: 34,
+      baseAtk: 15,
+      baseExp: 55,
+      title: 'こだいしんでん せいは',
       maxGroup: 3
     }
   ];
+
+  const ANCIENT_TEMPLE_BOSS = {
+    id: 'temple_sphinx',
+    name: 'こだいしゅごしん スフィンクス',
+    subtitle: '【ふくごうボス】こだいしんでんの ばんにん',
+    spriteKey: 'temple_boss',
+    cards: [
+      [7, 8],
+      [8, 6],
+      [9, 7],
+      [6, 9]
+    ],
+    atk: 16,
+    exp: 120,
+    gold: 160
+  };
 
   const MONSTER_NAMES = {
     1: ['イチスライム', 'ブルースライム', 'ベリースライム', 'メタルスライム', 'バブルスライム', 'キングもどき', 'スライムナイト', 'プラチナスライム', 'だいおうスライム'],
@@ -331,7 +420,8 @@
       hp,
       maxHp: hp,
       atk: area.baseAtk + Math.floor(idx / 2) + (isAreaBoss ? 3 : 0),
-      exp: area.baseExp + idx * 2 + (isAreaBoss ? 25 : 0)
+      exp: area.baseExp + idx * 2 + (isAreaBoss ? 25 : 0),
+      gold: area.dan * 4 + idx * 3 + (isAreaBoss ? 35 : 0)
     };
   }
 
@@ -342,6 +432,19 @@
         list.push(getMonster(d, b));
       }
     }
+    list.push({
+      id: ANCIENT_TEMPLE_BOSS.id,
+      dan: 10,
+      subIndex: 9,
+      a: '?',
+      b: '?',
+      answer: '複合',
+      name: ANCIENT_TEMPLE_BOSS.name,
+      tribe: ANCIENT_TEMPLE_BOSS.subtitle,
+      spriteKey: ANCIENT_TEMPLE_BOSS.spriteKey,
+      bossType: 'temple_boss',
+      isBossSpecial: true
+    });
     INFINITY_BOSSES.forEach((b) => {
       list.push({
         id: b.id,
@@ -364,19 +467,28 @@
     return Math.round(25 * Math.pow(level, 1.42));
   }
 
-  function maxHpForLevel(level, classId = 'hero') {
+  function maxHpForLevel(level, classId = 'hero', shopUpgrades = null) {
     const hc = getHeroClass(classId);
-    return Math.max(24, 42 + (level - 1) * 10 + hc.hpBonus);
+    const crownBonus = shopUpgrades ? (shopUpgrades.crown || 0) * 20 : 0;
+    return Math.max(24, 42 + (level - 1) * 10 + hc.hpBonus + crownBonus);
   }
 
-  function maxMpForLevel(level, classId = 'hero') {
+  function maxMpForLevel(level, classId = 'hero', shopUpgrades = null) {
     const hc = getHeroClass(classId);
-    return Math.max(8, 14 + (level - 1) * 3 + hc.mpBonus);
+    const ringBonus = shopUpgrades ? (shopUpgrades.mpring || 0) * 4 : 0;
+    const crownBonus = shopUpgrades ? (shopUpgrades.crown || 0) * 6 : 0;
+    return Math.max(8, 14 + (level - 1) * 3 + hc.mpBonus + ringBonus + crownBonus);
   }
 
-  function atkForLevel(level, classId = 'hero') {
+  function atkForLevel(level, classId = 'hero', shopUpgrades = null) {
     const hc = getHeroClass(classId);
-    return 14 + (level - 1) * 4 + hc.atkBonus;
+    const swordBonus = shopUpgrades ? (shopUpgrades.sword || 0) * 4 : 0;
+    const crownBonus = shopUpgrades ? (shopUpgrades.crown || 0) * 6 : 0;
+    return 14 + (level - 1) * 4 + hc.atkBonus + swordBonus + crownBonus;
+  }
+
+  function critBonusFromShop(shopUpgrades = null) {
+    return shopUpgrades ? (shopUpgrades.charm || 0) * 0.3 : 0;
   }
 
   function parseSpokenAnswer(rawText) {
@@ -432,7 +544,9 @@
   global.KukuData = {
     HERO_CLASSES,
     SPELLS,
+    SHOP_ITEMS,
     AREAS,
+    ANCIENT_TEMPLE_BOSS,
     INFINITY_BOSSES,
     getHeroClass,
     getArea,
@@ -442,6 +556,7 @@
     maxHpForLevel,
     maxMpForLevel,
     atkForLevel,
+    critBonusFromShop,
     parseSpokenAnswer
   };
 })(window);
