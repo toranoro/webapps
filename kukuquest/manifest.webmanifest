@@ -1,0 +1,26 @@
+{
+  "name": "KUKU QUEST - 九九クエスト",
+  "short_name": "九九クエスト",
+  "description": "ファミコン風 かけ算九九RPG！9つの島を巡り、無限城の魔王に挑め！",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

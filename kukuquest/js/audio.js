@@ -1,0 +1,298 @@
+/* KUKU QUEST - 8-bit Web Audio PSG Synthesizer */
+(function (global) {
+  'use strict';
+
+  const STORAGE_MUTE_KEY = 'kukuquest_muted';
+
+  class KukuAudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.masterGain = null;
+      this.noiseBuffer = null;
+      this.muted = false;
+      this.currentTrack = null;
+      this.bgmTimer = null;
+      this.bgmStep = 0;
+      this.unlocked = false;
+
+      try {
+        this.muted = localStorage.getItem(STORAGE_MUTE_KEY) === '1';
+      } catch (_) {
+        this.muted = false;
+      }
+    }
+
+    ensureContext() {
+      if (this.ctx) return true;
+      const AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!AudioCtx) return false;
+      try {
+        this.ctx = new AudioCtx();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.muted ? 0 : 0.35;
+        this.masterGain.connect(this.ctx.destination);
+        this.noiseBuffer = this._createNoiseBuffer();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    unlock() {
+      if (!this.ensureContext()) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (!this.unlocked) {
+        try {
+          const buf = this.ctx.createBuffer(1, 1, 22050);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(this.ctx.destination);
+          src.start(0);
+          this.unlocked = true;
+        } catch (_) {}
+      }
+    }
+
+    _createNoiseBuffer() {
+      const length = this.ctx.sampleRate * 0.5;
+      const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    isMuted() {
+      return this.muted;
+    }
+
+    setMuted(muted) {
+      this.muted = !!muted;
+      try {
+        localStorage.setItem(STORAGE_MUTE_KEY, this.muted ? '1' : '0');
+      } catch (_) {}
+      if (this.masterGain && this.ctx) {
+        this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.35, this.ctx.currentTime);
+      }
+      if (this.muted) {
+        this._pauseTimerOnly();
+      } else if (this.currentTrack) {
+        this._startBgmLoop();
+      }
+      return this.muted;
+    }
+
+    toggleMute() {
+      this.unlock();
+      return this.setMuted(!this.muted);
+    }
+
+    _tone(freq, startOffset, duration, type = 'square', vol = 0.22, slideTo = null) {
+      if (this.muted || !this.ensureContext()) return;
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      const now = this.ctx.currentTime + startOffset;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(Math.max(30, freq), now);
+      if (slideTo) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    _noise(startOffset, duration, vol = 0.25, filterFreq = 1200) {
+      if (this.muted || !this.ensureContext() || !this.noiseBuffer) return;
+      const now = this.ctx.currentTime + startOffset;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(filterFreq, now);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      src.start(now);
+      src.stop(now + duration + 0.02);
+    }
+
+    playSE(name) {
+      this.unlock();
+      if (this.muted) return;
+      switch (name) {
+        case 'blip':
+          this._tone(740, 0, 0.035, 'square', 0.09);
+          break;
+        case 'cursor':
+          this._tone(980, 0, 0.04, 'square', 0.12);
+          break;
+        case 'decide':
+          this._tone(659.25, 0, 0.06, 'square', 0.16);
+          this._tone(987.77, 0.055, 0.11, 'square', 0.16);
+          break;
+        case 'cancel':
+          this._tone(420, 0, 0.06, 'square', 0.14, 240);
+          break;
+        case 'attack':
+          this._noise(0, 0.08, 0.25, 1800);
+          this._tone(520, 0, 0.09, 'square', 0.2, 160);
+          this._tone(780, 0.05, 0.09, 'square', 0.18, 320);
+          break;
+        case 'crit':
+          // Iconic FC critical hit fanfare + flash impact
+          this._noise(0, 0.12, 0.35, 2200);
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+            this._tone(f, idx * 0.04, 0.09, 'square', 0.24);
+          });
+          this._tone(1567.98, 0.2, 0.22, 'square', 0.24);
+          break;
+        case 'damage':
+          this._noise(0, 0.16, 0.35, 420);
+          this._tone(210, 0, 0.18, 'sawtooth', 0.25, 75);
+          break;
+        case 'miss':
+          this._tone(330, 0, 0.08, 'triangle', 0.2, 220);
+          this._tone(220, 0.09, 0.14, 'triangle', 0.2, 140);
+          break;
+        case 'heal':
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this._tone(f, i * 0.06, 0.14, 'triangle', 0.22);
+          });
+          break;
+        case 'levelup': {
+          const notes = [
+            [523.25, 0, 0.09],
+            [523.25, 0.1, 0.09],
+            [523.25, 0.2, 0.09],
+            [523.25, 0.3, 0.2],
+            [415.3, 0.52, 0.18],
+            [466.16, 0.72, 0.18],
+            [523.25, 0.92, 0.12],
+            [466.16, 1.06, 0.1],
+            [523.25, 1.18, 0.38]
+          ];
+          notes.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.22));
+          break;
+        }
+        case 'warp':
+          // Infinity Castle dimension warp
+          this._noise(0, 0.5, 0.28, 300);
+          this._tone(120, 0, 0.45, 'sawtooth', 0.2, 660);
+          this._tone(180, 0.12, 0.45, 'square', 0.18, 880);
+          this._tone(110, 0.55, 0.35, 'triangle', 0.25, 55);
+          break;
+        case 'clear': {
+          const fanfare = [
+            [440, 0, 0.1],
+            [554.37, 0.11, 0.1],
+            [659.25, 0.22, 0.1],
+            [880, 0.34, 0.32]
+          ];
+          fanfare.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.22));
+          break;
+        }
+        case 'victory': {
+          const win = [
+            [523.25, 0, 0.12], [659.25, 0.13, 0.12], [783.99, 0.26, 0.12],
+            [1046.5, 0.4, 0.22], [783.99, 0.65, 0.12], [1046.5, 0.8, 0.45]
+          ];
+          win.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.23));
+          break;
+        }
+      }
+    }
+
+    _pauseTimerOnly() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+    }
+
+    stopBGM() {
+      this.currentTrack = null;
+      this._pauseTimerOnly();
+    }
+
+    playBGM(track) {
+      if (this.currentTrack === track && this.bgmTimer) return;
+      this.currentTrack = track;
+      this.bgmStep = 0;
+      this._pauseTimerOnly();
+      if (!this.muted) {
+        this._startBgmLoop();
+      }
+    }
+
+    _startBgmLoop() {
+      this._pauseTimerOnly();
+      if (!this.currentTrack || this.muted) return;
+
+      const TRACKS = {
+        title: {
+          tempoMs: 185,
+          lead: [392, 0, 523.25, 659.25, 783.99, 0, 659.25, 523.25, 587.33, 659.25, 698.46, 0, 659.25, 587.33, 523.25, 0],
+          bass: [130.81, 196, 130.81, 196, 130.81, 196, 130.81, 196, 146.83, 220, 146.83, 220, 196, 146.83, 130.81, 196]
+        },
+        map: {
+          tempoMs: 210,
+          lead: [523.25, 587.33, 659.25, 0, 783.99, 659.25, 587.33, 523.25, 440, 523.25, 587.33, 0, 659.25, 587.33, 523.25, 392],
+          bass: [130.81, 0, 196, 0, 130.81, 0, 196, 0, 110, 0, 164.81, 0, 146.83, 196, 130.81, 0]
+        },
+        battle: {
+          tempoMs: 145,
+          lead: [659.25, 659.25, 0, 659.25, 0, 523.25, 659.25, 0, 783.99, 0, 0, 0, 392, 0, 0, 0, 523.25, 0, 392, 0, 329.63, 0, 440, 493.88, 466.16, 440, 392, 659.25, 783.99, 880, 698.46, 783.99],
+          bass: [164.81, 164.81, 196, 164.81, 130.81, 130.81, 164.81, 130.81, 196, 196, 246.94, 196, 146.83, 146.83, 196, 146.83]
+        },
+        boss: {
+          tempoMs: 130,
+          lead: [440, 466.16, 523.25, 440, 587.33, 523.25, 493.88, 440, 659.25, 698.46, 659.25, 587.33, 523.25, 587.33, 659.25, 880],
+          bass: [110, 110, 220, 110, 116.54, 116.54, 233.08, 116.54, 130.81, 130.81, 261.63, 130.81, 164.81, 164.81, 196, 164.81]
+        },
+        infinity: {
+          tempoMs: 118,
+          lead: [659.25, 0, 622.25, 659.25, 783.99, 0, 740, 659.25, 880, 0, 830.61, 880, 987.77, 880, 783.99, 659.25, 587.33, 659.25, 698.46, 659.25, 587.33, 523.25, 493.88, 440],
+          bass: [110, 220, 110, 220, 103.83, 207.65, 103.83, 207.65, 98, 196, 98, 196, 92.5, 185, 82.41, 164.81]
+        },
+        ending: {
+          tempoMs: 220,
+          lead: [523.25, 659.25, 783.99, 1046.5, 987.77, 880, 783.99, 659.25, 587.33, 659.25, 783.99, 659.25, 523.25, 587.33, 523.25, 0],
+          bass: [130.81, 196, 261.63, 196, 146.83, 220, 293.66, 220, 174.61, 220, 196, 246.94, 130.81, 196, 130.81, 0]
+        }
+      };
+
+      const data = TRACKS[this.currentTrack] || TRACKS.battle;
+      const tick = () => {
+        if (this.muted || !this.currentTrack) return;
+        if (!this.ctx || this.ctx.state !== 'running') return;
+        const lFreq = data.lead[this.bgmStep % data.lead.length];
+        const bFreq = data.bass[this.bgmStep % data.bass.length];
+        if (lFreq > 0) {
+          this._tone(lFreq, 0, (data.tempoMs * 0.85) / 1000, 'square', 0.085);
+        }
+        if (bFreq > 0) {
+          this._tone(bFreq, 0, (data.tempoMs * 0.9) / 1000, 'triangle', 0.11);
+        }
+        this.bgmStep++;
+      };
+
+      this.bgmTimer = setInterval(tick, data.tempoMs);
+    }
+  }
+
+  global.KukuAudio = new KukuAudioEngine();
+})(window);

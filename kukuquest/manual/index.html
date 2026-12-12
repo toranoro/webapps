@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>KUKU QUEST（九九クエスト）オンラインマニュアル</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #060a18;
+      --gold: #ffe038;
+      --cyan: #48d8ff;
+      --green: #78ff98;
+      --text: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DotGothic16', 'MS Gothic', 'Hiragino Kaku Gothic ProN', monospace;
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .fc-box {
+      background: var(--panel);
+      border: 3px solid #ffffff;
+      box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px #fff;
+      border-radius: 6px;
+      padding: 16px 20px;
+    }
+    h1 { margin: 0 0 6px; color: var(--gold); font-size: 1.6rem; }
+    h2 { margin: 0 0 10px; color: var(--cyan); font-size: 1.2rem; border-bottom: 1px dashed #405888; padding-bottom: 4px; }
+    ul, ol { margin: 6px 0; padding-left: 22px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; }
+    th, td { border: 1px solid #486090; padding: 7px 9px; text-align: left; }
+    th { background: #101c38; color: var(--gold); }
+    .btn-back {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 16px;
+      background: #145028;
+      border: 2px solid var(--green);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+    .badge { color: var(--gold); font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="fc-box">
+      <h1>📖 KUKU QUEST（九九クエスト）オンラインマニュアル</h1>
+      <p>80年代ファミコン風・かけざん九九RPGのあそびかたガイドです。</p>
+      <a class="btn-back" href="../index.html">◀ ゲームにもどる</a>
+    </header>
+
+    <section class="fc-box">
+      <h2>1. ストーリーと目的</h2>
+      <p>かけ算九九（1の段〜9の段）の力を使って、<strong>9つの島（エリア）</strong>にすむモンスターたちをたおし、レベルアップしながら「九九モンスター図鑑」のコンプリートをめざすRPGです。</p>
+      <p>9の段「魔王城（むげん魔王島）」で九九魔王に対峙した瞬間、空間がねじまがり<strong>「無限城」</strong>が出現！<br>
+      <span class="badge">隠れボス「むげんきし ゼロナイト」→ 魔王「九九魔王 カルキュラ」→ 真のボス「真・無限大魔王 Ω」</span> との大決戦が待ち受けています！</p>
+    </section>
+
+    <section class="fc-box">
+      <h2>2. バトルの基本ルール</h2>
+      <ul>
+        <li><span class="badge">テンキー入力：</span> 画面の数字ボタン（0〜9）で答えを入力し、<strong>「こうげき」</strong>を押します。（PCキーボードの数字キー・Enter・Backspaceにも対応）</li>
+        <li><span class="badge">かいしんの いちげき！：</span> 制限時間バーの赤い目印より速く（約3秒以内）正解すると、画面がフラッシュして大ダメージを与えます。</li>
+        <li><span class="badge">ミス・時間切れ：</span> 不正解や時間切れになるとモンスターから反撃ダメージを受けます。</li>
+        <li><span class="badge">🌿 やくそう：</span> ピンチのときは「やくそう」ボタンでHPを25回復できます。</li>
+        <li><span class="badge">🔥 宿敵とっくん：</span> まちがえた問題や時間がかかった問題は自動で記録され、マップからいつでも特訓（経験値1.5倍）できます。</li>
+        <li><span class="badge">🎤 おんせい入力（対応ブラウザ）：</span> 「おんせい」ボタンを押すと、マイクに向かって声で答え（「ごじゅうろく」等）を唱えて攻撃できます。</li>
+      </ul>
+    </section>
+
+    <section class="fc-box">
+      <h2>3. 9つの島（エリア）一覧</h2>
+      <table>
+        <thead>
+          <tr><th>段</th><th>エリア / 島名</th><th>種族</th><th>特徴・ギミック</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1の段</td><td>はじまりの草原（スライム島）</td><td>スライム族</td><td>基本操作に慣れるチュートリアル島。</td></tr>
+          <tr><td>2の段</td><td>風の渓谷（とりかぜ島）</td><td>鳥獣・小動物族</td><td>2とびのリズムでテンポよく進めるスピード戦。</td></tr>
+          <tr><td>3の段</td><td>迷いの森（もりむし島）</td><td>昆虫・植物族</td><td>しびれのこなで制限時間が少し短くなることも！</td></tr>
+          <tr><td>4の段</td><td>荒野の砦（ごぶりん島）</td><td>ゴブリン・亜人族</td><td>HPが高め。かいしんの一撃をねらおう。</td></tr>
+          <tr><td>5の段</td><td>精霊の泉（ようせい島）</td><td>精霊・妖精族</td><td>敵をたおすと泉の力でHPが6回復！</td></tr>
+          <tr><td>6の段</td><td>暗闇の地下墓地（おばけ島）</td><td>アンデッド族</td><td>まちがえるとHPを吸収されダメージ大。</td></tr>
+          <tr><td>7の段</td><td>鉄の火山（ごーれむ島）</td><td>ゴーレム・機甲族</td><td>鬼門その1！装甲がかたく、かいしんでないと削りにくい。</td></tr>
+          <tr><td>8の段</td><td>魔導の塔（まどう島）</td><td>悪魔・魔導士族</td><td>鬼門その2！呪文の詠唱より速く答えを放て！</td></tr>
+          <tr><td>9の段</td><td>魔王城（むげん魔王島）</td><td>ドラゴン族＆魔王軍</td><td>最終決戦！魔王対峙で無限城3連戦へ突入！</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="fc-box">
+      <h2>4. 全画面表示・アプリインストール・引き継ぎ</h2>
+      <ul>
+        <li><strong>PC / Android (Chrome)：</strong> 右上の「⛶全画面」ボタンで全画面表示できます。また「📲いれる」ボタン（またはブラウザメニューの「アプリをインストール」）からホーム画面・デスクトップに追加できます。</li>
+        <li><strong>iPad / iPhone (Safari)：</strong> Safariの共有ボタン［□↑］→「ホーム画面に追加」を選ぶと、アドレスバーのない全画面アプリとして起動できます。縦向き・横向きのどちらにも対応しています。</li>
+        <li><strong>セーブ＆ふっかつのじゅもん：</strong> プレイ状況は自動保存されます。「ふっかつのじゅもん（ひらがな12文字）」をメモしておけば、別の端末へ冒険を引き継げます。</li>
+        <li><strong>先生・保護者向け機能：</strong> 右上の「⚙」メニューにある「全エリア解放（先生・テスト用）」をONにすると、1〜9の段および無限城へすぐに挑戦できます。</li>
+      </ul>
+    </section>
+
+    <footer class="fc-box">
+      <a class="btn-back" href="../index.html">◀ ゲームをはじめる</a>
+    </footer>
+  </div>
+</body>
+</html>
