@@ -1040,12 +1040,14 @@
       const alive = e.hp > 0;
       const bob = alive ? Math.round(Math.sin(t * 0.005 + idx * 1.7) * 4) : 0;
       const isHit = e.hitFlashMs > 0;
-      const shakeX = isHit ? Math.round((Math.random() - 0.5) * 10) : 0;
+      const amp = e.hitFlashMs > 220 ? 8 : 5;
+      const shakeX = isHit ? Math.round(Math.sin(t * 0.09) * amp) : 0;
+      const shakeY = isHit ? Math.round(Math.cos(t * 0.11) * (amp * 0.5)) : 0;
       const palette = getPalette(dan, e.subIndex || 1, e.bossType, e.spriteKey);
 
       if (alive || (e.sealAnimMs > 0 && Math.floor(t / 50) % 2 === 0)) {
-        drawSprite(ctx, e.spriteKey, palette, slotX + shakeX, slotY + bob, pixelSize, {
-          flashWhite: isHit,
+        drawSprite(ctx, e.spriteKey, palette, slotX + shakeX, slotY + bob + shakeY, pixelSize, {
+          flashWhite: false,
           isAreaBoss: e.isAreaBoss && !e.bossType,
           subIndex: !e.bossType ? (e.subIndex || 1) : 0,
           alpha: alive ? 1 : 0.45

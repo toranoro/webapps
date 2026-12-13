@@ -38,7 +38,7 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261213205334';
+  const APP_VERSION = '20261213210510';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -572,19 +572,12 @@
   // =========================================================
   // Battle System
   // =========================================================
-  function triggerFlashAndShake(flash = true, shake = true) {
-    if (flash) {
-      const fl = $('flash-overlay');
-      fl.classList.remove('flash-active');
-      void fl.offsetWidth;
-      fl.classList.add('flash-active');
-    }
-    if (shake) {
-      const box = $('battle-scene-box');
-      box.classList.remove('shake-anim');
-      void box.offsetWidth;
-      box.classList.add('shake-anim');
-    }
+  function triggerScreenShake() {
+    const shell = $('app-shell');
+    if (!shell) return;
+    shell.classList.remove('shake-anim');
+    void shell.offsetWidth;
+    shell.classList.add('shake-anim');
   }
 
   function setBattleMessage(text, immediate = false, onDone = null) {
@@ -785,7 +778,6 @@
     battle.locked = true;
 
     Audio.playSE('warp');
-    triggerFlashAndShake(phaseIdx === 0, true);
     Audio.playBGM('throne', 'infinity');
 
     battle.enemies = [{
@@ -1000,7 +992,7 @@
       }
 
       const res = applyCardDamageAndSeal(target, dmg, elapsedMs, isCrit);
-      target.hitFlashMs = isCrit ? 220 : 120;
+      target.hitFlashMs = isCrit ? 340 : 240;
       battle.fx.slashMs = 260;
       battle.fx.lastHitIndex = targetIdx;
       battle.fx.lastWasCrit = isCrit;
@@ -1011,7 +1003,6 @@
       if (isCrit) {
         save.totalCrits += 1;
         Audio.playSE('crit');
-        triggerFlashAndShake(true, true);
       } else {
         Audio.playSE('attack');
       }
@@ -1115,7 +1106,7 @@
     syncTopHud();
 
     Audio.playSE(isTimeout ? 'miss' : 'damage');
-    triggerFlashAndShake(false, true);
+    triggerScreenShake();
     battle.fx.popupMs = 950;
     battle.fx.popupText = isTimeout ? t('timeoutPopup') : t('missPopup');
     battle.fx.popupColor = '#ff5868';
@@ -1308,7 +1299,6 @@
       battle.fx.popupMs = 950;
       battle.fx.popupText = t('spellFlarePopup', { dmg: flareDmg });
       battle.fx.popupColor = '#ff8830';
-      triggerFlashAndShake(true, true);
 
       let anySealed = false;
       let totalGold = 0;
@@ -1316,7 +1306,7 @@
         if (e.hp > 0) {
           const d = e.isInfinityBoss ? 1 : flareDmg;
           const res = applyCardDamageAndSeal(e, d, 3000, false);
-          e.hitFlashMs = 200;
+          e.hitFlashMs = 300;
           if (res.sealedCards.length > 0) {
             e.sealAnimMs = 550;
             anySealed = true;

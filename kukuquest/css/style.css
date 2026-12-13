@@ -134,34 +134,16 @@ textarea {
   color: var(--muted);
 }
 
-/* Flash & Shake FX */
-#flash-overlay {
-  position: fixed;
-  inset: 0;
-  background: #ffffff;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 9999;
-}
-
-#flash-overlay.flash-active {
-  animation: screenFlash 0.32s ease-out;
-}
-
-@keyframes screenFlash {
-  0% { opacity: 0.85; }
-  100% { opacity: 0; }
-}
-
+/* Screen Shake FX (triggered only when hero takes damage; no bright flash for eye comfort) */
 .shake-anim {
-  animation: screenShake 0.3s linear;
+  animation: screenShake 0.34s linear;
 }
 
 @keyframes screenShake {
   0%, 100% { transform: translate(0, 0); }
-  20% { transform: translate(-6px, 3px); }
-  40% { transform: translate(6px, -4px); }
-  60% { transform: translate(-5px, -2px); }
+  20% { transform: translate(-7px, 4px); }
+  40% { transform: translate(7px, -4px); }
+  60% { transform: translate(-5px, -3px); }
   80% { transform: translate(5px, 3px); }
 }
 
