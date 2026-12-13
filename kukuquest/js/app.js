@@ -9,7 +9,7 @@
   const Dungeon = global.KukuDungeon;
   const Storage = global.KukuStorage;
 
-  const APP_VERSION = '20261213095828';
+  const APP_VERSION = '20261213175142';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
