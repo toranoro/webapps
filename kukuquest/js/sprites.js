@@ -366,6 +366,19 @@
       '.YWCCBBBBBBCCWY.',
       '.YWCCCCCCCCCCWY.',
       '.YYYYYYYYYYYYYY.'
+    ],
+    boss_altar: [
+      '....CCCCCCCC....',
+      '...CKKKKKKKKC...',
+      '..CKYYYYYYYYKC..',
+      '..CKYCCCCCCYKC..',
+      '..CKYCWKKWCYKC..',
+      '..CKYCKWWKCYKC..',
+      '..CKYCCCCCCYKC..',
+      '..CKYYYYYYYYKC..',
+      '...CKKKKKKKKC...',
+      '..CCCCCCCCCCCC..',
+      '.CCCCCCCCCCCCCC.'
     ]
   };
 
@@ -401,29 +414,39 @@
     E: '#ff3040'
   };
 
-  function adjustColor(hex, shift) {
-    if (!shift) return hex;
-    const n = parseInt(hex.slice(1), 16);
-    let r = (n >> 16) & 255;
-    let g = (n >> 8) & 255;
-    let b = n & 255;
-    if (shift % 3 === 1) {
-      r = Math.min(255, Math.max(0, r + shift * 6));
-      b = Math.min(255, Math.max(0, b - shift * 4));
-    } else if (shift % 3 === 2) {
-      g = Math.min(255, Math.max(0, g + shift * 5));
-      r = Math.min(255, Math.max(0, r - shift * 3));
-    } else {
-      b = Math.min(255, Math.max(0, b + shift * 6));
-    }
-    return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+  function mixHex(hex, targetHex, ratio) {
+    const n1 = parseInt(hex.slice(1), 16);
+    const n2 = parseInt(targetHex.slice(1), 16);
+    const r = Math.round(((n1 >> 16) & 255) * (1 - ratio) + ((n2 >> 16) & 255) * ratio);
+    const g = Math.round(((n1 >> 8) & 255) * (1 - ratio) + ((n2 >> 8) & 255) * ratio);
+    const b = Math.round((n1 & 255) * (1 - ratio) + (n2 & 255) * ratio);
+    return '#' + [r, g, b].map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+  }
+
+  const RANK_TINTS = [
+    null, // 1: pure base
+    { target: '#50e8b8', ratio: 0.22 }, // 2: fresh mint/teal shift
+    { target: '#48b0ff', ratio: 0.28 }, // 3: vivid azure shift
+    { target: '#b060ff', ratio: 0.30 }, // 4: fierce violet shift
+    { target: '#ff9020', ratio: 0.32 }, // 5: fiery amber (2-round tier!)
+    { target: '#ff3878', ratio: 0.34 }, // 6: crimson warrior
+    { target: '#302858', ratio: 0.34 }, // 7: shadow knight
+    { target: '#ffd840', ratio: 0.30 }, // 8: golden elite
+    { target: '#ff2838', ratio: 0.36 }  // 9: royal boss crimson
+  ];
+
+  function adjustColorByRank(hex, rank) {
+    const prof = RANK_TINTS[Math.max(0, Math.min(8, rank - 1))];
+    if (!prof) return hex;
+    return mixHex(hex, prof.target, prof.ratio);
   }
 
   const PROP_PALETTES = {
     chest:  { Y: '#ffd838', B: '#b85c20', D: '#7c3410', W: '#fff4a8', K: '#18100c' },
     spring: { C: '#6888a8', W: '#b8f4ff', B: '#2098e8', A: '#48d8ff', K: '#ffffff' },
     gate_locked: { C: '#7888a0', K: '#181c28', Y: '#ffd040' },
-    gate_open:   { Y: '#ffe038', W: '#ffffff', C: '#48d8ff', B: '#2088e8' }
+    gate_open:   { Y: '#ffe038', W: '#ffffff', C: '#48d8ff', B: '#2088e8' },
+    boss_altar:  { C: '#685890', K: '#181424', Y: '#8088a8', W: '#c0b0e8' }
   };
 
   function getPalette(dan, subIndex, bossType, templateKey) {
@@ -439,12 +462,12 @@
     } else {
       base = TRIBE_PALETTES[dan] || TRIBE_PALETTES[1];
     }
-    const shift = bossType ? 0 : ((subIndex - 1) % 5);
+    const rank = bossType ? 1 : Math.max(1, Math.min(9, Number(subIndex) || 1));
     return {
-      A: adjustColor(base[0], shift),
-      B: adjustColor(base[1], shift),
-      C: adjustColor(base[2], shift),
-      D: adjustColor(base[3], shift),
+      A: adjustColorByRank(base[0], rank),
+      B: adjustColorByRank(base[1], rank),
+      C: adjustColorByRank(base[2], rank),
+      D: adjustColorByRank(base[3], rank),
       Y: base[4],
       W: '#ffffff',
       K: '#101018',
@@ -454,14 +477,121 @@
 
   const spriteCache = new Map();
 
+  function drawMonsterRankOverlay(gctx, grid, topPad, rank, palette) {
+    if (rank <= 1) return;
+    const rows = grid.length;
+    const cols = grid[0].length;
+
+    // Detect silhouette top & center & eye coordinates
+    let minR = rows;
+    let maxR = -1;
+    let topCols = [];
+    const eyePixels = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const ch = grid[r][c];
+        if (ch !== '.') {
+          if (r < minR) { minR = r; topCols = [c]; }
+          else if (r === minR) topCols.push(c);
+          if (r > maxR) maxR = r;
+          if (ch === 'K' && r <= 7) eyePixels.push({ r, c });
+        }
+      }
+    }
+    const cx = topCols.length > 0
+      ? Math.round((topCols[0] + topCols[topCols.length - 1]) / 2)
+      : Math.floor(cols / 2);
+    const headTop = minR + topPad;
+    const midR = Math.min(rows - 2, Math.floor((minR + maxR) / 2)) + topPad;
+
+    const dot = (x, y, color) => {
+      if (x >= 0 && x < cols && y >= 0 && y < rows + topPad) {
+        gctx.fillStyle = color;
+        gctx.fillRect(x, y, 1, 1);
+      }
+    };
+
+    // Rank >= 5: Fierce glowing eyes (red -> orange/gold on higher ranks)
+    if (rank >= 5) {
+      const eyeColor = rank >= 8 ? '#ffe038' : (rank >= 7 ? '#ff8820' : '#ff2848');
+      eyePixels.forEach((ep) => {
+        dot(ep.c, ep.r + topPad, eyeColor);
+      });
+    }
+
+    if (rank === 2) {
+      // Cute tiny twin horns/antennas
+      dot(cx - 2, Math.max(0, headTop - 1), palette.C);
+      dot(cx + 2, Math.max(0, headTop - 1), palette.C);
+    } else if (rank === 3) {
+      // Forehead crest jewel + determined brow dots
+      dot(cx, Math.max(0, headTop - 1), '#ffe848');
+      dot(cx - 1, headTop, '#ffffff');
+      dot(cx + 1, headTop, '#ffffff');
+    } else if (rank === 4) {
+      // Sharp 2px horns + shoulder armor accents
+      dot(cx - 3, headTop, palette.Y);
+      dot(cx - 4, Math.max(0, headTop - 1), '#ffffff');
+      dot(cx + 3, headTop, palette.Y);
+      dot(cx + 4, Math.max(0, headTop - 1), '#ffffff');
+      dot(1, midR, palette.B);
+      dot(cols - 2, midR, palette.B);
+    } else if (rank === 5) {
+      // Warrior headband across forehead + flame tassel
+      for (let x = Math.max(2, cx - 4); x <= Math.min(cols - 3, cx + 4); x++) {
+        dot(x, headTop + 1, '#ff3048');
+      }
+      dot(cx, headTop, '#ffe038');
+      dot(cx - 5, Math.max(0, headTop), '#ff3048');
+      dot(cx + 5, Math.max(0, headTop), '#ff3048');
+    } else if (rank === 6) {
+      // Tall curved horns + armored spikes
+      dot(cx - 3, headTop, palette.Y);
+      dot(cx - 4, Math.max(0, headTop - 1), palette.Y);
+      dot(cx - 4, Math.max(0, headTop - 2), '#ffffff');
+      dot(cx + 3, headTop, palette.Y);
+      dot(cx + 4, Math.max(0, headTop - 1), palette.Y);
+      dot(cx + 4, Math.max(0, headTop - 2), '#ffffff');
+      dot(0, midR - 1, '#ffe038'); dot(1, midR, palette.B);
+      dot(cols - 1, midR - 1, '#ffe038'); dot(cols - 2, midR, palette.B);
+    } else if (rank === 7) {
+      // Shadow wing tips + dark/amber aura particles
+      dot(0, midR - 2, '#b048ff'); dot(0, midR - 1, '#581898'); dot(1, midR, '#581898');
+      dot(cols - 1, midR - 2, '#b048ff'); dot(cols - 1, midR - 1, '#581898'); dot(cols - 2, midR, '#581898');
+      dot(cx - 3, Math.max(0, headTop - 1), '#ff5028');
+      dot(cx + 3, Math.max(0, headTop - 1), '#ff5028');
+      dot(1, 1, '#ff7020'); dot(cols - 2, 1, '#ff7020');
+      dot(1, rows + topPad - 2, '#b048ff'); dot(cols - 2, rows + topPad - 2, '#b048ff');
+    } else if (rank === 8) {
+      // Royal Gold Circlet + Jewel + Golden Aura
+      for (let x = Math.max(2, cx - 3); x <= Math.min(cols - 3, cx + 3); x++) {
+        dot(x, Math.max(0, headTop - 1), '#ffe038');
+      }
+      dot(cx - 3, Math.max(0, headTop - 2), '#ffe038');
+      dot(cx + 3, Math.max(0, headTop - 2), '#ffe038');
+      dot(cx, Math.max(0, headTop - 2), '#48e8ff');
+      dot(0, midR - 1, '#ffe038'); dot(cols - 1, midR - 1, '#ffe038');
+      dot(1, 1, '#ffe038'); dot(cols - 2, 1, '#ffe038');
+      dot(1, rows + topPad - 2, '#48e8ff'); dot(cols - 2, rows + topPad - 2, '#48e8ff');
+    } else if (rank >= 9) {
+      // Boss Crimson Aura corners + Shoulder Mantle (Crown drawn separately at top)
+      dot(0, midR - 1, '#ff3858'); dot(1, midR, '#ffe038');
+      dot(cols - 1, midR - 1, '#ff3858'); dot(cols - 2, midR, '#ffe038');
+      dot(1, 2, '#ff4860'); dot(cols - 2, 2, '#ff4860');
+      dot(1, rows + topPad - 2, '#ffe038'); dot(cols - 2, rows + topPad - 2, '#ffe038');
+    }
+  }
+
   function getCachedSpriteCanvas(templateKey, palette, options = {}) {
-    const cacheKey = `${templateKey}|${JSON.stringify(palette)}|${options.flashWhite ? 1 : 0}|${options.isAreaBoss ? 1 : 0}`;
+    const rank = (!options.isProp && options.subIndex) ? Math.max(1, Math.min(9, Number(options.subIndex) || 1)) : 0;
+    const isBossCrown = !!options.isAreaBoss;
+    const cacheKey = `${templateKey}|${JSON.stringify(palette)}|${options.flashWhite ? 1 : 0}|${isBossCrown ? 1 : 0}|r${rank}`;
     if (spriteCache.has(cacheKey)) return spriteCache.get(cacheKey);
 
     const grid = TEMPLATES[templateKey] || TEMPLATES.slime;
     const rows = grid.length;
     const cols = grid[0].length;
-    const topPad = options.isAreaBoss ? 4 : 0;
+    const topPad = isBossCrown ? 4 : (rank >= 8 ? 3 : (rank >= 4 ? 2 : (rank >= 2 ? 1 : 0)));
     const c = document.createElement('canvas');
     c.width = cols;
     c.height = rows + topPad;
@@ -478,14 +608,18 @@
       }
     }
 
-    if (options.isAreaBoss) {
+    if (!options.flashWhite && rank >= 2) {
+      drawMonsterRankOverlay(gctx, grid, topPad, rank, palette);
+    }
+
+    if (isBossCrown) {
       const crown = ['Y.YY.Y', 'YYYYYY', 'YWWWWY'];
       const cx0 = Math.floor((cols - crown[0].length) / 2);
       for (let r = 0; r < crown.length; r++) {
         for (let col = 0; col < crown[r].length; col++) {
           const ch = crown[r][col];
           if (ch === '.') continue;
-          gctx.fillStyle = ch === 'Y' ? '#ffe038' : '#ffffff';
+          gctx.fillStyle = options.flashWhite ? '#ffffff' : (ch === 'Y' ? '#ffe038' : '#ffffff');
           gctx.fillRect(cx0 + col, r, 1, 1);
         }
       }
@@ -713,10 +847,15 @@
           } else if (ch === 'S') {
             if (dungeon.bossDefeated) {
               const pulse = 0.85 + 0.15 * Math.sin((time || 0) * 0.008);
-              drawSpriteBox(ctx, 'gate_open', PROP_PALETTES.gate_open, x + tile / 2, y + tile / 2, Math.max(12, tile - 2), { alpha: pulse });
+              drawSpriteBox(ctx, 'gate_open', PROP_PALETTES.gate_open, x + tile / 2, y + tile / 2, Math.max(12, tile - 2), { alpha: pulse, isProp: true });
             } else {
-              drawSpriteBox(ctx, 'gate_locked', PROP_PALETTES.gate_locked, x + tile / 2, y + tile / 2, Math.max(12, tile - 2));
+              drawSpriteBox(ctx, 'gate_locked', PROP_PALETTES.gate_locked, x + tile / 2, y + tile / 2, Math.max(12, tile - 2), { isProp: true });
             }
+          }
+
+          if (dungeon.bossRoomPos && !dungeon.bossUnlocked && c === dungeon.bossRoomPos.x && r === dungeon.bossRoomPos.y) {
+            const pulse = 0.72 + 0.28 * Math.sin((time || 0) * 0.005);
+            drawSpriteBox(ctx, 'boss_altar', PROP_PALETTES.boss_altar, x + tile / 2, y + tile / 2, Math.max(12, tile - 2), { alpha: pulse, isProp: true });
           }
         }
         ctx.restore();
@@ -748,14 +887,28 @@
       const bossType = m.isTempleBoss ? 'temple_boss' : null;
       const pal = getPalette(m.dan, m.subIndices[0], bossType, spriteKey);
       drawSpriteBox(ctx, spriteKey, pal, mx, my + bob, spriteBox, {
-        isAreaBoss: m.isBoss && !m.isTempleBoss
+        isAreaBoss: m.isBoss && !m.isTempleBoss,
+        subIndex: (!m.isTempleBoss && m.subIndices) ? m.subIndices[0] : 0
       });
-      const badgeCount = m.totalCards || m.subIndices.length;
-      if (badgeCount > 1) {
-        ctx.fillStyle = '#ffe038';
-        ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.34))}px monospace`;
+      if (dungeon.dan <= 9 && !m.isBoss) {
+        const subB = m.subIndices[0] || 1;
+        const tagText = m.subIndices.length > 1 ? `×${m.subIndices.join('·')}` : `×${subB}`;
+        ctx.font = `bold ${Math.max(9, Math.floor(tile * 0.30))}px monospace`;
         ctx.textAlign = 'right';
-        ctx.fillText(`🃏${badgeCount}`, m.x * tile - camX + tile - 1, m.y * tile - camY + tile - 2);
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = '#04060d';
+        ctx.fillText(tagText, m.x * tile - camX + tile, m.y * tile - camY + tile);
+        ctx.fillStyle = m.anyUnsealed === false ? '#78a8c8' : '#ffe038';
+        ctx.fillText(tagText, m.x * tile - camX + tile - 1, m.y * tile - camY + tile - 1);
+      } else {
+        const badgeCount = m.totalCards || m.subIndices.length;
+        if (badgeCount > 1) {
+          ctx.fillStyle = '#ffe038';
+          ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.34))}px monospace`;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`🃏${badgeCount}`, m.x * tile - camX + tile - 1, m.y * tile - camY + tile - 1);
+        }
       }
     });
 
@@ -797,6 +950,16 @@
         ctx.fillRect(mmX + c * mmScale, mmY + r * mmScale, mmScale, mmScale);
       }
     }
+    // Summoned Boss Radar Beacon on minimap once 1..8 are sealed!
+    if (dungeon.bossUnlocked && !dungeon.bossDefeated && dungeon.bossRoomPos) {
+      const bx = mmX + dungeon.bossRoomPos.x * mmScale;
+      const by = mmY + dungeon.bossRoomPos.y * mmScale;
+      ctx.fillStyle = Math.floor((time || 0) / 220) % 2 === 0 ? '#ff3050' : '#ffe038';
+      ctx.fillRect(bx - 2, by - 2, mmScale + 4, mmScale + 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(bx, by, mmScale, mmScale);
+    }
+
     // Player dot on minimap
     ctx.fillStyle = Math.floor((time || 0) / 250) % 2 === 0 ? '#ffffff' : '#ffe038';
     ctx.fillRect(mmX + dungeon.playerX * mmScale - 1, mmY + dungeon.playerY * mmScale - 1, mmScale + 2, mmScale + 2);
@@ -868,11 +1031,11 @@
 
     enemies.forEach((e, idx) => {
       const slotX = count === 1 ? w * 0.5 : (w / (count + 1)) * (idx + 1);
-      const slotY = h * 0.50;
+      const slotY = h * 0.56;
       const grid = TEMPLATES[e.spriteKey] || TEMPLATES.slime;
       const maxDim = Math.max(grid.length, grid[0].length);
       const maxWidthPerEnemy = count === 1 ? w * 0.44 : (w / count) * 0.68;
-      const targetPx = Math.min(maxWidthPerEnemy, h * 0.46);
+      const targetPx = Math.min(maxWidthPerEnemy, h * 0.42);
       const pixelSize = Math.max(2, Math.floor(targetPx / maxDim));
       const alive = e.hp > 0;
       const bob = alive ? Math.round(Math.sin(t * 0.005 + idx * 1.7) * 4) : 0;
@@ -884,11 +1047,12 @@
         drawSprite(ctx, e.spriteKey, palette, slotX + shakeX, slotY + bob, pixelSize, {
           flashWhite: isHit,
           isAreaBoss: e.isAreaBoss && !e.bossType,
+          subIndex: !e.bossType ? (e.subIndex || 1) : 0,
           alpha: alive ? 1 : 0.45
         });
       }
 
-      // Draw Expression Badge + Remaining Card count above each living enemy with >= 4px spacing!
+      // Draw Large, Smartphone-Readable Monster Card + Remaining count above each living enemy!
       if (alive) {
         const cardsLeft = e.cardQueue ? e.cardQueue.length : 1;
         const parts = e.isInfinityBoss && state.activeBossExpr
@@ -896,44 +1060,48 @@
           : [String(e.a), '×', String(e.b)];
         if (cardsLeft > 1) parts.push(`🃏${cardsLeft}`);
 
-        const fontSize = count >= 3 ? 12 : 15;
+        const fontSize = count >= 3 ? 18 : (count === 2 ? 22 : 26);
         ctx.font = `bold ${fontSize}px "DotGothic16", monospace`;
-        const gap = 4; // >= 3px clear gap between numbers and symbols!
+        const gap = count >= 3 ? 4 : 6; // >= 3px clear gap between numbers and symbols!
         const widths = parts.map((p) => ctx.measureText(p).width);
         const totalTextW = widths.reduce((s, cw) => s + cw, 0) + gap * (parts.length - 1);
 
-        const pillW = Math.max(70, totalTextW + 16);
-        const pillH = 24;
+        const minW = count >= 3 ? 100 : (count === 2 ? 124 : 156);
+        const pillW = Math.min(Math.floor(w / Math.max(1, count)) - 8, Math.max(minW, totalTextW + 26));
+        const pillH = count >= 3 ? 32 : (count === 2 ? 36 : 42);
         const px = Math.round(slotX - pillW / 2);
-        const py = 7;
+        const py = 5;
 
-        ctx.fillStyle = '#081028';
+        // Famicom Double-Bordered Monster Card Frame
+        ctx.fillStyle = '#070e26';
         ctx.fillRect(px, py, pillW, pillH);
-        ctx.strokeStyle = count > 1 ? '#48d8ff' : '#ffe038';
+        ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 2;
         ctx.strokeRect(px, py, pillW, pillH);
+        ctx.strokeStyle = count > 1 ? '#48d8ff' : '#ffe038';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px + 3, py + 3, pillW - 6, pillH - 6);
 
-        ctx.fillStyle = '#ffe038';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         let curX = slotX - totalTextW / 2;
-        parts.forEach((p, idx) => {
+        parts.forEach((p, pIdx) => {
           ctx.fillStyle = p === '×' ? '#ffffff' : (p.startsWith('🃏') ? '#48d8ff' : '#ffe038');
           ctx.fillText(p, curX, py + pillH / 2 + 1);
-          curX += widths[idx] + gap;
+          curX += widths[pIdx] + gap;
         });
 
         // Mini HP bar under enemy
-        const bw = Math.max(44, pillW - 6);
+        const bw = Math.max(52, Math.min(120, pillW - 8));
         const bx = Math.round(slotX - bw / 2);
-        const by = Math.round(h * 0.80);
+        const by = Math.round(h * 0.85);
         ctx.fillStyle = '#141828';
-        ctx.fillRect(bx, by, bw, 7);
+        ctx.fillRect(bx, by, bw, 8);
         ctx.fillStyle = '#ff4860';
-        ctx.fillRect(bx, by, Math.round(bw * Math.max(0, e.hp / e.maxHp)), 7);
+        ctx.fillRect(bx, by, Math.round(bw * Math.max(0, e.hp / e.maxHp)), 8);
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1;
-        ctx.strokeRect(bx, by, bw, 7);
+        ctx.strokeRect(bx, by, bw, 8);
       }
 
       // Card Throw Sealing FX!
@@ -998,7 +1166,9 @@
     const px = Math.max(1, Math.floor((Math.min(canvas.width, canvas.height) - 4) / maxDim));
     const palette = getPalette(dan, subIndex || 1, bossType, templateKey);
     drawSprite(ctx, templateKey, palette, canvas.width / 2, canvas.height / 2, px, {
-      isAreaBoss: subIndex === 9 && !bossType
+      isAreaBoss: subIndex === 9 && !bossType,
+      subIndex: !bossType ? (subIndex || 1) : 0,
+      isProp: !!PROP_PALETTES[templateKey] || templateKey === 'hero' || templateKey === 'knight' || templateKey === 'mage' || templateKey === 'thief' || templateKey === 'peddler'
     });
   }
 

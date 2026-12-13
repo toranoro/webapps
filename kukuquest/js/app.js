@@ -8,8 +8,37 @@
   const Data = global.KukuData;
   const Dungeon = global.KukuDungeon;
   const Storage = global.KukuStorage;
+  const QR = global.KukuQR;
 
-  const APP_VERSION = '20261213175142';
+  function getShareUrl() {
+    const raw = (global.location && global.location.href) ? global.location.href.split('#')[0] : '';
+    return raw || 'https://example.com/';
+  }
+
+  function renderTitleQR() {
+    if (!QR) return;
+    const url = getShareUrl();
+    const miniCvs = $('title-qr-canvas');
+    if (miniCvs) QR.drawToCanvas(miniCvs, url, { sizePx: 140, quietModules: 2 });
+    if ($('ui-qr-url')) $('ui-qr-url').textContent = url;
+  }
+
+  function openQrModal() {
+    if (!QR) return;
+    const url = getShareUrl();
+    const bigCvs = $('modal-qr-canvas');
+    if (bigCvs) QR.drawToCanvas(bigCvs, url, { sizePx: 260, quietModules: 3 });
+    if ($('ui-modal-qr-url')) $('ui-modal-qr-url').textContent = url;
+    if ($('qr-copy-status')) $('qr-copy-status').textContent = '';
+    const isFile = global.location && global.location.protocol === 'file:';
+    if ($('ui-qr-file-hint')) {
+      $('ui-qr-file-hint').textContent = t('qrFileHint');
+      $('ui-qr-file-hint').classList.toggle('hidden', !isFile);
+    }
+    openModal('modal-qr');
+  }
+
+  const APP_VERSION = '20261213193431';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -157,6 +186,13 @@
     $('btn-title-password').textContent = t('btnPassword');
     $('btn-title-manual').textContent = t('btnManual');
     $('btn-title-lang').textContent = t('btnLangToggle');
+    if ($('ui-qr-share-title')) $('ui-qr-share-title').textContent = t('qrShareTitle');
+    if ($('btn-qr-zoom')) $('btn-qr-zoom').textContent = t('qrZoomBtn');
+    if ($('ui-modal-qr-title')) $('ui-modal-qr-title').textContent = t('qrModalTitle');
+    if ($('btn-close-qr')) $('btn-close-qr').textContent = t('modalClose');
+    if ($('ui-modal-qr-lead')) $('ui-modal-qr-lead').textContent = t('qrModalLead');
+    if ($('btn-copy-qr-url')) $('btn-copy-qr-url').textContent = `📋 ${t('btnCopy').replace(/^📋\s*/, '')}`;
+    if ($('ui-qr-file-hint')) $('ui-qr-file-hint').textContent = t('qrFileHint');
     $('btn-setting-lang').textContent = t('btnLangToggle');
 
     $('ui-char-title').textContent = t('charTitle');
@@ -363,12 +399,33 @@
   // =========================================================
   // NetHack Dungeon Flow
   // =========================================================
+  function getSealedSubsForDan(dan) {
+    const s = new Set();
+    for (let b = 1; b <= 8; b++) {
+      if (save.zukan[`${dan}x${b}`]) s.add(b);
+    }
+    return s;
+  }
+
+  function getMissingSubsForDan(dan) {
+    const missing = [];
+    for (let b = 1; b <= 8; b++) {
+      if (!save.zukan[`${dan}x${b}`]) missing.push(b);
+    }
+    return missing;
+  }
+
   function enterFloor(dan) {
     selectedDan = dan;
     save.currentDan = dan;
     Storage.writeSave(save);
-    activeDungeon = Dungeon.createDungeon(dan);
-    setWorldMessage('dungeonEntered', null, true, dan);
+    const sealedSubs = getSealedSubsForDan(dan);
+    activeDungeon = Dungeon.createDungeon(dan, { sealedSubs });
+    if (dan === 10 || activeDungeon.bossUnlocked) {
+      setWorldMessage('dungeonEnteredBossReady', null, true, dan);
+    } else {
+      setWorldMessage('dungeonEntered', null, true, dan);
+    }
     renderDungeonUI();
     if (currentView === 'dungeon') {
       Audio.playBGM(`world_${dan}`, 'map');
@@ -383,7 +440,18 @@
     $('ui-dungeon-title').textContent = selectedDan === 10
       ? t('dungeonTitleTemple', { name: area.name })
       : t('dungeonTitleNormal', { dan: area.dan, name: area.name });
-    $('ui-map-progress').textContent = t('dungeonProgress', { count: caught });
+    if (selectedDan <= 9 && activeDungeon) {
+      const rem = getMissingSubsForDan(selectedDan).length;
+      if (activeDungeon.bossDefeated) {
+        $('ui-map-progress').textContent = t('dungeonProgressGateOpen', { count: caught });
+      } else {
+        $('ui-map-progress').textContent = rem > 0
+          ? t('dungeonProgressBossRem', { count: caught, rem })
+          : t('dungeonProgressBossReady', { count: caught });
+      }
+    } else {
+      $('ui-map-progress').textContent = t('dungeonProgress', { count: caught });
+    }
     $('ui-hero-badge').textContent = `${hc.name} ⚔ ${Data.atkForLevel(save.level, save.heroClass, save.shopUpgrades)}`;
 
     const needed = Data.expNeededForLevel(save.level);
@@ -421,7 +489,12 @@
     if (res.type === 'stairs') {
       if (!res.unlocked) {
         Audio.playSE('cancel');
-        setWorldMessage('stairsLockedMsg');
+        if (selectedDan <= 9 && activeDungeon && !activeDungeon.bossUnlocked) {
+          const missing = getMissingSubsForDan(selectedDan).join(',');
+          setWorldMessage('stairsLockedNeedSubsMsg', { missing });
+        } else {
+          setWorldMessage('stairsLockedMsg');
+        }
         return;
       }
       Audio.playSE('gate_open');
@@ -462,6 +535,11 @@
         syncTopHud();
         setWorldMessage('springMsg');
       }
+    }
+
+    if (res.bossAltarLocked && !res.pickup && !res.encounter && selectedDan <= 9) {
+      const missing = getMissingSubsForDan(selectedDan).join(',');
+      if (missing) setWorldMessage('bossLockedAltarMsg', { missing });
     }
 
     if (res.encounter) {
@@ -535,15 +613,29 @@
   }
 
   function makeBattleEnemyFromCards(cardObjects, overrides = null) {
+    const firstCard = cardObjects[0];
+    const ownerDan = (overrides && overrides.ownerDan) || firstCard.dan;
+    const ownerB = (overrides && overrides.ownerB) || firstCard.ownerB || firstCard.b;
+    const monsterMeta = Data.getMonster(ownerDan, ownerB);
     const queue = cardObjects.map((c) => Data.getMonster(c.dan, c.b));
-    const first = queue[0];
-    const totalHp = queue.reduce((s, c) => s + c.hp, 0);
+    const firstQ = queue[0];
+    const unitHp = 10;
+    const totalQuestions = queue.length;
+    const totalHp = unitHp * totalQuestions;
+    const rounds = ownerB === 9 ? 3 : (ownerB >= 5 ? 2 : 1);
     return Object.assign({
-      ...first,
+      ...monsterMeta,
+      a: firstQ.a,
+      b: firstQ.b,
+      answer: firstQ.answer,
       cardQueue: queue,
-      currentCardHp: first.hp,
+      totalQuestions,
+      rounds,
+      unitHp,
       hp: totalHp,
       maxHp: totalHp,
+      exp: monsterMeta.exp * rounds,
+      gold: monsterMeta.gold * rounds,
       hitFlashMs: 0,
       sealAnimMs: 0
     }, overrides || {});
@@ -789,6 +881,13 @@
     const living = battle.enemies.filter((e) => e.hp > 0);
     if (living.length > 0) {
       $('ui-question-expr').innerHTML = renderQuestionHTML(living);
+      if (!living[0].isInfinityBoss) {
+        const names = living.map((e) => (e.isAreaBoss ? `👑 ${e.name}` : e.name)).join('・');
+        const totalCards = living.reduce((s, e) => s + (e.cardQueue ? e.cardQueue.length : 1), 0);
+        $('ui-enemy-name').textContent = living.length > 1
+          ? t('stageMultiName', { n: living.length, cards: totalCards })
+          : `${names} (🃏 ${totalCards})`;
+      }
     }
     battle.questionStartMs = performance.now();
     const critPct = Math.max(8, Math.min(90, 100 - (battle.critSec / battle.timeLimit) * 100));
@@ -839,49 +938,33 @@
       return { sealedCards: [], expGain: 0 };
     }
 
-    target.hp = Math.max(0, target.hp - dmg);
-    const sealedCards = [];
-    let expGain = 0;
-
-    let budget = dmg;
-    while (target.cardQueue && target.cardQueue.length > 0) {
-      const top = target.cardQueue[0];
-      const need = target.currentCardHp !== undefined ? target.currentCardHp : top.hp;
-      if (budget >= need || (isCrit && sealedCards.length === 0) || target.hp <= 0) {
-        budget = Math.max(0, budget - need);
-        target.cardQueue.shift();
-        const recordId = target.isTempleBoss && target.cardQueue.length === 0 ? target.id : top.id;
-        const wasSealed = !!save.zukan[recordId];
-        Storage.recordZukan(save, recordId, Math.round(elapsedMs), true);
-        const goldGain = top.gold + (wasSealed ? Math.round(top.gold * 0.5) : 0);
-        save.gold = (save.gold || 0) + goldGain;
-        save.totalWins += 1;
-        expGain += top.exp;
-        sealedCards.push({ name: `${top.a} × ${top.b} (${top.name})`, gold: goldGain, repeat: wasSealed });
-
-        if (target.cardQueue.length > 0) {
-          const nextCard = target.cardQueue[0];
-          target.currentCardHp = nextCard.hp;
-          Object.assign(target, {
-            a: nextCard.a,
-            b: nextCard.b,
-            answer: nextCard.answer,
-            subIndex: nextCard.subIndex
-          });
-          if (!target.isTempleBoss) {
-            target.id = nextCard.id;
-            target.name = nextCard.name;
-          }
-        } else {
-          target.hp = 0;
-        }
-      } else {
-        target.currentCardHp = need - budget;
-        break;
-      }
+    // One correct answer always clears strictly ONE question from the monster's 1/2/3-round queue!
+    if (target.cardQueue && target.cardQueue.length > 0) {
+      target.cardQueue.shift();
     }
 
-    return { sealedCards, expGain };
+    if (target.cardQueue && target.cardQueue.length > 0) {
+      const nextQ = target.cardQueue[0];
+      target.a = nextQ.a;
+      target.b = nextQ.b;
+      target.answer = nextQ.answer;
+      target.hp = Math.max(1, target.cardQueue.length * (target.unitHp || 10));
+      return { sealedCards: [], expGain: 0 };
+    }
+
+    target.hp = 0;
+    const recordId = target.id;
+    const wasSealed = !!save.zukan[recordId];
+    Storage.recordZukan(save, recordId, Math.round(elapsedMs), true);
+    const baseGold = target.gold || 15;
+    const goldGain = baseGold + (wasSealed ? Math.round(baseGold * 0.5) : 0);
+    save.gold = (save.gold || 0) + goldGain;
+    save.totalWins += 1;
+    const labelName = target.isTempleBoss ? target.name : `${target.dan} × ${target.subIndex} (${target.name})`;
+    return {
+      sealedCards: [{ name: labelName, gold: goldGain, repeat: wasSealed }],
+      expGain: target.exp || 10
+    };
   }
 
   function submitAnswer(overrideVal = null) {
@@ -989,9 +1072,16 @@
         }, leveledUp ? 1600 : 1000);
       } else {
         Storage.writeSave(save);
-        setBattleMessage(isCrit
-          ? t('critDmgMsg', { name: target.name })
-          : t('normalDmgMsg', { name: target.name, dmg }));
+        const rem = target.isInfinityBoss ? target.hp : (target.cardQueue ? target.cardQueue.length : 0);
+        if (target.isInfinityBoss) {
+          setBattleMessage(isCrit
+            ? t('critDmgBossMsg', { name: target.name })
+            : t('normalDmgBossMsg', { name: target.name, dmg }));
+        } else {
+          setBattleMessage(isCrit
+            ? t('critDmgMsg', { name: target.name, rem })
+            : t('normalDmgMsg', { name: target.name, dmg, rem }));
+        }
         setTimeout(() => {
           if (!battle) return;
           battle.locked = false;
@@ -1001,7 +1091,7 @@
           } else {
             refreshBattleUI();
           }
-        }, 780);
+        }, target.isInfinityBoss ? 720 : 380);
       }
     } else {
       handleEnemyCounter(false);
@@ -1132,6 +1222,31 @@
           );
         }
       } else {
+        if (activeDungeon) {
+          Dungeon.refreshMonsterSealFlags(activeDungeon, getSealedSubsForDan(dan));
+        }
+        if (dan <= 9 && activeDungeon && !activeDungeon.bossUnlocked) {
+          const missing = getMissingSubsForDan(dan);
+          if (missing.length === 0) {
+            Dungeon.spawnBoss(activeDungeon);
+            const areaBoss = Data.getMonster(dan, 9);
+            battle = null;
+            Audio.playSE('boss_roar');
+            showDialog(
+              t('bossAppearedTitle'),
+              t('bossAppearedMsg', { name: areaBoss.name }),
+              () => {
+                switchView('dungeon');
+                setWorldMessage('bossAppearedTitle');
+              }
+            );
+            return;
+          }
+          battle = null;
+          switchView('dungeon');
+          setWorldMessage('cardSealedNeedSubs', { rem: missing.length, missing: missing.join(',') });
+          return;
+        }
         battle = null;
         switchView('dungeon');
         setWorldMessage('cardSealedDungeon');
@@ -1672,6 +1787,17 @@
       $('pw-status').textContent = t('pwCopied');
     });
 
+    if ($('btn-qr-zoom')) $('btn-qr-zoom').addEventListener('click', openQrModal);
+    if ($('btn-qr-canvas-tap')) $('btn-qr-canvas-tap').addEventListener('click', openQrModal);
+    if ($('btn-copy-qr-url')) {
+      $('btn-copy-qr-url').addEventListener('click', () => {
+        const url = getShareUrl();
+        if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+        Audio.playSE('decide');
+        if ($('qr-copy-status')) $('qr-copy-status').textContent = t('qrCopiedMsg');
+      });
+    }
+
     $('btn-pw-go-title').addEventListener('click', () => {
       closeModal('modal-password');
       switchView('title');
@@ -1793,6 +1919,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initPWAAndGuards();
     bindEvents();
+    renderTitleQR();
     syncTopHud();
     const eCvs = $('ending-canvas');
     if (eCvs) {

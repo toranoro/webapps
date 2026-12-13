@@ -59,7 +59,34 @@
     );
   }
 
-  function createDungeon(dan) {
+  function buildQuestionCards(dan, monsterB) {
+    const b = Math.max(1, Math.min(9, Number(monsterB) || 1));
+    const rounds = b === 9 ? 3 : (b >= 5 ? 2 : 1);
+    const cards = [];
+    let lastB = null;
+    for (let r = 0; r < rounds; r++) {
+      const pool = [];
+      for (let qb = 1; qb <= b; qb++) pool.push(qb);
+      const seq = shuffle(pool);
+      if (seq.length > 1 && lastB !== null && seq[0] === lastB) {
+        const swapIdx = randInt(1, seq.length - 1);
+        [seq[0], seq[swapIdx]] = [seq[swapIdx], seq[0]];
+      }
+      seq.forEach((qb) => {
+        cards.push({ dan, b: qb, ownerB: b });
+      });
+      lastB = seq[seq.length - 1];
+    }
+    return cards;
+  }
+
+  function createDungeon(dan, options = {}) {
+    const sealedSubs = options.sealedSubs instanceof Set ? options.sealedSubs : new Set();
+    const bossUnlocked = dan === 10
+      ? true
+      : (options.bossUnlocked !== undefined
+        ? !!options.bossUnlocked
+        : [1, 2, 3, 4, 5, 6, 7, 8].every((b) => sealedSubs.has(b)));
     const grid = Array.from({ length: ROWS }, () => Array(COLS).fill('#'));
     const seen = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
     const visible = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
@@ -199,19 +226,23 @@
       if (pSpot) peddlers.push({ x: pSpot.x, y: pSpot.y });
     }
 
-    // Always Random-Only with no-repeat shuffle bag!
-    let bag = shuffle([1, 2, 3, 4, 5, 6, 7, 8]);
+    // Always Random-Only with no-repeat shuffle bag; prioritize unsealed 1..8 first!
+    const unsealedFirst = shuffle([1, 2, 3, 4, 5, 6, 7, 8].filter((b) => !sealedSubs.has(b)));
+    const alreadySealed = shuffle([1, 2, 3, 4, 5, 6, 7, 8].filter((b) => sealedSubs.has(b)));
+    let bag = unsealedFirst.concat(alreadySealed);
     let lastPicked = null;
-    const nextB = (excludeSet = null) => {
+    const nextB = (excludeSet = null, maxB = 8) => {
       if (bag.length === 0) {
-        bag = shuffle([1, 2, 3, 4, 5, 6, 7, 8]);
+        const u = shuffle([1, 2, 3, 4, 5, 6, 7, 8].filter((b) => !sealedSubs.has(b)));
+        const s = shuffle([1, 2, 3, 4, 5, 6, 7, 8].filter((b) => sealedSubs.has(b)));
+        bag = u.concat(s);
         if (lastPicked !== null && bag[0] === lastPicked && bag.length > 1) {
           const swapIdx = randInt(1, bag.length - 1);
           [bag[0], bag[swapIdx]] = [bag[swapIdx], bag[0]];
         }
       }
-      if (excludeSet) {
-        const idx = bag.findIndex((x) => !excludeSet.has(x));
+      if (excludeSet || maxB < 8) {
+        const idx = bag.findIndex((x) => x <= maxB && (!excludeSet || !excludeSet.has(x)));
         if (idx !== -1) {
           const picked = bag.splice(idx, 1)[0];
           lastPicked = picked;
@@ -248,6 +279,7 @@
     const monsters = [];
     const monsterRooms = rooms.filter((rm) => rm !== startRoom);
 
+    const spawnedSubs = new Set();
     monsterRooms.forEach((rm, rIdx) => {
       const spawnsHere = rm === bossRoom ? 1 : (rIdx % 2 === 0 ? 2 : 1);
       for (let s = 0; s < spawnsHere; s++) {
@@ -265,81 +297,89 @@
             if (Math.random() < 0.55) {
               cards.push(nextMixed(usedInGroup));
             }
-            monsterDefs.push({ cards });
-          }
-        } else if (dan === 1) {
-          const b1 = nextB(usedInGroup); usedInGroup.add(b1);
-          const cards = [{ dan, b: b1 }];
-          if (Math.random() < 0.3) {
-            const b2 = nextB(usedInGroup); usedInGroup.add(b2);
-            cards.push({ dan, b: b2 });
-          }
-          monsterDefs = [{ cards }];
-        } else if (dan <= 4) {
-          const gCount = Math.random() < 0.45 ? 2 : 1;
-          monsterDefs = [];
-          for (let g = 0; g < gCount; g++) {
-            const b1 = nextB(usedInGroup); usedInGroup.add(b1);
-            const cards = [{ dan, b: b1 }];
-            if (Math.random() < 0.45) {
-              const b2 = nextB(usedInGroup); usedInGroup.add(b2);
-              cards.push({ dan, b: b2 });
-            }
-            monsterDefs.push({ cards });
+            monsterDefs.push({ ownerB: first.b, cards });
           }
         } else {
-          const gCount = randInt(1, 3);
-          monsterDefs = [];
-          for (let g = 0; g < gCount; g++) {
-            const b1 = nextB(usedInGroup); usedInGroup.add(b1);
-            const cards = [{ dan, b: b1 }];
-            if (Math.random() < 0.6) {
-              const b2 = nextB(usedInGroup); usedInGroup.add(b2);
-              cards.push({ dan, b: b2 });
+          const b1 = nextB(usedInGroup);
+          usedInGroup.add(b1);
+          spawnedSubs.add(b1);
+          monsterDefs = [{ ownerB: b1, cards: buildQuestionCards(dan, b1) }];
+          // Small monsters (1..4) may occasionally appear as a 2-monster pair; 5..8 fight solo (2-round duels!)
+          if (b1 <= 4 && Math.random() < (dan === 1 ? 0.25 : 0.4)) {
+            const b2 = nextB(usedInGroup, 4);
+            if (b2 <= 4 && b2 !== b1) {
+              usedInGroup.add(b2);
+              spawnedSubs.add(b2);
+              monsterDefs.push({ ownerB: b2, cards: buildQuestionCards(dan, b2) });
             }
-            monsterDefs.push({ cards });
           }
         }
 
+        const anyUnsealed = dan === 10 ? true : monsterDefs.some((gm) => !sealedSubs.has(gm.ownerB));
         monsters.push({
           uid: `m_${monsters.length}`,
           x: pos.x,
           y: pos.y,
           dan: dan === 10 ? monsterDefs[0].cards[0].dan : dan,
           monsterDefs,
-          subIndices: monsterDefs.map((gm) => gm.cards[0].b),
+          subIndices: monsterDefs.map((gm) => gm.ownerB),
           totalCards: monsterDefs.reduce((acc, gm) => acc + gm.cards.length, 0),
+          anyUnsealed,
           isBoss: false
         });
       }
     });
 
-    // Place Floor Boss at Boss Room center
-    if (dan === 10) {
-      monsters.push({
-        uid: 'boss',
-        x: bossRoom.cx,
-        y: bossRoom.cy,
-        dan: 10,
-        monsterDefs: [{ cards: [{ dan: 7, b: 8 }, { dan: 8, b: 6 }, { dan: 9, b: 7 }, { dan: 6, b: 9 }] }],
-        subIndices: [9],
-        totalCards: 4,
-        isBoss: true,
-        isTempleBoss: true
-      });
-    } else {
-      const bossCards = dan >= 5 ? [{ dan, b: 9 }, { dan, b: randInt(6, 8) }] : [{ dan, b: 9 }];
-      monsters.push({
-        uid: 'boss',
-        x: bossRoom.cx,
-        y: bossRoom.cy,
-        dan,
-        monsterDefs: [{ cards: bossCards }],
-        subIndices: [9],
-        totalCards: bossCards.length,
-        isBoss: true,
-        isTempleBoss: false
-      });
+    // Guarantee every unsealed sub-monster (1..8) definitely exists somewhere on the floor!
+    if (dan <= 9) {
+      for (let reqB = 1; reqB <= 8; reqB++) {
+        if (sealedSubs.has(reqB) || spawnedSubs.has(reqB)) continue;
+        const targetRooms = shuffle(monsterRooms);
+        let placed = false;
+        for (const rm of targetRooms) {
+          const pos = pickTileInRoom(rm);
+          if (pos) {
+            const defs = [{ ownerB: reqB, cards: buildQuestionCards(dan, reqB) }];
+            monsters.push({
+              uid: `m_${monsters.length}`,
+              x: pos.x,
+              y: pos.y,
+              dan,
+              monsterDefs: defs,
+              subIndices: [reqB],
+              totalCards: defs[0].cards.length,
+              anyUnsealed: true,
+              isBoss: false
+            });
+            spawnedSubs.add(reqB);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          for (let ry = 1; ry < ROWS - 1 && !placed; ry++) {
+            for (let rx = 1; rx < COLS - 1 && !placed; rx++) {
+              if (grid[ry][rx] === '.' && !occupied.has(`${rx},${ry}`)) {
+                occupied.add(`${rx},${ry}`);
+                const defs = [{ ownerB: reqB, cards: buildQuestionCards(dan, reqB) }];
+                monsters.push({
+                  uid: `m_${monsters.length}`,
+                  x: rx,
+                  y: ry,
+                  dan,
+                  monsterDefs: defs,
+                  subIndices: [reqB],
+                  totalCards: defs[0].cards.length,
+                  anyUnsealed: true,
+                  isBoss: false
+                });
+                spawnedSubs.add(reqB);
+                placed = true;
+              }
+            }
+          }
+        }
+      }
     }
 
     const dungeon = {
@@ -356,14 +396,70 @@
       playerY: startY,
       stairsX,
       stairsY,
+      bossRoomPos: { x: bossRoom.cx, y: bossRoom.cy },
+      bossUnlocked,
       bossDefeated: false,
       monsters,
       peddlers,
       chests
     };
 
+    if (bossUnlocked) {
+      spawnBoss(dungeon);
+    }
+
     updateVisibility(dungeon);
     return dungeon;
+  }
+
+  function spawnBoss(dungeon) {
+    if (!dungeon || dungeon.monsters.some((m) => m.isBoss)) return false;
+    const pos = dungeon.bossRoomPos || { x: dungeon.stairsX, y: dungeon.stairsY };
+    if (dungeon.dan === 10) {
+      const cards = [
+        { dan: 7, b: 8 }, { dan: 8, b: 6 }, { dan: 9, b: 7 }, { dan: 6, b: 9 }, { dan: 7, b: 7 },
+        { dan: 8, b: 8 }, { dan: 9, b: 6 }, { dan: 6, b: 8 }, { dan: 8, b: 9 }, { dan: 9, b: 9 }
+      ];
+      dungeon.monsters.push({
+        uid: 'boss',
+        x: pos.x,
+        y: pos.y,
+        dan: 10,
+        monsterDefs: [{ ownerB: 9, cards }],
+        subIndices: [9],
+        totalCards: cards.length,
+        anyUnsealed: true,
+        isBoss: true,
+        isTempleBoss: true
+      });
+    } else {
+      const bossCards = buildQuestionCards(dungeon.dan, 9);
+      dungeon.monsters.push({
+        uid: 'boss',
+        x: pos.x,
+        y: pos.y,
+        dan: dungeon.dan,
+        monsterDefs: [{ ownerB: 9, cards: bossCards }],
+        subIndices: [9],
+        totalCards: bossCards.length,
+        anyUnsealed: true,
+        isBoss: true,
+        isTempleBoss: false
+      });
+    }
+    dungeon.bossUnlocked = true;
+    return true;
+  }
+
+  function refreshMonsterSealFlags(dungeon, sealedSubs) {
+    if (!dungeon || !(sealedSubs instanceof Set) || dungeon.dan > 9) return;
+    dungeon.monsters.forEach((m) => {
+      if (m.isBoss) {
+        m.anyUnsealed = true;
+      } else {
+        m.anyUnsealed = (m.subIndices || []).some((b) => !sealedSubs.has(b));
+      }
+    });
   }
 
   function updateVisibility(dungeon) {
@@ -503,7 +599,14 @@
       if (ambush) break;
     }
 
-    return { type: 'moved', pickup, encounter: ambush };
+    const bossAltarLocked = Boolean(
+      dungeon.bossRoomPos &&
+      !dungeon.bossUnlocked &&
+      nx === dungeon.bossRoomPos.x &&
+      ny === dungeon.bossRoomPos.y
+    );
+
+    return { type: 'moved', pickup, encounter: ambush, bossAltarLocked };
   }
 
   function removeMonster(dungeon, uid) {
@@ -524,6 +627,8 @@
 
   global.KukuDungeon = {
     createDungeon,
+    spawnBoss,
+    refreshMonsterSealFlags,
     updateVisibility,
     stepPlayer,
     removeMonster,

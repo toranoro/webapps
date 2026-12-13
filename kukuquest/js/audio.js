@@ -3,7 +3,7 @@
   'use strict';
 
   const STORAGE_MUTE_KEY = 'kukuquest_muted';
-  const STORAGE_BGM_VOL_KEY = 'kukuquest_bgm_vol';
+  const STORAGE_BGM_VOL_KEY = 'kukuquest_bgm_vol_v2';
   const STORAGE_SE_VOL_KEY = 'kukuquest_se_vol';
 
   function clamp01(v) {
@@ -91,7 +91,7 @@
       this.seGain = null;
       this.noiseBuffer = null;
       this.muted = false;
-      this.bgmVolume = 0.25; // Gentle background level by default
+      this.bgmVolume = 0.05; // Very gentle background level (5%) by default
       this.seVolume = 0.65;  // Clear, pleasant SE level by default
       this.unlocked = false;
 
