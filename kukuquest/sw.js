@@ -1,5 +1,5 @@
 /* KUKU QUEST Service Worker - Strict No-Cache Edition */
-const SW_VERSION = '20261213211419';
+const SW_VERSION = '20261213213731';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
