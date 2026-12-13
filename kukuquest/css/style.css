@@ -864,7 +864,7 @@ textarea {
   .dpad { grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 30px); }
   .dpad-btn { width: 34px; height: 30px; font-size: 0.85rem; }
   .d-msg { font-size: 0.74rem; }
-  .battle-sub-actions .fc-btn-sm { font-size: 0.68rem; padding: 3px 2px; white-space: nowrap; }
+  .battle-sub-actions .fc-btn-sm { font-size: 0.64rem; padding: 3px 1px; white-space: nowrap; }
   .num-key, .num-fn { min-height: 32px; font-size: 1.08rem; }
   .num-clear, .num-enter { font-size: 0.82rem; }
 }

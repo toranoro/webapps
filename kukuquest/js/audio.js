@@ -1,8 +1,83 @@
-/* KUKU QUEST - 8-bit Web Audio PSG Synthesizer */
+/* KUKU QUEST - CSV-Driven OGG Stage Music Player + 8-bit Web Audio PSG Synth Fallback */
 (function (global) {
   'use strict';
 
   const STORAGE_MUTE_KEY = 'kukuquest_muted';
+
+  // Built-in default catalog matching kukuquest_music.csv (used as instant fallback / file:// mode)
+  function buildDefaultCatalog() {
+    const cat = {
+      opening: ['00_opening_01', '00_opening_02', '00_opening_03', '00_opening_04', '00_opening_05'],
+      shop:    ['00_shop_01', '00_shop_02', '00_shop_03', '00_shop_04', '00_shop_05'],
+      ending:  ['00_ending_01', '00_ending_02', '00_ending_03', '00_ending_04', '00_ending_05'],
+      throne:  ['11_throne_01', '11_throne_02', '11_throne_03', '11_throne_04', '11_throne_05']
+    };
+    for (let d = 1; d <= 10; d++) {
+      const p = String(d).padStart(2, '0');
+      cat[`world_${d}`] = [1, 2, 3, 4, 5].map((i) => `${p}_world_0${i}`);
+      cat[`battle_${d}`] = [1, 2, 3, 4, 5].map((i) => `${p}_battle_0${i}`);
+    }
+    return cat;
+  }
+
+  function parseCsvRows(text) {
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"' && text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(field);
+        field = '';
+      } else if (ch === '\r') {
+        continue;
+      } else if (ch === '\n') {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += ch;
+      }
+    }
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function stageKeyFromFilename(fn) {
+    if (!fn) return null;
+    if (fn.startsWith('00_opening_')) return 'opening';
+    if (fn.startsWith('00_shop_')) return 'shop';
+    if (fn.startsWith('00_ending_')) return 'ending';
+    if (fn.startsWith('11_throne_')) return 'throne';
+    const m = fn.match(/^(\d{2})_(world|battle)_/);
+    if (m) return `${m[2]}_${parseInt(m[1], 10)}`;
+    return null;
+  }
+
+  function shuffleArray(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
 
   class KukuAudioEngine {
     constructor() {
@@ -10,16 +85,116 @@
       this.masterGain = null;
       this.noiseBuffer = null;
       this.muted = false;
+      this.unlocked = false;
+
+      // PSG fallback state
       this.currentTrack = null;
       this.bgmTimer = null;
       this.bgmStep = 0;
-      this.unlocked = false;
+
+      // OGG CSV playlist state
+      this.catalog = buildDefaultCatalog();
+      this.catalogLoaded = false;
+      this.currentStageKey = null;
+      this.stageQueue = [];
+      this.stageQueueIndex = 0;
+      this.stageAttemptCount = 0;
+      this.usingOgg = false;
+      this.missingStages = new Set();
+      this.bgmAudio = null;
 
       try {
         this.muted = localStorage.getItem(STORAGE_MUTE_KEY) === '1';
       } catch (_) {
         this.muted = false;
       }
+
+      this._initAudioTag();
+      this.loadMusicCatalog();
+    }
+
+    _initAudioTag() {
+      if (typeof Audio === 'undefined') return;
+      const el = new Audio();
+      el.preload = 'auto';
+      el.loop = false;
+      el.volume = 0.55;
+      el.muted = this.muted;
+
+      el.addEventListener('playing', () => {
+        this.usingOgg = true;
+        this._pauseTimerOnly(); // Silence PSG fallback while OGG plays
+      });
+
+      el.addEventListener('ended', () => {
+        if (!this.stageQueue.length || !this.currentStageKey) return;
+        // Advance to next track in stage; after last track, return to first track of same stage!
+        this.stageQueueIndex = (this.stageQueueIndex + 1) % this.stageQueue.length;
+        this.stageAttemptCount = 0;
+        this._playCurrentQueueItem();
+      });
+
+      el.addEventListener('error', () => {
+        this.usingOgg = false;
+        this.stageAttemptCount += 1;
+        if (this.stageAttemptCount < this.stageQueue.length) {
+          this.stageQueueIndex = (this.stageQueueIndex + 1) % this.stageQueue.length;
+          this._playCurrentQueueItem();
+        } else {
+          // No OGG files available for this stage yet -> clean PSG fallback
+          if (this.currentStageKey) this.missingStages.add(this.currentStageKey);
+          if (!this.muted && this.currentTrack) {
+            this._startBgmLoop();
+          }
+        }
+      });
+
+      this.bgmAudio = el;
+    }
+
+    loadMusicCatalog() {
+      if (typeof fetch !== 'function' || location.protocol === 'file:') return;
+      fetch('./assets/music/kukuquest_music.csv', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.text() : null))
+        .then((text) => {
+          if (!text) return;
+          const rows = parseCsvRows(text);
+          if (rows.length < 2) return;
+          const header = rows[0].map((h) => h.trim());
+          const fnIdx = header.indexOf('filename');
+          if (fnIdx === -1) return;
+
+          const parsedCat = {};
+          for (let i = 1; i < rows.length; i++) {
+            const fn = (rows[i][fnIdx] || '').trim();
+            const key = stageKeyFromFilename(fn);
+            if (!key) continue;
+            if (!parsedCat[key]) parsedCat[key] = [];
+            parsedCat[key].push(fn);
+          }
+          if (Object.keys(parsedCat).length > 0) {
+            this.catalog = Object.assign(buildDefaultCatalog(), parsedCat);
+            this.catalogLoaded = true;
+          }
+        })
+        .catch(() => {});
+    }
+
+    _playCurrentQueueItem() {
+      if (!this.bgmAudio || !this.stageQueue.length || this.muted) return;
+      if (this.missingStages.has(this.currentStageKey)) {
+        if (this.currentTrack) this._startBgmLoop();
+        return;
+      }
+      const fn = this.stageQueue[this.stageQueueIndex];
+      const url = `./assets/music/${encodeURIComponent(fn)}.ogg`;
+      this.bgmAudio.src = url;
+      this.bgmAudio.play().catch(() => {
+        // Autoplay may be blocked before first tap, or file missing -> keep PSG ready
+        if (!this.muted && !this.usingOgg && this.currentTrack) {
+          this._startBgmLoop();
+        }
+      });
     }
 
     ensureContext() {
@@ -53,6 +228,9 @@
           this.unlocked = true;
         } catch (_) {}
       }
+      if (!this.muted && this.currentStageKey && this.bgmAudio && this.bgmAudio.paused && !this.missingStages.has(this.currentStageKey)) {
+        this.bgmAudio.play().catch(() => {});
+      }
     }
 
     _createNoiseBuffer() {
@@ -77,9 +255,17 @@
       if (this.masterGain && this.ctx) {
         this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.35, this.ctx.currentTime);
       }
+      if (this.bgmAudio) {
+        this.bgmAudio.muted = this.muted;
+        if (this.muted) {
+          this.bgmAudio.pause();
+        } else if (this.currentStageKey && !this.missingStages.has(this.currentStageKey)) {
+          this._playCurrentQueueItem();
+        }
+      }
       if (this.muted) {
         this._pauseTimerOnly();
-      } else if (this.currentTrack) {
+      } else if (this.currentTrack && !this.usingOgg) {
         this._startBgmLoop();
       }
       return this.muted;
@@ -153,7 +339,6 @@
           this._tone(780, 0.05, 0.09, 'square', 0.18, 320);
           break;
         case 'crit':
-          // Iconic FC critical hit fanfare + flash impact
           this._noise(0, 0.12, 0.35, 2200);
           [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
             this._tone(f, idx * 0.04, 0.09, 'square', 0.24);
@@ -175,33 +360,21 @@
           break;
         case 'levelup': {
           const notes = [
-            [523.25, 0, 0.09],
-            [523.25, 0.1, 0.09],
-            [523.25, 0.2, 0.09],
-            [523.25, 0.3, 0.2],
-            [415.3, 0.52, 0.18],
-            [466.16, 0.72, 0.18],
-            [523.25, 0.92, 0.12],
-            [466.16, 1.06, 0.1],
-            [523.25, 1.18, 0.38]
+            [523.25, 0, 0.09], [523.25, 0.1, 0.09], [523.25, 0.2, 0.09],
+            [523.25, 0.3, 0.2], [415.3, 0.52, 0.18], [466.16, 0.72, 0.18],
+            [523.25, 0.92, 0.12], [466.16, 1.06, 0.1], [523.25, 1.18, 0.38]
           ];
           notes.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.22));
           break;
         }
         case 'warp':
-          // Infinity Castle dimension warp
           this._noise(0, 0.5, 0.28, 300);
           this._tone(120, 0, 0.45, 'sawtooth', 0.2, 660);
           this._tone(180, 0.12, 0.45, 'square', 0.18, 880);
           this._tone(110, 0.55, 0.35, 'triangle', 0.25, 55);
           break;
         case 'clear': {
-          const fanfare = [
-            [440, 0, 0.1],
-            [554.37, 0.11, 0.1],
-            [659.25, 0.22, 0.1],
-            [880, 0.34, 0.32]
-          ];
+          const fanfare = [[440, 0, 0.1], [554.37, 0.11, 0.1], [659.25, 0.22, 0.1], [880, 0.34, 0.32]];
           fanfare.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.22));
           break;
         }
@@ -248,22 +421,54 @@
 
     stopBGM() {
       this.currentTrack = null;
+      this.currentStageKey = null;
+      this.usingOgg = false;
       this._pauseTimerOnly();
+      if (this.bgmAudio) {
+        this.bgmAudio.pause();
+      }
     }
 
-    playBGM(track) {
-      if (this.currentTrack === track && this.bgmTimer) return;
-      this.currentTrack = track;
+    /**
+     * Play stage music (shuffled per stage, loops sequentially back to stage's 1st track).
+     * @param {string} stageKey e.g. 'opening', 'shop', 'ending', 'world_1', 'battle_1', 'throne'
+     * @param {string} fallbackSynthTrack 'title' | 'map' | 'battle' | 'boss' | 'infinity' | 'ending'
+     */
+    playBGM(stageKey, fallbackSynthTrack = null) {
+      const resolvedFallback = fallbackSynthTrack || (
+        stageKey === 'opening' ? 'title' :
+        stageKey === 'ending' ? 'ending' :
+        stageKey === 'throne' ? 'infinity' :
+        stageKey.startsWith('battle_') ? 'battle' : 'map'
+      );
+
+      if (this.currentStageKey === stageKey) {
+        if (this.usingOgg || this.bgmTimer) return;
+      }
+
+      this.currentStageKey = stageKey;
+      this.currentTrack = resolvedFallback;
       this.bgmStep = 0;
+      this.usingOgg = false;
       this._pauseTimerOnly();
-      if (!this.muted) {
+      if (this.bgmAudio) this.bgmAudio.pause();
+
+      const tracks = this.catalog[stageKey] || [];
+      if (tracks.length > 0 && !this.missingStages.has(stageKey)) {
+        this.stageQueue = shuffleArray(tracks);
+        this.stageQueueIndex = 0;
+        this.stageAttemptCount = 0;
+        if (!this.muted) {
+          this._playCurrentQueueItem();
+        }
+      } else if (!this.muted) {
         this._startBgmLoop();
       }
     }
 
     _startBgmLoop() {
       this._pauseTimerOnly();
-      if (!this.currentTrack || this.muted) return;
+      if (!this.currentTrack || this.muted || this.usingOgg) return;
 
       const TRACKS = {
         title: {
@@ -300,16 +505,12 @@
 
       const data = TRACKS[this.currentTrack] || TRACKS.battle;
       const tick = () => {
-        if (this.muted || !this.currentTrack) return;
+        if (this.muted || !this.currentTrack || this.usingOgg) return;
         if (!this.ctx || this.ctx.state !== 'running') return;
         const lFreq = data.lead[this.bgmStep % data.lead.length];
         const bFreq = data.bass[this.bgmStep % data.bass.length];
-        if (lFreq > 0) {
-          this._tone(lFreq, 0, (data.tempoMs * 0.85) / 1000, 'square', 0.085);
-        }
-        if (bFreq > 0) {
-          this._tone(bFreq, 0, (data.tempoMs * 0.9) / 1000, 'triangle', 0.11);
-        }
+        if (lFreq > 0) this._tone(lFreq, 0, (data.tempoMs * 0.85) / 1000, 'square', 0.085);
+        if (bFreq > 0) this._tone(bFreq, 0, (data.tempoMs * 0.9) / 1000, 'triangle', 0.11);
         this.bgmStep++;
       };
 

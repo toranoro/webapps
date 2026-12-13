@@ -59,7 +59,7 @@
     );
   }
 
-  function createDungeon(dan, orderMode = 'order') {
+  function createDungeon(dan) {
     const grid = Array.from({ length: ROWS }, () => Array(COLS).fill('#'));
     const seen = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
     const visible = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
@@ -199,14 +199,54 @@
       if (pSpot) peddlers.push({ x: pSpot.x, y: pSpot.y });
     }
 
-    // Build 16..22 Monster Encounters across the labyrinth (preserving encounter frequency per room!)
-    let nums = [1, 2, 3, 4, 5, 6, 7, 8];
-    if (orderMode === 'shuffle') nums = shuffle(nums);
+    // Always Random-Only with no-repeat shuffle bag!
+    let bag = shuffle([1, 2, 3, 4, 5, 6, 7, 8]);
+    let lastPicked = null;
+    const nextB = (excludeSet = null) => {
+      if (bag.length === 0) {
+        bag = shuffle([1, 2, 3, 4, 5, 6, 7, 8]);
+        if (lastPicked !== null && bag[0] === lastPicked && bag.length > 1) {
+          const swapIdx = randInt(1, bag.length - 1);
+          [bag[0], bag[swapIdx]] = [bag[swapIdx], bag[0]];
+        }
+      }
+      if (excludeSet) {
+        const idx = bag.findIndex((x) => !excludeSet.has(x));
+        if (idx !== -1) {
+          const picked = bag.splice(idx, 1)[0];
+          lastPicked = picked;
+          return picked;
+        }
+      }
+      const picked = bag.shift();
+      lastPicked = picked;
+      return picked;
+    };
+
+    // Mixed-dan no-repeat bag for World 10 (Ancient Temple)
+    let mixedBag = [];
+    const buildMixedBag = () => {
+      const pairs = [];
+      for (let md = 5; md <= 9; md++) {
+        for (let mb = 2; mb <= 9; mb++) {
+          pairs.push({ dan: md, b: mb });
+        }
+      }
+      return shuffle(pairs);
+    };
+    const nextMixed = (excludeAnsSet) => {
+      if (mixedBag.length === 0) mixedBag = buildMixedBag();
+      const idx = mixedBag.findIndex((p) => !excludeAnsSet.has(p.dan * p.b));
+      if (idx !== -1) {
+        const item = mixedBag.splice(idx, 1)[0];
+        excludeAnsSet.add(item.dan * item.b);
+        return item;
+      }
+      return mixedBag.shift();
+    };
 
     const monsters = [];
     const monsterRooms = rooms.filter((rm) => rm !== startRoom);
-    let seq = 0;
-    const nextB = () => nums[(seq++) % nums.length];
 
     monsterRooms.forEach((rm, rIdx) => {
       const spawnsHere = rm === bossRoom ? 1 : (rIdx % 2 === 0 ? 2 : 1);
@@ -215,44 +255,48 @@
         if (!pos) continue;
 
         let monsterDefs;
+        const usedInGroup = new Set();
         if (dan === 10) {
-          // Ancient Temple: Mixed-dan 2-3 enemies with 1-2 cards!
           const gCount = randInt(1, 3);
           monsterDefs = [];
-          const usedAns = new Set();
           for (let g = 0; g < gCount; g++) {
-            let d1 = randInt(5, 9), b1 = randInt(2, 9);
-            let tries = 0;
-            while (usedAns.has(d1 * b1) && tries < 10) {
-              d1 = randInt(5, 9); b1 = randInt(2, 9); tries++;
-            }
-            usedAns.add(d1 * b1);
-            const cards = [{ dan: d1, b: b1 }];
+            const first = nextMixed(usedInGroup);
+            const cards = [first];
             if (Math.random() < 0.55) {
-              cards.push({ dan: randInt(6, 9), b: randInt(3, 9) });
+              cards.push(nextMixed(usedInGroup));
             }
             monsterDefs.push({ cards });
           }
         } else if (dan === 1) {
-          const b1 = nextB();
-          const cards = Math.random() < 0.3 ? [{ dan, b: b1 }, { dan, b: nextB() }] : [{ dan, b: b1 }];
+          const b1 = nextB(usedInGroup); usedInGroup.add(b1);
+          const cards = [{ dan, b: b1 }];
+          if (Math.random() < 0.3) {
+            const b2 = nextB(usedInGroup); usedInGroup.add(b2);
+            cards.push({ dan, b: b2 });
+          }
           monsterDefs = [{ cards }];
         } else if (dan <= 4) {
           const gCount = Math.random() < 0.45 ? 2 : 1;
           monsterDefs = [];
           for (let g = 0; g < gCount; g++) {
-            const b1 = nextB();
-            const cards = Math.random() < 0.45 ? [{ dan, b: b1 }, { dan, b: nextB() }] : [{ dan, b: b1 }];
+            const b1 = nextB(usedInGroup); usedInGroup.add(b1);
+            const cards = [{ dan, b: b1 }];
+            if (Math.random() < 0.45) {
+              const b2 = nextB(usedInGroup); usedInGroup.add(b2);
+              cards.push({ dan, b: b2 });
+            }
             monsterDefs.push({ cards });
           }
         } else {
           const gCount = randInt(1, 3);
           monsterDefs = [];
           for (let g = 0; g < gCount; g++) {
-            const b1 = nextB();
-            const cCount = Math.random() < 0.6 ? 2 : 1;
+            const b1 = nextB(usedInGroup); usedInGroup.add(b1);
             const cards = [{ dan, b: b1 }];
-            for (let c = 1; c < cCount; c++) cards.push({ dan, b: nextB() });
+            if (Math.random() < 0.6) {
+              const b2 = nextB(usedInGroup); usedInGroup.add(b2);
+              cards.push({ dan, b: b2 });
+            }
             monsterDefs.push({ cards });
           }
         }

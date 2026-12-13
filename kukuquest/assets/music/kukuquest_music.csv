@@ -1,0 +1,841 @@
+filename,type,cup,title,prompt,lyrics
+00_opening_01,system_bgm,システム共通,オープニング・タイトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, heroic grand adventure overture, uplifting brass fanfare, soaring melody, video game title screen","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_opening_02,system_bgm,システム共通,オープニング・タイトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, gentle sunrise crystal harp intro building into triumphant JRPG march, video game title screen","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_opening_03,system_bgm,システム共通,オープニング・タイトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, energetic retro castle courtyard anthem, bright chimes and bold horns, video game title screen","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_opening_04,system_bgm,システム共通,オープニング・タイトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, magical starlight prologue theme, warm strings and shimmering square arpeggios, video game title screen","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_opening_05,system_bgm,システム共通,オープニング・タイトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, brave young adventurer calling theme, brisk noble brass and crisp snare, video game title screen","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_shop_01,shop_bgm,システム共通,おみせ・行商人（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, cheerful medieval item shop polka, playful pizzicato strings and wooden flute, retro RPG item shop theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_shop_02,shop_bgm,システム共通,おみせ・行商人（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, cozy warm tavern merchant melody, bouncy accordion, acoustic guitar, and bells, retro RPG item shop theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_shop_03,shop_bgm,システム共通,おみせ・行商人（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, quirky traveling peddler caravan groove, cheerful marimba and jaunty bassoon, retro RPG item shop theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_shop_04,shop_bgm,システム共通,おみせ・行商人（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, lighthearted bazaar market tune, bright harpsichord, tambourine, and warm brass, retro RPG item shop theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_shop_05,shop_bgm,システム共通,おみせ・行商人（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, relaxing village inn and general store waltz, gentle celesta and oboe, retro RPG item shop theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_ending_01,ending_bgm,システム共通,エンディング（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, emotional triumphant peace finale, soaring strings, warm piano, proud horns, nostalgic JRPG credits theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_ending_02,ending_bgm,システム共通,エンディング（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, nostalgic sunset journey home epilogue, gentle acoustic guitar and flute, nostalgic JRPG credits theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_ending_03,ending_bgm,システム共通,エンディング（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, joyful festival celebration credits roll, sparkling chimes and festive brass, nostalgic JRPG credits theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_ending_04,ending_bgm,システム共通,エンディング（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, heartwarming starry sky staff roll, lush 16bit synth choir pad and celesta, nostalgic JRPG credits theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+00_ending_05,ending_bgm,システム共通,エンディング（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, grand heroic victory ballad, uplifting orchestral crescendo and warm resolve, nostalgic JRPG credits theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_world_01,world_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, sunny green prairie exploration, breezy lighthearted adventure melody, hopeful morning feel, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_world_02,world_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, sunny green prairie exploration, breezy lighthearted adventure melody, hopeful morning feel, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_world_03,world_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, sunny green prairie exploration, breezy lighthearted adventure melody, hopeful morning feel, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_world_04,world_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, sunny green prairie exploration, breezy lighthearted adventure melody, hopeful morning feel, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_world_05,world_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, sunny green prairie exploration, breezy lighthearted adventure melody, hopeful morning feel, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_battle_01,battle_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, upbeat playful slime battle, bouncy rhythm, cheerful heroic energy, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_battle_02,battle_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, upbeat playful slime battle, bouncy rhythm, cheerful heroic energy, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_battle_03,battle_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, upbeat playful slime battle, bouncy rhythm, cheerful heroic energy, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_battle_04,battle_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, upbeat playful slime battle, bouncy rhythm, cheerful heroic energy, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+01_battle_05,battle_bgm,1のだん（はじまりのそうげん）,1のだん（はじまりのそうげん） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, upbeat playful slime battle, bouncy rhythm, cheerful heroic energy, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_world_01,world_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, windy canyon highland trek, soaring panpipes, brisk flowing tempo, open sky vibe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_world_02,world_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, windy canyon highland trek, soaring panpipes, brisk flowing tempo, open sky vibe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_world_03,world_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, windy canyon highland trek, soaring panpipes, brisk flowing tempo, open sky vibe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_world_04,world_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, windy canyon highland trek, soaring panpipes, brisk flowing tempo, open sky vibe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_world_05,world_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, windy canyon highland trek, soaring panpipes, brisk flowing tempo, open sky vibe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_battle_01,battle_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, swift aerial bird beast battle, rapid rhythmic arpeggios, crisp flying percussion, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_battle_02,battle_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, swift aerial bird beast battle, rapid rhythmic arpeggios, crisp flying percussion, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_battle_03,battle_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, swift aerial bird beast battle, rapid rhythmic arpeggios, crisp flying percussion, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_battle_04,battle_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, swift aerial bird beast battle, rapid rhythmic arpeggios, crisp flying percussion, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+02_battle_05,battle_bgm,2のだん（かぜのけいこく）,2のだん（かぜのけいこく） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, swift aerial bird beast battle, rapid rhythmic arpeggios, crisp flying percussion, fast tempo, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_world_01,world_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, mysterious misty forest maze, playful woodwinds, curious pizzicato, dappled sunlight, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_world_02,world_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, mysterious misty forest maze, playful woodwinds, curious pizzicato, dappled sunlight, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_world_03,world_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, mysterious misty forest maze, playful woodwinds, curious pizzicato, dappled sunlight, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_world_04,world_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, mysterious misty forest maze, playful woodwinds, curious pizzicato, dappled sunlight, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_world_05,world_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, mysterious misty forest maze, playful woodwinds, curious pizzicato, dappled sunlight, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_battle_01,battle_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, nimble forest hornet and insect battle, buzzy rapid synth leads, sneaky syncopated bass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_battle_02,battle_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, nimble forest hornet and insect battle, buzzy rapid synth leads, sneaky syncopated bass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_battle_03,battle_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, nimble forest hornet and insect battle, buzzy rapid synth leads, sneaky syncopated bass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_battle_04,battle_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, nimble forest hornet and insect battle, buzzy rapid synth leads, sneaky syncopated bass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+03_battle_05,battle_bgm,3のだん（まよいのもり）,3のだん（まよいのもり） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, nimble forest hornet and insect battle, buzzy rapid synth leads, sneaky syncopated bass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_world_01,world_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, rugged wasteland fortress march, steady snare drum, bold brass, determined quest, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_world_02,world_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, rugged wasteland fortress march, steady snare drum, bold brass, determined quest, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_world_03,world_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, rugged wasteland fortress march, steady snare drum, bold brass, determined quest, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_world_04,world_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, rugged wasteland fortress march, steady snare drum, bold brass, determined quest, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_world_05,world_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, rugged wasteland fortress march, steady snare drum, bold brass, determined quest, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_battle_01,battle_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, fierce goblin garrison battle, heavy driving bassline, gritty retro rock energy, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_battle_02,battle_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, fierce goblin garrison battle, heavy driving bassline, gritty retro rock energy, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_battle_03,battle_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, fierce goblin garrison battle, heavy driving bassline, gritty retro rock energy, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_battle_04,battle_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, fierce goblin garrison battle, heavy driving bassline, gritty retro rock energy, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+04_battle_05,battle_bgm,4のだん（こうやのとりで）,4のだん（こうやのとりで） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, fierce goblin garrison battle, heavy driving bassline, gritty retro rock energy, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_world_01,world_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, serene enchanted crystal spring, shimmering harp, gentle bells, tranquil oasis, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_world_02,world_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, serene enchanted crystal spring, shimmering harp, gentle bells, tranquil oasis, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_world_03,world_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, serene enchanted crystal spring, shimmering harp, gentle bells, tranquil oasis, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_world_04,world_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, serene enchanted crystal spring, shimmering harp, gentle bells, tranquil oasis, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_world_05,world_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, serene enchanted crystal spring, shimmering harp, gentle bells, tranquil oasis, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_battle_01,battle_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, sparkling fairy spirit duel, magical celesta runs, graceful upbeat rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_battle_02,battle_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, sparkling fairy spirit duel, magical celesta runs, graceful upbeat rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_battle_03,battle_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, sparkling fairy spirit duel, magical celesta runs, graceful upbeat rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_battle_04,battle_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, sparkling fairy spirit duel, magical celesta runs, graceful upbeat rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+05_battle_05,battle_bgm,5のだん（せいれいのいずみ）,5のだん（せいれいのいずみ） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, sparkling fairy spirit duel, magical celesta runs, graceful upbeat rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_world_01,world_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, eerie haunted underground crypt, mysterious pipe organ, creeping bass, spooky chimes, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_world_02,world_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, eerie haunted underground crypt, mysterious pipe organ, creeping bass, spooky chimes, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_world_03,world_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, eerie haunted underground crypt, mysterious pipe organ, creeping bass, spooky chimes, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_world_04,world_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, eerie haunted underground crypt, mysterious pipe organ, creeping bass, spooky chimes, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_world_05,world_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, eerie haunted underground crypt, mysterious pipe organ, creeping bass, spooky chimes, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_battle_01,battle_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, thrilling ghost and undead battle, gothic harpsichord riffs, urgent haunting melody, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_battle_02,battle_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, thrilling ghost and undead battle, gothic harpsichord riffs, urgent haunting melody, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_battle_03,battle_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, thrilling ghost and undead battle, gothic harpsichord riffs, urgent haunting melody, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_battle_04,battle_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, thrilling ghost and undead battle, gothic harpsichord riffs, urgent haunting melody, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+06_battle_05,battle_bgm,6のだん（くらやみのちかぼち）,6のだん（くらやみのちかぼち） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, thrilling ghost and undead battle, gothic harpsichord riffs, urgent haunting melody, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_world_01,world_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, intense iron volcano cavern, deep metallic percussion, rumbling low brass, molten glow, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_world_02,world_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, intense iron volcano cavern, deep metallic percussion, rumbling low brass, molten glow, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_world_03,world_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, intense iron volcano cavern, deep metallic percussion, rumbling low brass, molten glow, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_world_04,world_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, intense iron volcano cavern, deep metallic percussion, rumbling low brass, molten glow, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_world_05,world_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, intense iron volcano cavern, deep metallic percussion, rumbling low brass, molten glow, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_battle_01,battle_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, heavy armored golem battle, pounding anvil drums, powerful relentless rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_battle_02,battle_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, heavy armored golem battle, pounding anvil drums, powerful relentless rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_battle_03,battle_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, heavy armored golem battle, pounding anvil drums, powerful relentless rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_battle_04,battle_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, heavy armored golem battle, pounding anvil drums, powerful relentless rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+07_battle_05,battle_bgm,7のだん（てつのかざん）,7のだん（てつのかざん） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, heavy armored golem battle, pounding anvil drums, powerful relentless rhythm, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_world_01,world_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, mystical arcane mage tower climb, cosmic synth pads, enigmatic arpeggios, grand tension, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_world_02,world_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, mystical arcane mage tower climb, cosmic synth pads, enigmatic arpeggios, grand tension, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_world_03,world_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, mystical arcane mage tower climb, cosmic synth pads, enigmatic arpeggios, grand tension, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_world_04,world_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, mystical arcane mage tower climb, cosmic synth pads, enigmatic arpeggios, grand tension, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_world_05,world_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, mystical arcane mage tower climb, cosmic synth pads, enigmatic arpeggios, grand tension, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_battle_01,battle_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, high-speed sorcerer battle, dazzling baroque harpsichord and frantic electric synth, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_battle_02,battle_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, high-speed sorcerer battle, dazzling baroque harpsichord and frantic electric synth, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_battle_03,battle_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, high-speed sorcerer battle, dazzling baroque harpsichord and frantic electric synth, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_battle_04,battle_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, high-speed sorcerer battle, dazzling baroque harpsichord and frantic electric synth, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+08_battle_05,battle_bgm,8のだん（まどうのとう）,8のだん（まどうのとう） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, high-speed sorcerer battle, dazzling baroque harpsichord and frantic electric synth, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_world_01,world_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, ominous demon dragon castle approach, dramatic dark choir synth, heavy timpani, heroic resolve, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_world_02,world_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, ominous demon dragon castle approach, dramatic dark choir synth, heavy timpani, heroic resolve, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_world_03,world_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, ominous demon dragon castle approach, dramatic dark choir synth, heavy timpani, heroic resolve, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_world_04,world_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, ominous demon dragon castle approach, dramatic dark choir synth, heavy timpani, heroic resolve, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_world_05,world_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, ominous demon dragon castle approach, dramatic dark choir synth, heavy timpani, heroic resolve, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_battle_01,battle_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, epic dragon legion battle, blazing fast heroic melody, thunderous drums and brass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_battle_02,battle_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, epic dragon legion battle, blazing fast heroic melody, thunderous drums and brass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_battle_03,battle_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, epic dragon legion battle, blazing fast heroic melody, thunderous drums and brass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_battle_04,battle_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, epic dragon legion battle, blazing fast heroic melody, thunderous drums and brass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+09_battle_05,battle_bgm,9のだん（まおうじょう）,9のだん（まおうじょう） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, epic dragon legion battle, blazing fast heroic melody, thunderous drums and brass, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_world_01,world_bgm,10（こだいしんでん）,10（こだいしんでん） ワールド探索（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, majestic ancient golden temple ruins, sacred chimes, grand mysterious brass, timeless awe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_world_02,world_bgm,10（こだいしんでん）,10（こだいしんでん） ワールド探索（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, majestic ancient golden temple ruins, sacred chimes, grand mysterious brass, timeless awe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_world_03,world_bgm,10（こだいしんでん）,10（こだいしんでん） ワールド探索（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, majestic ancient golden temple ruins, sacred chimes, grand mysterious brass, timeless awe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_world_04,world_bgm,10（こだいしんでん）,10（こだいしんでん） ワールド探索（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, majestic ancient golden temple ruins, sacred chimes, grand mysterious brass, timeless awe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_world_05,world_bgm,10（こだいしんでん）,10（こだいしんでん） ワールド探索（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, majestic ancient golden temple ruins, sacred chimes, grand mysterious brass, timeless awe, retro RPG field exploration","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_battle_01,battle_bgm,10（こだいしんでん）,10（こだいしんでん） バトル（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, intense ancient sphinx guardian battle, exotic phrygian scales, heavy dramatic percussion, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_battle_02,battle_bgm,10（こだいしんでん）,10（こだいしんでん） バトル（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, intense ancient sphinx guardian battle, exotic phrygian scales, heavy dramatic percussion, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_battle_03,battle_bgm,10（こだいしんでん）,10（こだいしんでん） バトル（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, intense ancient sphinx guardian battle, exotic phrygian scales, heavy dramatic percussion, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_battle_04,battle_bgm,10（こだいしんでん）,10（こだいしんでん） バトル（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, intense ancient sphinx guardian battle, exotic phrygian scales, heavy dramatic percussion, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+10_battle_05,battle_bgm,10（こだいしんでん）,10（こだいしんでん） バトル（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, intense ancient sphinx guardian battle, exotic phrygian scales, heavy dramatic percussion, retro JRPG battle theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+11_throne_01,boss_bgm,まおうのぎょくざ,まおうのぎょくざ 最終決戦（王道8bitファミコン）,"instrumental, no vocals, 120 seconds, classic 8bit Famicom chiptune pulse and triangle waves, climactic Infinity Castle final boss battle, intense pipe organ, lightning-fast arpeggios, heroic desperation, epic JRPG final boss theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+11_throne_02,boss_bgm,まおうのぎょくざ,まおうのぎょくざ 最終決戦（16bitスーファミ管弦楽）,"instrumental, no vocals, 120 seconds, warm 16bit Super Famicom orchestral synth strings and french horns, cosmic dimension shifting boss showdown, roaring synth brass, thunderous double bass drums, epic drama, epic JRPG final boss theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+11_throne_03,boss_bgm,まおうのぎょくざ,まおうのぎょくざ 最終決戦（レトロRPG笛と行進曲）,"instrumental, no vocals, 120 seconds, nostalgic retro JRPG acoustic flute, harpsichord, and crisp snare march, relentless 16bit symphonic progressive rock boss theme, soaring lead melody, fierce tempo, epic JRPG final boss theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+11_throne_04,boss_bgm,まおうのぎょくざ,まおうのぎょくざ 最終決戦（90年代ファンタジーシンセ）,"instrumental, no vocals, 120 seconds, melodic 90s console fantasy synth brass and sparkling arpeggios, dramatic multi-phase demon king battle, dark choir-like synth strings, urgent battle fanfare, epic JRPG final boss theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"
+11_throne_05,boss_bgm,まおうのぎょくざ,まおうのぎょくざ 最終決戦（躍動レトロチップチューン）,"instrumental, no vocals, 120 seconds, lively vintage chiptune fusion with bouncy bassline and bright square lead, ultimate final triumph showdown, blazing fast chiptune and orchestral fusion, unforgettable climax, epic JRPG final boss theme","[Intro]
+
+[Verse]
+
+[Chorus]
+
+[Outro]"

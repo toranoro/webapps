@@ -310,6 +310,62 @@
       '...AAACCCCCCAAA...',
       '...YYYY....YYYY...',
       '..DDDDD....DDDDD..'
+    ],
+    chest: [
+      '................',
+      '..YYYYYYYYYYYY..',
+      '.YBBBBBBBBBBBBY.',
+      '.YBWWWWBBBBWWBY.',
+      '.YBBBBYYYYBBBBY.',
+      '.YYYYYYKKYYYYYY.',
+      '.YDDDDYYYYDDDDY.',
+      '.YDDDDDDDDDDDDY.',
+      '.YDDDDDDDDDDDDY.',
+      '.YDDDDDDDDDDDDY.',
+      '.YDDDDDDDDDDDDY.',
+      '.YYYYYYYYYYYYYY.',
+      '..KKKKKKKKKKKK..',
+      '................'
+    ],
+    spring: [
+      '....CCCCCCCC....',
+      '..CCWWWWWWWWCC..',
+      '.CCWWBBBBBBWWCC.',
+      '.CWBBBBAAABBBWC.',
+      'CWBBAAWWWWAAABWC',
+      'CWBAAWWKKWWAAAWC',
+      'CWBBAAWWWWAAABWC',
+      'CWBBAABBBBAAABWC',
+      '.CWBBBBBBBBBBWC.',
+      '.CCWBBBBBBBBWCC.',
+      '..CCWWWWWWWWCC..',
+      '....CCCCCCCC....'
+    ],
+    gate_locked: [
+      '..CCCCCCCCCCCC..',
+      '.CCKKKKKKKKKKCC.',
+      '.CKCCCKKKKCCCKC.',
+      '.CKCCCKKKKCCCKC.',
+      '.CKKKKKKKKKKKKC.',
+      '.CKCCKYYYYKCCKC.',
+      '.CKCCKYKKYKCCKC.',
+      '.CKCCKYYYYKCCKC.',
+      '.CKCCCKKKKCCCKC.',
+      '.CKCCCKKKKCCCKC.',
+      '.CCCCCCCCCCCCCC.'
+    ],
+    gate_open: [
+      '..YYYYYYYYYYYY..',
+      '.YYWWWWWWWWWWYY.',
+      '.YWCCCCCCCCCCWY.',
+      '.YWCCBBBBBBCCWY.',
+      '.YWCBWWWWWWBCWY.',
+      '.YWCBBWWWWBBCWY.',
+      '.YWCBBWWWWBBCWY.',
+      '.YWCBWWWWWWBCWY.',
+      '.YWCCBBBBBBCCWY.',
+      '.YWCCCCCCCCCCWY.',
+      '.YYYYYYYYYYYYYY.'
     ]
   };
 
@@ -363,7 +419,17 @@
     return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
   }
 
+  const PROP_PALETTES = {
+    chest:  { Y: '#ffd838', B: '#b85c20', D: '#7c3410', W: '#fff4a8', K: '#18100c' },
+    spring: { C: '#6888a8', W: '#b8f4ff', B: '#2098e8', A: '#48d8ff', K: '#ffffff' },
+    gate_locked: { C: '#7888a0', K: '#181c28', Y: '#ffd040' },
+    gate_open:   { Y: '#ffe038', W: '#ffffff', C: '#48d8ff', B: '#2088e8' }
+  };
+
   function getPalette(dan, subIndex, bossType, templateKey) {
+    if (PROP_PALETTES[templateKey]) {
+      return PROP_PALETTES[templateKey];
+    }
     if (templateKey === 'hero' || templateKey === 'knight' || templateKey === 'mage' || templateKey === 'thief' || templateKey === 'peddler') {
       return HERO_PALETTE;
     }
@@ -629,14 +695,10 @@
           }
 
           if (ch === 'C') {
-            ctx.fillStyle = '#e0a028';
-            ctx.fillRect(x + 4, y + 6, tile - 8, tile - 10);
-            ctx.fillStyle = '#ffe868';
-            ctx.fillRect(x + 4, y + 6, tile - 8, 4);
+            drawSpriteBox(ctx, 'chest', PROP_PALETTES.chest, x + tile / 2, y + tile / 2, Math.max(12, tile - 3));
           } else if (ch === '~') {
-            const pulse = Math.floor((time || 0) / 280) % 2 === 0;
-            ctx.fillStyle = pulse ? '#48d8ff' : '#80f0ff';
-            ctx.fillRect(x + 3, y + 4, tile - 6, tile - 8);
+            const bobY = Math.round(Math.sin((time || 0) * 0.006 + c) * 1);
+            drawSpriteBox(ctx, 'spring', PROP_PALETTES.spring, x + tile / 2, y + tile / 2 + bobY, Math.max(12, tile - 2));
           } else if (ch === '$') {
             ctx.fillStyle = '#a83820';
             ctx.fillRect(x + 2, y + 2, tile - 4, Math.floor(tile * 0.36));
@@ -649,13 +711,12 @@
             const shopChar = (global.KukuI18n && global.KukuI18n.getLang() === 'en') ? '$' : '店';
             ctx.fillText(shopChar, x + tile / 2, y + Math.floor(tile * 0.66));
           } else if (ch === 'S') {
-            ctx.fillStyle = dungeon.bossDefeated ? '#ffe038' : '#707890';
-            ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);
-            ctx.fillStyle = '#000000';
-            ctx.font = `bold ${Math.max(11, Math.floor(tile * 0.58))}px monospace`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(dungeon.bossDefeated ? '▶' : '🔒', x + tile / 2, y + tile / 2 + 1);
+            if (dungeon.bossDefeated) {
+              const pulse = 0.85 + 0.15 * Math.sin((time || 0) * 0.008);
+              drawSpriteBox(ctx, 'gate_open', PROP_PALETTES.gate_open, x + tile / 2, y + tile / 2, Math.max(12, tile - 2), { alpha: pulse });
+            } else {
+              drawSpriteBox(ctx, 'gate_locked', PROP_PALETTES.gate_locked, x + tile / 2, y + tile / 2, Math.max(12, tile - 2));
+            }
           }
         }
         ctx.restore();

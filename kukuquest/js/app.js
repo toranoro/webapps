@@ -9,7 +9,7 @@
   const Dungeon = global.KukuDungeon;
   const Storage = global.KukuStorage;
 
-  const APP_VERSION = '20261213092935';
+  const APP_VERSION = '20261213095211';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -22,6 +22,18 @@
   let typewriterTimer = null;
   let speechRec = null;
   let isVoiceListening = false;
+  let lastWorldMsg = { key: 'dungeonMsgDefault', params: null, isEnter: false, enterDan: 1 };
+
+  function setWorldMessage(key, params = null, isEnter = false, enterDan = 1) {
+    lastWorldMsg = { key, params, isEnter, enterDan };
+    if (isEnter) {
+      const area = Data.getArea(enterDan);
+      const floorTag = enterDan === 10 ? area.name : t('dungeonTitleNormal', { dan: enterDan, name: area.name });
+      $('ui-dungeon-msg').textContent = t('dungeonEntered', { floor: floorTag });
+    } else {
+      $('ui-dungeon-msg').textContent = t(key, params);
+    }
+  }
 
   // =========================================================
   // PWA, Cache Cleanup, Fullscreen & Touch/Zoom Guards
@@ -124,6 +136,9 @@
   function closeModal(id) {
     Audio.playSE('cancel');
     $(id).classList.add('hidden');
+    if (id === 'modal-shop' && currentView === 'dungeon') {
+      Audio.playBGM(`world_${selectedDan}`, 'map');
+    }
   }
 
   // =========================================================
@@ -183,7 +198,6 @@
     $('btn-close-settings').textContent = t('modalClose');
     $('ui-setting-lang-label').textContent = t('settingLang');
     $('ui-setting-sound-label').textContent = t('settingSound');
-    $('ui-setting-order-label').textContent = t('settingOrder');
     $('ui-setting-char-label').textContent = t('settingChar');
     $('btn-setting-char').textContent = t('btnSelectChar');
     $('ui-setting-teacher-label').textContent = t('settingTeacherLabel');
@@ -239,7 +253,6 @@
     const muted = Audio.isMuted();
     $('btn-mute').textContent = muted ? t('btnMuteOff') : t('btnMuteOn');
     $('btn-setting-mute').textContent = muted ? 'OFF' : 'ON';
-    $('btn-setting-order').textContent = save.orderMode === 'shuffle' ? t('orderRand') : t('orderSeq');
 
     $('btn-choose-char').classList.toggle('hidden', !save.heroChosen);
     const startBtn = $('btn-start-game');
@@ -255,14 +268,32 @@
     I18n.toggleLang();
     syncTopHud();
     if (currentView === 'charselect') renderCharSelect();
-    else if (currentView === 'dungeon') renderDungeonUI();
-    else if (currentView === 'battle' && battle) {
+    else if (currentView === 'dungeon') {
+      renderDungeonUI();
+      setWorldMessage(lastWorldMsg.key, lastWorldMsg.params, lastWorldMsg.isEnter, lastWorldMsg.enterDan);
+    } else if (currentView === 'battle' && battle) {
       $('ui-battle-stage').textContent = battle.mode === 'infinity'
         ? t('stageThrone', { phase: battle.infinityPhaseIndex + 1 })
         : (battle.mode === 'weak' ? t('stageWeak') : (selectedDan === 10 ? t('stageTemple') : formatFloorLabel(battle.dan)));
+      // Refresh enemy names in new language
+      battle.enemies.forEach((e) => {
+        if (e.isTempleBoss) e.name = Data.getLocalizedTempleBoss().name;
+        else if (e.isInfinityBoss) e.name = Data.getLocalizedInfinityBoss(battle.infinityPhaseIndex).name;
+        else e.name = Data.getMonster(e.dan, e.subIndex).name;
+      });
+      const names = battle.enemies.map((e) => (e.isAreaBoss ? `👑 ${e.name}` : e.name)).join('・');
+      const totalCards = battle.enemies.reduce((s, e) => s + (e.cardQueue ? e.cardQueue.length : 1), 0);
+      $('ui-enemy-name').textContent = battle.enemies.length > 1
+        ? t('stageMultiName', { n: battle.enemies.length, cards: totalCards })
+        : (battle.enemies[0].isInfinityBoss ? battle.enemies[0].name : `${names} (🃏 ${totalCards})`);
+    } else if (currentView === 'ending') {
+      showEndingScreen();
     }
     if (!$('modal-shop').classList.contains('hidden')) renderShopList();
     if (!$('modal-zukan').classList.contains('hidden')) openZukanModal(true);
+    if (!$('modal-password').classList.contains('hidden')) {
+      $('ui-current-password').textContent = Storage.encodePassword(save, I18n.getLang());
+    }
   }
 
   function switchView(viewName) {
@@ -271,19 +302,19 @@
     $(`view-${viewName}`).classList.add('active');
 
     if (viewName === 'title') {
-      Audio.playBGM('title');
+      Audio.playBGM('opening', 'title');
     } else if (viewName === 'charselect') {
       renderCharSelect();
-      Audio.playBGM('title');
+      Audio.playBGM('opening', 'title');
     } else if (viewName === 'dungeon') {
       if (!activeDungeon || activeDungeon.dan !== selectedDan) {
         enterFloor(selectedDan);
       } else {
         renderDungeonUI();
       }
-      Audio.playBGM('map');
+      Audio.playBGM(`world_${selectedDan}`, 'map');
     } else if (viewName === 'ending') {
-      Audio.playBGM('ending');
+      Audio.playBGM('ending', 'ending');
     }
     syncTopHud();
   }
@@ -327,11 +358,12 @@
     selectedDan = dan;
     save.currentDan = dan;
     Storage.writeSave(save);
-    activeDungeon = Dungeon.createDungeon(dan, save.orderMode);
-    const area = Data.getArea(dan);
-    const floorTag = dan === 10 ? area.name : t('dungeonTitleNormal', { dan, name: area.name });
-    $('ui-dungeon-msg').textContent = t('dungeonEntered', { floor: floorTag });
+    activeDungeon = Dungeon.createDungeon(dan);
+    setWorldMessage('dungeonEntered', null, true, dan);
     renderDungeonUI();
+    if (currentView === 'dungeon') {
+      Audio.playBGM(`world_${dan}`, 'map');
+    }
   }
 
   function renderDungeonUI() {
@@ -362,7 +394,7 @@
     const res = Dungeon.stepPlayer(activeDungeon, dx, dy);
     if (res.type === 'blocked') {
       Audio.playSE('cancel');
-      $('ui-dungeon-msg').textContent = t('blockedMsg');
+      setWorldMessage('blockedMsg');
       return;
     }
 
@@ -380,7 +412,7 @@
     if (res.type === 'stairs') {
       if (!res.unlocked) {
         Audio.playSE('cancel');
-        $('ui-dungeon-msg').textContent = t('stairsLockedMsg');
+        setWorldMessage('stairsLockedMsg');
         return;
       }
       Audio.playSE('clear');
@@ -402,14 +434,14 @@
         Audio.playSE('heal');
         if (res.pickup.reward === 'herb') {
           save.herbs = Math.min(9, save.herbs + 1);
-          $('ui-dungeon-msg').textContent = t('chestHerb');
+          setWorldMessage('chestHerb');
         } else if (res.pickup.reward === 'mp') {
           save.mpPotions = Math.min(9, save.mpPotions + 1);
-          $('ui-dungeon-msg').textContent = t('chestMp');
+          setWorldMessage('chestMp');
         } else {
           const chestGold = 25 + selectedDan * 10;
           save.gold = (save.gold || 0) + chestGold;
-          $('ui-dungeon-msg').textContent = t('chestGold', { gold: chestGold });
+          setWorldMessage('chestGold', { gold: chestGold });
         }
         Storage.writeSave(save);
         syncTopHud();
@@ -419,7 +451,7 @@
         save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
         Storage.writeSave(save);
         syncTopHud();
-        $('ui-dungeon-msg').textContent = t('springMsg');
+        setWorldMessage('springMsg');
       }
     }
 
@@ -566,7 +598,7 @@
     $('ui-enemy-name').textContent = enemies.length > 1
       ? t('stageMultiName', { n: enemies.length, cards: totalCards })
       : `${names} (🃏 ${totalCards})`;
-    Audio.playBGM(monsterGroup.isBoss ? 'boss' : 'battle');
+    Audio.playBGM(`battle_${dan}`, monsterGroup.isBoss ? 'boss' : 'battle');
 
     setBattleMessage(
       monsterGroup.isTempleBoss
@@ -616,7 +648,7 @@
     switchView('battle');
     $('ui-battle-stage').textContent = t('stageWeak');
     $('ui-enemy-name').textContent = enemies.map((e) => e.name).join('・');
-    Audio.playBGM('boss');
+    Audio.playBGM(`battle_${enemies[0].dan}`, 'boss');
     setBattleMessage(t('weakIntro'));
     refreshBattleUI();
   }
@@ -653,7 +685,7 @@
 
     Audio.playSE('warp');
     triggerFlashAndShake(phaseIdx === 0, true);
-    Audio.playBGM('infinity');
+    Audio.playBGM('throne', 'infinity');
 
     battle.enemies = [{
       id: boss.id,
@@ -715,15 +747,17 @@
   function pickNextInfinityQuestion(boss) {
     const e = battle.enemies[0];
     const weak = Storage.getWeakProblems(save, 4);
-    let a, b;
-    if (weak.length > 0 && Math.random() < 0.35) {
-      const pick = weak[Math.floor(Math.random() * weak.length)];
-      a = pick.a;
-      b = pick.b;
-    } else {
-      const pick = boss.questionsPool[Math.floor(Math.random() * boss.questionsPool.length)];
-      a = pick[0];
-      b = pick[1];
+    const prevKey = `${e.a}x${e.b}`;
+    let a = 9, b = 9;
+    for (let tries = 0; tries < 10; tries++) {
+      if (weak.length > 0 && Math.random() < 0.35) {
+        const pick = weak[Math.floor(Math.random() * weak.length)];
+        a = pick.a; b = pick.b;
+      } else {
+        const pick = boss.questionsPool[Math.floor(Math.random() * boss.questionsPool.length)];
+        a = pick[0]; b = pick[1];
+      }
+      if (`${a}x${b}` !== prevKey) break;
     }
     e.a = a;
     e.b = b;
@@ -1003,9 +1037,7 @@
           t('goddessRescueMsg'),
           () => {
             switchView('dungeon');
-            if ($('ui-dungeon-msg')) {
-              $('ui-dungeon-msg').textContent = t('goddessRescueDungeon');
-            }
+            setWorldMessage('goddessRescueDungeon');
           }
         );
       }, 1150);
@@ -1092,7 +1124,7 @@
       } else {
         battle = null;
         switchView('dungeon');
-        $('ui-dungeon-msg').textContent = t('cardSealedDungeon');
+        setWorldMessage('cardSealedDungeon');
       }
       return;
     }
@@ -1201,29 +1233,30 @@
 
   function useHerbInDungeon() {
     const maxHp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
-    if (save.herbs <= 0) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = t('noHerb'); return; }
-    if (save.hp >= maxHp) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = t('fullHp'); return; }
+    if (save.herbs <= 0) { Audio.playSE('cancel'); setWorldMessage('noHerb'); return; }
+    if (save.hp >= maxHp) { Audio.playSE('cancel'); setWorldMessage('fullHp'); return; }
     Audio.playSE('heal');
     save.herbs -= 1;
     save.hp = Math.min(maxHp, save.hp + 25);
     Storage.writeSave(save);
     syncTopHud();
-    $('ui-dungeon-msg').textContent = t('usedHerb');
+    setWorldMessage('usedHerb');
   }
 
   function useMpPotionInDungeon() {
     const maxMp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
-    if (save.mpPotions <= 0) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = t('noMpPot'); return; }
-    if (save.mp >= maxMp) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = t('fullMp'); return; }
+    if (save.mpPotions <= 0) { Audio.playSE('cancel'); setWorldMessage('noMpPot'); return; }
+    if (save.mp >= maxMp) { Audio.playSE('cancel'); setWorldMessage('fullMp'); return; }
     Audio.playSE('heal');
     save.mpPotions -= 1;
     save.mp = Math.min(maxMp, save.mp + 10);
     Storage.writeSave(save);
     syncTopHud();
-    $('ui-dungeon-msg').textContent = t('usedMpPot');
+    setWorldMessage('usedMpPot');
   }
 
   function openShopModal(source = 'stall') {
+    Audio.playBGM('shop', 'map');
     const isPeddler = source === 'peddler';
     const titleStr = isPeddler ? t('shopTitlePeddler') : t('shopTitleStall');
     $('ui-shop-title').innerHTML = `${titleStr} (🪙 <span id="ui-shop-gold">${save.gold || 0}</span> G)`;
@@ -1656,12 +1689,6 @@
     });
 
     $('btn-setting-mute').addEventListener('click', () => { Audio.toggleMute(); syncTopHud(); });
-    $('btn-setting-order').addEventListener('click', () => {
-      Audio.playSE('decide');
-      save.orderMode = save.orderMode === 'order' ? 'shuffle' : 'order';
-      Storage.writeSave(save);
-      syncTopHud();
-    });
     $('btn-setting-char').addEventListener('click', () => {
       closeModal('modal-settings');
       switchView('charselect');
