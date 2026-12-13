@@ -1,13 +1,19 @@
-/* KUKU QUEST - RPG Classes, Spells, 9 Areas (Hiragana) & Infinity Castle Bosses */
+/* KUKU QUEST - RPG Classes, Spells, 10 Areas, Bosses & JP/EN Voice Parser */
 (function (global) {
   'use strict';
+
+  function isEn() {
+    return global.KukuI18n && global.KukuI18n.getLang() === 'en';
+  }
 
   const HERO_CLASSES = [
     {
       id: 'hero',
       name: 'ゆうしゃ',
+      nameEn: 'Hero',
       spriteKey: 'hero',
       desc: 'バランスがよい オールラウンダー',
+      descEn: 'Well-balanced all-rounder',
       hpBonus: 0,
       mpBonus: 0,
       atkBonus: 0,
@@ -16,8 +22,10 @@
     {
       id: 'knight',
       name: 'せんし',
+      nameEn: 'Warrior',
       spriteKey: 'knight',
       desc: 'HPと こうげきが たかい！',
+      descEn: 'High HP & strong attacks!',
       hpBonus: 14,
       mpBonus: -2,
       atkBonus: 4,
@@ -26,8 +34,10 @@
     {
       id: 'mage',
       name: 'まどうし',
+      nameEn: 'Mage',
       spriteKey: 'mage',
-      desc: 'MPが おおく じゅもんが とくい！',
+      desc: 'MPが おおく まほうが とくい！',
+      descEn: 'High MP & boosted magic!',
       hpBonus: -4,
       mpBonus: 10,
       atkBonus: 0,
@@ -36,8 +46,10 @@
     {
       id: 'thief',
       name: 'とうぞく',
+      nameEn: 'Thief',
       spriteKey: 'thief',
       desc: 'かいしんが でやすい スピードスター！',
+      descEn: 'Extra critical hit speed!',
       hpBonus: -2,
       mpBonus: 2,
       atkBonus: 1,
@@ -46,257 +58,41 @@
   ];
 
   const SPELLS = [
-    {
-      id: 'heal',
-      name: 'いやしの ひかり',
-      mpCost: 4,
-      desc: 'HPを 30 かいふく'
-    },
-    {
-      id: 'timestop',
-      name: 'とけいの まほう',
-      mpCost: 5,
-      desc: 'じかんを のばす！'
-    },
-    {
-      id: 'flare',
-      name: 'くくフレア',
-      mpCost: 6,
-      desc: 'ぜんたいに すうじの ひかり！'
-    }
+    { id: 'heal', name: 'いやしの ひかり', nameEn: 'Healing Light', mpCost: 4, desc: 'HPを 30 かいふく', descEn: 'Restore 30 HP' },
+    { id: 'timestop', name: 'とけいの まほう', nameEn: 'Time Freeze', mpCost: 5, desc: 'じかんを のばす！', descEn: 'Extend timer!' },
+    { id: 'flare', name: 'くくフレア', nameEn: 'Times Flare', mpCost: 6, desc: 'ぜんたいに すうじの ひかり！', descEn: 'Hit all enemies!' }
   ];
 
   const SHOP_ITEMS = [
-    {
-      id: 'herb',
-      name: '🌿 やくそう',
-      basePrice: 35,
-      stepPrice: 0,
-      maxLevel: 9,
-      kind: 'consumable',
-      desc: 'HPを 25 かいふくする どうぐ'
-    },
-    {
-      id: 'mppot',
-      name: '💧 まほうのみず',
-      basePrice: 55,
-      stepPrice: 0,
-      maxLevel: 9,
-      kind: 'consumable',
-      desc: 'MPを 10 かいふくする どうぐ'
-    },
-    {
-      id: 'mpring',
-      name: '💎 ほしの リング',
-      basePrice: 250,
-      stepPrice: 200,
-      maxLevel: 3,
-      kind: 'upgrade',
-      desc: 'さいだいMP +4！（さいだい Lv3）'
-    },
-    {
-      id: 'charm',
-      name: '🃏 かいしんの おまもり',
-      basePrice: 400,
-      stepPrice: 350,
-      maxLevel: 3,
-      kind: 'upgrade',
-      desc: 'かいしん じかん +0.3s！（さいだい Lv3）'
-    },
-    {
-      id: 'sword',
-      name: '🗡 きらめきの けん',
-      basePrice: 600,
-      stepPrice: 500,
-      maxLevel: 5,
-      kind: 'upgrade',
-      desc: 'こうげき +4！（さいだい Lv5）'
-    },
-    {
-      id: 'crown',
-      name: '👑 めがみさまの かんむり',
-      basePrice: 1500,
-      stepPrice: 0,
-      maxLevel: 1,
-      kind: 'upgrade',
-      desc: 'でんせつの かんむり！ HP+20 / MP+6 / こうげき+6'
-    }
+    { id: 'herb', name: '🌿 やくそう', nameEn: '🌿 Herb', basePrice: 35, stepPrice: 0, maxLevel: 9, kind: 'consumable', desc: 'HPを 25 かいふくする どうぐ', descEn: 'Restores 25 HP' },
+    { id: 'mppot', name: '💧 まほうのみず', nameEn: '💧 Magic Water', basePrice: 55, stepPrice: 0, maxLevel: 9, kind: 'consumable', desc: 'MPを 10 かいふくする どうぐ', descEn: 'Restores 10 MP' },
+    { id: 'mpring', name: '💎 ほしの リング', nameEn: '💎 Star Ring', basePrice: 250, stepPrice: 200, maxLevel: 3, kind: 'upgrade', desc: 'さいだいMP +4！（さいだい Lv3）', descEn: 'Max MP +4 (Max Lv3)' },
+    { id: 'charm', name: '🃏 かいしんの おまもり', nameEn: '🃏 Crit Charm', basePrice: 400, stepPrice: 350, maxLevel: 3, kind: 'upgrade', desc: 'かいしん じかん +0.3s！（さいだい Lv3）', descEn: 'Crit window +0.3s (Max Lv3)' },
+    { id: 'sword', name: '🗡 きらめきの けん', nameEn: '🗡 Spark Sword', basePrice: 600, stepPrice: 500, maxLevel: 5, kind: 'upgrade', desc: 'こうげき +4！（さいだい Lv5）', descEn: 'Attack +4 (Max Lv5)' },
+    { id: 'crown', name: '👑 めがみさまの かんむり', nameEn: '👑 Goddess Crown', basePrice: 1500, stepPrice: 0, maxLevel: 1, kind: 'upgrade', desc: 'でんせつの かんむり！ HP+20 / MP+6 / こうげき+6', descEn: 'Legendary! HP+20 / MP+6 / ATK+6' }
   ];
 
   const AREAS = [
-    {
-      dan: 1,
-      name: 'はじまりの そうげん',
-      islandName: 'スライムじま',
-      tribe: 'スライムぞく',
-      spriteKey: 'slime',
-      gimmick: 'none',
-      gimmickDesc: 'くくの きほんを まなぶ 1かいめ。',
-      timeLimit: 12.5,
-      critSec: 3.5,
-      baseHp: 12,
-      baseAtk: 4,
-      baseExp: 9,
-      title: '1のだん ゆうしゃ',
-      maxGroup: 1
-    },
-    {
-      dan: 2,
-      name: 'かぜの けいこく',
-      islandName: 'とりかぜじま',
-      tribe: 'とり・どうぶつぞく',
-      spriteKey: 'bird',
-      gimmick: 'speed',
-      gimmickDesc: '2とびの リズム！ てんぽよく こたえよう。',
-      timeLimit: 11.5,
-      critSec: 3.5,
-      baseHp: 15,
-      baseAtk: 5,
-      baseExp: 12,
-      title: 'かぜの にとびし',
-      maxGroup: 2
-    },
-    {
-      dan: 3,
-      name: 'まよいの もり',
-      islandName: 'もりハチじま',
-      tribe: 'ハチ・むしぞく',
-      spriteKey: 'bug',
-      gimmick: 'shorten',
-      gimmickDesc: 'ハチたちの しびれこうげきで じかんが みじかくなることも！',
-      timeLimit: 11.0,
-      critSec: 3.3,
-      baseHp: 18,
-      baseAtk: 6,
-      baseExp: 15,
-      title: 'もりの たんけんか',
-      maxGroup: 2
-    },
-    {
-      dan: 4,
-      name: 'こうやの とりで',
-      islandName: 'ごぶりんじま',
-      tribe: 'ゴブリンぞく',
-      spriteKey: 'goblin',
-      gimmick: 'tough',
-      gimmickDesc: 'HPが たかめ！ かいしんを ねらおう。',
-      timeLimit: 11.0,
-      critSec: 3.3,
-      baseHp: 24,
-      baseAtk: 7,
-      baseExp: 19,
-      title: 'とりでの せんし',
-      maxGroup: 2
-    },
-    {
-      dan: 5,
-      name: 'せいれいの いずみ',
-      islandName: 'ようせいじま',
-      tribe: 'ようせいぞく',
-      spriteKey: 'fairy',
-      gimmick: 'heal',
-      gimmickDesc: '5と0の ひみつ！ ふういんすると HPが 6 かいふく。',
-      timeLimit: 11.0,
-      critSec: 3.2,
-      baseHp: 22,
-      baseAtk: 7,
-      baseExp: 22,
-      title: 'せいれいの まもりて',
-      maxGroup: 2
-    },
-    {
-      dan: 6,
-      name: 'くらやみの ちかぼち',
-      islandName: 'おばけじま',
-      tribe: 'おばけぞく',
-      spriteKey: 'ghost',
-      gimmick: 'drain',
-      gimmickDesc: 'まちがえると チカラを すわれて ダメージが ふえる！',
-      timeLimit: 10.5,
-      critSec: 3.2,
-      baseHp: 24,
-      baseAtk: 9,
-      baseExp: 26,
-      title: 'やみを はらうもの',
-      maxGroup: 3
-    },
-    {
-      dan: 7,
-      name: 'てつの かざん',
-      islandName: 'ごーれむじま',
-      tribe: 'ゴーレムぞく',
-      spriteKey: 'golem',
-      gimmick: 'armor',
-      gimmickDesc: 'かたい そうこう！ かいしんの いちげきで くだこう！',
-      timeLimit: 10.5,
-      critSec: 3.2,
-      baseHp: 30,
-      baseAtk: 10,
-      baseExp: 32,
-      title: '7のだん マスター',
-      maxGroup: 3
-    },
-    {
-      dan: 8,
-      name: 'まどうの とう',
-      islandName: 'まどうじま',
-      tribe: 'まどうしぞく',
-      spriteKey: 'wizard',
-      gimmick: 'haste',
-      gimmickDesc: 'まほうの えいしょうより はやく こたえを はなて！',
-      timeLimit: 10.0,
-      critSec: 3.0,
-      baseHp: 28,
-      baseAtk: 12,
-      baseExp: 38,
-      title: 'おんそくの まどうし',
-      maxGroup: 3
-    },
-    {
-      dan: 9,
-      name: 'まおうじょう',
-      islandName: 'むげんまおうじま',
-      tribe: 'ドラゴンぞく',
-      spriteKey: 'dragon',
-      gimmick: 'boss_castle',
-      gimmickDesc: 'ドラゴンぐんだんを ぬけると「こだいしんでん」への とびらが ひらく！',
-      timeLimit: 10.0,
-      critSec: 3.0,
-      baseHp: 32,
-      baseAtk: 14,
-      baseExp: 45,
-      title: 'りゅうの ゆうしゃ',
-      maxGroup: 3
-    },
-    {
-      dan: 10,
-      name: 'こだいしんでん',
-      islandName: 'しんぴの せきばん',
-      tribe: 'こだいしゅごぞく',
-      spriteKey: 'temple_boss',
-      gimmick: 'mixed',
-      gimmickDesc: 'ふくごうの だんが でる こだいしんでん！ ボスの おくに まおうの ぎょくざが！',
-      timeLimit: 10.0,
-      critSec: 3.0,
-      baseHp: 34,
-      baseAtk: 15,
-      baseExp: 55,
-      title: 'こだいしんでん せいは',
-      maxGroup: 3
-    }
+    { dan: 1, name: 'はじまりの そうげん', nameEn: 'Starter Prairie', tribe: 'スライムぞく', spriteKey: 'slime', gimmick: 'none', timeLimit: 12.5, critSec: 3.5, baseHp: 12, baseAtk: 4, baseExp: 9, title: '1のだん ゆうしゃ', titleEn: '1s Hero' },
+    { dan: 2, name: 'かぜの けいこく', nameEn: 'Wind Canyon', tribe: 'とり・どうぶつぞく', spriteKey: 'bird', gimmick: 'speed', timeLimit: 11.5, critSec: 3.5, baseHp: 15, baseAtk: 5, baseExp: 12, title: 'かぜの にとびし', titleEn: '2s Wind Runner' },
+    { dan: 3, name: 'まよいの もり', nameEn: 'Misty Forest', tribe: 'ハチ・むしぞく', spriteKey: 'bug', gimmick: 'shorten', timeLimit: 11.0, critSec: 3.3, baseHp: 18, baseAtk: 6, baseExp: 15, title: 'もりの たんけんか', titleEn: '3s Forest Explorer' },
+    { dan: 4, name: 'こうやの とりで', nameEn: 'Wasteland Fort', tribe: 'ゴブリンぞく', spriteKey: 'goblin', gimmick: 'tough', timeLimit: 11.0, critSec: 3.3, baseHp: 24, baseAtk: 7, baseExp: 19, title: 'とりでの せんし', titleEn: '4s Fort Knight' },
+    { dan: 5, name: 'せいれいの いずみ', nameEn: 'Spirit Spring', tribe: 'ようせいぞく', spriteKey: 'fairy', gimmick: 'heal', timeLimit: 11.0, critSec: 3.2, baseHp: 22, baseAtk: 7, baseExp: 22, title: 'せいれいの まもりて', titleEn: '5s Spirit Guardian' },
+    { dan: 6, name: 'くらやみの ちかぼち', nameEn: 'Shadow Crypt', tribe: 'おばけぞく', spriteKey: 'ghost', gimmick: 'drain', timeLimit: 10.5, critSec: 3.2, baseHp: 24, baseAtk: 9, baseExp: 26, title: 'やみを はらうもの', titleEn: '6s Light Bringer' },
+    { dan: 7, name: 'てつの かざん', nameEn: 'Iron Volcano', tribe: 'ゴーレムぞく', spriteKey: 'golem', gimmick: 'armor', timeLimit: 10.5, critSec: 3.2, baseHp: 30, baseAtk: 10, baseExp: 32, title: '7のだん マスター', titleEn: '7s Master' },
+    { dan: 8, name: 'まどうの とう', nameEn: 'Arcane Tower', tribe: 'まどうしぞく', spriteKey: 'wizard', gimmick: 'haste', timeLimit: 10.0, critSec: 3.0, baseHp: 28, baseAtk: 12, baseExp: 38, title: 'おんそくの まどうし', titleEn: '8s Sonic Mage' },
+    { dan: 9, name: 'まおうじょう', nameEn: 'Demon Castle', tribe: 'ドラゴンぞく', spriteKey: 'dragon', gimmick: 'boss_castle', timeLimit: 10.0, critSec: 3.0, baseHp: 32, baseAtk: 14, baseExp: 45, title: 'りゅうの ゆうしゃ', titleEn: '9s Dragon Hero' },
+    { dan: 10, name: 'こだいしんでん', nameEn: 'Ancient Temple', tribe: 'こだいしゅごぞく', spriteKey: 'temple_boss', gimmick: 'mixed', timeLimit: 10.0, critSec: 3.0, baseHp: 34, baseAtk: 15, baseExp: 55, title: 'こだいしんでん せいは', titleEn: 'Temple Conqueror' }
   ];
 
   const ANCIENT_TEMPLE_BOSS = {
     id: 'temple_sphinx',
     name: 'こだいしゅごしん スフィンクス',
+    nameEn: 'Ancient Sphinx',
     subtitle: '【ふくごうボス】こだいしんでんの ばんにん',
+    subtitleEn: '[Mixed Boss] Temple Guardian',
     spriteKey: 'temple_boss',
-    cards: [
-      [7, 8],
-      [8, 6],
-      [9, 7],
-      [6, 9]
-    ],
+    cards: [[7, 8], [8, 6], [9, 7], [6, 9]],
     atk: 16,
     exp: 120,
     gold: 160
@@ -314,13 +110,26 @@
     9: ['ベビードラゴン', 'ワイバーン', 'レッドドラゴン', 'ブルードラゴン', 'ゴールドドラゴン', 'ブラックドラゴン', 'メテオドラゴン', 'エンシェントりゅう', 'りゅうしょうバハムート']
   };
 
-  // Infinity Castle 3-phase endgame bosses triggered at Floor 9 Maou throne!
+  const MONSTER_NAMES_EN = {
+    1: ['Mini Slime', 'Blue Slime', 'Berry Slime', 'Metal Slime', 'Bubble Slime', 'Mock King', 'Slime Knight', 'Platinum Slime', 'King Slime Ichi'],
+    2: ['Chirp Chick', 'Wind Sparrow', 'Falcon Maru', 'Wise Owl', 'Great Eagle', 'Storm Bird', 'Thunder Hawk', 'Phoenix Jr', 'Gale King Garuda'],
+    3: ['Honey Bee', 'Killer Wasp', 'Petal Mantis', 'Stag Beetle', 'Venom Moth', 'Hornet King', 'Snapper Plant', 'Forest Spider', 'Forest Emperor'],
+    4: ['Tiny Goblin', 'Spear Goblin', 'Hobgoblin', 'Orc Soldier', 'Goblin Chief', 'Iron Orc', 'Berserker', 'Ogre Knight', 'Fort King Giga'],
+    5: ['Forest Echo', 'Aqua Fairy', 'Lily Fairy', 'Star Spirit', 'Sylphid', 'Lumi Spirit', 'Iris Valkyrie', 'Crystal Fairy', 'Queen Celeste'],
+    6: ['Mini Ghost', 'Skull Knight', 'Banshee', 'Mummy Man', 'Shadow', 'Death Knight', 'Wraith Lord', 'Phantom', 'Lich Overlord'],
+    7: ['Pebble Bot', 'Iron Guard', 'Bronze Giant', 'Flame Bot', 'Mythril Bot', 'Magma Golem', 'Titan Golem', 'Orichalcum', 'Volcano Vulcan'],
+    8: ['Impling', 'Apprentice', 'Imp', 'Dark Mage', 'Succubus', 'Arch Wizard', 'Demon Lord', 'Chaos Mage', 'Grand Belial'],
+    9: ['Baby Dragon', 'Wyvern', 'Red Dragon', 'Blue Dragon', 'Gold Dragon', 'Black Dragon', 'Meteor Dragon', 'Ancient Wyrm', 'Dragon Bahamut']
+  };
+
   const INFINITY_BOSSES = [
     {
       id: 'hidden_boss',
       phase: 1,
       name: 'むげんきし ゼロナイト',
+      nameEn: 'Infinity Knight Zero',
       subtitle: '【かくれボス】むげんじょうの ばんにん',
+      subtitleEn: '[Hidden Boss] Castle Warden',
       spriteKey: 'hidden_boss',
       bossType: 'hidden_boss',
       maxHits: 3,
@@ -334,18 +143,31 @@
         '『ここは むげんじょう… まおうへ すすむまえに わしが あいてだ！』',
         'かくれボス「むげんきし ゼロナイト」が あらわれた！'
       ],
+      introLinesEn: [
+        'You reached the Demon King Throne Room!',
+        'Suddenly... the castle twists into an infinite dimension!!',
+        '"This is Infinity Castle! Face me before the King!"',
+        'Hidden Boss "Infinity Knight Zero" appeared!'
+      ],
       questionsPool: [[9, 7], [7, 8], [8, 6], [6, 9], [9, 8], [7, 6], [8, 7], [9, 9]],
       defeatLines: [
         'ゼロナイトは おとなしくなった！',
         'ふういんカードを なげて「むげんきし ゼロナイト」を ふういんした！',
         '『みごとだ…！ だが まおうは さらに おくにいる！』'
+      ],
+      defeatLinesEn: [
+        'Zero Knight calmed down!',
+        'Threw a Sealing Card! Sealed "Infinity Knight Zero"!',
+        '"Well fought...! Yet the Demon King awaits deeper inside!"'
       ]
     },
     {
       id: 'maou',
       phase: 2,
       name: 'くくまおう カルキュラ',
+      nameEn: 'King Calcura',
       subtitle: '【まおう】くくを すべる やみのおう',
+      subtitleEn: '[Demon King] Lord of Numbers',
       spriteKey: 'maou',
       bossType: 'maou',
       maxHits: 4,
@@ -358,18 +180,30 @@
         '『よくぞ ここまで きたな、くくの ゆうしゃよ！』',
         'まおう「くくまおう カルキュラ」が たちはだかる！！'
       ],
+      introLinesEn: [
+        'The corridors of Infinity Castle stretch endlessly!',
+        '"So you made it this far, young hero!"',
+        'Demon King "King Calcura" blocks your path!!'
+      ],
       questionsPool: [[9, 6], [8, 8], [7, 9], [6, 7], [8, 9], [9, 4], [7, 7], [9, 8], [9, 9]],
       defeatLines: [
         'カルキュラ『ぐわああっ！ この わしが ふういんされるとは…』',
         'ふういんカードを なげて「くくまおう カルキュラ」を ふういんした！',
         '『しかし… しろの さらに しんぶが めざめてしまう……！』'
+      ],
+      defeatLinesEn: [
+        'Calcura: "No! Sealed by a mere child...!"',
+        'Threw a Sealing Card! Sealed "King Calcura"!',
+        '"Wait... the deepest core of the castle is awakening...!"'
       ]
     },
     {
       id: 'true_boss',
       phase: 3,
       name: 'しん・むげんだいまおう Ω',
+      nameEn: 'Omega Nine',
       subtitle: '【しんのボス】かけざんうちゅうの けしん',
+      subtitleEn: '[True Boss] Avatar of Infinity',
       spriteKey: 'true_boss',
       bossType: 'true_boss',
       maxHits: 5,
@@ -383,27 +217,48 @@
         '『ワレハ スベテノ カケザンヲ ツカサドル モノ…』',
         'しんのボス「しん・むげんだいまおう Ω」が こうりんした！！'
       ],
+      introLinesEn: [
+        'The castle roof shatters into a swirling galaxy of stars!!',
+        'All dark magic merges into one True Form!',
+        '"I AM THE RULER OF ALL MULTIPLICATION..."',
+        'True Boss "Omega Nine" descended!!'
+      ],
       questionsPool: [[7, 8], [8, 7], [6, 8], [9, 7], [7, 9], [8, 9], [9, 8], [6, 9], [9, 9]],
       defeatLines: [
         'しん・むげんだいまおう Ω『マサカ… コノ ワレヲ コエルトハ…』',
         'でんせつの ふういんカードを なげた！ まばゆい ひかりが せかいを つつむ！',
         '「しん・むげんだいまおう Ω」を カードに ふういんし、くくの へいわが もどった！'
+      ],
+      defeatLinesEn: [
+        'Omega Nine: "IMPOSSIBLE... YOU SURPASSED EVEN INFINITY..."',
+        'Threw the Legendary Sealing Card! Dazzling light fills the world!',
+        'Sealed "Omega Nine" into the card! Peace returned to the realm!'
       ]
     }
   ];
 
   function getHeroClass(classId) {
-    return HERO_CLASSES.find((c) => c.id === classId) || HERO_CLASSES[0];
+    const hc = HERO_CLASSES.find((c) => c.id === classId) || HERO_CLASSES[0];
+    return {
+      ...hc,
+      name: isEn() ? hc.nameEn : hc.name,
+      desc: isEn() ? hc.descEn : hc.desc
+    };
   }
 
   function getArea(dan) {
-    return AREAS.find((a) => a.dan === Number(dan)) || AREAS[0];
+    const a = AREAS.find((x) => x.dan === Number(dan)) || AREAS[0];
+    return {
+      ...a,
+      name: isEn() ? a.nameEn : a.name,
+      title: isEn() ? a.titleEn : a.title
+    };
   }
 
   function getMonster(dan, subIndex) {
     const area = getArea(dan);
     const idx = Math.max(1, Math.min(9, Number(subIndex)));
-    const names = MONSTER_NAMES[area.dan] || MONSTER_NAMES[1];
+    const names = isEn() ? (MONSTER_NAMES_EN[area.dan] || MONSTER_NAMES_EN[1]) : (MONSTER_NAMES[area.dan] || MONSTER_NAMES[1]);
     const isAreaBoss = idx === 9;
     const hp = isAreaBoss ? Math.round(area.baseHp * 1.9) : area.baseHp + idx * 2;
     return {
@@ -438,9 +293,9 @@
       subIndex: 9,
       a: '?',
       b: '?',
-      answer: '複合',
-      name: ANCIENT_TEMPLE_BOSS.name,
-      tribe: ANCIENT_TEMPLE_BOSS.subtitle,
+      answer: isEn() ? 'Mix' : '複合',
+      name: isEn() ? ANCIENT_TEMPLE_BOSS.nameEn : ANCIENT_TEMPLE_BOSS.name,
+      tribe: isEn() ? ANCIENT_TEMPLE_BOSS.subtitleEn : ANCIENT_TEMPLE_BOSS.subtitle,
       spriteKey: ANCIENT_TEMPLE_BOSS.spriteKey,
       bossType: 'temple_boss',
       isBossSpecial: true
@@ -453,14 +308,41 @@
         a: '∞',
         b: b.phase,
         answer: '∞',
-        name: b.name,
-        tribe: b.subtitle,
+        name: isEn() ? b.nameEn : b.name,
+        tribe: isEn() ? b.subtitleEn : b.subtitle,
         spriteKey: b.spriteKey,
         bossType: b.bossType,
         isBossSpecial: true
       });
     });
     return list;
+  }
+
+  function getLocalizedSpell(sp) {
+    return { ...sp, name: isEn() ? sp.nameEn : sp.name, desc: isEn() ? sp.descEn : sp.desc };
+  }
+
+  function getLocalizedShopItem(item) {
+    return { ...item, name: isEn() ? item.nameEn : item.name, desc: isEn() ? item.descEn : item.desc };
+  }
+
+  function getLocalizedTempleBoss() {
+    return {
+      ...ANCIENT_TEMPLE_BOSS,
+      name: isEn() ? ANCIENT_TEMPLE_BOSS.nameEn : ANCIENT_TEMPLE_BOSS.name,
+      subtitle: isEn() ? ANCIENT_TEMPLE_BOSS.subtitleEn : ANCIENT_TEMPLE_BOSS.subtitle
+    };
+  }
+
+  function getLocalizedInfinityBoss(idx) {
+    const b = INFINITY_BOSSES[idx];
+    return {
+      ...b,
+      name: isEn() ? b.nameEn : b.name,
+      subtitle: isEn() ? b.subtitleEn : b.subtitle,
+      introLines: isEn() ? b.introLinesEn : b.introLines,
+      defeatLines: isEn() ? b.defeatLinesEn : b.defeatLines
+    };
   }
 
   function expNeededForLevel(level) {
@@ -495,7 +377,8 @@
     if (!rawText) return null;
     const norm = rawText
       .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
-      .replace(/\s+/g, '');
+      .toLowerCase()
+      .trim();
 
     const digitMatches = norm.match(/\d{1,2}/g);
     if (digitMatches && digitMatches.length > 0) {
@@ -503,40 +386,48 @@
       if (val >= 1 && val <= 81) return val;
     }
 
+    // English spoken numbers (e.g. "fifty-six", "twenty one", "eight")
+    const enOnes = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+    const enTens = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80 };
+    const words = norm.replace(/-/g, ' ').split(/\s+/);
+    for (let i = words.length - 1; i >= 0; i--) {
+      const w = words[i];
+      if (enTens[w] !== undefined) {
+        const nextVal = (i + 1 < words.length && enOnes[words[i + 1]] && enOnes[words[i + 1]] <= 9) ? enOnes[words[i + 1]] : 0;
+        const tot = enTens[w] + nextVal;
+        if (tot >= 20 && tot <= 81) return tot;
+      }
+      if (enOnes[w] !== undefined) {
+        if (i > 0 && enTens[words[i - 1]] !== undefined) continue;
+        return enOnes[w];
+      }
+    }
+
+    // Japanese reading parsing
+    const compact = norm.replace(/\s+/g, '');
     const onesMap = {
-      'いち': 1, 'いっ': 1, 'ひ': 1, '一': 1,
-      'に': 2, 'ふ': 2, '二': 2,
-      'さん': 3, 'み': 3, '三': 3,
-      'し': 4, 'よん': 4, 'よ': 4, '四': 4,
-      'ご': 5, 'いつ': 5, '五': 5,
-      'ろく': 6, 'ろっ': 6, 'む': 6, '六': 6,
-      'しち': 7, 'なな': 7, '七': 7,
-      'はち': 8, 'はっ': 8, 'や': 8, '八': 8,
+      'いち': 1, 'いっ': 1, 'ひ': 1, '一': 1, 'に': 2, 'ふ': 2, '二': 2,
+      'さん': 3, 'み': 3, '三': 3, 'し': 4, 'よん': 4, 'よ': 4, '四': 4,
+      'ご': 5, 'いつ': 5, '五': 5, 'ろく': 6, 'ろっ': 6, 'む': 6, '六': 6,
+      'しち': 7, 'なな': 7, '七': 7, 'はち': 8, 'はっ': 8, 'や': 8, '八': 8,
       'く': 9, 'きゅう': 9, 'きゅー': 9, '九': 9
     };
-
-    const juIdx = norm.lastIndexOf('じゅう');
-    const kanjiJuIdx = norm.lastIndexOf('十');
+    const juIdx = compact.lastIndexOf('じゅう');
+    const kanjiJuIdx = compact.lastIndexOf('十');
     const sepIdx = Math.max(juIdx, kanjiJuIdx);
     const sepLen = juIdx > kanjiJuIdx ? 3 : 1;
-
     if (sepIdx !== -1) {
-      const tensPart = norm.slice(0, sepIdx);
-      const onesPart = norm.slice(sepIdx + sepLen);
+      const tensPart = compact.slice(0, sepIdx);
+      const onesPart = compact.slice(sepIdx + sepLen);
       let tens = 1;
-      for (const [k, v] of Object.entries(onesMap)) {
-        if (tensPart.endsWith(k)) { tens = v; break; }
-      }
+      for (const [k, v] of Object.entries(onesMap)) { if (tensPart.endsWith(k)) { tens = v; break; } }
       let ones = 0;
-      for (const [k, v] of Object.entries(onesMap)) {
-        if (onesPart.startsWith(k)) { ones = v; break; }
-      }
+      for (const [k, v] of Object.entries(onesMap)) { if (onesPart.startsWith(k)) { ones = v; break; } }
       const total = tens * 10 + ones;
       if (total >= 10 && total <= 81) return total;
     }
-
     for (const [k, v] of Object.entries(onesMap)) {
-      if (norm.endsWith(k)) return v;
+      if (compact.endsWith(k)) return v;
     }
     return null;
   }
@@ -552,6 +443,10 @@
     getArea,
     getMonster,
     getAllZukanEntries,
+    getLocalizedSpell,
+    getLocalizedShopItem,
+    getLocalizedTempleBoss,
+    getLocalizedInfinityBoss,
     expNeededForLevel,
     maxHpForLevel,
     maxMpForLevel,

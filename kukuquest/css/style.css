@@ -329,6 +329,12 @@ textarea {
   max-width: 340px;
 }
 
+.title-sub-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
 .title-version { font-size: 0.72rem; color: var(--muted); }
 
 /* CHARACTER SELECT VIEW */
@@ -780,6 +786,7 @@ textarea {
 .test-jump-wrap { display: flex; align-items: center; gap: 5px; }
 .fc-hr { border: none; border-top: 1px dashed #485880; width: 100%; }
 .pw-status { min-height: 20px; color: #ff8898; font-size: 0.82rem; }
+.pw-hint { font-size: 0.78rem; color: var(--cyan); }
 
 .setting-row {
   display: flex;

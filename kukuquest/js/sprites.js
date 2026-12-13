@@ -646,7 +646,8 @@
             ctx.font = `bold ${Math.max(10, Math.floor(tile * 0.45))}px monospace`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText('店', x + tile / 2, y + Math.floor(tile * 0.66));
+            const shopChar = (global.KukuI18n && global.KukuI18n.getLang() === 'en') ? '$' : '店';
+            ctx.fillText(shopChar, x + tile / 2, y + Math.floor(tile * 0.66));
           } else if (ch === 'S') {
             ctx.fillStyle = dungeon.bossDefeated ? '#ffe038' : '#707890';
             ctx.fillRect(x + 3, y + 3, tile - 6, tile - 6);

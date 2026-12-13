@@ -7,6 +7,23 @@
   const HIRAGANA_CHARS =
     'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみ';
 
+  const ROMAJI_SYLLABLES = [
+    'a', 'i', 'u', 'e', 'o',
+    'ka', 'ki', 'ku', 'ke', 'ko',
+    'sa', 'shi', 'su', 'se', 'so',
+    'ta', 'chi', 'tsu', 'te', 'to',
+    'na', 'ni', 'nu', 'ne', 'no',
+    'ha', 'hi', 'fu', 'he', 'ho',
+    'ma', 'mi'
+  ];
+
+  // Alias map (Kunrei/Hepburn) -> index 0..31, sorted longest-first for greedy parsing
+  const ROMAJI_TOKENS = (() => {
+    const pairs = ROMAJI_SYLLABLES.map((syl, idx) => [syl, idx]);
+    pairs.push(['si', 11], ['ti', 16], ['tu', 17], ['hu', 27]);
+    return pairs.sort((a, b) => b[0].length - a[0].length);
+  })();
+
   function createDefaultSave() {
     return {
       version: 2,
@@ -104,7 +121,7 @@
 
   const CLASS_ORDER = ['hero', 'knight', 'mage', 'thief'];
 
-  function encodePassword(save) {
+  function encodePassword(save, lang = 'ja') {
     const lv = Math.max(1, Math.min(63, save.level || 1));
     const ud = Math.max(1, Math.min(10, save.unlockedDan || 1));
     let mask = 0;
@@ -136,19 +153,54 @@
     });
     words.push(sum);
 
+    if (lang === 'en') {
+      const syls = words.map((w) => ROMAJI_SYLLABLES[w & 31]);
+      return `${syls.slice(0, 4).join('-')}  ${syls.slice(4, 8).join('-')}  ${syls.slice(8, 12).join('-')}`;
+    }
+
     const chars = words.map((w) => HIRAGANA_CHARS[w & 31]);
     return `${chars.slice(0, 4).join('')} ${chars.slice(4, 8).join('')} ${chars.slice(8, 12).join('')}`;
   }
 
-  function decodePassword(input) {
-    const clean = (input || '').replace(/[\s　\-]+/g, '');
-    if (clean.length !== 12) return null;
-    const words = [];
-    for (let i = 0; i < 12; i++) {
-      const idx = HIRAGANA_CHARS.indexOf(clean[i]);
-      if (idx === -1) return null;
-      words.push(idx);
+  function parsePasswordWords(input) {
+    const raw = (input || '').trim();
+    const stripSep = /[\s\u3000\-‐‑‒–—―−ー_・.,'`]+/g;
+    const hiraClean = raw.replace(stripSep, '');
+    if (hiraClean.length === 12) {
+      const words = [];
+      let allHira = true;
+      for (let i = 0; i < 12; i++) {
+        const idx = HIRAGANA_CHARS.indexOf(hiraClean[i]);
+        if (idx === -1) { allHira = false; break; }
+        words.push(idx);
+      }
+      if (allHira) return words;
     }
+
+    // Try Romaji syllable parsing (case-insensitive, spaces/hyphens completely optional!)
+    const roma = raw.toLowerCase().replace(stripSep, '');
+    if (!roma || !/^[a-z]+$/.test(roma)) return null;
+    const words = [];
+    let pos = 0;
+    while (pos < roma.length && words.length < 13) {
+      let matched = false;
+      for (let t = 0; t < ROMAJI_TOKENS.length; t++) {
+        const [tok, idx] = ROMAJI_TOKENS[t];
+        if (roma.startsWith(tok, pos)) {
+          words.push(idx);
+          pos += tok.length;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched) return null;
+    }
+    return words.length === 12 && pos === roma.length ? words : null;
+  }
+
+  function decodePassword(input) {
+    const words = parsePasswordWords(input);
+    if (!words || words.length !== 12) return null;
     let sum = 7;
     for (let i = 0; i < 11; i++) {
       sum = (sum + words[i] * (i + 3)) & 31;
@@ -193,6 +245,7 @@
     getWeakProblems,
     encodePassword,
     decodePassword,
-    HIRAGANA_CHARS
+    HIRAGANA_CHARS,
+    ROMAJI_SYLLABLES
   };
 })(window);

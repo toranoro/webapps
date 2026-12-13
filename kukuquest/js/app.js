@@ -1,15 +1,17 @@
-/* KUKU QUEST - Main RPG Controller (Full-Screen Dungeon + Ancient Temple + Peddler Shop) */
+/* KUKU QUEST - Main RPG Controller (Bilingual JP/EN + 55x41 Labyrinth + Ancient Temple) */
 (function (global) {
   'use strict';
 
+  const I18n = global.KukuI18n;
   const Audio = global.KukuAudio;
   const Sprites = global.KukuSprites;
   const Data = global.KukuData;
   const Dungeon = global.KukuDungeon;
   const Storage = global.KukuStorage;
 
-  const APP_VERSION = '20261213082308';
+  const APP_VERSION = '20261213092935';
   const $ = (id) => document.getElementById(id);
+  const t = (key, params) => I18n.t(key, params);
 
   let save = Storage.loadSave();
   let currentView = 'title';
@@ -82,13 +84,10 @@
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     if (req && !isIOS()) {
       Promise.resolve(req.call(el)).catch(() => {
-        showDialog('ぜんがめん', 'ブラウザの メニューから「アプリを インストール」や「ホームがめんに ついか」を おためしください。');
+        showDialog(t('fsTitle'), t('fsFallbackMsg'));
       });
     } else {
-      showDialog(
-        '📱 ぜんがめんの やりかた',
-        'iPad / iPhone の Safari では、きょうゆうボタン［□↑］から\n「ホームがめんに ついか」を えらぶと ぜんがめんアプリで あそべるよ！'
-      );
+      showDialog(t('fsIosTitle'), t('fsIosMsg'));
     }
   }
 
@@ -100,6 +99,8 @@
     $('dialog-message').textContent = message;
     const cancelBtn = $('dialog-cancel');
     const okBtn = $('dialog-ok');
+    cancelBtn.textContent = t('btnCancel');
+    okBtn.textContent = t('btnOk');
     if (onConfirm) cancelBtn.classList.remove('hidden');
     else cancelBtn.classList.add('hidden');
     $('modal-dialog').classList.remove('hidden');
@@ -126,9 +127,98 @@
   }
 
   // =========================================================
-  // HUD Sync & View Switching
+  // Language & HUD Sync
   // =========================================================
+  function applyStaticLanguage() {
+    document.title = t('appTitle');
+    document.documentElement.lang = I18n.getLang();
+
+    $('btn-install').textContent = t('btnInstall');
+    $('btn-fullscreen').textContent = t('btnFullscreen');
+    $('ui-title-sub').textContent = t('titleSub');
+    $('ui-title-logo-sub').textContent = t('titleLogoSub');
+    $('ui-title-desc').textContent = t('titleDesc');
+    $('btn-choose-char').textContent = t('btnChooseChar');
+    $('btn-title-password').textContent = t('btnPassword');
+    $('btn-title-manual').textContent = t('btnManual');
+    $('btn-title-lang').textContent = t('btnLangToggle');
+    $('btn-setting-lang').textContent = t('btnLangToggle');
+
+    $('ui-char-title').textContent = t('charTitle');
+    $('ui-char-sub').textContent = t('charSub');
+    $('btn-confirm-char').textContent = t('btnConfirmChar');
+
+    $('ui-dungeon-legend').textContent = t('dungeonLegend');
+    $('btn-weak-train').textContent = t('btnWeakTrain');
+    $('btn-open-zukan').textContent = t('btnZukan');
+    $('btn-return-title').textContent = t('btnReturnTitle');
+
+    $('ui-enemy-hp-label').textContent = t('battleEnemyHp');
+    $('ui-crit-label').textContent = t('battleCritLabel');
+    $('btn-msg-next').textContent = t('btnMsgNext');
+    $('btn-open-spell').textContent = t('btnSpell');
+    $('btn-voice').textContent = isVoiceListening ? t('btnVoiceListening') : t('btnVoice');
+    $('btn-retreat').textContent = t('btnRetreat');
+    $('btn-key-clear').textContent = t('btnClear');
+    $('btn-key-enter').textContent = t('btnAttack');
+
+    $('ui-ending-title').textContent = t('endingTitle');
+    $('ui-ending-pw-label').textContent = t('endingPwLabel');
+    $('btn-ending-map').textContent = t('btnEndingMap');
+
+    $('ui-modal-spell-title').textContent = t('modalSpellTitle');
+    $('btn-close-shop').textContent = t('modalClose');
+    $('ui-modal-zukan-title').textContent = t('modalZukanTitle');
+    $('btn-close-zukan').textContent = t('modalClose');
+    $('ui-modal-pw-title').textContent = t('modalPasswordTitle');
+    $('btn-close-pw').textContent = t('modalClose');
+    $('btn-copy-pw').textContent = t('btnCopy');
+    $('btn-pw-go-title').textContent = t('btnPwGoTitle');
+    $('ui-pw-input-label').textContent = t('pwInputLabel');
+    $('input-password').placeholder = t('pwPlaceholder');
+    $('ui-pw-no-sep-hint').textContent = t('pwNoSepHint');
+    $('btn-load-pw').textContent = t('btnLoadPw');
+
+    $('ui-modal-settings-title').textContent = t('modalSettingsTitle');
+    $('btn-close-settings').textContent = t('modalClose');
+    $('ui-setting-lang-label').textContent = t('settingLang');
+    $('ui-setting-sound-label').textContent = t('settingSound');
+    $('ui-setting-order-label').textContent = t('settingOrder');
+    $('ui-setting-char-label').textContent = t('settingChar');
+    $('btn-setting-char').textContent = t('btnSelectChar');
+    $('ui-setting-teacher-label').textContent = t('settingTeacherLabel');
+    $('btn-open-teacher').textContent = t('btnTeacherMenu');
+    $('ui-modal-teacher-title').textContent = t('modalTeacherTitle');
+    $('btn-close-teacher').textContent = t('modalClose');
+    $('ui-teacher-pw-prompt').textContent = t('teacherPwPrompt');
+    $('input-teacher-pw').placeholder = t('teacherPwPlaceholder');
+    $('btn-teacher-unlock').textContent = t('btnTeacherUnlock');
+    $('ui-setting-test-label').textContent = t('settingTestJump');
+    $('btn-test-jump').textContent = t('btnGo');
+    $('ui-setting-manual-label').textContent = t('settingManual');
+    $('btn-setting-manual').textContent = t('btnOpen');
+    $('ui-ios-guide-title').textContent = t('iosGuideTitle');
+    $('ui-ios-guide-body').textContent = t('iosGuideBody');
+    $('btn-reset-save').textContent = t('btnResetSave');
+
+    // Update Test Floor selector labels
+    const sel = $('select-test-floor');
+    if (sel) {
+      Array.from(sel.options).forEach((opt) => {
+        if (opt.value === '10') opt.textContent = Data.getArea(10).name;
+        else if (opt.value === 'throne') opt.textContent = I18n.getLang() === 'en' ? 'Maou Throne' : 'まおうのぎょくざ';
+        else opt.textContent = t('floorLabel', { dan: opt.value });
+      });
+    }
+  }
+
+  function formatFloorLabel(dan) {
+    if (dan === 10) return Data.getArea(10).name;
+    return t('floorLabel', { dan });
+  }
+
   function syncTopHud() {
+    applyStaticLanguage();
     const maxHp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
     const maxMp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
     save.hp = Math.min(maxHp, Math.max(0, save.hp));
@@ -141,24 +231,38 @@
     $('ui-mp-bar').style.width = `${Math.round((save.mp / maxMp) * 100)}%`;
     $('ui-herbs').textContent = save.herbs;
     $('ui-gold').textContent = save.gold || 0;
-    $('ui-d-herbs').textContent = save.herbs;
-    $('ui-d-mppot').textContent = save.mpPotions;
-    $('ui-battle-herbs').textContent = save.herbs;
+
+    $('btn-dungeon-herb').innerHTML = `${t('btnHerbShort')} (<span id="ui-d-herbs">${save.herbs}</span>)`;
+    $('btn-dungeon-mp').innerHTML = `${t('btnMpShort')} (<span id="ui-d-mppot">${save.mpPotions}</span>)`;
+    $('btn-use-herb').innerHTML = `${t('btnHerbShort')} (<span id="ui-battle-herbs">${save.herbs}</span>)`;
 
     const muted = Audio.isMuted();
-    $('btn-mute').textContent = muted ? '🔇けす' : '🔊おと';
+    $('btn-mute').textContent = muted ? t('btnMuteOff') : t('btnMuteOn');
     $('btn-setting-mute').textContent = muted ? 'OFF' : 'ON';
-    $('btn-setting-order').textContent = save.orderMode === 'shuffle' ? 'ランダム' : 'じゅんばん';
+    $('btn-setting-order').textContent = save.orderMode === 'shuffle' ? t('orderRand') : t('orderSeq');
 
     $('btn-choose-char').classList.toggle('hidden', !save.heroChosen);
     const startBtn = $('btn-start-game');
     if (save.heroChosen) {
-      const area = Data.getArea(selectedDan);
-      const floorLabel = selectedDan === 10 ? area.name : `${selectedDan} のだん`;
-      startBtn.textContent = `▶ つづきから（${floorLabel}）`;
+      startBtn.textContent = t('btnStartCont', { floor: formatFloorLabel(selectedDan) });
     } else {
-      startBtn.textContent = '▶ ぼうけんへ！（1 のだん）';
+      startBtn.textContent = t('btnStartNew');
     }
+  }
+
+  function handleLanguageToggle() {
+    Audio.playSE('decide');
+    I18n.toggleLang();
+    syncTopHud();
+    if (currentView === 'charselect') renderCharSelect();
+    else if (currentView === 'dungeon') renderDungeonUI();
+    else if (currentView === 'battle' && battle) {
+      $('ui-battle-stage').textContent = battle.mode === 'infinity'
+        ? t('stageThrone', { phase: battle.infinityPhaseIndex + 1 })
+        : (battle.mode === 'weak' ? t('stageWeak') : (selectedDan === 10 ? t('stageTemple') : formatFloorLabel(battle.dan)));
+    }
+    if (!$('modal-shop').classList.contains('hidden')) renderShopList();
+    if (!$('modal-zukan').classList.contains('hidden')) openZukanModal(true);
   }
 
   function switchView(viewName) {
@@ -190,7 +294,8 @@
   function renderCharSelect() {
     const grid = $('char-grid');
     grid.innerHTML = '';
-    Data.HERO_CLASSES.forEach((hc) => {
+    Data.HERO_CLASSES.forEach((rawHc) => {
+      const hc = Data.getHeroClass(rawHc.id);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'char-option';
@@ -224,8 +329,8 @@
     Storage.writeSave(save);
     activeDungeon = Dungeon.createDungeon(dan, save.orderMode);
     const area = Data.getArea(dan);
-    const floorTag = dan === 10 ? area.name : `${dan} のだん：${area.name}`;
-    $('ui-dungeon-msg').textContent = `${floorTag} に はいった！ ボス（👑）を ふういんして かいだん（▶）を ひらこう！`;
+    const floorTag = dan === 10 ? area.name : t('dungeonTitleNormal', { dan, name: area.name });
+    $('ui-dungeon-msg').textContent = t('dungeonEntered', { floor: floorTag });
     renderDungeonUI();
   }
 
@@ -235,9 +340,9 @@
     const caught = Object.keys(save.zukan).length;
 
     $('ui-dungeon-title').textContent = selectedDan === 10
-      ? `✨ ${area.name}（ふくごうダンジョン）`
-      : `${area.dan} のだん：${area.name}`;
-    $('ui-map-progress').textContent = `ふういん: ${caught} / 85`;
+      ? t('dungeonTitleTemple', { name: area.name })
+      : t('dungeonTitleNormal', { dan: area.dan, name: area.name });
+    $('ui-map-progress').textContent = t('dungeonProgress', { count: caught });
     $('ui-hero-badge').textContent = `${hc.name} ⚔ ${Data.atkForLevel(save.level, save.heroClass, save.shopUpgrades)}`;
 
     const needed = Data.expNeededForLevel(save.level);
@@ -257,7 +362,7 @@
     const res = Dungeon.stepPlayer(activeDungeon, dx, dy);
     if (res.type === 'blocked') {
       Audio.playSE('cancel');
-      $('ui-dungeon-msg').textContent = 'そこには すすめない！';
+      $('ui-dungeon-msg').textContent = t('blockedMsg');
       return;
     }
 
@@ -275,7 +380,7 @@
     if (res.type === 'stairs') {
       if (!res.unlocked) {
         Audio.playSE('cancel');
-        $('ui-dungeon-msg').textContent = 'かいだんは ふういんされている！ このフロアの ボス（👑）を ふういんしよう！';
+        $('ui-dungeon-msg').textContent = t('stairsLockedMsg');
         return;
       }
       Audio.playSE('clear');
@@ -283,12 +388,8 @@
         enterFloor(selectedDan + 1);
       } else if (selectedDan === 9) {
         enterFloor(10);
-        showDialog(
-          '🏛 こだいしんでん 出現！',
-          '9のだんを クリアした！ ゆかの すきまから「こだいしんでん」が あらわれた！\nふくごうの だんを 出題する しゅごしんを ふういんしよう！'
-        );
+        showDialog(t('templeUnlockTitle'), t('templeUnlockMsg'));
       } else {
-        // Floor 10 cleared -> Maou's Throne Room (Infinity Castle 3-Boss Climax)!
         startInfinityCastleSequence();
       }
       return;
@@ -301,14 +402,14 @@
         Audio.playSE('heal');
         if (res.pickup.reward === 'herb') {
           save.herbs = Math.min(9, save.herbs + 1);
-          $('ui-dungeon-msg').textContent = 'たからばこを あけた！ やくそうを 1 つ てにいれた！';
+          $('ui-dungeon-msg').textContent = t('chestHerb');
         } else if (res.pickup.reward === 'mp') {
           save.mpPotions = Math.min(9, save.mpPotions + 1);
-          $('ui-dungeon-msg').textContent = 'たからばこを あけた！ まほうのみずを 1 つ てにいれた！';
+          $('ui-dungeon-msg').textContent = t('chestMp');
         } else {
           const chestGold = 25 + selectedDan * 10;
           save.gold = (save.gold || 0) + chestGold;
-          $('ui-dungeon-msg').textContent = `たからばこを あけた！ ${chestGold} G を てにいれた！`;
+          $('ui-dungeon-msg').textContent = t('chestGold', { gold: chestGold });
         }
         Storage.writeSave(save);
         syncTopHud();
@@ -318,7 +419,7 @@
         save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
         Storage.writeSave(save);
         syncTopHud();
-        $('ui-dungeon-msg').textContent = 'せいれいの いずみだ！ HP と MP が ぜんかいふくした！';
+        $('ui-dungeon-msg').textContent = t('springMsg');
       }
     }
 
@@ -350,7 +451,7 @@
   }
 
   // =========================================================
-  // Battle System (Multi-Enemy + Multi-Card + Card Sealing)
+  // Battle System
   // =========================================================
   function triggerFlashAndShake(flash = true, shake = true) {
     if (flash) {
@@ -413,7 +514,7 @@
 
     let enemies;
     if (monsterGroup.isTempleBoss) {
-      const tb = Data.ANCIENT_TEMPLE_BOSS;
+      const tb = Data.getLocalizedTempleBoss();
       const cards = tb.cards.map(([a, b]) => ({ dan: a, b }));
       enemies = [makeBattleEnemyFromCards(cards, {
         id: tb.id,
@@ -461,18 +562,18 @@
     switchView('battle');
     const names = enemies.map((e) => (e.isAreaBoss ? `👑 ${e.name}` : e.name)).join('・');
     const totalCards = enemies.reduce((s, e) => s + e.cardQueue.length, 0);
-    $('ui-battle-stage').textContent = selectedDan === 10 ? 'こだいしんでん' : `${dan} のだん`;
+    $('ui-battle-stage').textContent = selectedDan === 10 ? t('stageTemple') : formatFloorLabel(dan);
     $('ui-enemy-name').textContent = enemies.length > 1
-      ? `${enemies.length} たい（カード ${totalCards} まい）`
-      : `${names}（🃏 ${totalCards}）`;
+      ? t('stageMultiName', { n: enemies.length, cards: totalCards })
+      : `${names} (🃏 ${totalCards})`;
     Audio.playBGM(monsterGroup.isBoss ? 'boss' : 'battle');
 
     setBattleMessage(
       monsterGroup.isTempleBoss
-        ? `ふくごうボス「${Data.ANCIENT_TEMPLE_BOSS.name}」が あらわれた！！`
+        ? t('appearTempleBoss', { name: Data.getLocalizedTempleBoss().name })
         : (enemies.length > 1
-          ? `${names} たちが あらわれた！ どこからでも こたえを ぶつけよう！`
-          : (totalCards > 1 ? `${names} が カードを ${totalCards} まい もって あらわれた！` : `${names} が あらわれた！`))
+          ? t('appearMulti', { names })
+          : (totalCards > 1 ? t('appearSingleCards', { name: names, cards: totalCards }) : t('appearSingle', { name: names })))
     );
     refreshBattleUI();
   }
@@ -480,7 +581,7 @@
   function startWeakTraining() {
     const weak = Storage.getWeakProblems(save, 6);
     if (weak.length === 0) {
-      showDialog('しゅくてきが まだ いないよ', 'バトルで まちがえたり じかんがかかった くくが ここに とうろくされるぞ！');
+      showDialog(t('noWeakTitle'), t('noWeakMsg'));
       return;
     }
 
@@ -513,10 +614,10 @@
     };
 
     switchView('battle');
-    $('ui-battle-stage').textContent = 'しゅくてき とっくん';
+    $('ui-battle-stage').textContent = t('stageWeak');
     $('ui-enemy-name').textContent = enemies.map((e) => e.name).join('・');
     Audio.playBGM('boss');
-    setBattleMessage('しゅくてきが たちふさがる！ けいけんち・ゴールド 1.5 ばい！');
+    setBattleMessage(t('weakIntro'));
     refreshBattleUI();
   }
 
@@ -545,7 +646,7 @@
   }
 
   function triggerInfinityCastleIntro(phaseIdx) {
-    const boss = Data.INFINITY_BOSSES[phaseIdx];
+    const boss = Data.getLocalizedInfinityBoss(phaseIdx);
     const hc = Data.getHeroClass(save.heroClass);
     battle.infinityPhaseIndex = phaseIdx;
     battle.locked = true;
@@ -574,7 +675,7 @@
       sealAnimMs: 0
     }];
 
-    $('ui-battle-stage').textContent = `まおうの ぎょくざ ${boss.phase} / 3`;
+    $('ui-battle-stage').textContent = t('stageThrone', { phase: boss.phase });
     $('ui-enemy-name').textContent = boss.name;
     $('ui-question-expr').innerHTML = '<span class="math-expr-unit"><span class="math-num">?</span><span class="math-op">×</span><span class="math-num">?</span></span>';
     $('ui-answer-display').textContent = '...';
@@ -628,7 +729,7 @@
     e.b = b;
     e.answer = a * b;
     battle.input = '';
-    setBattleMessage(`${boss.subtitle} ${boss.name} が せまる！`);
+    setBattleMessage(t('bossApproaches', { sub: boss.subtitle, name: boss.name }));
     refreshBattleUI();
   }
 
@@ -636,9 +737,7 @@
     const units = living.map((e) =>
       `<span class="math-expr-unit"><span class="math-num">${e.a}</span><span class="math-op">×</span><span class="math-num">${e.b}</span></span>`
     );
-    if (units.length === 1) {
-      return `${units[0]}<span class="math-op">=</span>`;
-    }
+    if (units.length === 1) return `${units[0]}<span class="math-op">=</span>`;
     return units.join('<span class="math-sep">/</span>');
   }
 
@@ -780,7 +879,7 @@
       battle.fx.lastHitIndex = targetIdx;
       battle.fx.lastWasCrit = isCrit;
       battle.fx.popupMs = 950;
-      battle.fx.popupText = isCrit ? `かいしん！ -${dmg}` : `-${dmg}`;
+      battle.fx.popupText = isCrit ? t('critPopup', { dmg }) : `-${dmg}`;
       battle.fx.popupColor = isCrit ? '#ffe848' : '#ffffff';
 
       if (isCrit) {
@@ -805,20 +904,28 @@
         syncTopHud();
 
         const totalGold = res.sealedCards.reduce((s, c) => s + c.gold, 0);
-        const repeatTxt = res.sealedCards.some((c) => c.repeat) ? '（キラッ！ゴールド 1.5 ばい）' : '';
+        const repeatTxt = res.sealedCards.some((c) => c.repeat) ? t('repeatGoldTxt') : '';
         const cardNames = res.sealedCards.map((c) => c.name).join('・');
         const allSealed = battle.enemies.every((e) => e.hp <= 0);
-        const prefix = isCrit ? 'かいしんの いちげき！ ' : '';
-        const healMsg = healBonus ? ' いずみの ちからで HP 6 かいふく！' : '';
-        const nextCardTxt = target.hp > 0 ? ` つぎの カード (${target.a} × ${target.b}) が でた！` : '';
+        const prefix = isCrit ? t('critPrefix') : '';
+        const healMsg = healBonus ? t('healSpringBattle') : '';
+        const nextCardTxt = target.hp > 0 ? t('nextCardBattle', { a: target.a, b: target.b }) : '';
 
         setBattleMessage(
-          `${prefix}ふういんカードを なげた！ ${cardNames} を ふういん！ (+${res.expGain} EXP / +${totalGold} G${repeatTxt})${healMsg}${nextCardTxt}`,
+          t('sealedMsg', {
+            prefix,
+            names: cardNames,
+            exp: res.expGain,
+            gold: totalGold,
+            repeat: repeatTxt,
+            heal: healMsg,
+            next: nextCardTxt
+          }),
           false,
           () => {
             if (leveledUp) {
               Audio.playSE('levelup');
-              setBattleMessage(`レベルアップ！ LV ${save.level} になった！ HP と MP が ぜんかいふく！`);
+              setBattleMessage(t('levelUpMsg', { lv: save.level }));
             }
           }
         );
@@ -831,7 +938,7 @@
             battle.locked = false;
             battle.input = '';
             if (target.isInfinityBoss) {
-              pickNextInfinityQuestion(Data.INFINITY_BOSSES[battle.infinityPhaseIndex]);
+              pickNextInfinityQuestion(Data.getLocalizedInfinityBoss(battle.infinityPhaseIndex));
             } else {
               refreshBattleUI();
             }
@@ -840,14 +947,14 @@
       } else {
         Storage.writeSave(save);
         setBattleMessage(isCrit
-          ? `かいしんの いちげき！！ ${target.name} に 大ダメージ！`
-          : `${target.name} に ${dmg} の ダメージ！`);
+          ? t('critDmgMsg', { name: target.name })
+          : t('normalDmgMsg', { name: target.name, dmg }));
         setTimeout(() => {
           if (!battle) return;
           battle.locked = false;
           battle.input = '';
           if (target.isInfinityBoss) {
-            pickNextInfinityQuestion(Data.INFINITY_BOSSES[battle.infinityPhaseIndex]);
+            pickNextInfinityQuestion(Data.getLocalizedInfinityBoss(battle.infinityPhaseIndex));
           } else {
             refreshBattleUI();
           }
@@ -877,11 +984,11 @@
     Audio.playSE(isTimeout ? 'miss' : 'damage');
     triggerFlashAndShake(false, true);
     battle.fx.popupMs = 950;
-    battle.fx.popupText = isTimeout ? 'じかんぎれ！' : 'ミス！';
+    battle.fx.popupText = isTimeout ? t('timeoutPopup') : t('missPopup');
     battle.fx.popupColor = '#ff5868';
 
     if (save.hp <= 0) {
-      setBattleMessage(`ゆうしゃは きぜつしてしまった…！！`);
+      setBattleMessage(t('faintMsg'));
       setTimeout(() => {
         Audio.playSE('goddess');
         save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
@@ -892,12 +999,12 @@
         }
         battle = null;
         showDialog(
-          '✨ めがみさまの おたすけ',
-          'きぜつしてしまった ゆうしゃを\nめがみさまが もとの いちまで もどしてくれた！\n（HP と MP が ぜんかいふく した！）',
+          t('goddessRescueTitle'),
+          t('goddessRescueMsg'),
           () => {
             switchView('dungeon');
             if ($('ui-dungeon-msg')) {
-              $('ui-dungeon-msg').textContent = 'めがみさまが もとの いちまで もどしてくれた！';
+              $('ui-dungeon-msg').textContent = t('goddessRescueDungeon');
             }
           }
         );
@@ -906,8 +1013,8 @@
     }
 
     const hint = living.map((e) => `${e.a} × ${e.b}`).join(' / ');
-    const reason = isTimeout ? 'じかんぎれ！' : `ちがうみたい…（${hint}）`;
-    setBattleMessage(`${reason} ${attacker.name} の はんげきで ${dmg} ダメージ！`);
+    const reason = isTimeout ? t('reasonTimeout') : t('reasonWrong', { hint });
+    setBattleMessage(t('counterMsg', { reason, name: attacker.name, dmg }));
 
     setTimeout(() => {
       if (!battle) return;
@@ -934,7 +1041,7 @@
     if (!battle) return;
 
     if (battle.mode === 'infinity') {
-      const boss = Data.INFINITY_BOSSES[battle.infinityPhaseIndex];
+      const boss = Data.getLocalizedInfinityBoss(battle.infinityPhaseIndex);
       playStoryLines(boss.defeatLines, () => {
         const nextPhase = battle.infinityPhaseIndex + 1;
         if (nextPhase < Data.INFINITY_BOSSES.length) {
@@ -971,31 +1078,27 @@
         const titleEarned = battle.area.title;
         battle = null;
         if (wasTempleBoss) {
-          showDialog(
-            '🏛 こだいしんでん ボスを ふういん！',
-            '「こだいしゅごしん スフィンクス」を ふういんした！\nおくの かいだん（▶）から「まおうの ぎょくざ」へ とつにゅうできるぞ！！',
-            () => switchView('dungeon')
-          );
+          showDialog(t('templeClearTitle'), t('templeClearMsg'), () => switchView('dungeon'));
         } else {
           const nextDesc = dan === 9
-            ? 'まおうじょうを ぬけ、「こだいしんでん」への かいだん（▶）が ひらいた！'
-            : `かいだん（▶）が ひらいて ${dan + 1} のだんへ すすめるぞ！`;
+            ? t('floorClearNext9')
+            : t('floorClearNextN', { next: dan + 1 });
           showDialog(
-            `🎉 ${dan} のだん ボスを ふういん！`,
-            `「${titleEarned}」の しょうごうを もらった！\n${nextDesc}`,
+            t('floorClearTitle', { dan }),
+            t('floorClearMsg', { title: titleEarned, next: nextDesc }),
             () => switchView('dungeon')
           );
         }
       } else {
         battle = null;
         switchView('dungeon');
-        $('ui-dungeon-msg').textContent = 'モンスターを カードに ふういんした！ 先へ すすもう！';
+        $('ui-dungeon-msg').textContent = t('cardSealedDungeon');
       }
       return;
     }
 
     battle = null;
-    showDialog('🔥 しゅくてき とっくん カンリョウ！', 'にがてな くくを ぜんぶ ふういんしたぞ！', () => switchView('dungeon'));
+    showDialog(t('weakClearTitle'), t('weakClearMsg'), () => switchView('dungeon'));
   }
 
   // =========================================================
@@ -1005,18 +1108,16 @@
     if (!battle || battle.locked || battle.awaitingNext) return;
     const list = $('spell-list');
     list.innerHTML = '';
-    Data.SPELLS.forEach((sp) => {
+    Data.SPELLS.forEach((rawSp) => {
+      const sp = Data.getLocalizedSpell(rawSp);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'fc-btn spell-btn';
       const canCast = save.mp >= sp.mpCost;
       if (!canCast) btn.style.opacity = '0.45';
-      btn.innerHTML = `<span>${sp.name}（${sp.desc}）</span><strong>MP ${sp.mpCost}</strong>`;
+      btn.innerHTML = `<span>${sp.name} (${sp.desc})</span><strong>MP ${sp.mpCost}</strong>`;
       btn.addEventListener('click', () => {
-        if (!canCast) {
-          Audio.playSE('cancel');
-          return;
-        }
+        if (!canCast) { Audio.playSE('cancel'); return; }
         closeModal('modal-spell');
         castSpell(sp);
       });
@@ -1037,16 +1138,16 @@
       save.hp = Math.min(maxHp, save.hp + 30);
       Storage.writeSave(save);
       syncTopHud();
-      setBattleMessage('いやしの ひかりを となえた！ HP が 30 かいふくした！');
+      setBattleMessage(t('spellHealMsg'));
     } else if (sp.id === 'timestop') {
       battle.questionStartMs = performance.now();
       battle.timeLimit += 3.0;
-      setBattleMessage('とけいの まほうを となえた！ じかんが のびたぞ！');
+      setBattleMessage(t('spellTimeMsg'));
     } else if (sp.id === 'flare') {
       battle.locked = true;
       const flareDmg = save.heroClass === 'mage' ? 20 : 14;
       battle.fx.popupMs = 950;
-      battle.fx.popupText = `くくフレア！ -${flareDmg}`;
+      battle.fx.popupText = t('spellFlarePopup', { dmg: flareDmg });
       battle.fx.popupColor = '#ff8830';
       triggerFlashAndShake(true, true);
 
@@ -1072,7 +1173,7 @@
 
       const allSealed = battle.enemies.every((e) => e.hp <= 0);
       const goldTxt = totalGold > 0 ? ` (+${totalGold} G)` : '';
-      setBattleMessage(`くくフレア！ すうじの ひかりが てき ぜんたいを つつんだ！${goldTxt}`);
+      setBattleMessage(`${t('spellFlareMsg')}${goldTxt}`);
       setTimeout(() => {
         if (!battle) return;
         if (allSealed) {
@@ -1088,46 +1189,45 @@
   function useHerbInBattle() {
     if (!battle || battle.locked || battle.awaitingNext) return;
     const maxHp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
-    if (save.herbs <= 0) { Audio.playSE('cancel'); setBattleMessage('やくそうを もっていない！'); return; }
-    if (save.hp >= maxHp) { Audio.playSE('cancel'); setBattleMessage('HP は すでに まんたんだ！'); return; }
+    if (save.herbs <= 0) { Audio.playSE('cancel'); setBattleMessage(t('noHerb')); return; }
+    if (save.hp >= maxHp) { Audio.playSE('cancel'); setBattleMessage(t('fullHp')); return; }
     Audio.playSE('heal');
     save.herbs -= 1;
     save.hp = Math.min(maxHp, save.hp + 25);
     Storage.writeSave(save);
     syncTopHud();
-    setBattleMessage('やくそうを つかった！ HP が 25 かいふくした！');
+    setBattleMessage(t('usedHerb'));
   }
 
   function useHerbInDungeon() {
     const maxHp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
-    if (save.herbs <= 0) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = 'やくそうを もっていない！'; return; }
-    if (save.hp >= maxHp) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = 'HP は まんたんだ！'; return; }
+    if (save.herbs <= 0) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = t('noHerb'); return; }
+    if (save.hp >= maxHp) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = t('fullHp'); return; }
     Audio.playSE('heal');
     save.herbs -= 1;
     save.hp = Math.min(maxHp, save.hp + 25);
     Storage.writeSave(save);
     syncTopHud();
-    $('ui-dungeon-msg').textContent = 'やくそうで HP が 25 かいふくした！';
+    $('ui-dungeon-msg').textContent = t('usedHerb');
   }
 
   function useMpPotionInDungeon() {
     const maxMp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
-    if (save.mpPotions <= 0) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = 'まほうのみずを もっていない！'; return; }
-    if (save.mp >= maxMp) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = 'MP は まんたんだ！'; return; }
+    if (save.mpPotions <= 0) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = t('noMpPot'); return; }
+    if (save.mp >= maxMp) { Audio.playSE('cancel'); $('ui-dungeon-msg').textContent = t('fullMp'); return; }
     Audio.playSE('heal');
     save.mpPotions -= 1;
     save.mp = Math.min(maxMp, save.mp + 10);
     Storage.writeSave(save);
     syncTopHud();
-    $('ui-dungeon-msg').textContent = 'まほうのみずで MP が 10 かいふくした！';
+    $('ui-dungeon-msg').textContent = t('usedMpPot');
   }
 
   function openShopModal(source = 'stall') {
     const isPeddler = source === 'peddler';
-    $('ui-shop-title').innerHTML = `${isPeddler ? '🎒 ぎょうしょうにん' : '🏪 ダンジョンのおみせ'}（🪙 <span id="ui-shop-gold">${save.gold || 0}</span> G）`;
-    $('shop-status').textContent = isPeddler
-      ? '『たびの ぎょうしょうにんだよ！ すごい どうぐを もってきたぞ！』'
-      : '『いらっしゃい！ ふういんで あつめた ゴールドで おかいもの しよう！』';
+    const titleStr = isPeddler ? t('shopTitlePeddler') : t('shopTitleStall');
+    $('ui-shop-title').innerHTML = `${titleStr} (🪙 <span id="ui-shop-gold">${save.gold || 0}</span> G)`;
+    $('shop-status').textContent = isPeddler ? t('shopGreetingPeddler') : t('shopGreetingStall');
     renderShopList();
     openModal('modal-shop');
   }
@@ -1139,7 +1239,8 @@
     list.innerHTML = '';
     const ups = save.shopUpgrades || { sword: 0, charm: 0, mpring: 0, crown: 0 };
 
-    Data.SHOP_ITEMS.forEach((item) => {
+    Data.SHOP_ITEMS.forEach((rawItem) => {
+      const item = Data.getLocalizedShopItem(rawItem);
       const row = document.createElement('div');
       row.className = 'shop-item-row';
 
@@ -1168,10 +1269,10 @@
       buyBtn.textContent = maxed ? 'MAX' : `${price} G`;
       if (!canBuy) buyBtn.style.opacity = '0.45';
       buyBtn.addEventListener('click', () => {
-        if (maxed) { Audio.playSE('cancel'); $('shop-status').textContent = 'もう いっぱいです！'; return; }
+        if (maxed) { Audio.playSE('cancel'); $('shop-status').textContent = t('shopMaxed'); return; }
         if ((save.gold || 0) < price) {
           Audio.playSE('cancel');
-          $('shop-status').textContent = 'ゴールドが たりないみたい… モンスターを ふういんして あつめよう！';
+          $('shop-status').textContent = t('shopNoGold');
           return;
         }
         save.gold -= price;
@@ -1190,7 +1291,7 @@
         syncTopHud();
         renderDungeonUI();
         renderShopList();
-        $('shop-status').textContent = `『${item.name} を かったよ！ まいどあり！』`;
+        $('shop-status').textContent = t('shopBought', { item: item.name });
       });
 
       row.appendChild(info);
@@ -1202,7 +1303,7 @@
   function retreatFromBattle() {
     if (!battle) return;
     Audio.playSE('cancel');
-    showDialog('にげる', 'ダンジョンへ もどりますか？', () => {
+    showDialog(t('retreatTitle'), t('retreatMsg'), () => {
       stopVoiceInput();
       battle = null;
       switchView('dungeon');
@@ -1211,32 +1312,34 @@
 
   function showEndingScreen() {
     const caughtCount = Object.keys(save.zukan).length;
-    $('ui-ending-summary').textContent =
-      `ゆうしゃ LV ${save.level} ／ ふういん ${save.totalWins} かい ／ かいしん ${save.totalCrits} かい\n` +
-      `ふういんカードずかん：${caughtCount} / 85 まい\n` +
-      `おめでとう！ きみは しんの くくマスター だ！`;
-    $('ui-ending-password').textContent = Storage.encodePassword(save);
+    $('ui-ending-summary').textContent = t('endingSummary', {
+      lv: save.level,
+      wins: save.totalWins,
+      crits: save.totalCrits,
+      caught: caughtCount
+    });
+    $('ui-ending-password').textContent = Storage.encodePassword(save, I18n.getLang());
     switchView('ending');
   }
 
   // =========================================================
-  // Voice Input
+  // Voice Input (JP & EN)
   // =========================================================
   function toggleVoiceInput() {
     const SpeechRecognition = global.SpeechRecognition || global.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      showDialog('🎤 おんせい にゅうりょく', 'このブラウザでは おんせいにゅうりょくが つかえません。テンキーで いれてね！');
+      showDialog(t('voiceTitle'), t('voiceUnsupported'));
       return;
     }
     if (isVoiceListening) { stopVoiceInput(); return; }
     try {
       speechRec = new SpeechRecognition();
-      speechRec.lang = 'ja-JP';
+      speechRec.lang = I18n.getLang() === 'en' ? 'en-US' : 'ja-JP';
       speechRec.interimResults = false;
       speechRec.maxAlternatives = 3;
       isVoiceListening = true;
       $('btn-voice').classList.add('active');
-      $('btn-voice').textContent = '🎤ききとり';
+      $('btn-voice').textContent = t('btnVoiceListening');
 
       speechRec.onresult = (event) => {
         if (!battle || battle.locked || battle.awaitingNext) return;
@@ -1263,7 +1366,7 @@
   function stopVoiceInput() {
     isVoiceListening = false;
     $('btn-voice').classList.remove('active');
-    $('btn-voice').textContent = '🎤こえ';
+    $('btn-voice').textContent = t('btnVoice');
     if (speechRec) {
       try { speechRec.stop(); } catch (_) {}
       speechRec = null;
@@ -1271,9 +1374,9 @@
   }
 
   // =========================================================
-  // Zukan & Password (Save-and-Exit to Title)
+  // Zukan & Password
   // =========================================================
-  function openZukanModal() {
+  function openZukanModal(skipModalOpen = false) {
     const entries = Data.getAllZukanEntries();
     const grid = $('zukan-grid');
     grid.innerHTML = '';
@@ -1313,7 +1416,7 @@
       sub.style.color = '#a6b4d0';
       sub.textContent = rec
         ? `${m.a} × ${m.b} = ${m.answer} (${(rec.bestMs / 1000).toFixed(1)} s)`
-        : 'みふういん';
+        : t('zukanUnsealed');
 
       card.appendChild(cvs);
       card.appendChild(label);
@@ -1322,27 +1425,27 @@
     });
 
     $('ui-zukan-count').textContent = caught;
-    openModal('modal-zukan');
+    if (!skipModalOpen) openModal('modal-zukan');
   }
 
   function openPasswordModal(fromReturnToTitle = false) {
     save.currentDan = selectedDan;
     Storage.writeSave(save);
-    $('ui-current-password').textContent = Storage.encodePassword(save);
+    $('ui-current-password').textContent = Storage.encodePassword(save, I18n.getLang());
     $('input-password').value = '';
     $('pw-status').textContent = '';
     if (fromReturnToTitle) {
-      $('pw-lead-text').textContent = 'いまの ぼうけんを きろくしたよ！ つぎに あそぶときの じゅもん：';
+      $('pw-lead-text').textContent = t('pwLeadReturn');
       $('btn-pw-go-title').classList.remove('hidden');
     } else {
-      $('pw-lead-text').textContent = 'いまの ぼうけんの じゅもん：';
+      $('pw-lead-text').textContent = t('pwLeadNormal');
       $('btn-pw-go-title').classList.add('hidden');
     }
     openModal('modal-password');
   }
 
   // =========================================================
-  // Animation Loop (Dynamic Full-Viewport Dungeon Canvas)
+  // Animation Loop
   // =========================================================
   const titleScratch = [
     { key: 'hero', dan: 1, sub: 1, x: 36 },
@@ -1443,6 +1546,8 @@
     $('btn-mute').addEventListener('click', () => { Audio.toggleMute(); syncTopHud(); });
     $('btn-fullscreen').addEventListener('click', toggleFullscreen);
     $('btn-settings').addEventListener('click', () => { syncTopHud(); openModal('modal-settings'); });
+    $('btn-title-lang').addEventListener('click', handleLanguageToggle);
+    $('btn-setting-lang').addEventListener('click', handleLanguageToggle);
 
     $('btn-start-game').addEventListener('click', () => {
       Audio.playSE('decide');
@@ -1468,15 +1573,11 @@
       switchView('dungeon');
       if (needsBlessing) {
         Audio.playSE('goddess');
-        showDialog(
-          '✨ めがみさまの しゅくふく',
-          'めがみさま『ゆうしゃよ、わたしの ひかりの ちからを さずけましょう！\nいちど とおった みちは ずっと あかるく みえるようになりますよ。』'
-        );
+        showDialog(t('blessingTitle'), t('blessingMsg'));
       }
     });
     $('btn-title-password').addEventListener('click', () => openPasswordModal(false));
 
-    // Dungeon controls
     document.querySelectorAll('.dpad-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const [dx, dy] = btn.dataset.dir.split(',').map(Number);
@@ -1487,10 +1588,9 @@
     $('btn-dungeon-herb').addEventListener('click', useHerbInDungeon);
     $('btn-dungeon-mp').addEventListener('click', useMpPotionInDungeon);
     $('btn-weak-train').addEventListener('click', () => { Audio.playSE('decide'); startWeakTraining(); });
-    $('btn-open-zukan').addEventListener('click', openZukanModal);
+    $('btn-open-zukan').addEventListener('click', () => openZukanModal(false));
     $('btn-return-title').addEventListener('click', () => openPasswordModal(true));
 
-    // Battle controls
     document.querySelectorAll('.num-key').forEach((btn) => {
       btn.addEventListener('click', () => appendDigit(btn.dataset.num));
     });
@@ -1523,7 +1623,7 @@
       const pw = $('ui-current-password').textContent;
       if (navigator.clipboard) navigator.clipboard.writeText(pw).catch(() => {});
       Audio.playSE('decide');
-      $('pw-status').textContent = 'じゅもんを コピーしたぞ！';
+      $('pw-status').textContent = t('pwCopied');
     });
 
     $('btn-pw-go-title').addEventListener('click', () => {
@@ -1535,7 +1635,7 @@
       const parsed = Storage.decodePassword($('input-password').value);
       if (!parsed) {
         Audio.playSE('cancel');
-        $('pw-status').textContent = 'じゅもんが ちがうようだ…（ひらがな12もじ）';
+        $('pw-status').textContent = t('pwInvalid');
         return;
       }
       Object.assign(save, parsed);
@@ -1548,7 +1648,11 @@
       closeModal('modal-password');
       syncTopHud();
       switchView('dungeon');
-      showDialog('✨ ふっかつ せいこう！', `LV ${save.level} の ${Data.getHeroClass(save.heroClass).name} として ${selectedDan} のだんから ふっかつした！`);
+      showDialog(t('pwLoadedTitle'), t('pwLoadedMsg', {
+        lv: save.level,
+        cls: Data.getHeroClass(save.heroClass).name,
+        floor: formatFloorLabel(selectedDan)
+      }));
     });
 
     $('btn-setting-mute').addEventListener('click', () => { Audio.toggleMute(); syncTopHud(); });
@@ -1562,9 +1666,34 @@
       closeModal('modal-settings');
       switchView('charselect');
     });
+    $('btn-open-teacher').addEventListener('click', () => {
+      closeModal('modal-settings');
+      $('input-teacher-pw').value = '';
+      $('teacher-pw-status').textContent = '';
+      $('teacher-auth-box').classList.remove('hidden');
+      $('teacher-panel').classList.add('hidden');
+      openModal('modal-teacher');
+    });
+    const tryUnlockTeacher = () => {
+      const pw = ($('input-teacher-pw').value || '').trim().toLowerCase();
+      if (pw === 'sensei') {
+        Audio.playSE('decide');
+        $('teacher-auth-box').classList.add('hidden');
+        $('teacher-panel').classList.remove('hidden');
+      } else {
+        Audio.playSE('cancel');
+        $('teacher-pw-status').textContent = t('teacherPwWrong');
+      }
+    };
+    $('btn-teacher-unlock').addEventListener('click', tryUnlockTeacher);
+    $('input-teacher-pw').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); tryUnlockTeacher(); }
+    });
     $('btn-test-jump').addEventListener('click', () => {
       const val = $('select-test-floor').value;
-      closeModal('modal-settings');
+      closeModal('modal-teacher');
+      $('teacher-auth-box').classList.remove('hidden');
+      $('teacher-panel').classList.add('hidden');
       if (val === 'throne') {
         startInfinityCastleSequence();
       } else {
@@ -1576,7 +1705,7 @@
       }
     });
     $('btn-reset-save').addEventListener('click', () => {
-      showDialog('ほんとうに けしますか？', 'セーブデータを さいしょから に もどします。よろしいですか？', () => {
+      showDialog(t('dialogConfirmResetTitle'), t('dialogConfirmResetMsg'), () => {
         save = Storage.resetSave();
         selectedDan = 1;
         activeDungeon = null;

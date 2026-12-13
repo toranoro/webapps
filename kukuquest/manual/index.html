@@ -4,128 +4,113 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <title>KUKU QUEST（くくクエスト）オンラインマニュアル</title>
+  <title>KUKU QUEST Manual / マニュアル</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #000000;
-      --panel: #060a18;
-      --gold: #ffe038;
-      --cyan: #48d8ff;
-      --green: #78ff98;
-      --text: #ffffff;
-    }
+    :root { --bg: #000; --panel: #060a18; --gold: #ffe038; --cyan: #48d8ff; --green: #78ff98; --text: #fff; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DotGothic16', 'MS Gothic', 'Hiragino Kaku Gothic ProN', monospace;
-      line-height: 1.65;
-    }
-    .wrap {
-      max-width: 880px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .fc-box {
-      background: var(--panel);
-      border: 3px solid #ffffff;
-      box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px #fff;
-      border-radius: 6px;
-      padding: 16px 20px;
-    }
-    h1 { margin: 0 0 6px; color: var(--gold); font-size: 1.5rem; }
-    h2 { margin: 0 0 10px; color: var(--cyan); font-size: 1.15rem; border-bottom: 1px dashed #405888; padding-bottom: 4px; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font-family: 'DotGothic16', 'MS Gothic', monospace; line-height: 1.65; }
+    .wrap { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .fc-box { background: var(--panel); border: 3px solid #fff; box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px #fff; border-radius: 6px; padding: 16px 20px; }
+    h1 { margin: 0 0 6px; color: var(--gold); font-size: 1.45rem; }
+    h2 { margin: 0 0 10px; color: var(--cyan); font-size: 1.12rem; border-bottom: 1px dashed #405888; padding-bottom: 4px; }
     ul { margin: 6px 0; padding-left: 22px; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
     th, td { border: 1px solid #486090; padding: 7px 9px; text-align: left; }
     th { background: #101c38; color: var(--gold); }
-    .btn-back {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 8px 16px;
-      background: #145028;
-      border: 2px solid var(--green);
-      color: #fff;
-      text-decoration: none;
-      border-radius: 4px;
-    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .btn-back, .btn-lang { display: inline-block; padding: 8px 16px; background: #145028; border: 2px solid var(--green); color: #fff; text-decoration: none; border-radius: 4px; cursor: pointer; font-family: inherit; font-size: 0.95rem; }
+    .btn-lang { background: #102448; border-color: var(--cyan); }
     .badge { color: var(--gold); font-weight: bold; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="fc-box">
-      <h1>📖 KUKU QUEST（くくクエスト）オンラインマニュアル</h1>
-      <p>小学2年生から楽しめる、ファミコン＆ローグライク風 かけざん九九RPGのガイドです。</p>
-      <a class="btn-back" href="../index.html">◀ ゲームにもどる</a>
+      <h1 data-ja="📖 KUKU QUEST（くくクエスト）オンラインマニュアル" data-en="📖 KUKU QUEST - Online Manual"></h1>
+      <p data-ja="小学2年生から楽しめる、ファミコン＆ローグライク風 かけざん九九RPGのガイドです。" data-en="An 8-bit retro roguelike RPG for learning multiplication (1×1 to 9×9)!"></p>
+      <div class="top-actions">
+        <a class="btn-back" href="../index.html" data-ja="◀ ゲームにもどる" data-en="◀ Back to Game"></a>
+        <button id="manual-lang-btn" class="btn-lang" type="button"></button>
+      </div>
     </header>
 
-    <section class="fc-box">
-      <h2>1. キャラクター選択とダンジョン冒険（1のだん〜こだいしんでん）</h2>
-      <ul>
-        <li><span class="badge">4つの職業から選択：</span> 「ゆうしゃ」「せんし」「まどうし」「とうぞく」から好きなキャラクターを選べます（設定からいつでも変更可能）。</li>
-        <li><span class="badge">1のだんから順番に冒険：</span> 必ず「1のだん」からスタートし、各フロアのボス（👑）を封印して階段（▶）から次の段へ進みます。</li>
-        <li><span class="badge">こだいしんでん〜まおうのぎょくざ：</span> 9のだんをクリアすると、複合の段を出題する<strong>「こだいしんでん」</strong>が出現！ 神殿ボス「こだいしゅごしん スフィンクス」を封印すると、その奥の<strong>「まおうの ぎょくざ（むげんじょう3連戦）」</strong>へ突入します。</li>
-        <li><span class="badge">女神さまの光の力：</span> オープニングで女神さまから「ひかりのちから」を授かります。一度通った道や部屋はずっと明るく見え、まだ歩いていない場所だけが暗いままになります。</li>
-        <li><span class="badge">大迷宮ダンジョン＆ミニマップ：</span> 1フロアが55×41マスの広大なランダム迷宮！ 十字キー（▲▼◀▶）、マップタップ、またはPCの矢印/WASDキーで歩き回れます。右上のミニマップには歩いた場所だけが表示されます。</li>
-        <li><span class="badge">おみせ＆行商人：</span> ダンジョン内の「店」ブロックや、歩き回る行商人（リュックを背負ったNPC）にぶつかるとおみせが開きます。高位の装備は高価なのでゴールドをコツコツ貯めよう！</li>
-        <li><span class="badge">途中でやめるときは「🏠タイトルへ」：</span> いつでも「🏠タイトルへ」を押すと、その時点の「ふっかつのじゅもん」が表示され、次回そこから再開できます。</li>
-      </ul>
-    </section>
+    <div id="lang-ja">
+      <section class="fc-box">
+        <h2>1. キャラクター選択と大迷宮ダンジョン</h2>
+        <ul>
+          <li><span class="badge">4つの職業：</span> 「ゆうしゃ」「せんし」「まどうし」「とうぞく」から選べます。</li>
+          <li><span class="badge">1のだんから順番に：</span> 1のだん〜9のだんをクリアすると、複合九九の「こだいしんでん」→「まおうの ぎょくざ」3連戦へ突入します。</li>
+          <li><span class="badge">55×41 大迷宮＆ミニマップ：</span> 十字キー・マップタップ・矢印/WASDキーで探索。女神さまの光の力で、一度歩いた場所は明るく保たれます。</li>
+          <li><span class="badge">お店＆行商人：</span> 迷宮内の「店」ブロックや徘徊する行商人で買い物できます。</li>
+          <li><span class="badge">途中でやめるとき：</span> 「🏠タイトルへ」で進行を保存し「ふっかつのじゅもん」（ひらがな12文字・英語モードではローマ字12音）を表示します。スペースやハイフン「-」を入れずに続けて入力しても復元できます。</li>
+        </ul>
+      </section>
+      <section class="fc-box">
+        <h2>2. バトル・カード封印・オリジナル魔法</h2>
+        <ul>
+          <li><span class="badge">複数モンスター＆複数カード：</span> 最大3体同時・1体あたり2〜3枚のカードを持って登場！ どの式の答えからでも攻撃できます。</li>
+          <li><span class="badge">カード封印＆ゴールド：</span> HPを0にするとカードへ封印（全85枚）。既封印モンスターはゴールド1.5倍！</li>
+          <li><span class="badge">オリジナル魔法：</span> 「いやしの ひかり」「とけいの まほう」「くくフレア」をMPで使えます。</li>
+          <li><span class="badge">女神さまのおたすけ：</span> 自分のHPが0になると「きぜつ」し、女神さまがスタート地点へ戻して全回復してくれます。</li>
+        </ul>
+      </section>
+    </div>
 
-    <section class="fc-box">
-      <h2>2. 複数モンスター・複数カードバトル・まほう</h2>
-      <ul>
-        <li><span class="badge">複数モンスター＆複数カード：</span> ダンジョンが深くなると最大3体のモンスターが同時にあらわれ、さらに1体のモンスターが2〜3枚の九九カード（🃏）を持っていることもあります！</li>
-        <li><span class="badge">どこからでも攻撃：</span> それぞれのモンスターの上に九九の式が表示されるので、<strong>どの式の答えからでも</strong>テンキー（またはキーボード）で入力して「こうげき」を押すと、その答えのモンスターにヒットします。</li>
-        <li><span class="badge">かいしんの いちげき：</span> 制限時間バーの赤い印より速く正解すると大ダメージ！ 複数カードをまとめて封印できることもあります。</li>
-        <li><span class="badge">カードに封印：</span> 相手のHPを0にすると「ふういんカード」を投げて封印し、全84枚の「ふういんカードずかん」に登録＋ゴールド獲得！</li>
-        <li><span class="badge">MPと「まほう」：</span> バトル中「✨じゅもん」から「いやしの ひかり（HP30回復）」「とけいの まほう（時間延長）」「くくフレア（全体攻撃）」を使えます。</li>
-        <li><span class="badge">女神さまのおたすけ：</span> 自分のHPが0になって「きぜつ」すると、女神さまがダンジョンの元の位置（スタート地点）まで優しく戻し、HP・MPを全回復してくれます。</li>
-      </ul>
-    </section>
-
-    <section class="fc-box">
-      <h2>3. 9つのダンジョンと「むげんじょう」</h2>
-      <table>
-        <thead>
-          <tr><th>段</th><th>ダンジョン名</th><th>種族</th><th>特徴</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>1のだん</td><td>はじまりの そうげん</td><td>スライムぞく</td><td>1対1中心のチュートリアル。</td></tr>
-          <tr><td>2のだん</td><td>かぜの けいこく</td><td>とり・どうぶつぞく</td><td>2とびのリズム！ 2体出現も登場。</td></tr>
-          <tr><td>3のだん</td><td>まよいの もり</td><td>ハチ・むしぞく</td><td>ハチたちのしびれ攻撃で制限時間が短くなることも！</td></tr>
-          <tr><td>4のだん</td><td>こうやの とりで</td><td>ゴブリンぞく</td><td>HPが高め。かいしんをねらおう。</td></tr>
-          <tr><td>5のだん</td><td>せいれいの いずみ</td><td>ようせいぞく</td><td>封印するとHPが6回復！</td></tr>
-          <tr><td>6のだん</td><td>くらやみの ちかぼち</td><td>おばけぞく</td><td>3体同時出現スタート！ ミス時の反撃に注意。</td></tr>
-          <tr><td>7のだん</td><td>てつの かざん</td><td>ゴーレムぞく</td><td>かたい装甲は「かいしん」で砕こう！</td></tr>
-          <tr><td>8のだん</td><td>まどうの とう</td><td>まどうしぞく</td><td>制限時間短め＆魔導の高速バトル。</td></tr>
-          <tr><td>9のだん</td><td>まおうじょう</td><td>ドラゴンぞく</td><td>ドラゴン軍団を破ると「こだいしんでん」への階段が開く！</td></tr>
-          <tr><td>EX</td><td>こだいしんでん</td><td>こだいしゅごぞく</td><td>複合の段を出すスフィンクスを封印し、「まおうの ぎょくざ」3連戦へ！</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section class="fc-box">
-      <h2>4. 全画面表示・インストール・引き継ぎ</h2>
-      <ul>
-        <li><strong>PC / Android (Chrome)：</strong> 右上の「⛶全画面」ボタン、または「📲いれる」でアプリとしてインストール可能。</li>
-        <li><strong>iPad / iPhone (Safari)：</strong> 共有［□↑］→「ホーム画面に追加」で全画面アプリ化できます。縦向き・横向き両対応。</li>
-        <li><strong>ふっかつのじゅもん：</strong> 「🏠タイトルへ」からいつでもじゅもんを表示し、別の端末や次回プレイ時に途中から再開できます。</li>
-        <li><strong>先生・テスト用設定：</strong> 右上「⚙」の「せんせい・テスト用 フロアいどう」から、各段・こだいしんでん・まおうのぎょくざを確認できます。</li>
-      </ul>
-    </section>
-
-    <footer class="fc-box">
-      <a class="btn-back" href="../index.html">◀ ゲームをはじめる</a>
-    </footer>
+    <div id="lang-en" class="hidden">
+      <section class="fc-box">
+        <h2>1. Hero Selection & 55×41 Labyrinth Dungeons</h2>
+        <ul>
+          <li><span class="badge">4 Hero Classes:</span> Choose Hero, Warrior, Mage, or Thief (can be changed anytime in Settings).</li>
+          <li><span class="badge">Sequential Quest:</span> Start at Floor 1 (1s) and seal each Floor Boss (👑) to unlock stairs (▶) up to Floor 9 (9s), then enter the Ancient Temple (Mixed Multiplication) and the Demon King Throne!</li>
+          <li><span class="badge">Goddess Power of Light:</span> Every room and corridor you explore stays brightly lit and appears on your corner radar minimap.</li>
+          <li><span class="badge">Shops & Peddlers:</span> Look for Dungeon Shop tiles ($) and wandering Peddlers to spend Gold on Herbs, Magic Water, and powerful gear!</li>
+          <li><span class="badge">Pause Anytime:</span> Tap "🏠Title" to save and view your 12-syllable Romaji Recovery Spell. You do NOT need to type spaces or hyphens (-)—typing the letters straight through works too!</li>
+        </ul>
+      </section>
+      <section class="fc-box">
+        <h2>2. Multi-Enemy Battles, Card Sealing & Magic</h2>
+        <ul>
+          <li><span class="badge">Multiple Monsters & Cards:</span> Deeper floors feature up to 3 enemies at once, each carrying 1–3 multiplication cards! Answer ANY visible formula from anywhere.</li>
+          <li><span class="badge">Critical Hits:</span> Answer before the red timer mark for a Critical Hit that deals massive damage!</li>
+          <li><span class="badge">Card Sealing & Gold:</span> Reducing an enemy's HP to 0 seals its card into your 85-card Album and awards Gold (1.5× Gold for repeat cards!).</li>
+          <li><span class="badge">Original Magic:</span> Spend MP on Healing Light, Time Freeze, and Times Flare.</li>
+          <li><span class="badge">Goddess Rescue:</span> If your HP hits 0, you faint and the Goddess safely returns you to the floor entrance with full HP & MP.</li>
+        </ul>
+      </section>
+    </div>
   </div>
+
+  <script>
+    (function () {
+      var lang = 'ja';
+      try {
+        var saved = localStorage.getItem('kukuquest_lang');
+        if (saved === 'en' || saved === 'ja') lang = saved;
+        else if (!(navigator.language || '').toLowerCase().startsWith('ja')) lang = 'en';
+      } catch (e) {}
+
+      function apply() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-ja]').forEach(function (el) {
+          el.textContent = lang === 'en' ? el.getAttribute('data-en') : el.getAttribute('data-ja');
+        });
+        document.getElementById('lang-ja').classList.toggle('hidden', lang !== 'ja');
+        document.getElementById('lang-en').classList.toggle('hidden', lang !== 'en');
+        document.getElementById('manual-lang-btn').textContent = lang === 'en' ? '🌐 日本語' : '🌐 English';
+      }
+
+      document.getElementById('manual-lang-btn').addEventListener('click', function () {
+        lang = lang === 'ja' ? 'en' : 'ja';
+        try { localStorage.setItem('kukuquest_lang', lang); } catch (e) {}
+        apply();
+      });
+
+      apply();
+    })();
+  </script>
 </body>
 </html>

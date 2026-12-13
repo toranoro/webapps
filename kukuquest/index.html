@@ -12,13 +12,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="くくクエスト">
   <title>KUKU QUEST - くくクエスト</title>
-  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=20261213082308">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261213082308">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261213082308">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=20261213092935">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261213092935">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261213092935">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/style.css?v=20261213082308">
+  <link rel="stylesheet" href="./css/style.css?v=20261213092935">
 </head>
 <body>
   <div id="flash-overlay" aria-hidden="true"></div>
@@ -54,27 +54,30 @@
       <!-- TITLE SCREEN -->
       <section id="view-title" class="view active">
         <div class="title-card fc-box">
-          <div class="title-sub">8-BIT かけざんくく RPG</div>
-          <h1 class="title-logo">KUKU QUEST<br><span>〜 くくクエスト 〜</span></h1>
+          <div id="ui-title-sub" class="title-sub">8-BIT かけざんくく RPG</div>
+          <h1 class="title-logo">KUKU QUEST<br><span id="ui-title-logo-sub">〜 くくクエスト 〜</span></h1>
           <div class="title-sprites">
             <canvas id="title-canvas" width="280" height="96"></canvas>
           </div>
-          <p class="title-desc">1のだんから 9つの ダンジョンと こだいしんでんを すすめ！</p>
+          <p id="ui-title-desc" class="title-desc">1のだんから 9つの ダンジョンと こだいしんでんを すすめ！</p>
           <div class="title-actions">
             <button id="btn-start-game" class="fc-btn fc-btn-primary fc-btn-lg" type="button">▶ ぼうけんへ！</button>
             <button id="btn-choose-char" class="fc-btn fc-btn-lg hidden" type="button">🧙 キャラを えらぶ</button>
             <button id="btn-title-password" class="fc-btn fc-btn-lg" type="button">📜 ふっかつのじゅもん</button>
-            <a class="fc-btn fc-btn-lg" href="./manual/index.html" target="_blank" rel="noopener">📖 あそびかた（マニュアル）</a>
+            <div class="title-sub-row">
+              <a id="btn-title-manual" class="fc-btn" href="./manual/index.html" target="_blank" rel="noopener">📖 あそびかた</a>
+              <button id="btn-title-lang" class="fc-btn" type="button">🌐 English</button>
+            </div>
           </div>
-          <div class="title-version">Ver <span id="ui-version">20261213082308</span></div>
+          <div class="title-version">Ver <span id="ui-version">20261213092935</span></div>
         </div>
       </section>
 
       <!-- CHARACTER SELECT SCREEN -->
       <section id="view-charselect" class="view">
         <div class="char-card fc-box">
-          <h2 class="char-title">🧙 きみの キャラクターを えらぼう！</h2>
-          <p class="char-sub">すきな しょくぎょうを タップしてね（あとから せっていでも かえられるよ）</p>
+          <h2 id="ui-char-title" class="char-title">🧙 きみの キャラクターを えらぼう！</h2>
+          <p id="ui-char-sub" class="char-sub">すきな しょくぎょうを タップしてね（あとから せっていでも かえられるよ）</p>
           <div id="char-grid" class="char-grid"></div>
           <button id="btn-confirm-char" class="fc-btn fc-btn-primary fc-btn-lg" type="button">▶ このキャラで しゅっぱつ！</button>
         </div>
@@ -112,7 +115,7 @@
               <div class="d-legend-and-exp">
                 <span>EXP <strong id="ui-exp-text">0 / 25</strong></span>
                 <div class="bar-track bar-exp"><div id="ui-exp-bar" class="bar-fill exp-fill"></div></div>
-                <span class="d-legend-inline">🟨たから 🟦いずみ 店おみせ 👑ボス</span>
+                <span id="ui-dungeon-legend" class="d-legend-inline">🟨たから 🟦いずみ 店おみせ 👑ボス</span>
               </div>
             </div>
 
@@ -141,12 +144,12 @@
               </div>
               <div class="battle-bars">
                 <div class="enemy-hp-row">
-                  <span>てき HP</span>
+                  <span id="ui-enemy-hp-label">てき HP</span>
                   <div class="bar-track"><div id="ui-enemy-hp-bar" class="bar-fill enemy-fill"></div></div>
                   <span id="ui-enemy-hp-text">12 / 12</span>
                 </div>
                 <div class="timer-row">
-                  <span>かいしん</span>
+                  <span id="ui-crit-label">かいしん</span>
                   <div class="bar-track timer-track">
                     <div id="ui-timer-crit-mark" class="timer-crit-mark"></div>
                     <div id="ui-timer-bar" class="bar-fill timer-fill"></div>
@@ -195,13 +198,13 @@
 
       <!-- ENDING SCREEN -->
       <section id="view-ending" class="view">
-        <div class="ending-card fc-box">
+      <div id="ending-view-inner" class="ending-card fc-box">
           <div class="ending-tag">★ CONGRATULATIONS ★</div>
-          <h2 class="ending-title">しん・むげんだいまおう Ω を カードに ふういんした！</h2>
+          <h2 id="ui-ending-title" class="ending-title">しん・むげんだいまおう Ω を カードに ふういんした！</h2>
           <canvas id="ending-canvas" width="240" height="96"></canvas>
           <p id="ui-ending-summary" class="ending-summary"></p>
           <div class="ending-pw-box">
-            <div>ふっかつのじゅもん：</div>
+            <div id="ui-ending-pw-label">ふっかつのじゅもん：</div>
             <strong id="ui-ending-password" class="pw-text"></strong>
           </div>
           <div class="ending-actions">
@@ -216,7 +219,7 @@
   <div id="modal-spell" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card fc-box modal-xs">
       <div class="modal-head">
-        <h3>✨ まほうを えらぶ</h3>
+        <h3 id="ui-modal-spell-title">✨ まほうを えらぶ</h3>
         <button class="fc-btn fc-btn-sm modal-close" data-close="modal-spell" type="button">✕</button>
       </div>
       <div id="spell-list" class="spell-list"></div>
@@ -228,7 +231,7 @@
     <div class="modal-card fc-box modal-sm">
       <div class="modal-head">
         <h3 id="ui-shop-title">🏪 おみせ（🪙 <span id="ui-shop-gold">30</span> G）</h3>
-        <button class="fc-btn fc-btn-sm modal-close" data-close="modal-shop" type="button">✕ とじる</button>
+        <button id="btn-close-shop" class="fc-btn fc-btn-sm modal-close" data-close="modal-shop" type="button">✕ とじる</button>
       </div>
       <div id="shop-status" class="shop-status">『いらっしゃい！ ふういんで あつめた ゴールドで おかいもの しよう！』</div>
       <div id="shop-list" class="scrollable-modal-body spell-list"></div>
@@ -239,8 +242,8 @@
   <div id="modal-zukan" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card fc-box">
       <div class="modal-head">
-        <h3>📘 ふういんカードずかん (<span id="ui-zukan-count">0</span> / 85)</h3>
-        <button class="fc-btn fc-btn-sm modal-close" data-close="modal-zukan" type="button">✕ とじる</button>
+        <h3><span id="ui-modal-zukan-title">📘 ふういんカードずかん</span> (<span id="ui-zukan-count">0</span> / 85)</h3>
+        <button id="btn-close-zukan" class="fc-btn fc-btn-sm modal-close" data-close="modal-zukan" type="button">✕ とじる</button>
       </div>
       <div id="zukan-grid" class="scrollable-modal-body zukan-grid"></div>
     </div>
@@ -250,8 +253,8 @@
   <div id="modal-password" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card fc-box modal-sm">
       <div class="modal-head">
-        <h3>📜 ふっかつのじゅもん</h3>
-        <button class="fc-btn fc-btn-sm modal-close" data-close="modal-password" type="button">✕ とじる</button>
+        <h3 id="ui-modal-pw-title">📜 ふっかつのじゅもん</h3>
+        <button id="btn-close-pw" class="fc-btn fc-btn-sm modal-close" data-close="modal-password" type="button">✕ とじる</button>
       </div>
       <div class="scrollable-modal-body pw-body">
         <p id="pw-lead-text">いまの ぼうけんの じゅもん：</p>
@@ -261,8 +264,9 @@
         </div>
         <button id="btn-pw-go-title" class="fc-btn fc-btn-primary hidden" type="button">🏠 タイトルへ もどる</button>
         <hr class="fc-hr">
-        <p>じゅもんを いれて つづきから：</p>
-        <input id="input-password" class="fc-input" type="text" maxlength="18" placeholder="ひらがな12もじ">
+        <p id="ui-pw-input-label">じゅもんを いれて つづきから（スペース・ハイフンなしOK）：</p>
+        <input id="input-password" class="fc-input" type="text" maxlength="64" placeholder="ひらがな12もじ / ローマ字">
+        <div id="ui-pw-no-sep-hint" class="pw-hint">※ スペースや「-」を いれずに つづけて うっても だいじょうぶ！</div>
         <div id="pw-status" class="pw-status"></div>
         <button id="btn-load-pw" class="fc-btn fc-btn-primary" type="button">✨ ふっかつする！</button>
       </div>
@@ -273,51 +277,77 @@
   <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card fc-box modal-sm">
       <div class="modal-head">
-        <h3>⚙ せってい・あんない</h3>
-        <button class="fc-btn fc-btn-sm modal-close" data-close="modal-settings" type="button">✕ とじる</button>
+        <h3 id="ui-modal-settings-title">⚙ せってい・あんない</h3>
+        <button id="btn-close-settings" class="fc-btn fc-btn-sm modal-close" data-close="modal-settings" type="button">✕ とじる</button>
       </div>
       <div class="scrollable-modal-body settings-body">
         <label class="setting-row">
-          <span>おと（BGM・SE）</span>
+          <span id="ui-setting-lang-label">ことば（Language）</span>
+          <button id="btn-setting-lang" class="fc-btn fc-btn-sm" type="button">🌐 English</button>
+        </label>
+        <label class="setting-row">
+          <span id="ui-setting-sound-label">おと（BGM・SE）</span>
           <button id="btn-setting-mute" class="fc-btn fc-btn-sm" type="button">ON</button>
         </label>
         <label class="setting-row">
-          <span>しゅつだい じゅんばん</span>
+          <span id="ui-setting-order-label">しゅつだい じゅんばん</span>
           <button id="btn-setting-order" class="fc-btn fc-btn-sm" type="button">じゅんばん</button>
         </label>
         <div class="setting-row">
-          <span>キャラクターを かえる</span>
+          <span id="ui-setting-char-label">キャラクターを かえる</span>
           <button id="btn-setting-char" class="fc-btn fc-btn-sm" type="button">🧙えらぶ</button>
         </div>
         <div class="setting-row">
-          <span>せんせい・テスト用 フロアいどう</span>
-          <div class="test-jump-wrap">
-            <select id="select-test-floor" class="fc-select">
-              <option value="1">1のだん</option>
-              <option value="2">2のだん</option>
-              <option value="3">3のだん</option>
-              <option value="4">4のだん</option>
-              <option value="5">5のだん</option>
-              <option value="6">6のだん</option>
-              <option value="7">7のだん</option>
-              <option value="8">8のだん</option>
-              <option value="9">9のだん</option>
-              <option value="10">こだいしんでん</option>
-              <option value="throne">まおうのぎょくざ</option>
-            </select>
-            <button id="btn-test-jump" class="fc-btn fc-btn-sm" type="button">いく</button>
-          </div>
+          <span id="ui-setting-manual-label">オンラインマニュアル</span>
+          <a id="btn-setting-manual" class="fc-btn fc-btn-sm" href="./manual/index.html" target="_blank" rel="noopener">📖 ひらく</a>
         </div>
         <div class="setting-row">
-          <span>オンラインマニュアル</span>
-          <a class="fc-btn fc-btn-sm" href="./manual/index.html" target="_blank" rel="noopener">📖 ひらく</a>
+          <span id="ui-setting-teacher-label">せんせいメニュー</span>
+          <button id="btn-open-teacher" class="fc-btn fc-btn-sm" type="button">🎓 せんせいメニュー</button>
         </div>
         <div class="ios-guide-box">
-          <strong>📱 iPad / iPhone (Safari) ぜんがめんの やりかた：</strong>
-          <p>Safariの きょうゆうボタン［□↑］→「ホームがめんに ついか」を おすと、ぜんがめんアプリで あそべるよ！</p>
+          <strong id="ui-ios-guide-title">📱 iPad / iPhone (Safari) ぜんがめんの やりかた：</strong>
+          <p id="ui-ios-guide-body">Safariの きょうゆうボタン［□↑］→「ホームがめんに ついか」を おすと、ぜんがめんアプリで あそべるよ！</p>
         </div>
         <div class="setting-danger">
           <button id="btn-reset-save" class="fc-btn fc-btn-sm fc-btn-danger" type="button">🗑 セーブデータを さいしょからにする</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TEACHER MENU (Password: sensei) -->
+  <div id="modal-teacher" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card fc-box modal-sm">
+      <div class="modal-head">
+        <h3 id="ui-modal-teacher-title">🎓 せんせいメニュー</h3>
+        <button id="btn-close-teacher" class="fc-btn fc-btn-sm modal-close" data-close="modal-teacher" type="button">✕ とじる</button>
+      </div>
+      <div id="teacher-auth-box" class="pw-body">
+        <p id="ui-teacher-pw-prompt">パスワードを いれてください：</p>
+        <input id="input-teacher-pw" class="fc-input" type="password" maxlength="24" placeholder="password">
+        <div id="teacher-pw-status" class="pw-status"></div>
+        <button id="btn-teacher-unlock" class="fc-btn fc-btn-primary" type="button">🔓 ひらく</button>
+      </div>
+      <div id="teacher-panel" class="pw-body hidden">
+        <div class="setting-row">
+          <span id="ui-setting-test-label">フロアいどう（テスト）</span>
+          <div class="test-jump-wrap">
+            <select id="select-test-floor" class="fc-select">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">EX</option>
+              <option value="throne">Ω</option>
+            </select>
+            <button id="btn-test-jump" class="fc-btn fc-btn-sm fc-btn-primary" type="button">いく</button>
+          </div>
         </div>
       </div>
     </div>
@@ -337,11 +367,12 @@
     </div>
   </div>
 
-  <script defer src="./js/audio.js?v=20261213082308"></script>
-  <script defer src="./js/sprites.js?v=20261213082308"></script>
-  <script defer src="./js/data.js?v=20261213082308"></script>
-  <script defer src="./js/dungeon.js?v=20261213082308"></script>
-  <script defer src="./js/storage.js?v=20261213082308"></script>
-  <script defer src="./js/app.js?v=20261213082308"></script>
+  <script defer src="./js/i18n.js?v=20261213092935"></script>
+  <script defer src="./js/audio.js?v=20261213092935"></script>
+  <script defer src="./js/sprites.js?v=20261213092935"></script>
+  <script defer src="./js/data.js?v=20261213092935"></script>
+  <script defer src="./js/dungeon.js?v=20261213092935"></script>
+  <script defer src="./js/storage.js?v=20261213092935"></script>
+  <script defer src="./js/app.js?v=20261213092935"></script>
 </body>
 </html>
