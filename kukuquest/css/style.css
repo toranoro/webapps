@@ -784,6 +784,9 @@ textarea {
 
 .fc-input { width: 100%; }
 .test-jump-wrap { display: flex; align-items: center; gap: 5px; }
+.vol-ctrl { display: flex; align-items: center; gap: 6px; }
+.fc-range { width: 110px; accent-color: var(--gold); cursor: pointer; }
+.vol-val { min-width: 38px; text-align: right; color: var(--gold); font-size: 0.82rem; }
 .fc-hr { border: none; border-top: 1px dashed #485880; width: 100%; }
 .pw-status { min-height: 20px; color: #ff8898; font-size: 0.82rem; }
 .pw-hint { font-size: 0.78rem; color: var(--cyan); }

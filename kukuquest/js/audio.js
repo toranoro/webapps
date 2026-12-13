@@ -1,10 +1,15 @@
-/* KUKU QUEST - CSV-Driven OGG Stage Music Player + 8-bit Web Audio PSG Synth Fallback */
+/* KUKU QUEST - CSV-Driven OGG Stage Music Player + Rich 8-bit Web Audio SE & Split Volume Buses */
 (function (global) {
   'use strict';
 
   const STORAGE_MUTE_KEY = 'kukuquest_muted';
+  const STORAGE_BGM_VOL_KEY = 'kukuquest_bgm_vol';
+  const STORAGE_SE_VOL_KEY = 'kukuquest_se_vol';
 
-  // Built-in default catalog matching kukuquest_music.csv (used as instant fallback / file:// mode)
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0.5));
+  }
+
   function buildDefaultCatalog() {
     const cat = {
       opening: ['00_opening_01', '00_opening_02', '00_opening_03', '00_opening_04', '00_opening_05'],
@@ -82,9 +87,12 @@
   class KukuAudioEngine {
     constructor() {
       this.ctx = null;
-      this.masterGain = null;
+      this.bgmGain = null;
+      this.seGain = null;
       this.noiseBuffer = null;
       this.muted = false;
+      this.bgmVolume = 0.25; // Gentle background level by default
+      this.seVolume = 0.65;  // Clear, pleasant SE level by default
       this.unlocked = false;
 
       // PSG fallback state
@@ -105,9 +113,11 @@
 
       try {
         this.muted = localStorage.getItem(STORAGE_MUTE_KEY) === '1';
-      } catch (_) {
-        this.muted = false;
-      }
+        const bv = localStorage.getItem(STORAGE_BGM_VOL_KEY);
+        const sv = localStorage.getItem(STORAGE_SE_VOL_KEY);
+        if (bv !== null) this.bgmVolume = clamp01(parseFloat(bv));
+        if (sv !== null) this.seVolume = clamp01(parseFloat(sv));
+      } catch (_) {}
 
       this._initAudioTag();
       this.loadMusicCatalog();
@@ -118,17 +128,16 @@
       const el = new Audio();
       el.preload = 'auto';
       el.loop = false;
-      el.volume = 0.55;
+      el.volume = clamp01(this.bgmVolume * 0.75);
       el.muted = this.muted;
 
       el.addEventListener('playing', () => {
         this.usingOgg = true;
-        this._pauseTimerOnly(); // Silence PSG fallback while OGG plays
+        this._pauseTimerOnly();
       });
 
       el.addEventListener('ended', () => {
         if (!this.stageQueue.length || !this.currentStageKey) return;
-        // Advance to next track in stage; after last track, return to first track of same stage!
         this.stageQueueIndex = (this.stageQueueIndex + 1) % this.stageQueue.length;
         this.stageAttemptCount = 0;
         this._playCurrentQueueItem();
@@ -141,7 +150,6 @@
           this.stageQueueIndex = (this.stageQueueIndex + 1) % this.stageQueue.length;
           this._playCurrentQueueItem();
         } else {
-          // No OGG files available for this stage yet -> clean PSG fallback
           if (this.currentStageKey) this.missingStages.add(this.currentStageKey);
           if (!this.muted && this.currentTrack) {
             this._startBgmLoop();
@@ -190,7 +198,6 @@
       const url = `./assets/music/${encodeURIComponent(fn)}.ogg`;
       this.bgmAudio.src = url;
       this.bgmAudio.play().catch(() => {
-        // Autoplay may be blocked before first tap, or file missing -> keep PSG ready
         if (!this.muted && !this.usingOgg && this.currentTrack) {
           this._startBgmLoop();
         }
@@ -203,14 +210,50 @@
       if (!AudioCtx) return false;
       try {
         this.ctx = new AudioCtx();
-        this.masterGain = this.ctx.createGain();
-        this.masterGain.gain.value = this.muted ? 0 : 0.35;
-        this.masterGain.connect(this.ctx.destination);
+        this.bgmGain = this.ctx.createGain();
+        this.seGain = this.ctx.createGain();
+        this._syncGains();
+        this.bgmGain.connect(this.ctx.destination);
+        this.seGain.connect(this.ctx.destination);
         this.noiseBuffer = this._createNoiseBuffer();
         return true;
       } catch (_) {
         return false;
       }
+    }
+
+    _syncGains() {
+      if (this.bgmAudio) {
+        this.bgmAudio.volume = clamp01(this.bgmVolume * 0.75);
+        this.bgmAudio.muted = this.muted || this.bgmVolume <= 0;
+      }
+      if (this.ctx && this.bgmGain && this.seGain) {
+        const t = this.ctx.currentTime;
+        this.bgmGain.gain.setValueAtTime(this.muted ? 0 : this.bgmVolume * 0.55, t);
+        this.seGain.gain.setValueAtTime(this.muted ? 0 : this.seVolume * 0.6, t);
+      }
+    }
+
+    getBgmVolume() {
+      return this.bgmVolume;
+    }
+
+    setBgmVolume(val) {
+      this.bgmVolume = clamp01(val);
+      try { localStorage.setItem(STORAGE_BGM_VOL_KEY, String(this.bgmVolume)); } catch (_) {}
+      this._syncGains();
+      return this.bgmVolume;
+    }
+
+    getSeVolume() {
+      return this.seVolume;
+    }
+
+    setSeVolume(val) {
+      this.seVolume = clamp01(val);
+      try { localStorage.setItem(STORAGE_SE_VOL_KEY, String(this.seVolume)); } catch (_) {}
+      this._syncGains();
+      return this.seVolume;
     }
 
     unlock() {
@@ -252,11 +295,8 @@
       try {
         localStorage.setItem(STORAGE_MUTE_KEY, this.muted ? '1' : '0');
       } catch (_) {}
-      if (this.masterGain && this.ctx) {
-        this.masterGain.gain.setValueAtTime(this.muted ? 0 : 0.35, this.ctx.currentTime);
-      }
+      this._syncGains();
       if (this.bgmAudio) {
-        this.bgmAudio.muted = this.muted;
         if (this.muted) {
           this.bgmAudio.pause();
         } else if (this.currentStageKey && !this.missingStages.has(this.currentStageKey)) {
@@ -276,8 +316,10 @@
       return this.setMuted(!this.muted);
     }
 
-    _tone(freq, startOffset, duration, type = 'square', vol = 0.22, slideTo = null) {
+    _tone(freq, startOffset, duration, type = 'square', vol = 0.22, slideTo = null, bus = 'se') {
       if (this.muted || !this.ensureContext()) return;
+      if (bus === 'se' && this.seVolume <= 0) return;
+      if (bus === 'bgm' && this.bgmVolume <= 0) return;
       if (this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
@@ -293,13 +335,13 @@
       gain.gain.linearRampToValueAtTime(vol, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(bus === 'bgm' ? this.bgmGain : this.seGain);
       osc.start(now);
       osc.stop(now + duration + 0.02);
     }
 
-    _noise(startOffset, duration, vol = 0.25, filterFreq = 1200) {
-      if (this.muted || !this.ensureContext() || !this.noiseBuffer) return;
+    _noise(startOffset, duration, vol = 0.22, filterFreq = 1200) {
+      if (this.muted || this.seVolume <= 0 || !this.ensureContext() || !this.noiseBuffer) return;
       const now = this.ctx.currentTime + startOffset;
       const src = this.ctx.createBufferSource();
       src.buffer = this.noiseBuffer;
@@ -311,51 +353,87 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       src.connect(filter);
       filter.connect(gain);
-      gain.connect(this.masterGain);
+      gain.connect(this.seGain);
       src.start(now);
       src.stop(now + duration + 0.02);
     }
 
     playSE(name) {
       this.unlock();
-      if (this.muted) return;
+      if (this.muted || this.seVolume <= 0) return;
       switch (name) {
         case 'blip':
-          this._tone(740, 0, 0.035, 'square', 0.09);
+          // Soft gentle text blip so reading doesn't distract
+          this._tone(680, 0, 0.025, 'triangle', 0.075);
+          break;
+        case 'step':
+          // Light quiet footstep
+          this._tone(165, 0, 0.024, 'triangle', 0.08);
           break;
         case 'cursor':
-          this._tone(980, 0, 0.04, 'square', 0.12);
+          this._tone(920, 0, 0.036, 'square', 0.14);
           break;
         case 'decide':
-          this._tone(659.25, 0, 0.06, 'square', 0.16);
-          this._tone(987.77, 0.055, 0.11, 'square', 0.16);
+          this._tone(659.25, 0, 0.055, 'square', 0.17);
+          this._tone(987.77, 0.05, 0.11, 'square', 0.18);
           break;
         case 'cancel':
-          this._tone(420, 0, 0.06, 'square', 0.14, 240);
+          this._tone(420, 0, 0.06, 'square', 0.14, 230);
           break;
         case 'attack':
-          this._noise(0, 0.08, 0.25, 1800);
-          this._tone(520, 0, 0.09, 'square', 0.2, 160);
-          this._tone(780, 0.05, 0.09, 'square', 0.18, 320);
+          this._noise(0, 0.08, 0.24, 1800);
+          this._tone(540, 0, 0.085, 'square', 0.22, 170);
+          this._tone(820, 0.045, 0.09, 'square', 0.2, 340);
           break;
         case 'crit':
-          this._noise(0, 0.12, 0.35, 2200);
+          this._noise(0, 0.12, 0.34, 2400);
           [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
-            this._tone(f, idx * 0.04, 0.09, 'square', 0.24);
+            this._tone(f, idx * 0.038, 0.09, 'square', 0.25);
           });
-          this._tone(1567.98, 0.2, 0.22, 'square', 0.24);
+          this._tone(1567.98, 0.19, 0.24, 'square', 0.25);
           break;
         case 'damage':
-          this._noise(0, 0.16, 0.35, 420);
-          this._tone(210, 0, 0.18, 'sawtooth', 0.25, 75);
+          this._noise(0, 0.15, 0.3, 440);
+          this._tone(215, 0, 0.17, 'sawtooth', 0.22, 78);
           break;
         case 'miss':
-          this._tone(330, 0, 0.08, 'triangle', 0.2, 220);
+          this._tone(340, 0, 0.08, 'triangle', 0.2, 220);
           this._tone(220, 0.09, 0.14, 'triangle', 0.2, 140);
           break;
         case 'heal':
           [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-            this._tone(f, i * 0.06, 0.14, 'triangle', 0.22);
+            this._tone(f, i * 0.055, 0.14, 'triangle', 0.24);
+          });
+          break;
+        case 'chest':
+          this._tone(587.33, 0, 0.07, 'square', 0.18);
+          this._tone(783.99, 0.07, 0.07, 'square', 0.19);
+          this._tone(1174.66, 0.14, 0.22, 'triangle', 0.24);
+          break;
+        case 'spring':
+          [659.25, 783.99, 987.77, 1174.66, 1318.5, 1567.98].forEach((f, i) => {
+            this._tone(f, i * 0.05, 0.18, 'triangle', 0.2);
+          });
+          break;
+        case 'shop_open':
+          this._tone(783.99, 0, 0.07, 'triangle', 0.2);
+          this._tone(987.77, 0.08, 0.07, 'triangle', 0.2);
+          this._tone(1318.51, 0.16, 0.2, 'triangle', 0.22);
+          break;
+        case 'gate_open':
+          this._noise(0, 0.14, 0.22, 600);
+          [392, 493.88, 587.33, 783.99].forEach((f, i) => {
+            this._tone(f, 0.06 + i * 0.07, 0.2, 'square', 0.2);
+          });
+          break;
+        case 'boss_roar':
+          this._noise(0, 0.28, 0.26, 360);
+          this._tone(150, 0, 0.3, 'sawtooth', 0.22, 65);
+          this._tone(195, 0.08, 0.26, 'square', 0.18, 92);
+          break;
+        case 'faint':
+          [392, 349.23, 293.66, 220].forEach((f, i) => {
+            this._tone(f, i * 0.11, 0.18, 'triangle', 0.2);
           });
           break;
         case 'levelup': {
@@ -368,10 +446,10 @@
           break;
         }
         case 'warp':
-          this._noise(0, 0.5, 0.28, 300);
-          this._tone(120, 0, 0.45, 'sawtooth', 0.2, 660);
-          this._tone(180, 0.12, 0.45, 'square', 0.18, 880);
-          this._tone(110, 0.55, 0.35, 'triangle', 0.25, 55);
+          this._noise(0, 0.45, 0.26, 320);
+          this._tone(120, 0, 0.42, 'sawtooth', 0.2, 660);
+          this._tone(180, 0.12, 0.42, 'square', 0.18, 880);
+          this._tone(110, 0.52, 0.32, 'triangle', 0.24, 55);
           break;
         case 'clear': {
           const fanfare = [[440, 0, 0.1], [554.37, 0.11, 0.1], [659.25, 0.22, 0.1], [880, 0.34, 0.32]];
@@ -383,31 +461,45 @@
             [523.25, 0, 0.12], [659.25, 0.13, 0.12], [783.99, 0.26, 0.12],
             [1046.5, 0.4, 0.22], [783.99, 0.65, 0.12], [1046.5, 0.8, 0.45]
           ];
-          win.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.23));
+          win.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.24));
           break;
         }
         case 'card':
           this._noise(0, 0.08, 0.18, 2400);
           [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
-            this._tone(f, i * 0.05, 0.12, 'triangle', 0.22);
+            this._tone(f, i * 0.05, 0.12, 'triangle', 0.24);
           });
           break;
         case 'spell':
-          [440, 587.33, 783.99, 1046.5, 1318.5].forEach((f, i) => {
-            this._tone(f, i * 0.045, 0.14, 'square', 0.16);
+        case 'spell_heal':
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+            this._tone(f, i * 0.045, 0.16, 'triangle', 0.22);
+          });
+          break;
+        case 'spell_time':
+          [1174.66, 880, 1174.66, 1567.98].forEach((f, i) => {
+            this._tone(f, i * 0.055, 0.12, 'square', 0.16);
+          });
+          break;
+        case 'spell_flare':
+          this._noise(0, 0.22, 0.32, 1500);
+          [440, 587.33, 880, 1174.66].forEach((f, i) => {
+            this._tone(f, i * 0.04, 0.14, 'sawtooth', 0.2);
           });
           break;
         case 'goddess':
           [523.25, 659.25, 783.99, 1046.5, 1318.5, 1046.5].forEach((f, i) => {
-            this._tone(f, i * 0.11, 0.22, 'triangle', 0.22);
+            this._tone(f, i * 0.11, 0.22, 'triangle', 0.23);
           });
           break;
-        case 'step':
-          this._tone(190, 0, 0.025, 'triangle', 0.08);
+        case 'pw_ok':
+          [587.33, 739.99, 880, 1174.66].forEach((f, i) => {
+            this._tone(f, i * 0.06, 0.16, 'triangle', 0.22);
+          });
           break;
         case 'coin':
-          this._tone(987.77, 0, 0.06, 'square', 0.16);
-          this._tone(1318.51, 0.06, 0.14, 'square', 0.16);
+          this._tone(987.77, 0, 0.06, 'square', 0.18);
+          this._tone(1318.51, 0.06, 0.15, 'square', 0.18);
           break;
       }
     }
@@ -429,11 +521,6 @@
       }
     }
 
-    /**
-     * Play stage music (shuffled per stage, loops sequentially back to stage's 1st track).
-     * @param {string} stageKey e.g. 'opening', 'shop', 'ending', 'world_1', 'battle_1', 'throne'
-     * @param {string} fallbackSynthTrack 'title' | 'map' | 'battle' | 'boss' | 'infinity' | 'ending'
-     */
     playBGM(stageKey, fallbackSynthTrack = null) {
       const resolvedFallback = fallbackSynthTrack || (
         stageKey === 'opening' ? 'title' :
@@ -468,7 +555,7 @@
 
     _startBgmLoop() {
       this._pauseTimerOnly();
-      if (!this.currentTrack || this.muted || this.usingOgg) return;
+      if (!this.currentTrack || this.muted || this.usingOgg || this.bgmVolume <= 0) return;
 
       const TRACKS = {
         title: {
@@ -505,12 +592,12 @@
 
       const data = TRACKS[this.currentTrack] || TRACKS.battle;
       const tick = () => {
-        if (this.muted || !this.currentTrack || this.usingOgg) return;
+        if (this.muted || !this.currentTrack || this.usingOgg || this.bgmVolume <= 0) return;
         if (!this.ctx || this.ctx.state !== 'running') return;
         const lFreq = data.lead[this.bgmStep % data.lead.length];
         const bFreq = data.bass[this.bgmStep % data.bass.length];
-        if (lFreq > 0) this._tone(lFreq, 0, (data.tempoMs * 0.85) / 1000, 'square', 0.085);
-        if (bFreq > 0) this._tone(bFreq, 0, (data.tempoMs * 0.9) / 1000, 'triangle', 0.11);
+        if (lFreq > 0) this._tone(lFreq, 0, (data.tempoMs * 0.85) / 1000, 'square', 0.08, null, 'bgm');
+        if (bFreq > 0) this._tone(bFreq, 0, (data.tempoMs * 0.9) / 1000, 'triangle', 0.1, null, 'bgm');
         this.bgmStep++;
       };
 

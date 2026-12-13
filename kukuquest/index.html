@@ -12,13 +12,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="くくクエスト">
   <title>KUKU QUEST - くくクエスト</title>
-  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=20261213095211">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261213095211">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261213095211">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=20261213095828">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261213095828">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261213095828">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/style.css?v=20261213095211">
+  <link rel="stylesheet" href="./css/style.css?v=20261213095828">
 </head>
 <body>
   <div id="flash-overlay" aria-hidden="true"></div>
@@ -69,7 +69,7 @@
               <button id="btn-title-lang" class="fc-btn" type="button">🌐 English</button>
             </div>
           </div>
-          <div class="title-version">Ver <span id="ui-version">20261213095211</span></div>
+          <div class="title-version">Ver <span id="ui-version">20261213095828</span></div>
         </div>
       </section>
 
@@ -290,6 +290,20 @@
           <button id="btn-setting-mute" class="fc-btn fc-btn-sm" type="button">ON</button>
         </label>
         <div class="setting-row">
+          <span id="ui-setting-bgm-vol-label">BGM おおきさ</span>
+          <div class="vol-ctrl">
+            <input id="range-bgm-vol" class="fc-range" type="range" min="0" max="100" step="5" value="25">
+            <span id="ui-bgm-vol-val" class="vol-val">25%</span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <span id="ui-setting-se-vol-label">こうかおん（SE）</span>
+          <div class="vol-ctrl">
+            <input id="range-se-vol" class="fc-range" type="range" min="0" max="100" step="5" value="65">
+            <span id="ui-se-vol-val" class="vol-val">65%</span>
+          </div>
+        </div>
+        <div class="setting-row">
           <span id="ui-setting-char-label">キャラクターを かえる</span>
           <button id="btn-setting-char" class="fc-btn fc-btn-sm" type="button">🧙えらぶ</button>
         </div>
@@ -363,12 +377,12 @@
     </div>
   </div>
 
-  <script defer src="./js/i18n.js?v=20261213095211"></script>
-  <script defer src="./js/audio.js?v=20261213095211"></script>
-  <script defer src="./js/sprites.js?v=20261213095211"></script>
-  <script defer src="./js/data.js?v=20261213095211"></script>
-  <script defer src="./js/dungeon.js?v=20261213095211"></script>
-  <script defer src="./js/storage.js?v=20261213095211"></script>
-  <script defer src="./js/app.js?v=20261213095211"></script>
+  <script defer src="./js/i18n.js?v=20261213095828"></script>
+  <script defer src="./js/audio.js?v=20261213095828"></script>
+  <script defer src="./js/sprites.js?v=20261213095828"></script>
+  <script defer src="./js/data.js?v=20261213095828"></script>
+  <script defer src="./js/dungeon.js?v=20261213095828"></script>
+  <script defer src="./js/storage.js?v=20261213095828"></script>
+  <script defer src="./js/app.js?v=20261213095828"></script>
 </body>
 </html>

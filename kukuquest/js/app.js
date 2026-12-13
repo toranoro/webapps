@@ -9,7 +9,7 @@
   const Dungeon = global.KukuDungeon;
   const Storage = global.KukuStorage;
 
-  const APP_VERSION = '20261213095211';
+  const APP_VERSION = '20261213095828';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -198,6 +198,8 @@
     $('btn-close-settings').textContent = t('modalClose');
     $('ui-setting-lang-label').textContent = t('settingLang');
     $('ui-setting-sound-label').textContent = t('settingSound');
+    $('ui-setting-bgm-vol-label').textContent = t('settingBgmVol');
+    $('ui-setting-se-vol-label').textContent = t('settingSeVol');
     $('ui-setting-char-label').textContent = t('settingChar');
     $('btn-setting-char').textContent = t('btnSelectChar');
     $('ui-setting-teacher-label').textContent = t('settingTeacherLabel');
@@ -253,6 +255,13 @@
     const muted = Audio.isMuted();
     $('btn-mute').textContent = muted ? t('btnMuteOff') : t('btnMuteOn');
     $('btn-setting-mute').textContent = muted ? 'OFF' : 'ON';
+
+    const bgmPct = Math.round(Audio.getBgmVolume() * 100);
+    const sePct = Math.round(Audio.getSeVolume() * 100);
+    if ($('range-bgm-vol')) $('range-bgm-vol').value = bgmPct;
+    if ($('ui-bgm-vol-val')) $('ui-bgm-vol-val').textContent = `${bgmPct}%`;
+    if ($('range-se-vol')) $('range-se-vol').value = sePct;
+    if ($('ui-se-vol-val')) $('ui-se-vol-val').textContent = `${sePct}%`;
 
     $('btn-choose-char').classList.toggle('hidden', !save.heroChosen);
     const startBtn = $('btn-start-game');
@@ -404,7 +413,7 @@
     }
 
     if (res.type === 'encounter') {
-      Audio.playSE('decide');
+      Audio.playSE(res.monsterGroup.isBoss ? 'boss_roar' : 'decide');
       startDungeonEncounter(res.monsterGroup);
       return;
     }
@@ -415,7 +424,7 @@
         setWorldMessage('stairsLockedMsg');
         return;
       }
-      Audio.playSE('clear');
+      Audio.playSE('gate_open');
       if (selectedDan < 9) {
         enterFloor(selectedDan + 1);
       } else if (selectedDan === 9) {
@@ -431,7 +440,7 @@
 
     if (res.pickup) {
       if (res.pickup.kind === 'chest') {
-        Audio.playSE('heal');
+        Audio.playSE('chest');
         if (res.pickup.reward === 'herb') {
           save.herbs = Math.min(9, save.herbs + 1);
           setWorldMessage('chestHerb');
@@ -446,7 +455,7 @@
         Storage.writeSave(save);
         syncTopHud();
       } else if (res.pickup.kind === 'spring') {
-        Audio.playSE('heal');
+        Audio.playSE('spring');
         save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
         save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
         Storage.writeSave(save);
@@ -1022,6 +1031,7 @@
     battle.fx.popupColor = '#ff5868';
 
     if (save.hp <= 0) {
+      Audio.playSE('faint');
       setBattleMessage(t('faintMsg'));
       setTimeout(() => {
         Audio.playSE('goddess');
@@ -1161,21 +1171,23 @@
   function castSpell(sp) {
     if (!battle || battle.locked || battle.awaitingNext) return;
     save.mp = Math.max(0, save.mp - sp.mpCost);
-    Audio.playSE('spell');
     Storage.writeSave(save);
     syncTopHud();
 
     if (sp.id === 'heal') {
+      Audio.playSE('spell_heal');
       const maxHp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
       save.hp = Math.min(maxHp, save.hp + 30);
       Storage.writeSave(save);
       syncTopHud();
       setBattleMessage(t('spellHealMsg'));
     } else if (sp.id === 'timestop') {
+      Audio.playSE('spell_time');
       battle.questionStartMs = performance.now();
       battle.timeLimit += 3.0;
       setBattleMessage(t('spellTimeMsg'));
     } else if (sp.id === 'flare') {
+      Audio.playSE('spell_flare');
       battle.locked = true;
       const flareDmg = save.heroClass === 'mage' ? 20 : 14;
       battle.fx.popupMs = 950;
@@ -1256,6 +1268,7 @@
   }
 
   function openShopModal(source = 'stall') {
+    Audio.playSE('shop_open');
     Audio.playBGM('shop', 'map');
     const isPeddler = source === 'peddler';
     const titleStr = isPeddler ? t('shopTitlePeddler') : t('shopTitleStall');
@@ -1677,7 +1690,7 @@
       save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
       save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
       Storage.writeSave(save);
-      Audio.playSE('levelup');
+      Audio.playSE('pw_ok');
       closeModal('modal-password');
       syncTopHud();
       switchView('dungeon');
@@ -1689,6 +1702,19 @@
     });
 
     $('btn-setting-mute').addEventListener('click', () => { Audio.toggleMute(); syncTopHud(); });
+    $('range-bgm-vol').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10) || 0;
+      Audio.setBgmVolume(pct / 100);
+      $('ui-bgm-vol-val').textContent = `${pct}%`;
+    });
+    $('range-se-vol').addEventListener('input', (e) => {
+      const pct = parseInt(e.target.value, 10) || 0;
+      Audio.setSeVolume(pct / 100);
+      $('ui-se-vol-val').textContent = `${pct}%`;
+    });
+    $('range-se-vol').addEventListener('change', () => {
+      Audio.playSE('decide');
+    });
     $('btn-setting-char').addEventListener('click', () => {
       closeModal('modal-settings');
       switchView('charselect');
