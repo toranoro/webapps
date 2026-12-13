@@ -110,6 +110,7 @@
       this.usingOgg = false;
       this.missingStages = new Set();
       this.bgmAudio = null;
+      this.inBackground = typeof document !== 'undefined' ? !!document.hidden : false;
 
       try {
         this.muted = localStorage.getItem(STORAGE_MUTE_KEY) === '1';
@@ -120,7 +121,58 @@
       } catch (_) {}
 
       this._initAudioTag();
+      this._bindLifecycleEvents();
       this.loadMusicCatalog();
+    }
+
+    _bindLifecycleEvents() {
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) this.pauseForBackground();
+          else this.resumeFromBackground();
+        });
+        document.addEventListener('freeze', () => this.pauseForBackground());
+        document.addEventListener('resume', () => {
+          if (!document.hidden) this.resumeFromBackground();
+        });
+      }
+      if (typeof global.addEventListener === 'function') {
+        global.addEventListener('pagehide', () => this.pauseForBackground());
+        global.addEventListener('pageshow', () => {
+          if (typeof document === 'undefined' || !document.hidden) {
+            this.resumeFromBackground();
+          }
+        });
+      }
+    }
+
+    pauseForBackground() {
+      this.inBackground = true;
+      this._pauseTimerOnly();
+      if (this.bgmAudio && !this.bgmAudio.paused) {
+        this.bgmAudio.pause();
+      }
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => {});
+      }
+    }
+
+    resumeFromBackground() {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      this.inBackground = false;
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      if (this.muted || this.bgmVolume <= 0 || !this.currentStageKey) return;
+      if (!this.missingStages.has(this.currentStageKey) && this.bgmAudio && this.stageQueue.length > 0) {
+        if (this.bgmAudio.src) {
+          this.bgmAudio.play().catch(() => {});
+        } else {
+          this._playCurrentQueueItem();
+        }
+      } else if (this.currentTrack && !this.usingOgg) {
+        this._startBgmLoop();
+      }
     }
 
     _initAudioTag() {
@@ -189,7 +241,7 @@
     }
 
     _playCurrentQueueItem() {
-      if (!this.bgmAudio || !this.stageQueue.length || this.muted) return;
+      if (!this.bgmAudio || !this.stageQueue.length || this.muted || this.inBackground) return;
       if (this.missingStages.has(this.currentStageKey)) {
         if (this.currentTrack) this._startBgmLoop();
         return;
@@ -271,8 +323,12 @@
           this.unlocked = true;
         } catch (_) {}
       }
-      if (!this.muted && this.currentStageKey && this.bgmAudio && this.bgmAudio.paused && !this.missingStages.has(this.currentStageKey)) {
-        this.bgmAudio.play().catch(() => {});
+      if (!this.muted && !this.inBackground && this.bgmVolume > 0 && this.currentStageKey && this.bgmAudio && this.bgmAudio.paused && !this.missingStages.has(this.currentStageKey)) {
+        if (this.bgmAudio.src) {
+          this.bgmAudio.play().catch(() => {});
+        } else if (this.stageQueue.length > 0) {
+          this._playCurrentQueueItem();
+        }
       }
     }
 
@@ -317,7 +373,7 @@
     }
 
     _tone(freq, startOffset, duration, type = 'square', vol = 0.22, slideTo = null, bus = 'se') {
-      if (this.muted || !this.ensureContext()) return;
+      if (this.muted || this.inBackground || !this.ensureContext()) return;
       if (bus === 'se' && this.seVolume <= 0) return;
       if (bus === 'bgm' && this.bgmVolume <= 0) return;
       if (this.ctx.state === 'suspended') {
@@ -341,7 +397,7 @@
     }
 
     _noise(startOffset, duration, vol = 0.22, filterFreq = 1200) {
-      if (this.muted || this.seVolume <= 0 || !this.ensureContext() || !this.noiseBuffer) return;
+      if (this.muted || this.inBackground || this.seVolume <= 0 || !this.ensureContext() || !this.noiseBuffer) return;
       const now = this.ctx.currentTime + startOffset;
       const src = this.ctx.createBufferSource();
       src.buffer = this.noiseBuffer;
@@ -545,17 +601,17 @@
         this.stageQueue = shuffleArray(tracks);
         this.stageQueueIndex = 0;
         this.stageAttemptCount = 0;
-        if (!this.muted) {
+        if (!this.muted && !this.inBackground) {
           this._playCurrentQueueItem();
         }
-      } else if (!this.muted) {
+      } else if (!this.muted && !this.inBackground) {
         this._startBgmLoop();
       }
     }
 
     _startBgmLoop() {
       this._pauseTimerOnly();
-      if (!this.currentTrack || this.muted || this.usingOgg || this.bgmVolume <= 0) return;
+      if (!this.currentTrack || this.muted || this.inBackground || this.usingOgg || this.bgmVolume <= 0) return;
 
       const TRACKS = {
         title: {
@@ -592,7 +648,7 @@
 
       const data = TRACKS[this.currentTrack] || TRACKS.battle;
       const tick = () => {
-        if (this.muted || !this.currentTrack || this.usingOgg || this.bgmVolume <= 0) return;
+        if (this.muted || this.inBackground || !this.currentTrack || this.usingOgg || this.bgmVolume <= 0) return;
         if (!this.ctx || this.ctx.state !== 'running') return;
         const lFreq = data.lead[this.bgmStep % data.lead.length];
         const bFreq = data.bass[this.bgmStep % data.bass.length];

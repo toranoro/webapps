@@ -1031,11 +1031,11 @@
 
     enemies.forEach((e, idx) => {
       const slotX = count === 1 ? w * 0.5 : (w / (count + 1)) * (idx + 1);
-      const slotY = h * 0.56;
+      const slotY = h * 0.52;
       const grid = TEMPLATES[e.spriteKey] || TEMPLATES.slime;
       const maxDim = Math.max(grid.length, grid[0].length);
       const maxWidthPerEnemy = count === 1 ? w * 0.44 : (w / count) * 0.68;
-      const targetPx = Math.min(maxWidthPerEnemy, h * 0.42);
+      const targetPx = Math.min(maxWidthPerEnemy, h * 0.40);
       const pixelSize = Math.max(2, Math.floor(targetPx / maxDim));
       const alive = e.hp > 0;
       const bob = alive ? Math.round(Math.sin(t * 0.005 + idx * 1.7) * 4) : 0;
@@ -1052,27 +1052,27 @@
         });
       }
 
-      // Draw Large, Smartphone-Readable Monster Card + Remaining count above each living enemy!
+      // Draw Large, Smartphone-Readable Monster Card (Formula ONLY) + External Question Gauge below!
       if (alive) {
         const cardsLeft = e.cardQueue ? e.cardQueue.length : 1;
+        const totalCards = e.totalQuestions || cardsLeft;
         const parts = e.isInfinityBoss && state.activeBossExpr
           ? [state.activeBossExpr]
           : [String(e.a), '×', String(e.b)];
-        if (cardsLeft > 1) parts.push(`🃏${cardsLeft}`);
 
-        const fontSize = count >= 3 ? 18 : (count === 2 ? 22 : 26);
+        const fontSize = count >= 3 ? 18 : (count === 2 ? 22 : 28);
         ctx.font = `bold ${fontSize}px "DotGothic16", monospace`;
         const gap = count >= 3 ? 4 : 6; // >= 3px clear gap between numbers and symbols!
         const widths = parts.map((p) => ctx.measureText(p).width);
         const totalTextW = widths.reduce((s, cw) => s + cw, 0) + gap * (parts.length - 1);
 
-        const minW = count >= 3 ? 100 : (count === 2 ? 124 : 156);
+        const minW = count >= 3 ? 88 : (count === 2 ? 114 : 144);
         const pillW = Math.min(Math.floor(w / Math.max(1, count)) - 8, Math.max(minW, totalTextW + 26));
         const pillH = count >= 3 ? 32 : (count === 2 ? 36 : 42);
         const px = Math.round(slotX - pillW / 2);
         const py = 5;
 
-        // Famicom Double-Bordered Monster Card Frame
+        // Famicom Double-Bordered Monster Card Frame (pure formula only, no card-count number inside)
         ctx.fillStyle = '#070e26';
         ctx.fillRect(px, py, pillW, pillH);
         ctx.strokeStyle = '#ffffff';
@@ -1086,22 +1086,60 @@
         ctx.textBaseline = 'middle';
         let curX = slotX - totalTextW / 2;
         parts.forEach((p, pIdx) => {
-          ctx.fillStyle = p === '×' ? '#ffffff' : (p.startsWith('🃏') ? '#48d8ff' : '#ffe038');
+          ctx.fillStyle = p === '×' ? '#ffffff' : '#ffe038';
           ctx.fillText(p, curX, py + pillH / 2 + 1);
           curX += widths[pIdx] + gap;
         });
 
-        // Mini HP bar under enemy
-        const bw = Math.max(52, Math.min(120, pillW - 8));
+        // Question / Seal Progress Gauge BELOW enemy (outside the card!)
+        const bw = Math.max(60, Math.min(136, pillW));
+        const bh = 9;
         const bx = Math.round(slotX - bw / 2);
-        const by = Math.round(h * 0.85);
-        ctx.fillStyle = '#141828';
-        ctx.fillRect(bx, by, bw, 8);
-        ctx.fillStyle = '#ff4860';
-        ctx.fillRect(bx, by, Math.round(bw * Math.max(0, e.hp / e.maxHp)), 8);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(bx, by, bw, 8);
+        const by = Math.round(h * 0.80);
+
+        if (!e.isInfinityBoss && totalCards >= 2 && totalCards <= 10) {
+          // Segmented blocks so each solved question drops 1 block cleanly
+          const segGap = 2;
+          const segW = Math.max(3, Math.floor((bw - segGap * (totalCards - 1)) / totalCards));
+          const usedW = segW * totalCards + segGap * (totalCards - 1);
+          const sx0 = Math.round(slotX - usedW / 2);
+          for (let sIdx = 0; sIdx < totalCards; sIdx++) {
+            const sx = sx0 + sIdx * (segW + segGap);
+            const activeSeg = sIdx < cardsLeft;
+            ctx.fillStyle = activeSeg ? (cardsLeft === 1 ? '#ffe038' : '#38d8ff') : '#162038';
+            ctx.fillRect(sx, by, segW, bh);
+            ctx.strokeStyle = activeSeg ? '#ffffff' : '#3c5078';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(sx, by, segW, bh);
+          }
+        } else {
+          const ratio = e.isInfinityBoss ? Math.max(0, e.hp / e.maxHp) : Math.max(0, cardsLeft / Math.max(1, totalCards));
+          ctx.fillStyle = '#141828';
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.fillStyle = ratio <= 0.25 ? '#ffe038' : '#38d8ff';
+          ctx.fillRect(bx, by, Math.round(bw * ratio), bh);
+          if (!e.isInfinityBoss && e.rounds && e.rounds >= 2) {
+            ctx.fillStyle = '#070e26';
+            for (let div = 1; div < e.rounds; div++) {
+              const dx = bx + Math.round((bw * div) / e.rounds);
+              ctx.fillRect(dx, by, 2, bh);
+            }
+          }
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx, by, bw, bh);
+        }
+
+        const remCount = e.isInfinityBoss ? e.hp : cardsLeft;
+        const isEn = global.KukuI18n && global.KukuI18n.getLang() === 'en';
+        const remLabel = isEn ? `${remCount} Qs` : `あと${remCount}もん`;
+        ctx.font = `bold ${count >= 3 ? 10 : 12}px "DotGothic16", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#000000';
+        ctx.fillText(remLabel, slotX + 1, by + bh + 4);
+        ctx.fillStyle = remCount === 1 ? '#ffe038' : '#9fe8ff';
+        ctx.fillText(remLabel, slotX, by + bh + 3);
       }
 
       // Card Throw Sealing FX!

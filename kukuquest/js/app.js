@@ -38,7 +38,7 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261213193431';
+  const APP_VERSION = '20261213205334';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -330,7 +330,7 @@
       const totalCards = battle.enemies.reduce((s, e) => s + (e.cardQueue ? e.cardQueue.length : 1), 0);
       $('ui-enemy-name').textContent = battle.enemies.length > 1
         ? t('stageMultiName', { n: battle.enemies.length, cards: totalCards })
-        : (battle.enemies[0].isInfinityBoss ? battle.enemies[0].name : `${names} (🃏 ${totalCards})`);
+        : (battle.enemies[0].isInfinityBoss ? battle.enemies[0].name : `${names} (${t('remainQsShort', { cards: totalCards })})`);
     } else if (currentView === 'ending') {
       showEndingScreen();
     }
@@ -698,7 +698,7 @@
     $('ui-battle-stage').textContent = selectedDan === 10 ? t('stageTemple') : formatFloorLabel(dan);
     $('ui-enemy-name').textContent = enemies.length > 1
       ? t('stageMultiName', { n: enemies.length, cards: totalCards })
-      : `${names} (🃏 ${totalCards})`;
+      : `${names} (${t('remainQsShort', { cards: totalCards })})`;
     Audio.playBGM(`battle_${dan}`, monsterGroup.isBoss ? 'boss' : 'battle');
 
     setBattleMessage(
@@ -886,7 +886,7 @@
         const totalCards = living.reduce((s, e) => s + (e.cardQueue ? e.cardQueue.length : 1), 0);
         $('ui-enemy-name').textContent = living.length > 1
           ? t('stageMultiName', { n: living.length, cards: totalCards })
-          : `${names} (🃏 ${totalCards})`;
+          : `${names} (${t('remainQsShort', { cards: totalCards })})`;
       }
     }
     battle.questionStartMs = performance.now();
