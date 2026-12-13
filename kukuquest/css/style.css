@@ -628,7 +628,7 @@ textarea {
   gap: 5px;
 }
 
-.battle-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.battle-hud-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
 
 .stage-pill {
   background: #182648;
@@ -641,11 +641,12 @@ textarea {
 
 .enemy-name {
   color: var(--gold);
-  font-size: 0.9rem;
+  font-size: clamp(0.76rem, 2.2vw, 0.9rem);
+  line-height: 1.25;
   text-align: right;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: keep-all;
 }
 
 .battle-canvas-wrap {

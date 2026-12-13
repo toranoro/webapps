@@ -73,16 +73,16 @@
   ];
 
   const AREAS = [
-    { dan: 1, name: 'はじまりの そうげん', nameEn: 'Starter Prairie', tribe: 'スライムぞく', spriteKey: 'slime', gimmick: 'none', timeLimit: 12.5, critSec: 3.5, baseHp: 12, baseAtk: 4, baseExp: 9, title: '1のだん ゆうしゃ', titleEn: '1s Hero' },
-    { dan: 2, name: 'かぜの けいこく', nameEn: 'Wind Canyon', tribe: 'とり・どうぶつぞく', spriteKey: 'bird', gimmick: 'speed', timeLimit: 11.5, critSec: 3.5, baseHp: 15, baseAtk: 5, baseExp: 12, title: 'かぜの にとびし', titleEn: '2s Wind Runner' },
-    { dan: 3, name: 'まよいの もり', nameEn: 'Misty Forest', tribe: 'ハチ・むしぞく', spriteKey: 'bug', gimmick: 'shorten', timeLimit: 11.0, critSec: 3.3, baseHp: 18, baseAtk: 6, baseExp: 15, title: 'もりの たんけんか', titleEn: '3s Forest Explorer' },
-    { dan: 4, name: 'こうやの とりで', nameEn: 'Wasteland Fort', tribe: 'ゴブリンぞく', spriteKey: 'goblin', gimmick: 'tough', timeLimit: 11.0, critSec: 3.3, baseHp: 24, baseAtk: 7, baseExp: 19, title: 'とりでの せんし', titleEn: '4s Fort Knight' },
-    { dan: 5, name: 'せいれいの いずみ', nameEn: 'Spirit Spring', tribe: 'ようせいぞく', spriteKey: 'fairy', gimmick: 'heal', timeLimit: 11.0, critSec: 3.2, baseHp: 22, baseAtk: 7, baseExp: 22, title: 'せいれいの まもりて', titleEn: '5s Spirit Guardian' },
-    { dan: 6, name: 'くらやみの ちかぼち', nameEn: 'Shadow Crypt', tribe: 'おばけぞく', spriteKey: 'ghost', gimmick: 'drain', timeLimit: 10.5, critSec: 3.2, baseHp: 24, baseAtk: 9, baseExp: 26, title: 'やみを はらうもの', titleEn: '6s Light Bringer' },
-    { dan: 7, name: 'てつの かざん', nameEn: 'Iron Volcano', tribe: 'ゴーレムぞく', spriteKey: 'golem', gimmick: 'armor', timeLimit: 10.5, critSec: 3.2, baseHp: 30, baseAtk: 10, baseExp: 32, title: '7のだん マスター', titleEn: '7s Master' },
-    { dan: 8, name: 'まどうの とう', nameEn: 'Arcane Tower', tribe: 'まどうしぞく', spriteKey: 'wizard', gimmick: 'haste', timeLimit: 10.0, critSec: 3.0, baseHp: 28, baseAtk: 12, baseExp: 38, title: 'おんそくの まどうし', titleEn: '8s Sonic Mage' },
-    { dan: 9, name: 'まおうじょう', nameEn: 'Demon Castle', tribe: 'ドラゴンぞく', spriteKey: 'dragon', gimmick: 'boss_castle', timeLimit: 10.0, critSec: 3.0, baseHp: 32, baseAtk: 14, baseExp: 45, title: 'りゅうの ゆうしゃ', titleEn: '9s Dragon Hero' },
-    { dan: 10, name: 'こだいしんでん', nameEn: 'Ancient Temple', tribe: 'こだいしゅごぞく', spriteKey: 'temple_boss', gimmick: 'mixed', timeLimit: 10.0, critSec: 3.0, baseHp: 34, baseAtk: 15, baseExp: 55, title: 'こだいしんでん せいは', titleEn: 'Temple Conqueror' }
+    { dan: 1, name: 'はじまりの そうげん', nameEn: 'Starter Prairie', tribe: 'スライムぞく', tribeEn: 'Slime Tribe', spriteKey: 'slime', gimmick: 'none', timeLimit: 12.5, critSec: 3.5, baseHp: 12, baseAtk: 4, baseExp: 9, title: '1のだん ゆうしゃ', titleEn: '1s Hero' },
+    { dan: 2, name: 'かぜの けいこく', nameEn: 'Wind Canyon', tribe: 'とり・どうぶつぞく', tribeEn: 'Bird Tribe', spriteKey: 'bird', gimmick: 'speed', timeLimit: 11.5, critSec: 3.5, baseHp: 15, baseAtk: 5, baseExp: 12, title: 'かぜの にとびし', titleEn: '2s Wind Runner' },
+    { dan: 3, name: 'まよいの もり', nameEn: 'Misty Forest', tribe: 'ハチ・むしぞく', tribeEn: 'Bug Tribe', spriteKey: 'bug', gimmick: 'shorten', timeLimit: 11.0, critSec: 3.3, baseHp: 18, baseAtk: 6, baseExp: 15, title: 'もりの たんけんか', titleEn: '3s Forest Explorer' },
+    { dan: 4, name: 'こうやの とりで', nameEn: 'Wasteland Fort', tribe: 'ゴブリンぞく', tribeEn: 'Goblin Tribe', spriteKey: 'goblin', gimmick: 'tough', timeLimit: 11.0, critSec: 3.3, baseHp: 24, baseAtk: 7, baseExp: 19, title: 'とりでの せんし', titleEn: '4s Fort Knight' },
+    { dan: 5, name: 'せいれいの いずみ', nameEn: 'Spirit Spring', tribe: 'ようせいぞく', tribeEn: 'Fairy Tribe', spriteKey: 'fairy', gimmick: 'heal', timeLimit: 11.0, critSec: 3.2, baseHp: 22, baseAtk: 7, baseExp: 22, title: 'せいれいの まもりて', titleEn: '5s Spirit Guardian' },
+    { dan: 6, name: 'くらやみの ちかぼち', nameEn: 'Shadow Crypt', tribe: 'おばけぞく', tribeEn: 'Ghost Tribe', spriteKey: 'ghost', gimmick: 'drain', timeLimit: 10.5, critSec: 3.2, baseHp: 24, baseAtk: 9, baseExp: 26, title: 'やみを はらうもの', titleEn: '6s Light Bringer' },
+    { dan: 7, name: 'てつの かざん', nameEn: 'Iron Volcano', tribe: 'ゴーレムぞく', tribeEn: 'Golem Tribe', spriteKey: 'golem', gimmick: 'armor', timeLimit: 10.5, critSec: 3.2, baseHp: 30, baseAtk: 10, baseExp: 32, title: '7のだん マスター', titleEn: '7s Master' },
+    { dan: 8, name: 'まどうの とう', nameEn: 'Arcane Tower', tribe: 'まどうしぞく', tribeEn: 'Wizard Tribe', spriteKey: 'wizard', gimmick: 'haste', timeLimit: 10.0, critSec: 3.0, baseHp: 28, baseAtk: 12, baseExp: 38, title: 'おんそくの まどうし', titleEn: '8s Sonic Mage' },
+    { dan: 9, name: 'まおうじょう', nameEn: 'Demon Castle', tribe: 'ドラゴンぞく', tribeEn: 'Dragon Tribe', spriteKey: 'dragon', gimmick: 'boss_castle', timeLimit: 10.0, critSec: 3.0, baseHp: 32, baseAtk: 14, baseExp: 45, title: 'りゅうの ゆうしゃ', titleEn: '9s Dragon Hero' },
+    { dan: 10, name: 'こだいしんでん', nameEn: 'Ancient Temple', tribe: 'こだいしゅごぞく', tribeEn: 'Ancient Tribe', spriteKey: 'temple_boss', gimmick: 'mixed', timeLimit: 10.0, critSec: 3.0, baseHp: 34, baseAtk: 15, baseExp: 55, title: 'こだいしんでん せいは', titleEn: 'Temple Conqueror' }
   ];
 
   const ANCIENT_TEMPLE_BOSS = {
@@ -251,6 +251,7 @@
     return {
       ...a,
       name: isEn() ? a.nameEn : a.name,
+      tribe: isEn() ? a.tribeEn : a.tribe,
       title: isEn() ? a.titleEn : a.title
     };
   }
@@ -432,6 +433,20 @@
     return null;
   }
 
+  function formatMonsterLabel(m, includeCrown = true) {
+    if (!m) return '';
+    const crown = (includeCrown && m.isAreaBoss) ? '👑 ' : '';
+    if (m.isTempleBoss || m.isInfinityBoss || m.isBossSpecial) {
+      const sub = m.subtitle || m.tribe || '';
+      return sub ? `${sub} ${m.name}` : m.name;
+    }
+    const tribe = m.tribe || getArea(m.dan).tribe;
+    const lv = m.subIndex || m.b || 1;
+    return isEn()
+      ? `${tribe} Lv.${lv} ${crown}${m.name}`
+      : `${tribe} レベル${lv} ${crown}${m.name}`;
+  }
+
   global.KukuData = {
     HERO_CLASSES,
     SPELLS,
@@ -442,6 +457,7 @@
     getHeroClass,
     getArea,
     getMonster,
+    formatMonsterLabel,
     getAllZukanEntries,
     getLocalizedSpell,
     getLocalizedShopItem,

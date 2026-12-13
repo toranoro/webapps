@@ -38,7 +38,7 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261213210510';
+  const APP_VERSION = '20261213211419';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -320,17 +320,23 @@
       $('ui-battle-stage').textContent = battle.mode === 'infinity'
         ? t('stageThrone', { phase: battle.infinityPhaseIndex + 1 })
         : (battle.mode === 'weak' ? t('stageWeak') : (selectedDan === 10 ? t('stageTemple') : formatFloorLabel(battle.dan)));
-      // Refresh enemy names in new language
+      // Refresh enemy names & tribes in new language
       battle.enemies.forEach((e) => {
-        if (e.isTempleBoss) e.name = Data.getLocalizedTempleBoss().name;
-        else if (e.isInfinityBoss) e.name = Data.getLocalizedInfinityBoss(battle.infinityPhaseIndex).name;
-        else e.name = Data.getMonster(e.dan, e.subIndex).name;
+        if (e.isTempleBoss) {
+          const tb = Data.getLocalizedTempleBoss();
+          e.name = tb.name;
+          e.subtitle = tb.subtitle;
+        } else if (e.isInfinityBoss) {
+          const ib = Data.getLocalizedInfinityBoss(battle.infinityPhaseIndex);
+          e.name = ib.name;
+          e.subtitle = ib.subtitle;
+        } else {
+          const m = Data.getMonster(e.dan, e.subIndex);
+          e.name = m.name;
+          e.tribe = m.tribe;
+        }
       });
-      const names = battle.enemies.map((e) => (e.isAreaBoss ? `👑 ${e.name}` : e.name)).join('・');
-      const totalCards = battle.enemies.reduce((s, e) => s + (e.cardQueue ? e.cardQueue.length : 1), 0);
-      $('ui-enemy-name').textContent = battle.enemies.length > 1
-        ? t('stageMultiName', { n: battle.enemies.length, cards: totalCards })
-        : (battle.enemies[0].isInfinityBoss ? battle.enemies[0].name : `${names} (${t('remainQsShort', { cards: totalCards })})`);
+      $('ui-enemy-name').textContent = formatBattleEnemyHeader(battle.enemies);
     } else if (currentView === 'ending') {
       showEndingScreen();
     }
@@ -634,6 +640,23 @@
     }, overrides || {});
   }
 
+  function formatBattleEnemyHeader(enemies) {
+    if (!enemies || enemies.length === 0) return '';
+    const totalCards = enemies.reduce((s, e) => s + (e.cardQueue ? e.cardQueue.length : 1), 0);
+    if (enemies.length === 1) {
+      const e = enemies[0];
+      if (e.isInfinityBoss) return Data.formatMonsterLabel(e);
+      return `${Data.formatMonsterLabel(e)} (${t('remainQsShort', { cards: totalCards })})`;
+    }
+    const lvPrefix = I18n.getLang() === 'en' ? 'Lv.' : 'レベル';
+    const sameTribe = enemies.every((e) => e.tribe && e.tribe === enemies[0].tribe);
+    const lvs = enemies.map((e) => e.subIndex).join('・');
+    if (sameTribe) {
+      return `${enemies[0].tribe} ${lvPrefix}${lvs} (${t('remainQsShort', { cards: totalCards })})`;
+    }
+    return t('stageMultiName', { n: enemies.length, cards: totalCards });
+  }
+
   function startDungeonEncounter(monsterGroup) {
     const dan = monsterGroup.dan;
     const area = Data.getArea(dan);
@@ -645,6 +668,7 @@
       enemies = [makeBattleEnemyFromCards(cards, {
         id: tb.id,
         name: tb.name,
+        subtitle: tb.subtitle,
         spriteKey: tb.spriteKey,
         bossType: 'temple_boss',
         isTempleBoss: true,
@@ -687,11 +711,10 @@
 
     switchView('battle');
     const names = enemies.map((e) => (e.isAreaBoss ? `👑 ${e.name}` : e.name)).join('・');
+    const singleLabel = enemies.length === 1 ? Data.formatMonsterLabel(enemies[0]) : names;
     const totalCards = enemies.reduce((s, e) => s + e.cardQueue.length, 0);
     $('ui-battle-stage').textContent = selectedDan === 10 ? t('stageTemple') : formatFloorLabel(dan);
-    $('ui-enemy-name').textContent = enemies.length > 1
-      ? t('stageMultiName', { n: enemies.length, cards: totalCards })
-      : `${names} (${t('remainQsShort', { cards: totalCards })})`;
+    $('ui-enemy-name').textContent = formatBattleEnemyHeader(enemies);
     Audio.playBGM(`battle_${dan}`, monsterGroup.isBoss ? 'boss' : 'battle');
 
     setBattleMessage(
@@ -699,7 +722,7 @@
         ? t('appearTempleBoss', { name: Data.getLocalizedTempleBoss().name })
         : (enemies.length > 1
           ? t('appearMulti', { names })
-          : (totalCards > 1 ? t('appearSingleCards', { name: names, cards: totalCards }) : t('appearSingle', { name: names })))
+          : (totalCards > 1 ? t('appearSingleCards', { name: singleLabel, cards: totalCards }) : t('appearSingle', { name: singleLabel })))
     );
     refreshBattleUI();
   }
@@ -741,7 +764,7 @@
 
     switchView('battle');
     $('ui-battle-stage').textContent = t('stageWeak');
-    $('ui-enemy-name').textContent = enemies.map((e) => e.name).join('・');
+    $('ui-enemy-name').textContent = formatBattleEnemyHeader(enemies);
     Audio.playBGM(`battle_${enemies[0].dan}`, 'boss');
     setBattleMessage(t('weakIntro'));
     refreshBattleUI();
@@ -801,7 +824,7 @@
     }];
 
     $('ui-battle-stage').textContent = t('stageThrone', { phase: boss.phase });
-    $('ui-enemy-name').textContent = boss.name;
+    $('ui-enemy-name').textContent = Data.formatMonsterLabel(battle.enemies[0]);
     $('ui-question-expr').innerHTML = '<span class="math-expr-unit"><span class="math-num">?</span><span class="math-op">×</span><span class="math-num">?</span></span>';
     $('ui-answer-display').textContent = '...';
     updateTotalEnemyHpUI();
@@ -874,11 +897,7 @@
     if (living.length > 0) {
       $('ui-question-expr').innerHTML = renderQuestionHTML(living);
       if (!living[0].isInfinityBoss) {
-        const names = living.map((e) => (e.isAreaBoss ? `👑 ${e.name}` : e.name)).join('・');
-        const totalCards = living.reduce((s, e) => s + (e.cardQueue ? e.cardQueue.length : 1), 0);
-        $('ui-enemy-name').textContent = living.length > 1
-          ? t('stageMultiName', { n: living.length, cards: totalCards })
-          : `${names} (${t('remainQsShort', { cards: totalCards })})`;
+        $('ui-enemy-name').textContent = formatBattleEnemyHeader(living);
       }
     }
     battle.questionStartMs = performance.now();
@@ -1559,6 +1578,16 @@
         ctx.fillText('?', 24, 25);
       }
 
+      const tribeMeta = document.createElement('div');
+      tribeMeta.style.color = '#48d8ff';
+      tribeMeta.style.fontSize = '0.66rem';
+      if (m.isBossSpecial) {
+        tribeMeta.textContent = m.tribe;
+      } else {
+        const lvPrefix = I18n.getLang() === 'en' ? 'Lv.' : 'レベル';
+        tribeMeta.textContent = `${m.tribe} ${lvPrefix}${m.subIndex}`;
+      }
+
       const label = document.createElement('div');
       const star = rec && rec.bestMs <= 3500 ? '👑 ' : '';
       label.textContent = rec ? `${star}${m.name}` : `??? (${m.a} × ${m.b})`;
@@ -1570,6 +1599,7 @@
         : t('zukanUnsealed');
 
       card.appendChild(cvs);
+      card.appendChild(tribeMeta);
       card.appendChild(label);
       card.appendChild(sub);
       grid.appendChild(card);
