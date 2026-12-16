@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <title>さいきプッシュ！ 〜佐伯名産品 出荷パズル〜</title>
+  <meta name="description" content="大分県佐伯市の名産品（ブリ・ごまだし・佐伯寿司など）を出荷マットへ押し込む倉庫番風パズルゲーム">
+  <meta name="theme-color" content="#0e7490">
+
+  <!-- iOS Safari 全画面・ホーム画面追加対応 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="さいきプッシュ">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=1.0.0.20261216222421">
+
+  <!-- Chrome / Android PWA 対応 -->
+  <link rel="manifest" href="./manifest.webmanifest?v=1.0.0.20261216222421">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=1.0.0.20261216222421">
+
+  <link rel="stylesheet" href="./css/style.css?v=1.0.0.20261216222421">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- トップバー -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="./assets/icons/icon-192.png?v=1.0.0.20261216222421" alt="" class="brand-icon" draggable="false">
+        <div class="brand-text">
+          <span class="brand-title">さいきプッシュ！</span>
+          <span class="brand-sub">佐伯名産品 出荷パズル</span>
+        </div>
+      </div>
+
+      <button id="btnStageSelect" class="pill-btn stage-picker-btn" type="button" aria-label="ステージ選択">
+        <span id="headerStageNum">Stage 1/8</span>
+        <span class="chevron">▼</span>
+      </button>
+
+      <div class="top-actions">
+        <button id="btnInstall" class="icon-btn accent-btn hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">
+          <span>📲</span><span class="btn-label">導入</span>
+        </button>
+        <button id="btnFullscreen" class="icon-btn" type="button" title="全画面表示" aria-label="全画面表示">
+          <span id="iconFullscreen">⛶</span><span class="btn-label">全画面</span>
+        </button>
+        <button id="btnEncyclopedia" class="icon-btn" type="button" title="佐伯名産品図鑑" aria-label="佐伯名産品図鑑">
+          <span>📖</span><span class="btn-label">図鑑</span>
+          <span id="badgeUnlocked" class="mini-badge">0/8</span>
+        </button>
+        <button id="btnSound" class="icon-btn" type="button" title="効果音 ON/OFF" aria-label="効果音切替">
+          <span id="iconSound">🔊</span>
+        </button>
+        <a id="btnManual" class="icon-btn" href="./manual/index.html" target="_blank" rel="noopener" title="オンラインマニュアル" aria-label="マニュアル">
+          <span>❓</span>
+        </a>
+        <button id="btnSettings" class="icon-btn" type="button" title="設定・キャッシュ管理" aria-label="設定">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- メインゲーム領域 -->
+    <main class="play-layout">
+      <!-- ステージステータス情報 -->
+      <section class="stage-hud" aria-label="ステージ情報">
+        <div class="hud-title-row">
+          <span id="hudSpecialtyBadge" class="specialty-tag">豊後水道ブリ</span>
+          <h1 id="hudStageTitle" class="hud-title">佐伯漁港・朝のせり場</h1>
+        </div>
+        <div class="hud-metrics">
+          <div class="metric-box">
+            <span class="metric-label">出荷</span>
+            <strong id="hudGoals" class="metric-val">0 / 3</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">手数</span>
+            <strong id="hudMoves" class="metric-val">0</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">目標</span>
+            <strong id="hudPar" class="metric-val">12</strong>
+          </div>
+          <div id="metricHookBox" class="metric-box hook-metric hidden">
+            <span class="metric-label">手鉤</span>
+            <strong id="hudHooks" class="metric-val">1</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 盤面エリア -->
+      <section id="boardWrap" class="board-wrap" aria-label="パズル盤面">
+        <canvas id="gameCanvas"></canvas>
+        <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- コントロールパネル -->
+      <aside id="controlsPanel" class="controls-panel" aria-label="操作パネル">
+        <div class="action-buttons">
+          <button id="btnUndo" class="ctrl-btn" type="button" title="1手戻す (Z)">
+            <span class="ctrl-ico">↩️</span>
+            <span class="ctrl-txt">1手戻す</span>
+          </button>
+          <button id="btnRetry" class="ctrl-btn" type="button" title="やり直し (R)">
+            <span class="ctrl-ico">🔄</span>
+            <span class="ctrl-txt">やり直し</span>
+          </button>
+          <button id="btnHook" class="ctrl-btn hook-btn hidden" type="button" title="手鉤で1マス引く (Space)">
+            <span class="ctrl-ico">🪝</span>
+            <span class="ctrl-txt">手鉤 (<span id="btnHookCount">0</span>)</span>
+          </button>
+          <button id="btnHint" class="ctrl-btn" type="button" title="ヒントを見る (H)">
+            <span class="ctrl-ico">💡</span>
+            <span class="ctrl-txt">ヒント</span>
+          </button>
+          <button id="btnToggleDpad" class="ctrl-btn dpad-toggle-btn" type="button" title="十字キー表示切替">
+            <span class="ctrl-ico">🎮</span>
+            <span class="ctrl-txt">キー隠す</span>
+          </button>
+        </div>
+
+        <div id="dpadGrid" class="dpad-grid" aria-label="方向キー">
+          <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="上へ">▲</button>
+          <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="左へ">◀</button>
+          <button class="dpad-btn dpad-center" type="button" disabled aria-hidden="true">●</button>
+          <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="右へ">▶</button>
+          <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="下へ">▼</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ステージ選択モーダル -->
+  <div id="modalStages" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalStagesTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalStagesTitle">出荷ステージ選択</h2>
+        <button class="modal-close" data-close="modalStages" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div id="stageListContainer" class="modal-body stage-grid"></div>
+    </div>
+  </div>
+
+  <!-- ステージクリアモーダル -->
+  <div id="modalClear" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalClearTitle">
+    <div class="modal-card clear-card">
+      <div class="modal-header">
+        <h2 id="modalClearTitle">🎉 出荷完了！</h2>
+        <button class="modal-close" data-close="modalClear" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body clear-body">
+        <div id="clearStars" class="clear-stars">★★★</div>
+        <p id="clearRankText" class="clear-rank">特選出荷ランク！</p>
+        <div class="clear-stats">
+          <div>手数: <strong id="clearMoves">0</strong></div>
+          <div>目標(PAR): <strong id="clearPar">0</strong></div>
+        </div>
+        <div id="clearSpecialtyCard" class="specialty-unlock-box"></div>
+        <div class="clear-actions">
+          <button id="btnClearReplay" class="btn-secondary" type="button">もう一度</button>
+          <button id="btnClearNext" class="btn-primary" type="button">次のステージへ ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 佐伯名産品図鑑モーダル -->
+  <div id="modalEncyclopedia" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalEncTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalEncTitle">📖 佐伯名産品図鑑</h2>
+        <button class="modal-close" data-close="modalEncyclopedia" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div id="encyclopediaContainer" class="modal-body encyclopedia-grid"></div>
+    </div>
+  </div>
+
+  <!-- 設定・全画面・キャッシュ管理モーダル -->
+  <div id="modalSettings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalSettingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalSettingsTitle">⚙️ 設定・全画面ガイド・更新</h2>
+        <button class="modal-close" data-close="modalSettings" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="setting-section">
+          <h3>📱 スマホ・タブレット操作のコツ</h3>
+          <ul>
+            <li><strong>スワイプ</strong>：盤面を上下左右になぞって移動・押し出し</li>
+            <li><strong>スマートタップ</strong>：行きたい空きマスをタップで自動移動、隣の荷物をタップで押し出し</li>
+            <li><strong>十字キー</strong>：画面の十字キーは「キー隠す」ボタンで非表示にして盤面を広くできます</li>
+          </ul>
+        </div>
+
+        <div class="setting-section">
+          <h3>🍎 iPad / iPhone Safari での全画面表示</h3>
+          <p>Safariの仕様上、ブラウザ単体では全画面ボタンが制限される場合があります。以下の手順で<strong>完全な全画面アプリ</strong>として起動できます：</p>
+          <ol>
+            <li>Safari画面下（または右上）の <strong>共有ボタン（□に↑）</strong> をタップ</li>
+            <li><strong>「ホーム画面に追加」</strong> を選択して追加</li>
+            <li>ホーム画面の「さいきプッシュ」アイコンから起動すると、アドレスバー無しの全画面で遊べます！</li>
+          </ol>
+        </div>
+
+        <div class="setting-section">
+          <h3>🔄 バージョン・キャッシュ強制削除</h3>
+          <p class="version-line">現在バージョン: <code id="appVersionText">1.0.0</code></p>
+          <div class="setting-btn-row">
+            <button id="btnClearCacheReload" class="btn-primary" type="button">キャッシュ削除して最新版を再読込</button>
+            <button id="btnResetProgress" class="btn-danger" type="button">セーブデータ初期化</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=1.0.0.20261216222421"></script>
+</body>
+</html>

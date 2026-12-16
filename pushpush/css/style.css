@@ -1,0 +1,810 @@
+/* Saiki Push! - マルチデバイス完全レスポンシブ＆誤操作防止スタイル */
+
+:root {
+  --bg-deep: #0b192c;
+  --bg-mid: #0e3b5c;
+  --ocean-teal: #0e7490;
+  --ocean-light: #38bdf8;
+  --accent-orange: #f97316;
+  --accent-gold: #f59e0b;
+  --accent-green: #10b981;
+  --surface: rgba(15, 23, 42, 0.78);
+  --surface-card: #1e293b;
+  --border-soft: rgba(148, 163, 184, 0.25);
+  --text-main: #f8fafc;
+  --text-sub: #cbd5e1;
+  --danger: #ef4444;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+  color: var(--text-main);
+  background: radial-gradient(circle at 20% 10%, #0e7490 0%, #0c2d48 48%, #071324 100%);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* アプリ全体シェル（Safe Area対応） */
+.app-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  overflow: hidden;
+}
+
+/* トップバー */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px 10px;
+  background: rgba(7, 19, 36, 0.85);
+  border-bottom: 1px solid var(--border-soft);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 10;
+  overflow: hidden;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.brand-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.brand-sub {
+  font-size: 0.65rem;
+  color: var(--ocean-light);
+  white-space: nowrap;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 116, 144, 0.45);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pill-btn:active {
+  transform: scale(0.96);
+}
+
+.chevron {
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: rgba(30, 41, 59, 0.85);
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+  background: rgba(51, 65, 85, 0.95);
+}
+
+.icon-btn.accent-btn {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.mini-badge {
+  font-size: 0.68rem;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+}
+
+/* 縦向きレイアウト（デフォルト：スマホ・タブレット縦） */
+.play-layout {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "hud"
+    "board"
+    "controls";
+  width: 100%;
+  max-width: 100%;
+  min-height: 0;
+  min-width: 0;
+  padding: 6px 10px 8px;
+  gap: 6px;
+}
+
+.stage-hud {
+  grid-area: hud;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  padding: 7px 10px;
+}
+
+.hud-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.specialty-tag {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-orange);
+  color: #fff;
+}
+
+.hud-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px;
+}
+
+.metric-box {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+
+.metric-label {
+  font-size: 0.7rem;
+  color: var(--text-sub);
+}
+
+.metric-val {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.hook-metric {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(127, 29, 29, 0.35);
+}
+
+/* 盤面エリア */
+.board-wrap {
+  grid-area: board;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+
+#gameCanvas {
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.toast-banner {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  z-index: 5;
+}
+
+/* 操作パネル（縦向き時は左右分割で親指操作しやすい） */
+.controls-panel {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.9);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ctrl-btn:active {
+  transform: scale(0.95);
+  background: rgba(51, 65, 85, 1);
+}
+
+.ctrl-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hook-btn {
+  border-color: rgba(249, 115, 22, 0.6);
+  background: rgba(154, 52, 18, 0.55);
+}
+
+.hook-btn.active {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  border-color: #fca5a5;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+}
+
+/* 十字キー D-Pad */
+.dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 40px);
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-center { grid-column: 2; grid-row: 2; opacity: 0.25; font-size: 0.6rem !important; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 3; }
+
+.dpad-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(14, 116, 144, 0.6);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dpad-btn:active:not(:disabled) {
+  transform: scale(0.92);
+  background: rgba(2, 132, 199, 0.95);
+}
+
+/* D-Pad非表示時（盤面最大化モード） */
+.controls-panel.dpad-hidden .dpad-grid {
+  display: none;
+}
+
+.controls-panel.dpad-hidden .action-buttons {
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+}
+
+/* 横向きレイアウト（PC Chrome / iPad横 / スマホ横） */
+@media (orientation: landscape) and (min-aspect-ratio: 11/10) {
+  .play-layout {
+    grid-template-columns: 1fr clamp(248px, 28vw, 330px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "board hud"
+      "board controls";
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .controls-panel {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 12px;
+  }
+
+  .action-buttons {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .dpad-grid {
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(3, 48px);
+    gap: 6px;
+    margin: auto 0;
+  }
+}
+
+/* 狭いスマホ縦画面微調整 */
+@media (max-width: 580px) {
+  .brand-text,
+  .btn-label {
+    display: none;
+  }
+  .topbar {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .pill-btn {
+    padding: 5px 9px;
+    font-size: 0.76rem;
+  }
+  .top-actions {
+    gap: 4px;
+  }
+  .icon-btn {
+    height: 32px;
+    min-width: 30px;
+    padding: 0 6px;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .play-layout {
+    padding: 5px 8px 6px;
+    gap: 5px;
+  }
+  .stage-hud {
+    padding: 6px 8px;
+  }
+  .controls-panel {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .dpad-grid {
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 35px);
+    gap: 3px;
+  }
+  .ctrl-btn {
+    min-height: 35px;
+    font-size: 0.7rem;
+    padding: 4px 5px;
+    gap: 3px;
+    white-space: nowrap;
+  }
+}
+
+/* 高さがないスマホ横向き微調整 */
+@media (orientation: landscape) and (max-height: 460px) {
+  .topbar {
+    padding: 3px 10px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .play-layout {
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  .stage-hud {
+    padding: 5px 8px;
+  }
+  .controls-panel {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .ctrl-btn {
+    min-height: 32px;
+    font-size: 0.72rem;
+  }
+  .dpad-grid {
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(3, 34px);
+    gap: 3px;
+  }
+}
+
+/* モーダル共通（モーダル内のみ縦スクロールを安全に許可） */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 620px;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(14, 116, 144, 0.25);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(30, 41, 59, 0.9);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ステージ選択グリッド */
+.stage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: rgba(30, 41, 59, 0.8);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stage-card.current {
+  border-color: var(--ocean-light);
+  background: rgba(14, 116, 144, 0.35);
+}
+
+.stage-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text-sub);
+}
+
+.stage-card-stars {
+  color: #fbbf24;
+  letter-spacing: 1px;
+}
+
+.stage-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.stage-card-sub {
+  font-size: 0.76rem;
+  color: var(--ocean-light);
+}
+
+/* クリアモーダル */
+.clear-card {
+  max-width: 440px;
+}
+
+.clear-body {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.clear-stars {
+  font-size: 2.3rem;
+  color: #fbbf24;
+  letter-spacing: 6px;
+}
+
+.clear-rank {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #86efac;
+}
+
+.clear-stats {
+  display: flex;
+  gap: 20px;
+  font-size: 0.92rem;
+  background: rgba(30, 41, 59, 0.85);
+  padding: 8px 18px;
+  border-radius: 10px;
+}
+
+.specialty-unlock-box {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(14, 116, 144, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.specialty-unlock-box h4 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  color: #fde68a;
+}
+
+.specialty-unlock-box p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+
+.clear-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0284c7, #0e7490);
+}
+
+.btn-secondary {
+  background: #334155;
+}
+
+.btn-danger {
+  background: #b91c1c;
+}
+
+/* 名産品図鑑 */
+.encyclopedia-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.enc-card {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: rgba(30, 41, 59, 0.82);
+}
+
+.enc-card.locked {
+  opacity: 0.65;
+  background: rgba(15, 23, 42, 0.7);
+}
+
+.enc-area {
+  font-size: 0.72rem;
+  color: var(--ocean-light);
+  font-weight: 700;
+}
+
+.enc-name {
+  margin: 2px 0 4px;
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.enc-catch {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+.enc-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-sub);
+}
+
+/* 設定モーダル */
+.setting-section {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.setting-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.setting-section h3 {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  color: #7dd3fc;
+}
+
+.setting-section p,
+.setting-section li {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--text-sub);
+}
+
+.setting-section ul,
+.setting-section ol {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.version-line {
+  margin: 0 0 8px;
+}
+
+.setting-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
