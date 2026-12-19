@@ -741,6 +741,239 @@ textarea {
 .battle-sub-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; flex-shrink: 0; min-width: 0; max-width: 100%; }
 .battle-sub-actions .fc-btn-sm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* One-Touch Input Mode Toggle (Handwriting default <-> Keypad) */
+.input-mode-toggle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.input-mode-btn {
+  min-height: 30px;
+  font-size: 0.82rem;
+  font-weight: bold;
+  opacity: 0.72;
+}
+
+.input-mode-btn.active {
+  opacity: 1;
+  border-color: var(--gold);
+  background: #1a2c54;
+  color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(255, 224, 56, 0.35);
+}
+
+/* Handwriting Panel (Textbook-colored Tens = Pale Yellow, Ones = Pale Pink from ktatsujin) */
+.handwriting-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hw-boxes-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: stretch;
+}
+
+.hw-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.recognize-bubble {
+  min-height: 24px;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  color: #e2e8f0;
+  background: #0f1b38;
+  border: 1.5px solid #4c689c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.recognize-bubble.is-recognized {
+  color: #065f46;
+  background: #d1fae5;
+  border-color: #6ee7b7;
+}
+
+.recognize-bubble.is-recognized strong {
+  color: #047857;
+  font-size: 1.12em;
+}
+
+.recognize-bubble.is-unsure {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.recognize-bubble.is-zero-invalid {
+  color: #991b1b;
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.hw-canvas-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hw-canvas-frame {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  background: #ffffff;
+  border: 3.5px solid #60a5fa;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+/* Exact Textbook Place-Value Colors (from ktatsujin) */
+#frame-tens {
+  background: #fef5d4;
+  border-color: #eab308;
+}
+
+#frame-tens .crosshair-guide::before,
+#frame-tens .crosshair-guide::after {
+  border-color: #dec98a;
+}
+
+#frame-tens .place-watermark {
+  color: rgba(161, 98, 7, 0.42);
+}
+
+#label-slot-tens {
+  background: #fde68a;
+  color: #713f12;
+}
+
+#frame-ones {
+  background: #fde6f0;
+  border-color: #f472b6;
+}
+
+#frame-ones .crosshair-guide::before,
+#frame-ones .crosshair-guide::after {
+  border-color: #e6b3ca;
+}
+
+#frame-ones .place-watermark {
+  color: rgba(157, 23, 77, 0.38);
+}
+
+#label-slot-ones {
+  background: #fbcfe8;
+  color: #831843;
+}
+
+.crosshair-guide {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.crosshair-guide::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 2px dashed #cbd5e1;
+}
+
+.crosshair-guide::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-top: 2px dashed #cbd5e1;
+}
+
+.place-watermark {
+  position: absolute;
+  bottom: 4px;
+  right: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.digit-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.hw-slot-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.hw-place-label {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hw-slot-clear {
+  padding: 2px 8px;
+  min-height: 24px;
+  font-size: 0.72rem;
+}
+
+.hw-action-row {
+  display: grid;
+  grid-template-columns: 0.85fr 1.6fr;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.hw-action-row .num-fn {
+  min-height: 44px;
+  font-size: 1.05rem;
+}
+
 .numpad {
   flex: 1 1 auto;
   min-height: 0;
@@ -938,12 +1171,15 @@ textarea {
     grid-column: span 2;
   }
 
-  .battle-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1.12fr 0.96fr; gap: 5px; }
+  .battle-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 0.94fr) minmax(0, 1.12fr); gap: 5px; }
   .battle-scene-box { padding: 6px 7px; gap: 4px; }
-  .msg-box { min-height: 46px; max-height: 58px; padding: 5px 8px; }
-  .battle-msg { font-size: 0.8rem; }
-  .battle-ctrl-col { padding: 6px; gap: 5px; }
+  .msg-box { min-height: 44px; max-height: 54px; padding: 4px 8px; }
+  .battle-msg { font-size: 0.78rem; }
+  .battle-ctrl-col { padding: 6px; gap: 4px; }
   .question-panel { padding: 4px 6px; }
+  .recognize-bubble { font-size: 0.66rem; min-height: 21px; padding: 1px 6px; }
+  .hw-place-label { font-size: 0.68rem; padding: 1px 6px; }
+  .hw-action-row .num-fn { min-height: 38px; font-size: 0.96rem; }
 }
 
 @media (max-width: 420px) and (orientation: portrait) {

@@ -38,7 +38,7 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261213213731';
+  const APP_VERSION = '20261219201224';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -52,6 +52,84 @@
   let speechRec = null;
   let isVoiceListening = false;
   let lastWorldMsg = { key: 'dungeonMsgDefault', params: null, isEnter: false, enterDan: 1 };
+
+  const INPUT_MODE_KEY = 'kukuquest_input_mode';
+  let inputMode = 'handwriting'; // Default: handwriting (ktatsujin MNIST recognizer)
+  try {
+    const savedMode = localStorage.getItem(INPUT_MODE_KEY);
+    if (savedMode === 'keypad' || savedMode === 'handwriting') inputMode = savedMode;
+  } catch (_) {}
+  let tensPad = null;
+  let onesPad = null;
+
+  function getHwBubbleTexts() {
+    return {
+      placeholder: t('hwPlaceholder'),
+      zeroInvalid: t('hwZeroInvalid'),
+      recognized: (d) => t('hwRecognized', { d }),
+      unsure: (d, s) => t('hwUnsure', { d, s })
+    };
+  }
+
+  function clearHandwritingPads() {
+    if (tensPad) tensPad.clear();
+    if (onesPad) onesPad.clear();
+  }
+
+  function syncHandwritingAnswer() {
+    if (!battle || battle.locked || battle.awaitingNext || inputMode !== 'handwriting') return;
+    const tPred = tensPad && !tensPad.isEmpty() ? tensPad.prediction : null;
+    const oPred = onesPad && !onesPad.isEmpty() ? onesPad.prediction : null;
+    const tValid = tPred && tPred.digit !== 0 ? tPred.digit : null;
+    const oValid = oPred ? oPred.digit : null;
+    if (tValid !== null && oValid !== null) {
+      battle.input = `${tValid}${oValid}`;
+    } else if (tValid !== null) {
+      battle.input = `${tValid}_`;
+    } else if (oValid !== null) {
+      battle.input = String(oValid);
+    } else {
+      battle.input = '';
+    }
+    updateAnswerDisplay();
+  }
+
+  function setInputMode(mode, silent = false) {
+    inputMode = mode === 'keypad' ? 'keypad' : 'handwriting';
+    try { localStorage.setItem(INPUT_MODE_KEY, inputMode); } catch (_) {}
+    if ($('btn-mode-hw')) $('btn-mode-hw').classList.toggle('active', inputMode === 'handwriting');
+    if ($('btn-mode-pad')) $('btn-mode-pad').classList.toggle('active', inputMode === 'keypad');
+    if ($('handwriting-panel')) $('handwriting-panel').classList.toggle('hidden', inputMode !== 'handwriting');
+    if ($('numpad')) $('numpad').classList.toggle('hidden', inputMode !== 'keypad');
+    if (!silent) Audio.playSE('cursor');
+    clearHandwritingPads();
+    if (battle && !battle.locked && !battle.awaitingNext) {
+      battle.input = '';
+      updateAnswerDisplay();
+    }
+  }
+
+  function initHandwritingPads() {
+    if (!global.DigitPad) return;
+    const cT = $('canvas-tens');
+    const cO = $('canvas-ones');
+    if (!cT || !cO) return;
+    tensPad = new global.DigitPad({
+      canvas: cT,
+      bubbleEl: $('bubble-tens'),
+      disallowZero: true,
+      getTexts: getHwBubbleTexts,
+      onUpdate: syncHandwritingAnswer
+    });
+    onesPad = new global.DigitPad({
+      canvas: cO,
+      bubbleEl: $('bubble-ones'),
+      disallowZero: false,
+      getTexts: getHwBubbleTexts,
+      onUpdate: syncHandwritingAnswer
+    });
+    setInputMode(inputMode, true);
+  }
 
   function setWorldMessage(key, params = null, isEnter = false, enterDan = 1) {
     lastWorldMsg = { key, params, isEnter, enterDan };
@@ -212,6 +290,18 @@
     $('btn-retreat').textContent = t('btnRetreat');
     $('btn-key-clear').textContent = t('btnClear');
     $('btn-key-enter').textContent = t('btnAttack');
+    if ($('btn-mode-hw')) $('btn-mode-hw').textContent = t('inputModeHw');
+    if ($('btn-mode-pad')) $('btn-mode-pad').textContent = t('inputModePad');
+    if ($('btn-hw-clear')) $('btn-hw-clear').textContent = t('btnClear');
+    if ($('btn-hw-enter')) $('btn-hw-enter').textContent = t('btnAttack');
+    if ($('btn-clear-tens')) $('btn-clear-tens').textContent = t('btnClear');
+    if ($('btn-clear-ones')) $('btn-clear-ones').textContent = t('btnClear');
+    if ($('label-slot-tens')) $('label-slot-tens').textContent = t('hwTensLabel');
+    if ($('label-slot-ones')) $('label-slot-ones').textContent = t('hwOnesLabel');
+    if ($('watermark-tens')) $('watermark-tens').textContent = t('hwTensWm');
+    if ($('watermark-ones')) $('watermark-ones').textContent = t('hwOnesWm');
+    if (tensPad) tensPad.updateBubble();
+    if (onesPad) onesPad.updateBubble();
 
     $('ui-ending-title').textContent = t('endingTitle');
     $('ui-ending-pw-label').textContent = t('endingPwLabel');
@@ -900,6 +990,8 @@
         $('ui-enemy-name').textContent = formatBattleEnemyHeader(living);
       }
     }
+    battle.input = '';
+    clearHandwritingPads();
     battle.questionStartMs = performance.now();
     const critPct = Math.max(8, Math.min(90, 100 - (battle.critSec / battle.timeLimit) * 100));
     $('ui-timer-crit-mark').style.left = `${critPct}%`;
@@ -917,7 +1009,7 @@
 
   function updateAnswerDisplay() {
     if (!battle) return;
-    $('ui-answer-display').textContent = battle.input.length > 0 ? battle.input : '?';
+    $('ui-answer-display').textContent = battle.input.length > 0 ? battle.input.replace('_', '?') : '?';
   }
 
   function appendDigit(d) {
@@ -932,6 +1024,7 @@
     if (!battle || battle.locked || battle.awaitingNext) return;
     Audio.playSE('cancel');
     battle.input = '';
+    clearHandwritingPads();
     updateAnswerDisplay();
   }
 
@@ -980,8 +1073,21 @@
 
   function submitAnswer(overrideVal = null) {
     if (!battle || battle.locked || battle.awaitingNext) return;
-    const raw = overrideVal !== null ? String(overrideVal) : battle.input;
-    if (!raw) return;
+    let raw = overrideVal !== null ? String(overrideVal) : battle.input;
+    if (overrideVal === null && inputMode === 'handwriting' && ((tensPad && tensPad.hasStrokes) || (onesPad && onesPad.hasStrokes))) {
+      const tPred = tensPad ? tensPad.recognizeNow() : null;
+      const oPred = onesPad ? onesPad.recognizeNow() : null;
+      const tValid = tPred && tPred.digit !== 0 ? tPred.digit : null;
+      const oValid = oPred ? oPred.digit : null;
+      if (tValid !== null && oValid === null) {
+        Audio.playSE('cancel');
+        setBattleMessage(t('hwNeedOnesMsg'));
+        return;
+      }
+      if (tValid === null && oValid === null) return;
+      raw = tValid !== null ? `${tValid}${oValid}` : String(oValid);
+    }
+    if (!raw || raw.includes('_')) return;
 
     const val = parseInt(raw, 10);
     const elapsedMs = performance.now() - battle.questionStartMs;
@@ -1777,6 +1883,12 @@
     });
     $('btn-key-clear').addEventListener('click', clearInput);
     $('btn-key-enter').addEventListener('click', () => submitAnswer());
+    if ($('btn-hw-clear')) $('btn-hw-clear').addEventListener('click', clearInput);
+    if ($('btn-hw-enter')) $('btn-hw-enter').addEventListener('click', () => submitAnswer());
+    if ($('btn-clear-tens')) $('btn-clear-tens').addEventListener('click', () => { Audio.playSE('cancel'); if (tensPad) tensPad.clear(); });
+    if ($('btn-clear-ones')) $('btn-clear-ones').addEventListener('click', () => { Audio.playSE('cancel'); if (onesPad) onesPad.clear(); });
+    if ($('btn-mode-hw')) $('btn-mode-hw').addEventListener('click', () => setInputMode('handwriting'));
+    if ($('btn-mode-pad')) $('btn-mode-pad').addEventListener('click', () => setInputMode('keypad'));
     $('btn-use-herb').addEventListener('click', useHerbInBattle);
     $('btn-open-spell').addEventListener('click', openSpellModal);
     $('btn-voice').addEventListener('click', toggleVoiceInput);
@@ -1938,6 +2050,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initPWAAndGuards();
+    initHandwritingPads();
     bindEvents();
     renderTitleQR();
     syncTopHud();
