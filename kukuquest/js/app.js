@@ -38,7 +38,7 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261221213716';
+  const APP_VERSION = '20261221215538';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -2735,6 +2735,11 @@
         closeModal('modal-pw-challenge');
       });
     }
+    document.querySelectorAll('.btn-se-test').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        Audio.playSE(btn.dataset.se);
+      });
+    });
 
     $('btn-setting-mute').addEventListener('click', () => { Audio.toggleMute(); syncTopHud(); });
     $('range-bgm-vol').addEventListener('input', (e) => {

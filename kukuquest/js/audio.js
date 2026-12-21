@@ -493,20 +493,21 @@
           });
           break;
         case 'levelup': {
-          // Original bouncy D-major step-up jingle (distinct from DQ/FF)
+          // Original KukuQuest RPG Level-Up chime (Bb major add9 bell-pop: dip -> 6th leap -> sparkle chord)
           const notes = [
-            [587.33, 0.00, 0.08, 'triangle', 0.22],
-            [659.25, 0.09, 0.08, 'triangle', 0.22],
-            [739.99, 0.18, 0.08, 'triangle', 0.23],
-            [987.77, 0.27, 0.14, 'square',   0.18],
-            [880.00, 0.43, 0.09, 'triangle', 0.21],
-            [739.99, 0.54, 0.09, 'triangle', 0.21],
-            [880.00, 0.65, 0.10, 'triangle', 0.22],
-            [1174.66, 0.77, 0.36, 'square',  0.19]
+            [698.46, 0.00, 0.075, 'triangle', 0.22], // F5
+            [587.33, 0.08, 0.075, 'triangle', 0.22], // D5 (dip down)
+            [783.99, 0.16, 0.115, 'triangle', 0.24], // G5 (major 6th lift)
+            [698.46, 0.29, 0.075, 'sine',     0.20], // F5 (breath)
+            [932.33, 0.38, 0.100, 'triangle', 0.23], // Bb5
+            [587.33, 0.38, 0.100, 'sine',     0.12], // D5 harmony
+            [1046.50, 0.50, 0.095, 'sine',    0.20], // C6 (add9 lift)
+            [932.33, 0.62, 0.360, 'triangle', 0.24], // Bb5 resolve
+            [698.46, 0.62, 0.340, 'sine',     0.14], // F5
+            [587.33, 0.62, 0.320, 'sine',     0.11], // D5
+            [1174.66, 0.68, 0.280, 'sine',    0.09]  // D6 soft bell overtone
           ];
           notes.forEach(([f, t, d, type, vol]) => this._tone(f, t, d, type, vol));
-          this._tone(739.99, 0.77, 0.34, 'triangle', 0.13);
-          this._tone(880.00, 0.77, 0.34, 'triangle', 0.12);
           break;
         }
         case 'warp':
@@ -516,47 +517,57 @@
           this._tone(110, 0.52, 0.32, 'triangle', 0.24, 55);
           break;
         case 'clear': {
-          // Original bright G-major world-clear chime
+          // Original heroic A-major world-clear fanfare (5th leap -> VI lift -> warm bell cadence)
           const fanfare = [
-            [392.00, 0.00, 0.09, 'triangle', 0.22],
-            [587.33, 0.10, 0.09, 'triangle', 0.22],
-            [659.25, 0.20, 0.09, 'triangle', 0.23],
-            [523.25, 0.30, 0.09, 'triangle', 0.22],
-            [493.88, 0.40, 0.10, 'triangle', 0.21],
-            [587.33, 0.52, 0.10, 'square',   0.17],
-            [783.99, 0.64, 0.38, 'square',   0.19]
+            [440.00, 0.00, 0.085, 'triangle', 0.22], // A4
+            [659.25, 0.10, 0.115, 'triangle', 0.23], // E5 (heroic 5th)
+            [554.37, 0.23, 0.085, 'triangle', 0.21], // C#5
+            [739.99, 0.33, 0.125, 'triangle', 0.24], // F#5 (VI lift)
+            [659.25, 0.47, 0.090, 'triangle', 0.22], // E5
+            [493.88, 0.58, 0.090, 'triangle', 0.21], // B4
+            [830.61, 0.69, 0.100, 'triangle', 0.23], // G#5
+            [659.25, 0.69, 0.100, 'sine',     0.12], // E5
+            [880.00, 0.81, 0.430, 'triangle', 0.24], // A5 resolve
+            [659.25, 0.81, 0.400, 'sine',     0.14], // E5
+            [554.37, 0.81, 0.380, 'sine',     0.12], // C#5
+            [1318.51, 0.88, 0.320, 'sine',    0.08]  // E6 shimmer
           ];
           fanfare.forEach(([f, t, d, type, vol]) => this._tone(f, t, d, type, vol));
-          this._tone(493.88, 0.64, 0.36, 'triangle', 0.13);
-          this._tone(587.33, 0.64, 0.36, 'triangle', 0.12);
           break;
         }
         case 'victory': {
-          // Original grand finale fanfare in E major (distinct from DQ/FF)
+          // Original grand finale RPG anthem in Eb major (regal horn-bell dance)
           const win = [
-            [659.25, 0.00, 0.11, 'triangle', 0.23],
-            [739.99, 0.12, 0.11, 'triangle', 0.23],
-            [830.61, 0.24, 0.11, 'triangle', 0.24],
-            [987.77, 0.36, 0.18, 'square',   0.19],
-            [880.00, 0.56, 0.10, 'triangle', 0.22],
-            [830.61, 0.68, 0.10, 'triangle', 0.22],
-            [739.99, 0.80, 0.10, 'triangle', 0.22],
-            [987.77, 0.92, 0.17, 'square',   0.18],
-            [1318.51, 1.12, 0.52, 'square',  0.20]
+            [466.16, 0.00, 0.110, 'triangle', 0.23], // Bb4
+            [311.13, 0.00, 0.110, 'sine',     0.12], // Eb4
+            [622.25, 0.13, 0.110, 'triangle', 0.23], // Eb5
+            [783.99, 0.26, 0.145, 'triangle', 0.24], // G5
+            [466.16, 0.26, 0.145, 'sine',     0.13], // Bb4
+            [698.46, 0.44, 0.095, 'triangle', 0.22], // F5
+            [587.33, 0.55, 0.095, 'triangle', 0.21], // D5
+            [783.99, 0.66, 0.105, 'triangle', 0.23], // G5
+            [830.61, 0.78, 0.120, 'triangle', 0.24], // Ab5 (IV lift)
+            [523.25, 0.78, 0.120, 'sine',     0.12], // C5
+            [783.99, 0.92, 0.095, 'triangle', 0.22], // G5
+            [698.46, 1.04, 0.095, 'triangle', 0.22], // F5
+            [932.33, 1.16, 0.120, 'triangle', 0.24], // Bb5
+            [587.33, 1.16, 0.120, 'sine',     0.12], // D5
+            [1244.51, 1.32, 0.560, 'triangle', 0.25], // Eb6 finale
+            [932.33, 1.32, 0.540, 'sine',     0.15], // Bb5
+            [783.99, 1.32, 0.520, 'sine',     0.13], // G5
+            [622.25, 1.32, 0.500, 'triangle', 0.11]  // Eb5
           ];
           win.forEach(([f, t, d, type, vol]) => this._tone(f, t, d, type, vol));
-          this._tone(830.61, 1.12, 0.50, 'triangle', 0.13);
-          this._tone(987.77, 1.12, 0.50, 'triangle', 0.13);
           break;
         }
         case 'card':
-          // Original playful card-throw whoosh + F-major sparkle chime
-          this._noise(0, 0.055, 0.15, 3000);
-          this._tone(698.46, 0.00, 0.06, 'triangle', 0.22);
-          this._tone(880.00, 0.055, 0.06, 'triangle', 0.22);
-          this._tone(783.99, 0.11, 0.06, 'triangle', 0.21);
-          this._tone(1174.66, 0.17, 0.20, 'triangle', 0.24);
-          this._tone(880.00, 0.17, 0.18, 'sine', 0.12);
+          // Original crisp card-throw whoosh + F-major sparkle chime (G5 -> C6 -> A5 -> F6)
+          this._noise(0, 0.055, 0.14, 3100);
+          this._tone(783.99, 0.00, 0.055, 'triangle', 0.21); // G5
+          this._tone(1046.50, 0.055, 0.055, 'sine',   0.21); // C6
+          this._tone(880.00, 0.11, 0.055, 'triangle', 0.20); // A5
+          this._tone(1396.91, 0.17, 0.22, 'sine',     0.22); // F6 sparkle
+          this._tone(1046.50, 0.17, 0.18, 'triangle', 0.11); // C6
           break;
         case 'spell':
         case 'spell_heal':
@@ -586,8 +597,11 @@
           });
           break;
         case 'coin':
-          this._tone(987.77, 0, 0.06, 'square', 0.18);
-          this._tone(1318.51, 0.06, 0.15, 'square', 0.18);
+          // Original 3-note G-major bell cha-ching (distinct from Mario coin)
+          this._tone(783.99, 0.000, 0.048, 'triangle', 0.19); // G5
+          this._tone(987.77, 0.048, 0.048, 'triangle', 0.19); // B5
+          this._tone(1174.66, 0.096, 0.140, 'sine',    0.21); // D6
+          this._tone(1567.98, 0.096, 0.110, 'sine',    0.08); // G6 shimmer
           break;
       }
     }
