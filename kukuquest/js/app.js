@@ -38,7 +38,7 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261221125515';
+  const APP_VERSION = '20261221130131';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -318,7 +318,10 @@
     $('ui-pw-input-label').textContent = t('pwInputLabel');
     $('input-password').placeholder = t('pwPlaceholder');
     $('ui-pw-no-sep-hint').textContent = t('pwNoSepHint');
+    if ($('btn-pw-backspace')) $('btn-pw-backspace').textContent = t('pwBackspace');
+    if ($('btn-pw-clear')) $('btn-pw-clear').textContent = t('pwClearAll');
     $('btn-load-pw').textContent = t('btnLoadPw');
+    syncPasswordInputMode();
 
     $('ui-modal-settings-title').textContent = t('modalSettingsTitle');
     $('btn-close-settings').textContent = t('modalClose');
@@ -434,6 +437,7 @@
     if (!$('modal-zukan').classList.contains('hidden')) openZukanModal(true);
     if (!$('modal-password').classList.contains('hidden')) {
       $('ui-current-password').textContent = Storage.encodePassword(save, I18n.getLang());
+      syncPasswordInputMode();
     }
   }
 
@@ -1715,12 +1719,92 @@
     if (!skipModalOpen) openModal('modal-zukan');
   }
 
+  let pwGojuonValue = '';
+
+  function syncPasswordInputMode() {
+    const isEn = I18n.getLang() === 'en';
+    if ($('pw-gojuon-panel')) $('pw-gojuon-panel').classList.toggle('hidden', isEn);
+    if ($('pw-en-input-wrap')) $('pw-en-input-wrap').classList.toggle('hidden', !isEn);
+  }
+
+  function renderPwGojuonSlots() {
+    const box = $('pw-slot-display');
+    if (!box) return;
+    box.innerHTML = '';
+    for (let g = 0; g < 3; g++) {
+      const grp = document.createElement('span');
+      grp.className = 'pw-slot-group';
+      for (let i = 0; i < 4; i++) {
+        const idx = g * 4 + i;
+        const cell = document.createElement('span');
+        cell.className = 'pw-slot-cell';
+        if (idx < pwGojuonValue.length) {
+          cell.classList.add('filled');
+          cell.textContent = pwGojuonValue[idx];
+        } else {
+          if (idx === pwGojuonValue.length) cell.classList.add('active');
+          cell.textContent = '・';
+        }
+        grp.appendChild(cell);
+      }
+      box.appendChild(grp);
+    }
+    if ($('input-password') && I18n.getLang() !== 'en') {
+      $('input-password').value = pwGojuonValue;
+    }
+  }
+
+  function initPasswordGojuonBoard() {
+    const grid = $('pw-gojuon-grid');
+    if (!grid || !Storage.HIRAGANA_CHARS) return;
+    grid.innerHTML = '';
+    for (let i = 0; i < Storage.HIRAGANA_CHARS.length; i++) {
+      const ch = Storage.HIRAGANA_CHARS[i];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fc-btn pw-kana-btn';
+      btn.textContent = ch;
+      btn.addEventListener('click', () => {
+        if (pwGojuonValue.length >= 12) {
+          Audio.playSE('cancel');
+          return;
+        }
+        Audio.playSE('cursor');
+        pwGojuonValue += ch;
+        $('pw-status').textContent = '';
+        renderPwGojuonSlots();
+      });
+      grid.appendChild(btn);
+    }
+    if ($('btn-pw-backspace')) {
+      $('btn-pw-backspace').addEventListener('click', () => {
+        if (!pwGojuonValue.length) return;
+        Audio.playSE('cancel');
+        pwGojuonValue = pwGojuonValue.slice(0, -1);
+        $('pw-status').textContent = '';
+        renderPwGojuonSlots();
+      });
+    }
+    if ($('btn-pw-clear')) {
+      $('btn-pw-clear').addEventListener('click', () => {
+        Audio.playSE('cancel');
+        pwGojuonValue = '';
+        $('pw-status').textContent = '';
+        renderPwGojuonSlots();
+      });
+    }
+    renderPwGojuonSlots();
+  }
+
   function openPasswordModal(fromReturnToTitle = false) {
     save.currentDan = selectedDan;
     Storage.writeSave(save);
     $('ui-current-password').textContent = Storage.encodePassword(save, I18n.getLang());
+    pwGojuonValue = '';
     $('input-password').value = '';
     $('pw-status').textContent = '';
+    syncPasswordInputMode();
+    renderPwGojuonSlots();
     if (fromReturnToTitle) {
       $('pw-lead-text').textContent = t('pwLeadReturn');
       $('btn-pw-go-title').classList.remove('hidden');
@@ -1936,7 +2020,8 @@
     });
 
     $('btn-load-pw').addEventListener('click', () => {
-      const parsed = Storage.decodePassword($('input-password').value);
+      const rawPw = I18n.getLang() === 'en' ? $('input-password').value : pwGojuonValue;
+      const parsed = Storage.decodePassword(rawPw);
       if (!parsed) {
         Audio.playSE('cancel');
         $('pw-status').textContent = t('pwInvalid');
@@ -2051,6 +2136,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initPWAAndGuards();
     initHandwritingPads();
+    initPasswordGojuonBoard();
     bindEvents();
     renderTitleQR();
     syncTopHud();
