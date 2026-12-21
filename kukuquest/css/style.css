@@ -1162,12 +1162,13 @@ textarea {
 
 .pw-gojuon-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
   gap: 4px;
 }
 
 .pw-kana-btn {
-  min-height: 36px;
+  min-height: 38px;
   padding: 4px 2px;
   font-size: 1.05rem;
   font-weight: bold;

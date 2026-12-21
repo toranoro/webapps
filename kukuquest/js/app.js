@@ -38,7 +38,7 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261221130131';
+  const APP_VERSION = '20261221130723';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -1758,11 +1758,16 @@
     const grid = $('pw-gojuon-grid');
     if (!grid || !Storage.HIRAGANA_CHARS) return;
     grid.innerHTML = '';
+    const totalCols = Math.ceil(Storage.HIRAGANA_CHARS.length / 5); // 7 cols: あ行(right) -> ま行(left)
     for (let i = 0; i < Storage.HIRAGANA_CHARS.length; i++) {
       const ch = Storage.HIRAGANA_CHARS[i];
+      const groupIdx = Math.floor(i / 5);
+      const rowIdx = i % 5;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'fc-btn pw-kana-btn';
+      btn.style.gridColumn = String(totalCols - groupIdx);
+      btn.style.gridRow = String(rowIdx + 1);
       btn.textContent = ch;
       btn.addEventListener('click', () => {
         if (pwGojuonValue.length >= 12) {
