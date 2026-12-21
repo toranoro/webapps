@@ -134,6 +134,40 @@
   }
 
   const CLASS_ORDER = ['hero', 'knight', 'mage', 'thief'];
+  const DEVICE_KEY = 'kukuquest_device_id_v1';
+
+  function getDeviceId() {
+    try {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id || !/^[0-9A-F]{8}$/.test(id)) {
+        if (global.crypto && typeof global.crypto.getRandomValues === 'function') {
+          const buf = new Uint32Array(1);
+          global.crypto.getRandomValues(buf);
+          id = buf[0].toString(16).toUpperCase().padStart(8, '0');
+        } else {
+          id = Math.floor(Math.random() * 0xFFFFFFFF).toString(16).toUpperCase().padStart(8, '0');
+        }
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    } catch (_) {
+      return 'LOCAL001';
+    }
+  }
+
+  function getDeviceTag() {
+    return getDeviceId().slice(0, 4);
+  }
+
+  function deviceHash5(seed = 0) {
+    const id = getDeviceId();
+    let h = (2166136261 ^ seed) >>> 0;
+    for (let i = 0; i < id.length; i++) {
+      h ^= id.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h & 31;
+  }
 
   function encodePassword(save, lang = 'ja') {
     const lv = Math.max(1, Math.min(63, save.level || 1));
@@ -159,9 +193,9 @@
       ((exp >> 11) & 1) | ((wins & 15) << 1),
       (wins >> 4) & 31,
       ((wins >> 9) & 7) | ((clsIdx & 3) << 3),
-      (lv + ud * 3 + mask + inf * 7 + clsIdx * 5) & 31
+      (lv + ud * 3 + mask + inf * 7 + clsIdx * 5 + deviceHash5(2)) & 31
     ];
-    let sum = 7;
+    let sum = (7 + deviceHash5(1)) & 31;
     words.forEach((w, i) => {
       sum = (sum + w * (i + 3)) & 31;
     });
@@ -215,7 +249,7 @@
   function decodePassword(input) {
     const words = parsePasswordWords(input, 12);
     if (!words || words.length !== 12) return null;
-    let sum = 7;
+    let sum = (7 + deviceHash5(1)) & 31;
     for (let i = 0; i < 11; i++) {
       sum = (sum + words[i] * (i + 3)) & 31;
     }
@@ -229,6 +263,8 @@
     const exp = ((words[4] >> 4) & 1) | (words[5] << 1) | (words[6] << 6) | ((words[7] & 1) << 11);
     const wins = ((words[7] >> 1) & 15) | (words[8] << 4) | ((words[9] & 7) << 9);
     const clsIdx = (words[9] >> 3) & 3;
+    const expectedGuard = (lv + ud * 3 + mask + inf * 7 + clsIdx * 5 + deviceHash5(2)) & 31;
+    if (words[10] !== expectedGuard) return null;
 
     if (lv < 1 || ud < 1 || ud > 10) return null;
     const clearedDans = [];
@@ -286,8 +322,8 @@
       (herbs + uraSeals * 2 + lockDan * 3 + 9) & 31,
       (URA_MAGIC ^ lv ^ fallMask ^ uraSeals) & 31
     ];
-    let sum1 = 19;
-    let sum2 = 11;
+    let sum1 = (19 + deviceHash5(3)) & 31;
+    let sum2 = (11 ^ deviceHash5(4)) & 31;
     words.forEach((w, i) => {
       sum1 = (sum1 + w * (i + 5)) & 31;
       sum2 = (sum2 ^ ((w + i * 3) & 31)) & 31;
@@ -306,8 +342,8 @@
     const words = parsePasswordWords(input, 16);
     if (!words || words.length !== 16) return null;
     if (words[0] !== URA_MAGIC) return null;
-    let sum1 = 19;
-    let sum2 = 11;
+    let sum1 = (19 + deviceHash5(3)) & 31;
+    let sum2 = (11 ^ deviceHash5(4)) & 31;
     for (let i = 0; i < 14; i++) {
       sum1 = (sum1 + words[i] * (i + 5)) & 31;
       sum2 = (sum2 ^ ((words[i] + i * 3) & 31)) & 31;
@@ -364,6 +400,7 @@
     decodePassword,
     encodeUraPassword,
     decodeUraPassword,
+    getDeviceTag,
     HIRAGANA_CHARS,
     ROMAJI_SYLLABLES
   };

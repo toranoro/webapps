@@ -38,7 +38,7 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261221212310';
+  const APP_VERSION = '20261221213716';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
@@ -322,6 +322,13 @@
     if ($('btn-cert-back')) $('btn-cert-back').textContent = t('certBack');
     if ($('btn-pw-tab-main')) $('btn-pw-tab-main').textContent = t('pwTabMain');
     if ($('btn-pw-tab-ura')) $('btn-pw-tab-ura').textContent = t('pwTabUra');
+    if ($('ui-pw-device-badge') && Storage.getDeviceTag) {
+      $('ui-pw-device-badge').textContent = t('pwDeviceHint', { id: Storage.getDeviceTag() });
+    }
+    if ($('ui-pw-chal-title')) $('ui-pw-chal-title').textContent = t('pwChallengeTitle');
+    if ($('btn-pw-chal-clear')) $('btn-pw-chal-clear').textContent = t('btnClear');
+    if ($('btn-pw-chal-submit')) $('btn-pw-chal-submit').textContent = t('pwChallengeSubmit');
+    if ($('btn-pw-chal-cancel')) $('btn-pw-chal-cancel').textContent = t('pwChallengeCancel');
 
     $('ui-modal-spell-title').textContent = t('modalSpellTitle');
     $('btn-close-shop').textContent = t('modalClose');
@@ -368,6 +375,7 @@
       Array.from(sel.options).forEach((opt) => {
         if (opt.value === '10') opt.textContent = Data.getArea(10).name;
         else if (opt.value === '11') opt.textContent = `🌑 ${Data.getArea(11).name}`;
+        else if (opt.value === 'cert') opt.textContent = I18n.getLang() === 'en' ? '🏆 Certificate Preview' : '🏆 かんしゃじょう（プレビュー）';
         else if (opt.value === 'throne') opt.textContent = I18n.getLang() === 'en' ? 'Maou Throne' : 'まおうのぎょくざ';
         else opt.textContent = t('floorLabel', { dan: opt.value });
       });
@@ -2262,11 +2270,154 @@
     renderPwGojuonSlots();
   }
 
+  let pwChallenge = null;
+
+  function buildPwChallengeQuestions(mode, parsed) {
+    const questions = [];
+    const used = new Set();
+    const maxDan = Math.max(2, Math.min(9, (parsed && parsed.unlockedDan) || 9));
+    for (let i = 0; i < 3; i++) {
+      let a = 2, b = 2, tries = 0;
+      do {
+        if (mode === 'ura') {
+          a = 2 + Math.floor(Math.random() * 8);
+          b = 2 + Math.floor(Math.random() * 8);
+        } else {
+          a = 1 + Math.floor(Math.random() * maxDan);
+          b = 2 + Math.floor(Math.random() * 8);
+        }
+        tries++;
+      } while (used.has(`${a}x${b}`) && tries < 25);
+      used.add(`${a}x${b}`);
+      if (mode === 'ura') {
+        questions.push(Data.makeBlankQuestion(a, b));
+      } else {
+        questions.push({ a, b, answer: a * b, isBlank: false });
+      }
+    }
+    return questions;
+  }
+
+  function renderPwChallenge() {
+    if (!pwChallenge) return;
+    const q = pwChallenge.questions[pwChallenge.index];
+    const dots = [0, 1, 2].map((i) => (i < pwChallenge.index ? '●' : '○')).join(' ');
+    if ($('ui-pw-chal-dots')) $('ui-pw-chal-dots').textContent = dots;
+    if ($('ui-pw-chal-prog')) $('ui-pw-chal-prog').textContent = t('pwChallengeProgress', { cur: pwChallenge.index + 1 });
+    if ($('ui-pw-chal-lead')) {
+      $('ui-pw-chal-lead').textContent = pwChallenge.mode === 'ura' ? t('pwChallengeLeadUra') : t('pwChallengeLeadMain');
+    }
+    if ($('ui-pw-chal-expr')) {
+      if (q.isBlank) {
+        const left = q.blankSide === 'left'
+          ? '<span class="math-blank-box">□</span>'
+          : `<span class="math-num">${q.a}</span>`;
+        const right = q.blankSide === 'right'
+          ? '<span class="math-blank-box">□</span>'
+          : `<span class="math-num">${q.b}</span>`;
+        $('ui-pw-chal-expr').innerHTML = `<span class="math-expr-unit">${left}<span class="math-op">×</span>${right}<span class="math-op">=</span><span class="math-num">${q.product}</span></span>`;
+      } else {
+        $('ui-pw-chal-expr').innerHTML = `<span class="math-expr-unit"><span class="math-num">${q.a}</span><span class="math-op">×</span><span class="math-num">${q.b}</span><span class="math-op">=</span></span>`;
+      }
+    }
+    if ($('ui-pw-chal-ans')) {
+      $('ui-pw-chal-ans').textContent = pwChallenge.input.length > 0 ? pwChallenge.input : '?';
+    }
+  }
+
+  function openPwChallenge(mode, parsed) {
+    pwChallenge = {
+      mode,
+      parsed,
+      questions: buildPwChallengeQuestions(mode, parsed),
+      index: 0,
+      input: '',
+      locked: false
+    };
+    if ($('pw-chal-status')) $('pw-chal-status').textContent = '';
+    closeModal('modal-password');
+    renderPwChallenge();
+    openModal('modal-pw-challenge');
+  }
+
+  function applyVerifiedPasswordRestore() {
+    if (!pwChallenge) return;
+    const { mode, parsed } = pwChallenge;
+    pwChallenge = null;
+    closeModal('modal-pw-challenge');
+    Object.assign(save, parsed);
+    if (mode === 'ura') {
+      selectedDan = parsed.currentDan || 11;
+      activeDungeon = null;
+      save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
+      save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
+      Storage.writeSave(save);
+      Audio.playSE('pw_ok');
+      syncTopHud();
+      enterFloor(selectedDan);
+      switchView('dungeon');
+      showDialog(t('pwLoadedTitle'), t('pwUraLoaded'));
+    } else {
+      selectedDan = save.currentDan || save.unlockedDan || 1;
+      activeDungeon = null;
+      save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
+      save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
+      Storage.writeSave(save);
+      Audio.playSE('pw_ok');
+      syncTopHud();
+      switchView('dungeon');
+      showDialog(t('pwLoadedTitle'), t('pwLoadedMsg', {
+        lv: save.level,
+        cls: Data.getHeroClass(save.heroClass).name,
+        floor: formatFloorLabel(selectedDan)
+      }));
+    }
+  }
+
+  function submitPwChallenge() {
+    if (!pwChallenge || pwChallenge.locked || !pwChallenge.input) return;
+    const val = parseInt(pwChallenge.input, 10);
+    const q = pwChallenge.questions[pwChallenge.index];
+    pwChallenge.locked = true;
+    if (val === q.answer) {
+      Audio.playSE('attack');
+      if (pwChallenge.index >= 2) {
+        if ($('ui-pw-chal-dots')) $('ui-pw-chal-dots').textContent = '● ● ●';
+        if ($('pw-chal-status')) $('pw-chal-status').textContent = t('pwChallengeClear');
+        setTimeout(applyVerifiedPasswordRestore, 550);
+      } else {
+        if ($('pw-chal-status')) $('pw-chal-status').textContent = t('pwChallengeOk');
+        setTimeout(() => {
+          if (!pwChallenge) return;
+          pwChallenge.index += 1;
+          pwChallenge.input = '';
+          pwChallenge.locked = false;
+          if ($('pw-chal-status')) $('pw-chal-status').textContent = '';
+          renderPwChallenge();
+        }, 480);
+      }
+    } else {
+      Audio.playSE('cancel');
+      if ($('pw-chal-status')) $('pw-chal-status').textContent = t('pwChallengeWrong');
+      setTimeout(() => {
+        if (!pwChallenge) return;
+        pwChallenge.questions = buildPwChallengeQuestions(pwChallenge.mode, pwChallenge.parsed);
+        pwChallenge.index = 0;
+        pwChallenge.input = '';
+        pwChallenge.locked = false;
+        renderPwChallenge();
+      }, 950);
+    }
+  }
+
   function openPasswordModal(fromReturnToTitle = false) {
     save.currentDan = selectedDan;
     Storage.writeSave(save);
     pwTabMode = selectedDan === 11 ? 'ura' : 'main';
     switchPasswordTab(pwTabMode);
+    if ($('ui-pw-device-badge') && Storage.getDeviceTag) {
+      $('ui-pw-device-badge').textContent = t('pwDeviceHint', { id: Storage.getDeviceTag() });
+    }
     if (fromReturnToTitle) {
       $('pw-lead-text').textContent = pwTabMode === 'ura' ? t('pwUraLead') : t('pwLeadReturn');
       $('btn-pw-go-title').classList.remove('hidden');
@@ -2547,42 +2698,43 @@
           $('pw-status').textContent = t('pwUraBad');
           return;
         }
-        Object.assign(save, parsedUra);
-        selectedDan = parsedUra.currentDan || 11;
-        activeDungeon = null;
-        save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
-        save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
-        Storage.writeSave(save);
-        Audio.playSE('pw_ok');
-        closeModal('modal-password');
-        syncTopHud();
-        enterFloor(selectedDan);
-        switchView('dungeon');
-        showDialog(t('pwLoadedTitle'), t('pwUraLoaded'));
+        openPwChallenge('ura', parsedUra);
         return;
       }
       const parsed = Storage.decodePassword(rawPw);
       if (!parsed) {
         Audio.playSE('cancel');
-        $('pw-status').textContent = t('pwInvalid');
+        $('pw-status').textContent = t('pwInvalidDevice');
         return;
       }
-      Object.assign(save, parsed);
-      selectedDan = save.currentDan || save.unlockedDan || 1;
-      activeDungeon = null;
-      save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
-      save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
-      Storage.writeSave(save);
-      Audio.playSE('pw_ok');
-      closeModal('modal-password');
-      syncTopHud();
-      switchView('dungeon');
-      showDialog(t('pwLoadedTitle'), t('pwLoadedMsg', {
-        lv: save.level,
-        cls: Data.getHeroClass(save.heroClass).name,
-        floor: formatFloorLabel(selectedDan)
-      }));
+      openPwChallenge('main', parsed);
     });
+
+    document.querySelectorAll('.pw-chal-key').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!pwChallenge || pwChallenge.locked || pwChallenge.input.length >= 2) return;
+        Audio.playSE('cursor');
+        pwChallenge.input += btn.dataset.num;
+        renderPwChallenge();
+      });
+    });
+    if ($('btn-pw-chal-clear')) {
+      $('btn-pw-chal-clear').addEventListener('click', () => {
+        if (!pwChallenge || pwChallenge.locked) return;
+        Audio.playSE('cancel');
+        pwChallenge.input = '';
+        renderPwChallenge();
+      });
+    }
+    if ($('btn-pw-chal-submit')) {
+      $('btn-pw-chal-submit').addEventListener('click', submitPwChallenge);
+    }
+    if ($('btn-pw-chal-cancel')) {
+      $('btn-pw-chal-cancel').addEventListener('click', () => {
+        pwChallenge = null;
+        closeModal('modal-pw-challenge');
+      });
+    }
 
     $('btn-setting-mute').addEventListener('click', () => { Audio.toggleMute(); syncTopHud(); });
     $('range-bgm-vol').addEventListener('input', (e) => {
@@ -2634,6 +2786,8 @@
         startInfinityCastleSequence();
       } else if (val === '11') {
         openUraConsentModal();
+      } else if (val === 'cert') {
+        showCertificateScreen();
       } else {
         const dan = parseInt(val, 10) || 1;
         save.heroChosen = true;
@@ -2655,6 +2809,21 @@
 
     global.addEventListener('keydown', (e) => {
       if (!$('modal-dialog').classList.contains('hidden')) return;
+      if (!$('modal-pw-challenge').classList.contains('hidden') && pwChallenge && !pwChallenge.locked) {
+        if (e.key >= '0' && e.key <= '9' && pwChallenge.input.length < 2) {
+          e.preventDefault();
+          pwChallenge.input += e.key;
+          renderPwChallenge();
+        } else if (e.key === 'Backspace' || e.key === 'Escape') {
+          e.preventDefault();
+          pwChallenge.input = '';
+          renderPwChallenge();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          submitPwChallenge();
+        }
+        return;
+      }
       if (currentView === 'dungeon') {
         if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); moveInDungeon(0, -1); }
         else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); moveInDungeon(0, 1); }
