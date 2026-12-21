@@ -4,13 +4,16 @@
   var COLS = 6;
   var ROWS = 6;
   var TOTAL_TIME = 60.0;
-  var FEVER_GOAL = 5;          // Clears needed to trigger fever
+  var FEVER_GOAL_TAP = 6;      // Clears needed in tap (ツンツン) mode
+  var FEVER_GOAL_TRACE = 5;    // Clears needed in trace (なぞり) mode
   var FEVER_DURATION = 10.0;   // Seconds
   var FEVER_TIME_BONUS = 5.0;  // +5s added when fever starts
   var ANSWER_RATIO = 0.35;     // Target 30–40% answer balls
-  var COMBO_WINDOW = 7.0;      // Seconds before combo resets
-  var HINT_IDLE_TIME = 7.5;    // Subtle auto hint if idle
+  var COMBO_WINDOW = 6.5;      // Seconds before combo resets
+  var HINT_IDLE_TIME = 6.0;    // Subtle auto hint if idle
   var BEST_STORAGE_KEY = 'kukutsumu_best_score';
+  var BEST_TRACE_STORAGE_KEY = 'kukutsumu_best_score_trace';
+  var MODE_STORAGE_KEY = 'kukutsumu_play_mode';
 
   // Valid pairs (2..9) excluding 2x2=4
   var VALID_PAIRS = [];
@@ -102,11 +105,18 @@
     return min + Math.floor(Math.random() * (max - min + 1));
   }
 
-  function getRank(score) {
-    if (score >= 4500) return 'S';
-    if (score >= 2800) return 'A';
-    if (score >= 1600) return 'B';
-    if (score >= 800) return 'C';
+  function getRank(score, mode) {
+    if (mode === 'trace') {
+      if (score >= 4500) return 'S';
+      if (score >= 2800) return 'A';
+      if (score >= 1600) return 'B';
+      if (score >= 800) return 'C';
+      return 'D';
+    }
+    if (score >= 6000) return 'S';
+    if (score >= 3800) return 'A';
+    if (score >= 2200) return 'B';
+    if (score >= 1100) return 'C';
     return 'D';
   }
 
@@ -117,6 +127,7 @@
     this.rows = ROWS;
     this.nextBallId = 1;
 
+    this.mode = this.loadMode(); // 'tap' (ツンツン) | 'trace' (なぞり)
     this.grid = [];
     this.selected = []; // array of ball refs
     this.pointerActive = false;
@@ -125,11 +136,14 @@
     this.particles = [];
     this.floaters = [];
     this.shockwaves = [];
+    this.clearBeams = [];
+    this.tapRipples = [];
+    this.invalidFlashTimer = 0;
 
     this.phase = 'title'; // 'title' | 'playing' | 'result'
     this.timeLeft = TOTAL_TIME;
     this.score = 0;
-    this.bestScore = this.loadBestScore();
+    this.bestScore = this.loadBestScore(this.mode);
     this.newBest = false;
     this.combo = 0;
     this.maxCombo = 0;
@@ -165,18 +179,47 @@
     this.initBoard(true);
   }
 
-  KukuEngine.prototype.loadBestScore = function () {
+  KukuEngine.prototype.loadMode = function () {
     try {
-      var val = parseInt(global.localStorage.getItem(BEST_STORAGE_KEY), 10);
+      var m = global.localStorage.getItem(MODE_STORAGE_KEY);
+      return m === 'trace' ? 'trace' : 'tap';
+    } catch (e) {
+      return 'tap';
+    }
+  };
+
+  KukuEngine.prototype.setMode = function (mode) {
+    var next = mode === 'trace' ? 'trace' : 'tap';
+    this.mode = next;
+    try {
+      global.localStorage.setItem(MODE_STORAGE_KEY, next);
+    } catch (e) {}
+    this.bestScore = this.loadBestScore(next);
+    this.selected = [];
+    this.hintTriple = null;
+    this.invalidFlashTimer = 0;
+    this.emitHUD();
+    this.emitEquation();
+  };
+
+  KukuEngine.prototype.getFeverGoal = function () {
+    return this.mode === 'trace' ? FEVER_GOAL_TRACE : FEVER_GOAL_TAP;
+  };
+
+  KukuEngine.prototype.loadBestScore = function (mode) {
+    var key = (mode === 'trace') ? BEST_TRACE_STORAGE_KEY : BEST_STORAGE_KEY;
+    try {
+      var val = parseInt(global.localStorage.getItem(key), 10);
       return isNaN(val) ? 0 : Math.max(0, val);
     } catch (e) {
       return 0;
     }
   };
 
-  KukuEngine.prototype.saveBestScore = function (val) {
+  KukuEngine.prototype.saveBestScore = function (val, mode) {
+    var key = (mode === 'trace') ? BEST_TRACE_STORAGE_KEY : BEST_STORAGE_KEY;
     try {
-      global.localStorage.setItem(BEST_STORAGE_KEY, String(val));
+      global.localStorage.setItem(key, String(val));
     } catch (e) {}
   };
 
@@ -349,20 +392,49 @@
     this.hintTriple = null;
   };
 
-  KukuEngine.prototype.findAllValidTriples = function () {
+  KukuEngine.prototype.findAllValidTriples = function (limit) {
     var results = [];
+    var maxItems = limit || 80;
+
+    if (this.mode === 'tap') {
+      var flat = [];
+      for (var fr = 0; fr < ROWS; fr++) {
+        for (var fc = 0; fc < COLS; fc++) {
+          if (this.grid[fr][fc]) flat.push(this.grid[fr][fc]);
+        }
+      }
+      var n = flat.length;
+      for (var i = 0; i < n - 2; i++) {
+        var ba = flat[i];
+        for (var j = i + 1; j < n - 1; j++) {
+          var bb = flat[j];
+          var prodAB = ba.value * bb.value;
+          for (var k = j + 1; k < n; k++) {
+            var bc = flat[k];
+            // Fast pre-check before calling evaluateTriple
+            if (prodAB === bc.value || ba.value * bc.value === bb.value || bb.value * bc.value === ba.value) {
+              var evTap = evaluateTriple(ba.value, bb.value, bc.value);
+              results.push({ balls: [ba, bb, bc], eval: evTap });
+              if (results.length >= maxItems) return results;
+            }
+          }
+        }
+      }
+      return results;
+    }
+
     var seenKeys = {};
     for (var r = 0; r < ROWS; r++) {
       for (var c = 0; c < COLS; c++) {
         var a = this.grid[r][c];
         if (!a) continue;
         var n1 = getNeighbors(r, c);
-        for (var i = 0; i < n1.length; i++) {
-          var b = this.grid[n1[i].r][n1[i].c];
+        for (var i2 = 0; i2 < n1.length; i2++) {
+          var b = this.grid[n1[i2].r][n1[i2].c];
           if (!b || b.id === a.id) continue;
           var n2 = getNeighbors(b.r, b.c);
-          for (var j = 0; j < n2.length; j++) {
-            var ch = this.grid[n2[j].r][n2[j].c];
+          for (var j2 = 0; j2 < n2.length; j2++) {
+            var ch = this.grid[n2[j2].r][n2[j2].c];
             if (!ch || ch.id === a.id || ch.id === b.id) continue;
             var ev = evaluateTriple(a.value, b.value, ch.value);
             if (ev.valid) {
@@ -370,6 +442,7 @@
               if (!seenKeys[ids]) {
                 seenKeys[ids] = true;
                 results.push({ balls: [a, b, ch], eval: ev });
+                if (results.length >= maxItems) return results;
               }
             }
           }
@@ -382,47 +455,68 @@
   KukuEngine.prototype.ensurePlayable = function (minCount) {
     var guard = 0;
     while (guard < 8) {
-      var list = this.findAllValidTriples();
+      var list = this.findAllValidTriples(Math.max(minCount, 6));
       if (list.length >= minCount) return list;
 
-      // Pick a random 3-cell adjacent chain and implant a valid multiplication triple
-      var sr = randInt(0, ROWS - 1);
-      var sc = randInt(0, COLS - 1);
-      var n1 = getNeighbors(sr, sc);
-      var p1 = n1[randInt(0, n1.length - 1)];
-      var n2 = getNeighbors(p1.r, p1.c).filter(function (pt) {
-        return !(pt.r === sr && pt.c === sc);
-      });
-      if (n2.length === 0) {
+      var cells = null;
+      if (this.mode === 'tap') {
+        var flat = [];
+        for (var rr = 0; rr < ROWS; rr++) {
+          for (var cc = 0; cc < COLS; cc++) {
+            if (this.grid[rr][cc]) flat.push(this.grid[rr][cc]);
+          }
+        }
+        if (flat.length >= 3) {
+          var picked = [];
+          while (picked.length < 3) {
+            var cand = flat[randInt(0, flat.length - 1)];
+            if (picked.indexOf(cand) === -1) picked.push(cand);
+          }
+          cells = picked;
+        }
+      } else {
+        // Pick a random 3-cell adjacent chain and implant a valid multiplication triple
+        var sr = randInt(0, ROWS - 1);
+        var sc = randInt(0, COLS - 1);
+        var n1 = getNeighbors(sr, sc);
+        var p1 = n1[randInt(0, n1.length - 1)];
+        var n2 = getNeighbors(p1.r, p1.c).filter(function (pt) {
+          return !(pt.r === sr && pt.c === sc);
+        });
+        if (n2.length > 0) {
+          var p2 = n2[randInt(0, n2.length - 1)];
+          cells = [
+            this.grid[sr][sc],
+            this.grid[p1.r][p1.c],
+            this.grid[p2.r][p2.c]
+          ];
+        }
+      }
+
+      if (!cells) {
         guard++;
         continue;
       }
-      var p2 = n2[randInt(0, n2.length - 1)];
+
       var pair = VALID_PAIRS[randInt(0, VALID_PAIRS.length - 1)];
       var order = [
         { kind: 'factor', value: pair[0] },
         { kind: 'factor', value: pair[1] },
         { kind: 'answer', value: pair[2] }
       ];
-      // Shuffle order so reverse tracing is also natural
       for (var k = order.length - 1; k > 0; k--) {
         var idx = randInt(0, k);
         var tmp = order[k];
         order[k] = order[idx];
         order[idx] = tmp;
       }
-      var cells = [
-        this.grid[sr][sc],
-        this.grid[p1.r][p1.c],
-        this.grid[p2.r][p2.c]
-      ];
       for (var t = 0; t < 3; t++) {
         cells[t].kind = order[t].kind;
         cells[t].value = order[t].value;
       }
       guard++;
     }
-    return this.findAllValidTriples();
+    return this.findAllValidTriples(12);
   };
 
   KukuEngine.prototype.startGame = function () {
@@ -448,8 +542,12 @@
     this.particles = [];
     this.floaters = [];
     this.shockwaves = [];
+    this.clearBeams = [];
+    this.tapRipples = [];
+    this.invalidFlashTimer = 0;
     this.selected = [];
     this.pointerActive = false;
+    this.bestScore = this.loadBestScore(this.mode);
 
     this.initBoard(false);
     this.sound && this.sound.unlock();
@@ -479,7 +577,7 @@
     if (this.score > this.bestScore) {
       this.bestScore = this.score;
       this.newBest = true;
-      this.saveBestScore(this.bestScore);
+      this.saveBestScore(this.bestScore, this.mode);
     }
     this.sound && this.sound.playTimeUp();
     this.emitHUD();
@@ -488,12 +586,13 @@
         score: this.score,
         bestScore: this.bestScore,
         newBest: this.newBest,
-        rank: getRank(this.score),
+        rank: getRank(this.score, this.mode),
         clears: this.clears,
         maxCombo: this.maxCombo,
         hardCount: this.hardCount,
         feverCount: this.feverCount,
-        history: this.history.slice(-18)
+        history: this.history.slice(-18),
+        mode: this.mode
       });
     }
     if (this.cb.onPhaseChange) this.cb.onPhaseChange('result');
@@ -588,9 +687,83 @@
     return best;
   };
 
+  KukuEngine.prototype.addTapRipple = function (x, y, color) {
+    this.tapRipples.push({
+      x: x,
+      y: y,
+      r: this.layout.radius * 0.72,
+      maxR: this.layout.radius * 1.65,
+      color: color || '#38a3f1',
+      life: 0.28,
+      maxLife: 0.28
+    });
+  };
+
   KukuEngine.prototype.onPointerDown = function (x, y) {
     if (this.phase !== 'playing') return;
     this.sound && this.sound.unlock();
+
+    if (this.mode === 'tap') {
+      // Clear any brief invalid preview right away so rapid tapping never stalls
+      if (this.invalidFlashTimer > 0) {
+        this.invalidFlashTimer = 0;
+        this.selected = [];
+      }
+
+      var tapped = this.findBallAt(x, y, 1.28);
+      if (!tapped) return;
+
+      // Tapping an already selected ball deselects it
+      var existingIdx = -1;
+      for (var i = 0; i < this.selected.length; i++) {
+        if (this.selected[i].id === tapped.id) {
+          existingIdx = i;
+          break;
+        }
+      }
+      if (existingIdx !== -1) {
+        this.selected.splice(existingIdx, 1);
+        tapped.scaleX = 0.92;
+        tapped.scaleY = 1.08;
+        this.sound && this.sound.playTone(360, 0.06, 'sine', 0.08, 0, 290);
+        this.emitEquation();
+        return;
+      }
+
+      this.selected.push(tapped);
+      tapped.scaleX = 1.26;
+      tapped.scaleY = 0.80;
+      this.addTapRipple(tapped.x, tapped.y, tapped.kind === 'answer' ? '#f5a623' : '#38a3f1');
+
+      if (this.selected.length < 3) {
+        this.sound && this.sound.playSelect(this.selected.length - 1, false);
+        this.emitEquation();
+        return;
+      }
+
+      // 3rd ball tapped -> evaluate & auto-clear immediately!
+      var b0 = this.selected[0];
+      var b1 = this.selected[1];
+      var b2 = this.selected[2];
+      var evTap = evaluateTriple(b0.value, b1.value, b2.value);
+      if (evTap.valid) {
+        this.resolveMatch([b0, b1, b2], evTap);
+        this.emitEquation();
+      } else {
+        this.sound && this.sound.playInvalid();
+        for (var j = 0; j < 3; j++) {
+          this.selected[j].errorFlash = 0.34;
+          this.selected[j].scaleX = 1.12;
+          this.selected[j].scaleY = 0.9;
+        }
+        this.triggerShake(0.14, 4.0);
+        this.invalidFlashTimer = 0.34;
+        this.emitEquation();
+      }
+      return;
+    }
+
+    // Trace mode (original adjacent-drag behavior)
     this.pointerActive = true;
     this.pointerPos.x = x;
     this.pointerPos.y = y;
@@ -599,12 +772,14 @@
       this.selected = [b];
       b.scaleX = 1.22;
       b.scaleY = 0.86;
+      this.addTapRipple(b.x, b.y, '#38a3f1');
       this.sound && this.sound.playSelect(0, false);
       this.emitEquation();
     }
   };
 
   KukuEngine.prototype.onPointerMove = function (x, y) {
+    if (this.mode === 'tap') return;
     if (this.phase !== 'playing' || !this.pointerActive) return;
     this.pointerPos.x = x;
     this.pointerPos.y = y;
@@ -660,6 +835,7 @@
   };
 
   KukuEngine.prototype.onPointerUp = function () {
+    if (this.mode === 'tap') return;
     if (!this.pointerActive) return;
     this.pointerActive = false;
 
@@ -743,6 +919,19 @@
       this.grid[b.r][b.c] = null;
     }
 
+    // Snap beam flash linking the 3 cleared balls (decoupled from grid for zero input lag!)
+    this.clearBeams.push({
+      pts: [
+        { x: balls[0].x, y: balls[0].y, value: balls[0].value },
+        { x: balls[1].x, y: balls[1].y, value: balls[1].value },
+        { x: balls[2].x, y: balls[2].y, value: balls[2].value }
+      ],
+      color: ev.isHard ? '#ffb703' : (inFever ? '#ff5d8f' : '#22b573'),
+      isHard: ev.isHard,
+      life: 0.28,
+      maxLife: 0.28
+    });
+
     // Shockwave ring
     this.shockwaves.push({
       x: cx,
@@ -755,8 +944,8 @@
     });
 
     // Floating score text
-    this.addFloater(cx, cy - 8, ev.text, ev.isHard ? '#b85c00' : '#0f7348', this.layout.radius * 0.62);
-    this.addFloater(cx, cy + 16, '+' + gained, inFever ? '#e03e75' : (ev.isHard ? '#e07b00' : '#1b76c2'), this.layout.radius * 0.78);
+    this.addFloater(cx, cy - 8, ev.text, ev.isHard ? '#b85c00' : '#0f7348', this.layout.radius * 0.64);
+    this.addFloater(cx, cy + 16, '+' + gained, inFever ? '#e03e75' : (ev.isHard ? '#e07b00' : '#1b76c2'), this.layout.radius * 0.80);
 
     // Bonus / fever notifications
     if (ev.isHard) {
@@ -766,9 +955,10 @@
 
     // Fever charge (only charges outside fever)
     var feverTriggered = false;
+    var feverGoal = this.getFeverGoal();
     if (!inFever) {
       this.feverCharge += 1;
-      if (this.feverCharge >= FEVER_GOAL) {
+      if (this.feverCharge >= feverGoal) {
         this.feverCharge = 0;
         this.feverTimer = FEVER_DURATION;
         this.timeLeft = Math.min(99, this.timeLeft + FEVER_TIME_BONUS);
@@ -790,7 +980,7 @@
     this.refillColumns();
 
     // Auto-rescue if zero valid triples remain
-    if (this.findAllValidTriples().length === 0) {
+    if (this.findAllValidTriples(1).length === 0) {
       this.shuffleBoard(true);
     }
 
@@ -858,6 +1048,18 @@
     if (this.shuffleCooldown > 0) this.shuffleCooldown = Math.max(0, this.shuffleCooldown - dt);
     if (this.shakeTimer > 0) this.shakeTimer = Math.max(0, this.shakeTimer - dt);
     if (this.bonusTimeFlash > 0) this.bonusTimeFlash = Math.max(0, this.bonusTimeFlash - dt);
+
+    // Clear invalid tap flash automatically
+    if (this.invalidFlashTimer > 0) {
+      this.invalidFlashTimer -= dt;
+      if (this.invalidFlashTimer <= 0) {
+        this.invalidFlashTimer = 0;
+        if (this.mode === 'tap') {
+          this.selected = [];
+          this.emitEquation();
+        }
+      }
+    }
 
     if (this.phase === 'playing') {
       // Timer
@@ -974,6 +1176,27 @@
       sw.r = sw.maxR * (0.2 + 0.8 * (1 - Math.pow(1 - prog, 3)));
     }
 
+    // Clear beams (energy link flash on match)
+    for (var bIdx = this.clearBeams.length - 1; bIdx >= 0; bIdx--) {
+      var bm = this.clearBeams[bIdx];
+      bm.life -= dt;
+      if (bm.life <= 0) {
+        this.clearBeams.splice(bIdx, 1);
+      }
+    }
+
+    // Tap ripples
+    for (var rIdx = this.tapRipples.length - 1; rIdx >= 0; rIdx--) {
+      var rp = this.tapRipples[rIdx];
+      rp.life -= dt;
+      if (rp.life <= 0) {
+        this.tapRipples.splice(rIdx, 1);
+        continue;
+      }
+      var rProg = 1 - rp.life / rp.maxLife;
+      rp.r = rp.maxR * (0.35 + 0.65 * (1 - Math.pow(1 - rProg, 2)));
+    }
+
     // Floaters
     for (var k = this.floaters.length - 1; k >= 0; k--) {
       var fl = this.floaters[k];
@@ -1017,7 +1240,7 @@
     var isFever = this.feverTimer > 0;
     var feverPct = isFever
       ? Math.max(0, Math.min(100, (this.feverTimer / FEVER_DURATION) * 100))
-      : Math.max(0, Math.min(100, (this.feverCharge / FEVER_GOAL) * 100));
+      : Math.max(0, Math.min(100, (this.feverCharge / this.getFeverGoal()) * 100));
     this.cb.onHUD({
       timeLeft: this.timeLeft,
       score: this.score,
@@ -1026,7 +1249,8 @@
       isFever: isFever,
       feverPct: feverPct,
       feverTimer: this.feverTimer,
-      bonusTimeFlash: this.bonusTimeFlash > 0
+      bonusTimeFlash: this.bonusTimeFlash > 0,
+      mode: this.mode
     });
   };
 

@@ -7,20 +7,20 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
 
-  <title>くくツム — 九九なぞり消しパズル</title>
-  <meta name="description" content="隣接する3つのボールをなぞって九九を成立させる、1分タイムアタック型の脳トレ・学習パズルゲーム。PC Chrome・iPad Safari・Android Chrome対応。">
+  <title>くくツンツン — タップで九九消しパズル</title>
+  <meta name="description" content="盤面のどこでも3つのボールをツンツン（タップ）して九九を成立させる、爽快1分タイムアタック型パズル。PC Chrome・iPad Safari・Android Chrome対応。">
   <meta name="theme-color" content="#5AB8F5">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="くくツム">
+  <meta name="apple-mobile-web-app-title" content="くくツンツン">
   <meta name="format-detection" content="telephone=no">
 
-  <link rel="manifest" href="manifest.webmanifest?v=0.1.0-20261221">
-  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=0.1.0-20261221">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=0.1.0-20261221">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=0.1.0-20261221">
-  <link rel="stylesheet" href="styles.css?v=0.1.0-20261221">
+  <link rel="manifest" href="manifest.webmanifest?v=0.2.0-20261221">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=0.2.0-20261221">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=0.2.0-20261221">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=0.2.0-20261221">
+  <link rel="stylesheet" href="styles.css?v=0.2.0-20261221">
 </head>
 <body>
   <div id="app" class="app-shell" data-screen="title">
@@ -38,7 +38,7 @@
         <div class="hud-brand-row">
           <div class="hud-title">
             <span class="hud-title-badge">×</span>
-            <span class="hud-title-text">くくツム</span>
+            <span class="hud-title-text">くくツンツン</span>
           </div>
           <div class="hud-util-buttons">
             <button id="btn-install" class="icon-btn hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">
@@ -83,7 +83,7 @@
 
         <!-- Live Equation Preview -->
         <div class="equation-bar" id="equation-bar" aria-live="polite">
-          <span class="equation-placeholder">隣接する3こをなぞろう！</span>
+          <span class="equation-placeholder">どこでも3こツンツンしよう！</span>
         </div>
 
         <!-- Action Buttons (shown inside side panel on landscape, bottom bar on portrait) -->
@@ -112,7 +112,7 @@
       <!-- Main Canvas Stage -->
       <main class="board-stage">
         <div class="board-frame" id="board-frame">
-          <canvas id="game-canvas" aria-label="くくツム ゲーム盤面"></canvas>
+          <canvas id="game-canvas" aria-label="くくツンツン ゲーム盤面"></canvas>
 
           <!-- Fever Banner Overlay inside board -->
           <div id="fever-toast" class="board-toast hidden" aria-hidden="true">FEVER ×3! +5秒!</div>
@@ -127,11 +127,16 @@
               <span class="logo-op">=</span>
               <span class="logo-ball b-gold">12</span>
             </div>
-            <h1 class="game-logo">くくツム</h1>
-            <p class="game-subtitle">1分タイムアタック！九九なぞり消しパズル</p>
+            <h1 class="game-logo">くくツンツン</h1>
+            <p class="game-subtitle">サクッと爽快！1分タイムアタック九九パズル</p>
 
-            <div class="rule-pills">
-              <div class="rule-pill">隣接する<strong>3こ</strong>をなぞる</div>
+            <div class="mode-switch" role="group" aria-label="あそび方モード切替">
+              <button type="button" class="mode-btn is-active" data-mode="tap" aria-pressed="true">ツンツン（おすすめ）</button>
+              <button type="button" class="mode-btn" data-mode="trace" aria-pressed="false">なぞり</button>
+            </div>
+
+            <div class="rule-pills" id="rule-pills">
+              <div class="rule-pill">どこでも<strong>3こツンツン</strong>で即消し</div>
               <div class="rule-pill"><strong>順不同OK</strong>（12→3→4も可）</div>
               <div class="rule-pill">6〜9の段同士は<strong>×2</strong> / フィーバー<strong>×3</strong></div>
             </div>
@@ -144,7 +149,7 @@
               </button>
             </div>
             <div class="overlay-links">
-              <a href="manual/index.html?v=0.1.0-20261221" class="text-link">あそびかた（オンラインマニュアル）</a>
+              <a href="manual/index.html?v=0.2.0-20261221" class="text-link">あそびかた（オンラインマニュアル）</a>
             </div>
           </section>
 
@@ -205,13 +210,13 @@
     <div id="modal-info" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-info-title">
       <div class="modal-card">
         <div class="modal-header">
-          <h2 id="modal-info-title">くくツム — ライセンス・情報</h2>
+          <h2 id="modal-info-title">くくツンツン — ライセンス・情報</h2>
           <button id="btn-info-close" class="modal-close" type="button" aria-label="閉じる">×</button>
         </div>
         <div class="modal-body">
           <p class="modal-meta">
-            <strong>くくツム</strong>（プロトタイプ）<br>
-            Version: <span id="app-version">0.1.0-20261221</span>
+            <strong>くくツンツン</strong>（プロトタイプ / 旧仮称：くくツム）<br>
+            Version: <span id="app-version">0.2.0-20261221</span>
           </p>
 
           <h3>ライセンス（MIT License）</h3>
@@ -244,7 +249,7 @@ SOFTWARE.</pre>
 
           <h3>マニュアル・キャッシュ更新</h3>
           <div class="modal-actions">
-            <a href="manual/index.html?v=0.1.0-20261221" class="secondary-btn modal-link-btn">オンラインマニュアルを開く</a>
+            <a href="manual/index.html?v=0.2.0-20261221" class="secondary-btn modal-link-btn">オンラインマニュアルを開く</a>
             <button id="btn-clear-cache" class="secondary-btn" type="button">キャッシュを削除して再読込</button>
           </div>
           <p class="modal-note">
@@ -256,9 +261,9 @@ SOFTWARE.</pre>
   </div>
 
   <!-- Classic deferred scripts (compatible with both http/https and file://) -->
-  <script src="js/audio.js?v=0.1.0-20261221" defer></script>
-  <script src="js/engine.js?v=0.1.0-20261221" defer></script>
-  <script src="js/renderer.js?v=0.1.0-20261221" defer></script>
-  <script src="js/app.js?v=0.1.0-20261221" defer></script>
+  <script src="js/audio.js?v=0.2.0-20261221" defer></script>
+  <script src="js/engine.js?v=0.2.0-20261221" defer></script>
+  <script src="js/renderer.js?v=0.2.0-20261221" defer></script>
+  <script src="js/app.js?v=0.2.0-20261221" defer></script>
 </body>
 </html>

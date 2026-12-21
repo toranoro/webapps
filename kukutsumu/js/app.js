@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  var APP_VERSION = '0.1.0-20261221';
+  var APP_VERSION = '0.2.0-20261221';
 
   function $(id) {
     return document.getElementById(id);
@@ -19,6 +19,8 @@
     var cardCombo = $('card-combo');
     var hudBest = $('hud-best');
     var titleBest = $('title-best');
+    var rulePills = $('rule-pills');
+    var modeButtons = document.querySelectorAll('[data-mode]');
 
     var feverBox = $('fever-box');
     var feverBadge = $('fever-badge');
@@ -93,7 +95,10 @@
       onEquation: function (preview) {
         equationBar.className = 'equation-bar';
         if (preview.state === 'idle') {
-          equationBar.innerHTML = '<span class="equation-placeholder">隣接する3こをなぞろう！</span>';
+          var hintMsg = engine.mode === 'tap'
+            ? 'どこでも3こツンツンしよう！'
+            : '隣接する3こをなぞろう！';
+          equationBar.innerHTML = '<span class="equation-placeholder">' + hintMsg + '</span>';
         } else {
           equationBar.textContent = preview.text;
           if (preview.state === 'valid') equationBar.classList.add('is-valid');
@@ -135,6 +140,38 @@
     });
 
     var renderer = new global.KukuTsumu.KukuRenderer(canvas, engine);
+
+    function syncModeUI() {
+      var mode = engine.mode;
+      for (var mi = 0; mi < modeButtons.length; mi++) {
+        var btn = modeButtons[mi];
+        var active = btn.getAttribute('data-mode') === mode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+      if (rulePills) {
+        if (mode === 'tap') {
+          rulePills.innerHTML =
+            '<div class="rule-pill">どこでも<strong>3こツンツン</strong>で即消し</div>' +
+            '<div class="rule-pill"><strong>順不同OK</strong>（12→3→4も可）</div>' +
+            '<div class="rule-pill">6〜9の段同士は<strong>×2</strong> / フィーバー<strong>×3</strong></div>';
+        } else {
+          rulePills.innerHTML =
+            '<div class="rule-pill">隣接する<strong>3こ</strong>をなぞる</div>' +
+            '<div class="rule-pill"><strong>順不同OK</strong>（12→3→4も可）</div>' +
+            '<div class="rule-pill">6〜9の段同士は<strong>×2</strong> / フィーバー<strong>×3</strong></div>';
+        }
+      }
+    }
+    for (var mb = 0; mb < modeButtons.length; mb++) {
+      modeButtons[mb].addEventListener('click', function () {
+        var nextMode = this.getAttribute('data-mode');
+        engine.setMode(nextMode);
+        syncModeUI();
+      });
+    }
+    syncModeUI();
+
     engine.emitHUD();
     engine.emitEquation();
 
@@ -329,7 +366,7 @@
     });
     global.addEventListener('appinstalled', function () {
       btnInstall.classList.add('hidden');
-      showGlobalToast('「くくツム」をインストールしました！');
+      showGlobalToast('「くくツンツン」をインストールしました！');
     });
 
     // Strict protection against unintended scroll, drag, pinch-zoom, double-tap zoom

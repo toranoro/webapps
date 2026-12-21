@@ -174,10 +174,10 @@
 
     // Draw hint connecting line subtly behind balls
     if (eng.hintTriple && eng.selected.length === 0 && eng.phase === 'playing') {
-      var hPulse = 0.35 + 0.3 * Math.sin(eng.elapsed * 6);
+      var hPulse = 0.38 + 0.28 * Math.sin(eng.elapsed * 6);
       ctx.save();
-      ctx.strokeStyle = 'rgba(255, 190, 40, ' + hPulse + ')';
-      ctx.lineWidth = rBase * 0.32;
+      ctx.strokeStyle = 'rgba(255, 184, 24, ' + hPulse + ')';
+      ctx.lineWidth = rBase * 0.24;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.setLineDash([rBase * 0.28, rBase * 0.22]);
@@ -187,34 +187,56 @@
         if (hj === 0) ctx.moveTo(hb.x, hb.y);
         else ctx.lineTo(hb.x, hb.y);
       }
+      if (eng.mode === 'tap') {
+        ctx.closePath();
+      }
       ctx.stroke();
       ctx.restore();
     }
 
-    // Draw active trace line behind balls
+    // Draw active link / trace line behind balls
     if (eng.selected.length > 0) {
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Outer white halo
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-      ctx.lineWidth = rBase * 0.56;
-      ctx.beginPath();
-      for (var i = 0; i < eng.selected.length; i++) {
-        var sb = eng.selected[i];
-        if (i === 0) ctx.moveTo(sb.x, sb.y);
-        else ctx.lineTo(sb.x, sb.y);
-      }
-      if (eng.pointerActive && eng.selected.length < 3) {
-        ctx.lineTo(eng.pointerPos.x, eng.pointerPos.y);
-      }
-      ctx.stroke();
+      if (eng.mode === 'tap' && eng.selected.length >= 2) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+        ctx.lineWidth = rBase * 0.34;
+        ctx.beginPath();
+        for (var ti = 0; ti < eng.selected.length; ti++) {
+          var tb = eng.selected[ti];
+          if (ti === 0) ctx.moveTo(tb.x, tb.y);
+          else ctx.lineTo(tb.x, tb.y);
+        }
+        if (eng.selected.length === 3) ctx.closePath();
+        ctx.stroke();
 
-      // Inner colored line
-      ctx.strokeStyle = lineColor;
-      ctx.lineWidth = rBase * 0.34;
-      ctx.stroke();
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = rBase * 0.18;
+        ctx.setLineDash([rBase * 0.34, rBase * 0.18]);
+        ctx.lineDashOffset = -eng.elapsed * rBase * 1.4;
+        ctx.stroke();
+      } else if (eng.mode === 'trace') {
+        // Outer white halo
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = rBase * 0.56;
+        ctx.beginPath();
+        for (var i = 0; i < eng.selected.length; i++) {
+          var sb = eng.selected[i];
+          if (i === 0) ctx.moveTo(sb.x, sb.y);
+          else ctx.lineTo(sb.x, sb.y);
+        }
+        if (eng.pointerActive && eng.selected.length < 3) {
+          ctx.lineTo(eng.pointerPos.x, eng.pointerPos.y);
+        }
+        ctx.stroke();
+
+        // Inner colored line
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = rBase * 0.34;
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -235,6 +257,53 @@
       var isSel = !!selectedIds[ball.id];
       var isHint = !!hintIds[ball.id] && !isSel;
       this.drawBall(ctx, ball, rBase, isSel, selectedOrder[ball.id] || 0, isHint, preview.state, lineColor, eng.elapsed);
+    }
+
+    // Tap ripples
+    for (var rpIdx = 0; rpIdx < eng.tapRipples.length; rpIdx++) {
+      var rp = eng.tapRipples[rpIdx];
+      var rpA = Math.max(0, rp.life / rp.maxLife);
+      ctx.save();
+      ctx.globalAlpha = rpA * 0.72;
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = Math.max(2, rBase * 0.14 * rpA);
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Clear beams (energy snap flash linking cleared balls)
+    for (var bmIdx = 0; bmIdx < eng.clearBeams.length; bmIdx++) {
+      var bm = eng.clearBeams[bmIdx];
+      var bmA = Math.max(0, bm.life / bm.maxLife);
+      ctx.save();
+      ctx.globalAlpha = bmA;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bm.pts[0].x, bm.pts[0].y);
+      ctx.lineTo(bm.pts[1].x, bm.pts[1].y);
+      ctx.lineTo(bm.pts[2].x, bm.pts[2].y);
+      ctx.closePath();
+      ctx.fillStyle = bm.isHard ? 'rgba(255, 224, 90, 0.22)' : 'rgba(56, 214, 145, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.lineWidth = Math.max(4, rBase * 0.36 * bmA);
+      ctx.stroke();
+      ctx.strokeStyle = bm.color;
+      ctx.lineWidth = Math.max(2.5, rBase * 0.20 * bmA);
+      ctx.stroke();
+      for (var bp = 0; bp < bm.pts.length; bp++) {
+        ctx.fillStyle = '#fff';
+        ctx.strokeStyle = bm.color;
+        ctx.lineWidth = Math.max(2, rBase * 0.1);
+        ctx.beginPath();
+        ctx.arc(bm.pts[bp].x, bm.pts[bp].y, rBase * (0.45 + 0.45 * bmA), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // Shockwaves

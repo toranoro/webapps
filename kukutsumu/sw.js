@@ -2,7 +2,7 @@
 // Strict no-cache strategy: always fetch fresh resources from network and purge any legacy caches.
 // Registers a fetch handler to satisfy PWA installability criteria in Chrome/Android.
 
-const SW_VERSION = 'kukutsumu-nocache-0.1.0-20261221';
+const SW_VERSION = 'kukutsumu-nocache-0.2.0-20261221';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

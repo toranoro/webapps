@@ -6,9 +6,9 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>くくツム — オンラインマニュアル</title>
+  <title>くくツンツン — オンラインマニュアル</title>
   <link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
-  <link rel="stylesheet" href="style.css?v=0.1.0-20261221">
+  <link rel="stylesheet" href="style.css?v=0.2.0-20261221">
 </head>
 <body>
   <header class="site-header">
@@ -16,11 +16,11 @@
       <div class="brand">
         <span class="badge">×</span>
         <div>
-          <h1>くくツム オンラインマニュアル</h1>
-          <p class="subtitle">九九応用・1分タイムアタック型 なぞり消しパズル（Version 0.1.0）</p>
+          <h1>くくツンツン オンラインマニュアル</h1>
+          <p class="subtitle">サクッと爽快！1分タイムアタック型 九九パズル（Version 0.2.0 / 旧仮称：くくツム）</p>
         </div>
       </div>
-      <a class="back-btn" href="../index.html?v=0.1.0-20261221">ゲームにもどる</a>
+      <a class="back-btn" href="../index.html?v=0.2.0-20261221">ゲームにもどる</a>
     </div>
   </header>
 
@@ -38,17 +38,19 @@
     <section id="rules" class="card">
       <h2>1. 基本ルール</h2>
       <p>
-        制限時間 <strong>60秒</strong> のあいだに、盤面に並んだ隣接する <strong>3つのボール</strong> を指やマウスでなぞり、九九を成立させて消していく脳トレ・学習パズルです。
+        制限時間 <strong>60秒</strong> のあいだに、盤面にある <strong>3つのボール</strong> をツンツン（タップ）して九九を成立させ、サクサク消していく爽快脳トレ・学習パズルです。
       </p>
       <div class="callout">
-        <strong>順不同・逆算OK！</strong><br>
-        選んだ3つの数字のうち、<strong>2つの積が残りの1つと一致すれば成立</strong>します。<br>
+        <strong>どこでもタップOK＆順不同・逆算OK！</strong><br>
+        <strong>ツンツンモード（おすすめ）</strong>では、隣り合っていないボールでも盤面のどこからでも3つ選べます。<br>
+        選んだ3つの数字のうち、<strong>2つの積が残りの1つと一致すれば即座に成立＆消去</strong>されます！<br>
         例：<code>3 → 4 → 12</code>、<code>12 → 3 → 4</code>、<code>3 → 12 → 4</code> のどれでもOKです！
       </div>
       <ul>
-        <li>3つ目までなぞると、画面上部のプレビュー欄に成立／不成立が表示されます。</li>
-        <li>緑や金に光った状態で指（マウス）を離すと、ボールが消えて上から新しいボールが補充されます。</li>
-        <li>途中でなぞるのをやめたい場合は、<strong>2つ目から1つ前（または1つ目）に戻る</strong>と選択を戻せます。</li>
+        <li>選んだボールはもう一度タップすると選択解除できます。</li>
+        <li>3つ目が成立すると光のラインが一瞬フラッシュして即消去・補充されます（待ち時間なしで連打できます）。</li>
+        <li>不成立の場合は赤くフラッシュして自動で選択が解除されます。</li>
+        <li>タイトル画面の切替ボタンから、隣接3つをなぞる<strong>「なぞりモード」</strong>も遊べます。</li>
       </ul>
     </section>
 
@@ -76,7 +78,9 @@
           <tr><th>操作</th><th>PC（Chrome）</th><th>iPad / スマホ</th></tr>
         </thead>
         <tbody>
-          <tr><td>ボールを消す</td><td>左ドラッグで3つなぞって離す</td><td>指で3つなぞって離す</td></tr>
+          <tr><td>ボールを消す（ツンツン）</td><td>好きな3つをクリック</td><td>好きな3つをタップ</td></tr>
+          <tr><td>選択を戻す</td><td>選んだボールを再クリック</td><td>選んだボールを再タップ</td></tr>
+          <tr><td>ボールを消す（なぞりモード）</td><td>左ドラッグで隣接3つなぞる</td><td>指で隣接3つなぞる</td></tr>
           <tr><td>シャッフル</td><td>「シャッフル」ボタン / <code>Space</code> キー</td><td>「シャッフル」ボタンをタップ</td></tr>
           <tr><td>ヒント</td><td>「ヒント」ボタン / <code>H</code> キー</td><td>「ヒント」ボタンをタップ</td></tr>
           <tr><td>サウンドON/OFF</td><td>右上のスピーカー / <code>M</code> キー</td><td>右上のスピーカーをタップ</td></tr>
@@ -85,7 +89,7 @@
         </tbody>
       </table>
       <p class="note">
-        ※ 約7.5秒あいだ操作が止まると、消せる組み合わせの1つが金色に点滅してさりげなくヒントを表示します。
+        ※ 約6秒あいだ操作が止まると、消せる組み合わせの1つが金色に点滅してさりげなくヒントを表示します。
       </p>
     </section>
 
@@ -94,16 +98,16 @@
       <ul>
         <li><strong>コンボボーナス</strong>：連続で消していくとコンボ数が増え、基本点に <code>+20 × (コンボ数 - 1)</code> が加算されます（最大15段階）。</li>
         <li><strong>高難易度ボーナス（×2）</strong>：<code>6×6=36</code> や <code>7×8=56</code>、<code>8×9=72</code> など、<strong>6〜9の段同士の組み合わせ</strong>を消すとスコアが <strong>2倍</strong> になり、派手な星エフェクトが出ます。</li>
-        <li><strong>フィーバータイム（×3 ＋ 5秒延長）</strong>：5回消すとゲージが満タンになり、10秒間のフィーバーに突入します。フィーバー中はスコアが <strong>3倍</strong> になり、残り時間が <strong>+5秒</strong> 延長されます。</li>
+        <li><strong>フィーバータイム（×3 ＋ 5秒延長）</strong>：ツンツンモードは6回（なぞりモードは5回）消すとゲージが満タンになり、10秒間のフィーバーに突入します。フィーバー中はスコアが <strong>3倍</strong> になり、残り時間が <strong>+5秒</strong> 延長されます。</li>
         <li><strong>自動シャッフル</strong>：万が一消せる組み合わせが0個になった場合、自動でシャッフルされます。</li>
       </ul>
-      <h3>スコアランクの目安</h3>
+      <h3>スコアランクの目安（ツンツンモード）</h3>
       <div class="ranks">
-        <span class="rank-pill"><strong>S</strong> 4,500〜</span>
-        <span class="rank-pill"><strong>A</strong> 2,800〜</span>
-        <span class="rank-pill"><strong>B</strong> 1,600〜</span>
-        <span class="rank-pill"><strong>C</strong> 800〜</span>
-        <span class="rank-pill"><strong>D</strong> 〜799</span>
+        <span class="rank-pill"><strong>S</strong> 6,000〜</span>
+        <span class="rank-pill"><strong>A</strong> 3,800〜</span>
+        <span class="rank-pill"><strong>B</strong> 2,200〜</span>
+        <span class="rank-pill"><strong>C</strong> 1,100〜</span>
+        <span class="rank-pill"><strong>D</strong> 〜1,099</span>
       </div>
     </section>
 
@@ -129,7 +133,7 @@
       </ul>
       <h3>iPad / iPhone（Safari）</h3>
       <ul>
-        <li>Safariの下部または上部にある「共有」ボタン → <strong>「ホーム画面に追加」</strong> を選び、ホーム画面の「くくツム」アイコンから起動すると、アドレスバーのない全画面アプリとして遊べます。</li>
+        <li>Safariの下部または上部にある「共有」ボタン → <strong>「ホーム画面に追加」</strong> を選び、ホーム画面の「くくツンツン」アイコンから起動すると、アドレスバーのない全画面アプリとして遊べます。</li>
       </ul>
       <p class="note">
         縦向き・横向きのどちらでも自動的に見やすいレイアウトに切り替わります。また、ゲーム操作以外のスクロールやピンチイン・ピンチアウトによる画面崩れを防止しています。
