@@ -1285,3 +1285,176 @@ textarea {
   .battle-ctrl-col { padding: 5px; gap: 4px; }
   .num-key, .num-fn { min-height: 26px; font-size: 0.96rem; }
 }
+
+/* =========================================================
+   Ver 0.12.0 - Ura World, Blank-Number Mode, Dual PW & Certificate
+   ========================================================= */
+.fc-btn-ura {
+  background: linear-gradient(180deg, #6828b8 0%, #3a1070 100%);
+  border-color: #d898ff;
+  color: #fff4ff;
+}
+.fc-btn-ura:hover:not(:disabled) { background: linear-gradient(180deg, #7c38d4 0%, #4a188c 100%); }
+.fc-btn-ura:disabled { opacity: 0.65; cursor: not-allowed; }
+
+.fc-btn-gold {
+  background: linear-gradient(180deg, #e0a820 0%, #986808 100%);
+  border-color: #fff0a0;
+  color: #180c00;
+}
+.fc-btn-gold:hover { background: linear-gradient(180deg, #f4be30 0%, #b07c10 100%); }
+
+.math-blank-box {
+  color: #48f0ff;
+  border: 2px solid #48f0ff;
+  border-radius: 4px;
+  padding: 0 7px;
+  margin: 0 4px;
+  background: rgba(72, 240, 255, 0.12);
+  display: inline-block;
+  line-height: 1.1;
+}
+
+.handwriting-panel.is-blank-mode .hw-slot-tens { display: none; }
+.handwriting-panel.is-blank-mode .hw-boxes-row {
+  justify-content: center;
+}
+.handwriting-panel.is-blank-mode .hw-slot-ones {
+  flex: 0 1 230px;
+  max-width: 240px;
+}
+
+.pw-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.pw-tab-btn.active {
+  background: #304898;
+  border-color: #ffe038;
+  color: #ffe038;
+}
+.pw-slot-display {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ura-consent-card { border-color: #c878ff; }
+.ura-consent-body {
+  white-space: pre-line;
+  text-align: left;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  padding: 10px 12px;
+  background: #140828;
+  border: 2px solid #7838b8;
+  border-radius: 6px;
+  color: #f4e8ff;
+}
+.ura-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.ending-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+#view-certificate {
+  overflow-y: auto;
+  padding: 10px;
+  align-items: flex-start;
+  justify-content: center;
+}
+.cert-card {
+  width: min(920px, 100%);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  margin: auto;
+}
+.cert-title {
+  margin: 0;
+  font-size: clamp(1rem, 3vw, 1.35rem);
+  color: #ffe038;
+  text-align: center;
+}
+.cert-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-size: 0.92rem;
+}
+.cert-name-input {
+  max-width: 240px;
+  text-align: center;
+  font-size: 1rem;
+}
+.cert-canvas-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  background: #080412;
+  border: 3px solid #f0c038;
+  border-radius: 6px;
+  padding: 6px;
+}
+#cert-canvas {
+  width: 100%;
+  height: auto;
+  max-width: 860px;
+  display: block;
+}
+.cert-print-img { display: none; }
+.cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+@media print {
+  body, html {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  #top-bar, .modal-backdrop, .view:not(#view-certificate),
+  .cert-title, .cert-name-row, .cert-actions {
+    display: none !important;
+  }
+  #app-shell, #main-stage, #view-certificate, .cert-card, .cert-canvas-wrap {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  #cert-canvas { display: none !important; }
+  .cert-print-img {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    page-break-inside: avoid;
+  }
+}

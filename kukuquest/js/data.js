@@ -82,8 +82,57 @@
     { dan: 7, name: 'てつの かざん', nameEn: 'Iron Volcano', tribe: 'ゴーレムぞく', tribeEn: 'Golem Tribe', spriteKey: 'golem', gimmick: 'armor', timeLimit: 10.5, critSec: 3.2, baseHp: 30, baseAtk: 10, baseExp: 32, title: '7のだん マスター', titleEn: '7s Master' },
     { dan: 8, name: 'まどうの とう', nameEn: 'Arcane Tower', tribe: 'まどうしぞく', tribeEn: 'Wizard Tribe', spriteKey: 'wizard', gimmick: 'haste', timeLimit: 10.0, critSec: 3.0, baseHp: 28, baseAtk: 12, baseExp: 38, title: 'おんそくの まどうし', titleEn: '8s Sonic Mage' },
     { dan: 9, name: 'まおうじょう', nameEn: 'Demon Castle', tribe: 'ドラゴンぞく', tribeEn: 'Dragon Tribe', spriteKey: 'dragon', gimmick: 'boss_castle', timeLimit: 10.0, critSec: 3.0, baseHp: 32, baseAtk: 14, baseExp: 45, title: 'りゅうの ゆうしゃ', titleEn: '9s Dragon Hero' },
-    { dan: 10, name: 'こだいしんでん', nameEn: 'Ancient Temple', tribe: 'こだいしゅごぞく', tribeEn: 'Ancient Tribe', spriteKey: 'temple_boss', gimmick: 'mixed', timeLimit: 10.0, critSec: 3.0, baseHp: 34, baseAtk: 15, baseExp: 55, title: 'こだいしんでん せいは', titleEn: 'Temple Conqueror' }
+    { dan: 10, name: 'こだいしんでん', nameEn: 'Ancient Temple', tribe: 'こだいしゅごぞく', tribeEn: 'Ancient Tribe', spriteKey: 'temple_boss', gimmick: 'mixed', timeLimit: 10.0, critSec: 3.0, baseHp: 34, baseAtk: 15, baseExp: 55, title: 'こだいしんでん せいは', titleEn: 'Temple Conqueror' },
+    { dan: 11, name: 'かがみの じょう', nameEn: 'Mirror Castle', tribe: 'かがみぞく', tribeEn: 'Mirror Tribe', spriteKey: 'true_boss', gimmick: 'mirror', timeLimit: 11.0, critSec: 3.5, baseHp: 36, baseAtk: 17, baseExp: 70, title: '真・くくマスター', titleEn: 'True Times Master' }
   ];
+
+  const URA_SPRITE_KEYS = ['slime', 'bird', 'bug', 'goblin', 'fairy', 'ghost', 'golem', 'wizard', 'dragon'];
+
+  const URA_MONSTER_NAMES = [
+    'うらスライム', 'うらバード', 'うらビー', 'うらゴブリン', 'うらフェアリー',
+    'うらゴースト', 'うらゴーレム', 'うらウィザード', 'うらドラゴン'
+  ];
+
+  const URA_MONSTER_NAMES_EN = [
+    'Mirror Slime', 'Mirror Bird', 'Mirror Wasp', 'Mirror Goblin', 'Mirror Fairy',
+    'Mirror Ghost', 'Mirror Golem', 'Mirror Wizard', 'Mirror Dragon'
+  ];
+
+  const URA_BOSS = {
+    id: 'mirror_miraze',
+    name: 'はんてんの かがみおう ミラーゼ',
+    nameEn: 'Mirror King Miraze',
+    subtitle: '【うらボス】さかさまの くくを つかさどる おう',
+    subtitleEn: '[Secret Boss] Ruler of Reverse Tables',
+    spriteKey: 'mirror_boss',
+    bossType: 'mirror_boss',
+    maxHits: 12,
+    timeLimit: 10.5,
+    critSec: 3.2,
+    atk: 20,
+    exp: 350,
+    gold: 500,
+    introLines: [
+      '『よくぞ この「かがみの せかい」まで たどりついたな…！』',
+      '『ここでは まえの かずも うしろの かずも、わしが かくしてやる！』',
+      '『ほんとうの 九九マスターか… わしが たしかめてやろう！！』'
+    ],
+    introLinesEn: [
+      '"So you reached the Mirror Realm at last...!"',
+      '"Here, I hide the left or right number in every equation!"',
+      '"Let me test whether you are a TRUE master of multiplication!!"'
+    ],
+    defeatLines: [
+      'ミラーゼ『ぐぬぬ…！ ぎゃくからでも こたえを みぬくとは……！』',
+      'でんせつの「かがみの ふういんカード」を なげた！',
+      '『みとめよう… おまえこそ 真の 九九マスターだ！！』'
+    ],
+    defeatLinesEn: [
+      'Miraze: "Gah...! You even see through reverse multiplication...!"',
+      'Threw the legendary "Mirror Sealing Card"!',
+      '"I yield... You truly are the MASTER of the Times Table!!"'
+    ]
+  };
 
   const ANCIENT_TEMPLE_BOSS = {
     id: 'temple_sphinx',
@@ -257,6 +306,54 @@
   }
 
   function getMonster(dan, subIndex) {
+    if (Number(dan) === 11) {
+      const idx = Math.max(1, Math.min(9, Number(subIndex)));
+      const names = isEn() ? URA_MONSTER_NAMES_EN : URA_MONSTER_NAMES;
+      const area = getArea(11);
+      const isAreaBoss = idx === 9;
+      if (isAreaBoss) {
+        const b = getLocalizedUraBoss();
+        return {
+          id: b.id,
+          dan: 11,
+          subIndex: 9,
+          a: '?',
+          b: '?',
+          answer: 1,
+          name: b.name,
+          tribe: area.tribe,
+          subtitle: b.subtitle,
+          spriteKey: b.spriteKey,
+          bossType: b.bossType,
+          isAreaBoss: true,
+          isUraBoss: true,
+          hp: b.maxHits * unitHpForDan(11),
+          maxHp: b.maxHits * unitHpForDan(11),
+          atk: b.atk,
+          exp: b.exp,
+          gold: b.gold
+        };
+      }
+      const spKey = URA_SPRITE_KEYS[idx - 1] || 'slime';
+      return {
+        id: `11x${idx}`,
+        dan: 11,
+        subIndex: idx,
+        a: 2,
+        b: idx,
+        answer: idx,
+        name: names[idx - 1],
+        tribe: area.tribe,
+        spriteKey: spKey,
+        isMirror: true,
+        isAreaBoss: false,
+        hp: area.baseHp + idx * 3,
+        maxHp: area.baseHp + idx * 3,
+        atk: area.baseAtk + Math.floor(idx / 2),
+        exp: area.baseExp + idx * 4,
+        gold: 48 + idx * 8
+      };
+    }
     const area = getArea(dan);
     const idx = Math.max(1, Math.min(9, Number(subIndex)));
     const names = isEn() ? (MONSTER_NAMES_EN[area.dan] || MONSTER_NAMES_EN[1]) : (MONSTER_NAMES[area.dan] || MONSTER_NAMES[1]);
@@ -316,7 +413,50 @@
         isBossSpecial: true
       });
     });
+    list.push({
+      id: URA_BOSS.id,
+      dan: 11,
+      subIndex: 9,
+      a: '□',
+      b: '□',
+      answer: isEn() ? 'Mirror' : 'うら',
+      name: isEn() ? URA_BOSS.nameEn : URA_BOSS.name,
+      tribe: isEn() ? URA_BOSS.subtitleEn : URA_BOSS.subtitle,
+      spriteKey: URA_BOSS.spriteKey,
+      bossType: URA_BOSS.bossType,
+      isBossSpecial: true,
+      isUraBoss: true
+    });
     return list;
+  }
+
+  function getLocalizedUraBoss() {
+    return {
+      ...URA_BOSS,
+      name: isEn() ? URA_BOSS.nameEn : URA_BOSS.name,
+      subtitle: isEn() ? URA_BOSS.subtitleEn : URA_BOSS.subtitle,
+      introLines: isEn() ? URA_BOSS.introLinesEn : URA_BOSS.introLines,
+      defeatLines: isEn() ? URA_BOSS.defeatLinesEn : URA_BOSS.defeatLines
+    };
+  }
+
+  function makeBlankQuestion(aVal, bVal) {
+    const a = Math.max(2, Math.min(9, Number(aVal) || 2));
+    const b = Math.max(2, Math.min(9, Number(bVal) || 2));
+    const product = a * b;
+    const blankSide = Math.random() < 0.5 ? 'left' : 'right';
+    const answer = blankSide === 'left' ? a : b;
+    const expr = blankSide === 'left' ? `□ × ${b} = ${product}` : `${a} × □ = ${product}`;
+    return {
+      dan: a,
+      a,
+      b,
+      product,
+      blankSide,
+      isBlank: true,
+      answer,
+      expr
+    };
   }
 
   function getLocalizedSpell(sp) {
@@ -353,25 +493,61 @@
   function maxHpForLevel(level, classId = 'hero', shopUpgrades = null) {
     const hc = getHeroClass(classId);
     const crownBonus = shopUpgrades ? (shopUpgrades.crown || 0) * 20 : 0;
-    return Math.max(24, 42 + (level - 1) * 10 + hc.hpBonus + crownBonus);
+    const mirrorBonus = shopUpgrades ? (shopUpgrades.mirrorCrown || 0) * 25 : 0;
+    return Math.max(24, 42 + (level - 1) * 10 + hc.hpBonus + crownBonus + mirrorBonus);
   }
 
   function maxMpForLevel(level, classId = 'hero', shopUpgrades = null) {
     const hc = getHeroClass(classId);
     const ringBonus = shopUpgrades ? (shopUpgrades.mpring || 0) * 4 : 0;
     const crownBonus = shopUpgrades ? (shopUpgrades.crown || 0) * 6 : 0;
-    return Math.max(8, 14 + (level - 1) * 3 + hc.mpBonus + ringBonus + crownBonus);
+    const mirrorBonus = shopUpgrades ? (shopUpgrades.mirrorCrown || 0) * 8 : 0;
+    return Math.max(8, 14 + (level - 1) * 3 + hc.mpBonus + ringBonus + crownBonus + mirrorBonus);
   }
 
   function atkForLevel(level, classId = 'hero', shopUpgrades = null) {
     const hc = getHeroClass(classId);
     const swordBonus = shopUpgrades ? (shopUpgrades.sword || 0) * 4 : 0;
     const crownBonus = shopUpgrades ? (shopUpgrades.crown || 0) * 6 : 0;
-    return 14 + (level - 1) * 4 + hc.atkBonus + swordBonus + crownBonus;
+    const mirrorBonus = shopUpgrades ? (shopUpgrades.mirrorCrown || 0) * 8 : 0;
+    return 14 + (level - 1) * 4 + hc.atkBonus + swordBonus + crownBonus + mirrorBonus;
   }
 
   function critBonusFromShop(shopUpgrades = null) {
     return shopUpgrades ? (shopUpgrades.charm || 0) * 0.3 : 0;
+  }
+
+  function expectedLvForDan(dan) {
+    const d = Math.max(1, Math.min(11, Number(dan) || 1));
+    return (d - 1) * 2 + 1;
+  }
+
+  function unitHpForDan(dan) {
+    const expLv = expectedLvForDan(dan);
+    return 14 + (expLv - 1) * 4;
+  }
+
+  function damageForAttack(level, classId, shopUpgrades, unitHp, isCrit, gimmick = 'none') {
+    const heroAtk = atkForLevel(level, classId, shopUpgrades);
+    const gentleFloor = Math.round((unitHp || 14) * 0.6);
+    const effectiveBase = Math.max(heroAtk, gentleFloor);
+    if (isCrit) {
+      return Math.round(effectiveBase * 1.6); // Crit pierces armor & speeds up sealing!
+    }
+    if (gimmick === 'armor') {
+      return Math.max(1, Math.round(effectiveBase * 0.8)); // Gentle resistance (still rewarding)
+    }
+    return effectiveBase;
+  }
+
+  function estHitsLeft(enemy, heroAtk) {
+    if (!enemy || enemy.hp <= 0) return 0;
+    if (enemy.isInfinityBoss) {
+      const infBase = Math.max(enemy.unitHp || 100, Math.round(heroAtk * 1.15));
+      return Math.ceil(enemy.hp / infBase);
+    }
+    const perHit = Math.max(1, Math.max(heroAtk || 14, Math.round((enemy.unitHp || 14) * 0.6)));
+    return Math.ceil(enemy.hp / perHit);
   }
 
   function parseSpokenAnswer(rawText) {
@@ -436,7 +612,7 @@
   function formatMonsterLabel(m, includeCrown = true) {
     if (!m) return '';
     const crown = (includeCrown && m.isAreaBoss) ? '👑 ' : '';
-    if (m.isTempleBoss || m.isInfinityBoss || m.isBossSpecial) {
+    if (m.isTempleBoss || m.isInfinityBoss || m.isUraBoss || m.isBossSpecial) {
       const sub = m.subtitle || m.tribe || '';
       return sub ? `${sub} ${m.name}` : m.name;
     }
@@ -454,6 +630,8 @@
     AREAS,
     ANCIENT_TEMPLE_BOSS,
     INFINITY_BOSSES,
+    URA_BOSS,
+    URA_SPRITE_KEYS,
     getHeroClass,
     getArea,
     getMonster,
@@ -463,11 +641,17 @@
     getLocalizedShopItem,
     getLocalizedTempleBoss,
     getLocalizedInfinityBoss,
+    getLocalizedUraBoss,
+    makeBlankQuestion,
     expNeededForLevel,
     maxHpForLevel,
     maxMpForLevel,
     atkForLevel,
     critBonusFromShop,
+    expectedLvForDan,
+    unitHpForDan,
+    damageForAttack,
+    estHitsLeft,
     parseSpokenAnswer
   };
 })(window);

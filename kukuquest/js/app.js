@@ -38,13 +38,13 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261221130723';
+  const APP_VERSION = '20261221212310';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
   let save = Storage.loadSave();
   let currentView = 'title';
-  let selectedDan = Math.max(1, Math.min(10, save.currentDan || save.unlockedDan || 1));
+  let selectedDan = Math.max(1, Math.min(11, save.currentDan || save.unlockedDan || 1));
   let activeDungeon = null;
   let deferredInstallPrompt = null;
   let battle = null;
@@ -213,7 +213,7 @@
   // =========================================================
   // Dialogs & Modals
   // =========================================================
-  function showDialog(title, message, onConfirm = null) {
+  function showDialog(title, message, onConfirm = null, onCancel = null) {
     $('dialog-title').textContent = title;
     $('dialog-message').textContent = message;
     const cancelBtn = $('dialog-cancel');
@@ -232,6 +232,7 @@
     cancelBtn.onclick = () => {
       Audio.playSE('cancel');
       $('modal-dialog').classList.add('hidden');
+      if (onCancel) onCancel();
     };
   }
 
@@ -277,7 +278,7 @@
     $('ui-char-sub').textContent = t('charSub');
     $('btn-confirm-char').textContent = t('btnConfirmChar');
 
-    $('ui-dungeon-legend').textContent = t('dungeonLegend');
+    $('ui-dungeon-legend').textContent = selectedDan === 11 ? t('dungeonLegendUra') : t('dungeonLegend');
     $('btn-weak-train').textContent = t('btnWeakTrain');
     $('btn-open-zukan').textContent = t('btnZukan');
     $('btn-return-title').textContent = t('btnReturnTitle');
@@ -306,6 +307,21 @@
     $('ui-ending-title').textContent = t('endingTitle');
     $('ui-ending-pw-label').textContent = t('endingPwLabel');
     $('btn-ending-map').textContent = t('btnEndingMap');
+    if ($('btn-ending-ura')) $('btn-ending-ura').textContent = save.uraFallLockDan ? t('btnUraLocked', { dan: save.uraFallLockDan }) : t('btnUraWorld');
+    if ($('btn-ending-cert')) $('btn-ending-cert').textContent = t('btnCertificate');
+    if ($('btn-title-cert')) $('btn-title-cert').textContent = t('btnCertificate');
+    if ($('ui-ura-consent-title')) $('ui-ura-consent-title').textContent = t('uraConsentTitle');
+    if ($('ui-ura-consent-body')) $('ui-ura-consent-body').textContent = t('uraConsentBody');
+    if ($('btn-ura-consent-ok')) $('btn-ura-consent-ok').textContent = t('uraConsentOk');
+    if ($('btn-ura-consent-cancel')) $('btn-ura-consent-cancel').textContent = t('uraConsentCancel');
+    if ($('ui-cert-title')) $('ui-cert-title').textContent = t('certTitle');
+    if ($('ui-cert-name-label')) $('ui-cert-name-label').textContent = t('certNameLabel');
+    if ($('input-cert-name')) $('input-cert-name').placeholder = t('certNamePlaceholder');
+    if ($('btn-cert-save')) $('btn-cert-save').textContent = t('certSavePng');
+    if ($('btn-cert-print')) $('btn-cert-print').textContent = t('certPrint');
+    if ($('btn-cert-back')) $('btn-cert-back').textContent = t('certBack');
+    if ($('btn-pw-tab-main')) $('btn-pw-tab-main').textContent = t('pwTabMain');
+    if ($('btn-pw-tab-ura')) $('btn-pw-tab-ura').textContent = t('pwTabUra');
 
     $('ui-modal-spell-title').textContent = t('modalSpellTitle');
     $('btn-close-shop').textContent = t('modalClose');
@@ -351,6 +367,7 @@
     if (sel) {
       Array.from(sel.options).forEach((opt) => {
         if (opt.value === '10') opt.textContent = Data.getArea(10).name;
+        else if (opt.value === '11') opt.textContent = `🌑 ${Data.getArea(11).name}`;
         else if (opt.value === 'throne') opt.textContent = I18n.getLang() === 'en' ? 'Maou Throne' : 'まおうのぎょくざ';
         else opt.textContent = t('floorLabel', { dan: opt.value });
       });
@@ -359,6 +376,7 @@
 
   function formatFloorLabel(dan) {
     if (dan === 10) return Data.getArea(10).name;
+    if (dan === 11) return `🌑 ${Data.getArea(11).name}`;
     return t('floorLabel', { dan });
   }
 
@@ -393,6 +411,18 @@
     if ($('ui-se-vol-val')) $('ui-se-vol-val').textContent = `${sePct}%`;
 
     $('btn-choose-char').classList.toggle('hidden', !save.heroChosen);
+    const uraUnlocked = !!(save.infinityCleared || save.uraSeals > 0 || save.uraCleared || save.uraFallLockDan);
+    const uraBtn = $('btn-title-ura');
+    if (uraBtn) {
+      uraBtn.classList.toggle('hidden', !uraUnlocked);
+      uraBtn.disabled = !!save.uraFallLockDan;
+      uraBtn.textContent = save.uraFallLockDan
+        ? t('btnUraLocked', { dan: save.uraFallLockDan })
+        : t('btnUraWorld');
+    }
+    if ($('btn-title-cert')) {
+      $('btn-title-cert').classList.toggle('hidden', !save.uraCleared);
+    }
     const startBtn = $('btn-start-game');
     if (save.heroChosen) {
       startBtn.textContent = t('btnStartCont', { floor: formatFloorLabel(selectedDan) });
@@ -436,8 +466,14 @@
     if (!$('modal-shop').classList.contains('hidden')) renderShopList();
     if (!$('modal-zukan').classList.contains('hidden')) openZukanModal(true);
     if (!$('modal-password').classList.contains('hidden')) {
-      $('ui-current-password').textContent = Storage.encodePassword(save, I18n.getLang());
+      $('ui-current-password').textContent = pwTabMode === 'ura'
+        ? Storage.encodeUraPassword(save, I18n.getLang())
+        : Storage.encodePassword(save, I18n.getLang());
       syncPasswordInputMode();
+      renderPwGojuonSlots();
+    }
+    if (currentView === 'certificate') {
+      renderCertificateCanvas();
     }
   }
 
@@ -500,6 +536,9 @@
   // NetHack Dungeon Flow
   // =========================================================
   function getSealedSubsForDan(dan) {
+    if (save.uraFallLockDan && save.uraFallLockDan === dan) {
+      return new Set(save.uraFallDefeatedSubs || []);
+    }
     const s = new Set();
     for (let b = 1; b <= 8; b++) {
       if (save.zukan[`${dan}x${b}`]) s.add(b);
@@ -508,9 +547,10 @@
   }
 
   function getMissingSubsForDan(dan) {
+    const sealed = getSealedSubsForDan(dan);
     const missing = [];
     for (let b = 1; b <= 8; b++) {
-      if (!save.zukan[`${dan}x${b}`]) missing.push(b);
+      if (!sealed.has(b)) missing.push(b);
     }
     return missing;
   }
@@ -520,15 +560,21 @@
     save.currentDan = dan;
     Storage.writeSave(save);
     const sealedSubs = getSealedSubsForDan(dan);
-    activeDungeon = Dungeon.createDungeon(dan, { sealedSubs });
-    if (dan === 10 || activeDungeon.bossUnlocked) {
+    activeDungeon = Dungeon.createDungeon(dan, {
+      sealedSubs,
+      uraSeals: save.uraSeals || 0,
+      bossUnlocked: dan === 11 ? ((save.uraSeals || 0) >= 6) : undefined
+    });
+    if (dan === 11) {
+      setWorldMessage('dungeonMsgUraDefault');
+    } else if (dan === 10 || activeDungeon.bossUnlocked) {
       setWorldMessage('dungeonEnteredBossReady', null, true, dan);
     } else {
       setWorldMessage('dungeonEntered', null, true, dan);
     }
     renderDungeonUI();
     if (currentView === 'dungeon') {
-      Audio.playBGM(`world_${dan}`, 'map');
+      Audio.playBGM(dan === 11 ? 'throne' : `world_${dan}`, 'map');
     }
   }
 
@@ -536,21 +582,38 @@
     const area = Data.getArea(selectedDan);
     const hc = Data.getHeroClass(save.heroClass);
     const caught = Object.keys(save.zukan).length;
+    const totalZukan = Data.getAllZukanEntries().length;
 
-    $('ui-dungeon-title').textContent = selectedDan === 10
-      ? t('dungeonTitleTemple', { name: area.name })
-      : t('dungeonTitleNormal', { dan: area.dan, name: area.name });
-    if (selectedDan <= 9 && activeDungeon) {
-      const rem = getMissingSubsForDan(selectedDan).length;
-      if (activeDungeon.bossDefeated) {
-        $('ui-map-progress').textContent = t('dungeonProgressGateOpen', { count: caught });
+    if (selectedDan === 11) {
+      $('ui-dungeon-title').textContent = t('dungeonTitleUra', { name: area.name });
+      if ($('ui-dungeon-legend')) $('ui-dungeon-legend').textContent = t('dungeonLegendUra');
+      const uCount = Math.min(6, save.uraSeals || 0);
+      if (save.uraCleared && activeDungeon && activeDungeon.bossDefeated) {
+        $('ui-map-progress').textContent = t('dungeonProgressUraDone');
+      } else if (uCount >= 6) {
+        $('ui-map-progress').textContent = t('dungeonProgressUraReady', { count: uCount });
       } else {
-        $('ui-map-progress').textContent = rem > 0
-          ? t('dungeonProgressBossRem', { count: caught, rem })
-          : t('dungeonProgressBossReady', { count: caught });
+        $('ui-map-progress').textContent = t('dungeonProgressUra', { count: uCount, rem: 6 - uCount });
       }
     } else {
-      $('ui-map-progress').textContent = t('dungeonProgress', { count: caught });
+      $('ui-dungeon-title').textContent = selectedDan === 10
+        ? t('dungeonTitleTemple', { name: area.name })
+        : t('dungeonTitleNormal', { dan: area.dan, name: area.name });
+      if ($('ui-dungeon-legend')) $('ui-dungeon-legend').textContent = t('dungeonLegend');
+      if (selectedDan <= 9 && activeDungeon) {
+        const rem = getMissingSubsForDan(selectedDan).length;
+        if (save.uraFallLockDan === selectedDan && rem > 0) {
+          $('ui-map-progress').textContent = t('dungeonProgressFallLock', { dan: selectedDan, rem });
+        } else if (activeDungeon.bossDefeated) {
+          $('ui-map-progress').textContent = t('dungeonProgressGateOpen', { count: caught });
+        } else {
+          $('ui-map-progress').textContent = rem > 0
+            ? t('dungeonProgressBossRem', { count: caught, rem })
+            : t('dungeonProgressBossReady', { count: caught });
+        }
+      } else {
+        $('ui-map-progress').textContent = `${t('dungeonProgress', { count: caught }).replace('/ 85', `/ ${totalZukan}`)}`;
+      }
     }
     $('ui-hero-badge').textContent = `${hc.name} ⚔ ${Data.atkForLevel(save.level, save.heroClass, save.shopUpgrades)}`;
 
@@ -580,6 +643,20 @@
       return;
     }
 
+    if (res.type === 'pitfall') {
+      Audio.playSE('boss_roar');
+      triggerScreenShake();
+      save.hp = Math.max(1, save.hp - 8);
+      const pool = [6, 7, 8, 9];
+      const dropDan = pool[Math.floor(Math.random() * pool.length)];
+      save.uraFallLockDan = dropDan;
+      save.uraFallDefeatedSubs = []; // Strict rule: seal 1..8 fresh on dropped floor!
+      Storage.writeSave(save);
+      enterFloor(dropDan);
+      showDialog(t('uraFallTitle'), t('uraFallMsg', { dan: dropDan, seals: save.uraSeals || 0 }));
+      return;
+    }
+
     if (res.type === 'encounter') {
       Audio.playSE(res.monsterGroup.isBoss ? 'boss_roar' : 'decide');
       startDungeonEncounter(res.monsterGroup);
@@ -603,6 +680,8 @@
       } else if (selectedDan === 9) {
         enterFloor(10);
         showDialog(t('templeUnlockTitle'), t('templeUnlockMsg'));
+      } else if (selectedDan === 11) {
+        showCertificateScreen();
       } else {
         startInfinityCastleSequence();
       }
@@ -710,17 +789,30 @@
     const ownerDan = (overrides && overrides.ownerDan) || firstCard.dan;
     const ownerB = (overrides && overrides.ownerB) || firstCard.ownerB || firstCard.b;
     const monsterMeta = Data.getMonster(ownerDan, ownerB);
-    const queue = cardObjects.map((c) => Data.getMonster(c.dan, c.b));
+    const isMirrorSet = !!(overrides && overrides.isMirror) || firstCard.isBlank === true || ownerDan === 11;
+    const queue = cardObjects.map((c) => {
+      if (c.isBlank) {
+        return { ...monsterMeta, ...c };
+      }
+      return Data.getMonster(c.dan, c.b);
+    });
     const firstQ = queue[0];
-    const unitHp = 10;
+    const unitHp = Data.unitHpForDan(ownerDan);
     const totalQuestions = queue.length;
     const totalHp = unitHp * totalQuestions;
-    const rounds = ownerB === 9 ? 3 : (ownerB >= 5 ? 2 : 1);
+    const rounds = isMirrorSet ? 1 : (ownerB === 9 ? 3 : (ownerB >= 5 ? 2 : 1));
     return Object.assign({
       ...monsterMeta,
+      ownerDan,
+      ownerB,
       a: firstQ.a,
       b: firstQ.b,
       answer: firstQ.answer,
+      isBlank: !!firstQ.isBlank,
+      expr: firstQ.expr || '',
+      product: firstQ.product || (firstQ.a * firstQ.b),
+      blankSide: firstQ.blankSide || '',
+      isMirror: isMirrorSet,
       cardQueue: queue,
       totalQuestions,
       rounds,
@@ -734,9 +826,33 @@
     }, overrides || {});
   }
 
+  function refillQuestionQueue(target) {
+    if (target.isTempleBoss) {
+      const tb = Data.getLocalizedTempleBoss();
+      const shuffled = tb.cards.slice().sort(() => Math.random() - 0.5);
+      target.cardQueue = shuffled.map(([a, b]) => Data.getMonster(a, b));
+      return;
+    }
+    if (target.isUraBoss) {
+      target.cardQueue = Dungeon.buildMirrorCards(12);
+      return;
+    }
+    if (target.isMirror) {
+      target.cardQueue = Dungeon.buildMirrorCards(3);
+      return;
+    }
+    const fresh = Dungeon.buildQuestionCards(target.ownerDan || target.dan, target.ownerB || target.subIndex || 1);
+    target.cardQueue = fresh.map((c) => Data.getMonster(c.dan, c.b));
+  }
+
+  function currentHeroAtk() {
+    return Data.atkForLevel(save.level, save.heroClass, save.shopUpgrades);
+  }
+
   function formatBattleEnemyHeader(enemies) {
     if (!enemies || enemies.length === 0) return '';
-    const totalCards = enemies.reduce((s, e) => s + (e.cardQueue ? e.cardQueue.length : 1), 0);
+    const atk = currentHeroAtk();
+    const totalCards = enemies.reduce((s, e) => s + Data.estHitsLeft(e, atk), 0);
     if (enemies.length === 1) {
       const e = enemies[0];
       if (e.isInfinityBoss) return Data.formatMonsterLabel(e);
@@ -771,6 +887,31 @@
         exp: tb.exp,
         gold: tb.gold
       })];
+    } else if (monsterGroup.isUraBoss) {
+      const ub = Data.getLocalizedUraBoss();
+      const cards = monsterGroup.monsterDefs[0].cards;
+      enemies = [makeBattleEnemyFromCards(cards, {
+        id: ub.id,
+        ownerDan: 11,
+        ownerB: 9,
+        name: ub.name,
+        subtitle: ub.subtitle,
+        spriteKey: ub.spriteKey,
+        bossType: 'mirror_boss',
+        isUraBoss: true,
+        isMirror: true,
+        isAreaBoss: true,
+        atk: ub.atk,
+        exp: ub.exp,
+        gold: ub.gold
+      })];
+    } else if (monsterGroup.dan === 11) {
+      const defs = monsterGroup.monsterDefs;
+      enemies = defs.map((def) => makeBattleEnemyFromCards(def.cards, {
+        ownerDan: 11,
+        ownerB: def.ownerB,
+        isMirror: true
+      }));
     } else {
       const defs = monsterGroup.monsterDefs || monsterGroup.subIndices.map((s) => ({ cards: [{ dan, b: s }] }));
       enemies = defs.map((def) => makeBattleEnemyFromCards(def.cards));
@@ -788,6 +929,7 @@
       groupUid: monsterGroup.uid,
       isFloorBoss: monsterGroup.isBoss,
       isTempleBoss: !!monsterGroup.isTempleBoss,
+      isUraBoss: !!monsterGroup.isUraBoss,
       dan,
       area,
       enemies,
@@ -796,8 +938,8 @@
       nextCallback: null,
       locked: false,
       questionStartMs: 0,
-      timeLimit,
-      critSec: area.critSec + hc.critBonus + shopCrit,
+      timeLimit: monsterGroup.isUraBoss ? Data.URA_BOSS.timeLimit : timeLimit,
+      critSec: (monsterGroup.isUraBoss ? Data.URA_BOSS.critSec : area.critSec) + hc.critBonus + shopCrit,
       isInfinityCastle: false,
       infinityPhaseIndex: 0,
       fx: { slashMs: 0, lastHitIndex: 0, popupMs: 0, popupText: '', popupColor: '#ffe848', lastWasCrit: false }
@@ -809,7 +951,16 @@
     const totalCards = enemies.reduce((s, e) => s + e.cardQueue.length, 0);
     $('ui-battle-stage').textContent = selectedDan === 10 ? t('stageTemple') : formatFloorLabel(dan);
     $('ui-enemy-name').textContent = formatBattleEnemyHeader(enemies);
-    Audio.playBGM(`battle_${dan}`, monsterGroup.isBoss ? 'boss' : 'battle');
+    Audio.playBGM(dan === 11 ? 'throne' : `battle_${dan}`, monsterGroup.isBoss ? 'boss' : 'battle');
+
+    if (monsterGroup.isUraBoss) {
+      playStoryLines(Data.getLocalizedUraBoss().introLines, () => {
+        setBattleMessage(t('appearSingleCards', { name: singleLabel, cards: totalCards }));
+        refreshBattleUI();
+      });
+      refreshBattleUI();
+      return;
+    }
 
     setBattleMessage(
       monsterGroup.isTempleBoss
@@ -908,8 +1059,9 @@
       subtitle: boss.subtitle,
       spriteKey: boss.spriteKey,
       bossType: boss.bossType,
-      hp: boss.maxHits,
-      maxHp: boss.maxHits,
+      unitHp: 100,
+      hp: boss.maxHits * 100,
+      maxHp: boss.maxHits * 100,
       atk: boss.atk,
       exp: boss.exp,
       isInfinityBoss: true,
@@ -978,16 +1130,29 @@
   }
 
   function renderQuestionHTML(living) {
-    const units = living.map((e) =>
-      `<span class="math-expr-unit"><span class="math-num">${e.a}</span><span class="math-op">×</span><span class="math-num">${e.b}</span></span>`
-    );
-    if (units.length === 1) return `${units[0]}<span class="math-op">=</span>`;
+    const units = living.map((e) => {
+      if (e.isBlank) {
+        const left = e.blankSide === 'left'
+          ? '<span class="math-blank-box">□</span>'
+          : `<span class="math-num">${e.a}</span>`;
+        const right = e.blankSide === 'right'
+          ? '<span class="math-blank-box">□</span>'
+          : `<span class="math-num">${e.b}</span>`;
+        return `<span class="math-expr-unit">${left}<span class="math-op">×</span>${right}<span class="math-op">=</span><span class="math-num">${e.product}</span></span>`;
+      }
+      return `<span class="math-expr-unit"><span class="math-num">${e.a}</span><span class="math-op">×</span><span class="math-num">${e.b}</span></span>`;
+    });
+    if (units.length === 1) return living[0].isBlank ? units[0] : `${units[0]}<span class="math-op">=</span>`;
     return units.join('<span class="math-sep">/</span>');
   }
 
   function refreshBattleUI() {
     if (!battle) return;
     const living = battle.enemies.filter((e) => e.hp > 0);
+    const allBlank = living.length > 0 && living.every((e) => e.isBlank);
+    if ($('handwriting-panel')) {
+      $('handwriting-panel').classList.toggle('is-blank-mode', allBlank);
+    }
     if (living.length > 0) {
       $('ui-question-expr').innerHTML = renderQuestionHTML(living);
       if (!living[0].isInfinityBoss) {
@@ -1046,29 +1211,52 @@
       return { sealedCards: [], expGain: 0 };
     }
 
-    // One correct answer always clears strictly ONE question from the monster's 1/2/3-round queue!
-    if (target.cardQueue && target.cardQueue.length > 0) {
-      target.cardQueue.shift();
-    }
+    // Apply REAL damage weighted by Level, Gear, Critical Hit, and Area Gimmick!
+    target.hp = Math.max(0, target.hp - dmg);
 
-    if (target.cardQueue && target.cardQueue.length > 0) {
+    if (target.hp > 0) {
+      if (target.cardQueue && target.cardQueue.length > 0) {
+        target.cardQueue.shift();
+      }
+      if (!target.cardQueue || target.cardQueue.length === 0) {
+        refillQuestionQueue(target);
+      }
       const nextQ = target.cardQueue[0];
       target.a = nextQ.a;
       target.b = nextQ.b;
       target.answer = nextQ.answer;
-      target.hp = Math.max(1, target.cardQueue.length * (target.unitHp || 10));
+      target.isBlank = !!nextQ.isBlank;
+      target.expr = nextQ.expr || '';
+      target.product = nextQ.product || (nextQ.a * nextQ.b);
+      target.blankSide = nextQ.blankSide || '';
       return { sealedCards: [], expGain: 0 };
     }
 
     target.hp = 0;
     const recordId = target.id;
     const wasSealed = !!save.zukan[recordId];
-    Storage.recordZukan(save, recordId, Math.round(elapsedMs), true);
+    if (!target.isMirror || target.isUraBoss) {
+      Storage.recordZukan(save, recordId, Math.round(elapsedMs), true);
+    }
+    if (target.dan >= 1 && target.dan <= 9 && target.subIndex >= 1 && target.subIndex <= 8 && save.uraFallLockDan === target.dan) {
+      if (!Array.isArray(save.uraFallDefeatedSubs)) save.uraFallDefeatedSubs = [];
+      if (!save.uraFallDefeatedSubs.includes(target.subIndex)) {
+        save.uraFallDefeatedSubs.push(target.subIndex);
+      }
+    }
+    if (target.dan === 11 && !target.isUraBoss) {
+      save.uraSeals = Math.min(6, (save.uraSeals || 0) + 1);
+      if (activeDungeon && activeDungeon.dan === 11) {
+        activeDungeon.uraSeals = save.uraSeals;
+      }
+    }
     const baseGold = target.gold || 15;
     const goldGain = baseGold + (wasSealed ? Math.round(baseGold * 0.5) : 0);
     save.gold = (save.gold || 0) + goldGain;
     save.totalWins += 1;
-    const labelName = target.isTempleBoss ? target.name : `${target.dan} × ${target.subIndex} (${target.name})`;
+    const labelName = (target.isTempleBoss || target.isUraBoss)
+      ? target.name
+      : (target.isMirror ? target.name : `${target.dan} × ${target.subIndex} (${target.name})`);
     return {
       sealedCards: [{ name: labelName, gold: goldGain, repeat: wasSealed }],
       expGain: target.exp || 10
@@ -1105,19 +1293,20 @@
       const target = battle.enemies[targetIdx];
       Storage.recordResult(save, `${target.a}x${target.b}`, Math.round(elapsedMs), true, isCrit);
 
+      const heroAtk = currentHeroAtk();
       let dmg;
       if (target.isInfinityBoss) {
-        dmg = isCrit ? 2 : 1;
+        const infBase = Math.max(target.unitHp || 100, Math.round(heroAtk * 1.15));
+        dmg = isCrit ? Math.round(infBase * 1.6) : infBase;
       } else {
-        const heroAtk = Data.atkForLevel(save.level, save.heroClass, save.shopUpgrades);
-        const cardHp = target.currentCardHp || target.maxHp;
-        if (isCrit) {
-          dmg = Math.max(cardHp, heroAtk * 2);
-        } else if (battle.area.gimmick === 'armor') {
-          dmg = Math.max(8, Math.round(heroAtk * 0.6));
-        } else {
-          dmg = Math.max(cardHp, heroAtk);
-        }
+        dmg = Data.damageForAttack(
+          save.level,
+          save.heroClass,
+          save.shopUpgrades,
+          target.unitHp || 14,
+          isCrit,
+          battle.area.gimmick
+        );
       }
 
       const res = applyCardDamageAndSeal(target, dmg, elapsedMs, isCrit);
@@ -1145,7 +1334,7 @@
         if (healBonus) {
           save.hp = Math.min(Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades), save.hp + healBonus);
         }
-        const leveledUp = grantExp(res.expGain);
+        const lvUpInfo = grantExp(res.expGain);
         Storage.writeSave(save);
         syncTopHud();
 
@@ -1156,6 +1345,21 @@
         const prefix = isCrit ? t('critPrefix') : '';
         const healMsg = healBonus ? t('healSpringBattle') : '';
         const nextCardTxt = target.hp > 0 ? t('nextCardBattle', { a: target.a, b: target.b }) : '';
+
+        const proceedAfterSeal = () => {
+          if (!battle) return;
+          if (allSealed) {
+            finishBattleVictory();
+          } else {
+            battle.locked = false;
+            battle.input = '';
+            if (target.isInfinityBoss) {
+              pickNextInfinityQuestion(Data.getLocalizedInfinityBoss(battle.infinityPhaseIndex));
+            } else {
+              refreshBattleUI();
+            }
+          }
+        };
 
         setBattleMessage(
           t('sealedMsg', {
@@ -1169,37 +1373,35 @@
           }),
           false,
           () => {
-            if (leveledUp) {
+            if (lvUpInfo) {
               Audio.playSE('levelup');
-              setBattleMessage(t('levelUpMsg', { lv: save.level }));
+              setBattleMessage(
+                t('levelUpMsg', {
+                  lv: save.level,
+                  atk: lvUpInfo.atk,
+                  hp: lvUpInfo.hp,
+                  mp: lvUpInfo.mp
+                }),
+                false,
+                () => {
+                  setTimeout(proceedAfterSeal, 2200);
+                }
+              );
+            } else {
+              setTimeout(proceedAfterSeal, 900);
             }
           }
         );
-
-        setTimeout(() => {
-          if (!battle) return;
-          if (allSealed) {
-            finishBattleVictory();
-          } else {
-            battle.locked = false;
-            battle.input = '';
-            if (target.isInfinityBoss) {
-              pickNextInfinityQuestion(Data.getLocalizedInfinityBoss(battle.infinityPhaseIndex));
-            } else {
-              refreshBattleUI();
-            }
-          }
-        }, leveledUp ? 1600 : 1000);
       } else {
         Storage.writeSave(save);
-        const rem = target.isInfinityBoss ? target.hp : (target.cardQueue ? target.cardQueue.length : 0);
+        const rem = Data.estHitsLeft(target, heroAtk);
         if (target.isInfinityBoss) {
           setBattleMessage(isCrit
             ? t('critDmgBossMsg', { name: target.name })
             : t('normalDmgBossMsg', { name: target.name, dmg }));
         } else {
           setBattleMessage(isCrit
-            ? t('critDmgMsg', { name: target.name, rem })
+            ? t('critDmgMsg', { name: target.name, dmg, rem })
             : t('normalDmgMsg', { name: target.name, dmg, rem }));
         }
         setTimeout(() => {
@@ -1277,16 +1479,27 @@
   }
 
   function grantExp(amount) {
+    const prevLv = save.level;
+    const prevMaxHp = Data.maxHpForLevel(prevLv, save.heroClass, save.shopUpgrades);
+    const prevMaxMp = Data.maxMpForLevel(prevLv, save.heroClass, save.shopUpgrades);
+    const prevAtk = Data.atkForLevel(prevLv, save.heroClass, save.shopUpgrades);
     save.exp += amount;
-    let leveled = false;
     while (save.exp >= Data.expNeededForLevel(save.level)) {
       save.exp -= Data.expNeededForLevel(save.level);
       save.level += 1;
-      save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
-      save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
-      leveled = true;
     }
-    return leveled;
+    if (save.level === prevLv) return null;
+    const nextMaxHp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
+    const nextMaxMp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
+    const nextAtk = Data.atkForLevel(save.level, save.heroClass, save.shopUpgrades);
+    save.hp = nextMaxHp;
+    save.mp = nextMaxMp;
+    return {
+      levels: save.level - prevLv,
+      atk: nextAtk - prevAtk,
+      hp: nextMaxHp - prevMaxHp,
+      mp: nextMaxMp - prevMaxMp
+    };
   }
 
   function finishBattleVictory() {
@@ -1317,8 +1530,27 @@
       const dan = battle.dan;
       const wasBoss = battle.isFloorBoss;
       const wasTempleBoss = battle.isTempleBoss;
+      const wasUraBoss = battle.isUraBoss;
       if (activeDungeon && battle.groupUid) {
         Dungeon.removeMonster(activeDungeon, battle.groupUid);
+      }
+      if (wasUraBoss) {
+        const ub = Data.getLocalizedUraBoss();
+        playStoryLines(ub.defeatLines, () => {
+          Audio.playSE('victory');
+          save.uraCleared = true;
+          save.mirrorCrown = true;
+          save.shopUpgrades.mirrorCrown = 1;
+          save.uraClearedDate = new Date().toISOString().slice(0, 10);
+          save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
+          save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
+          Storage.writeSave(save);
+          battle = null;
+          showDialog(t('uraBossAppearedTitle'), t('uraClearRewardMsg'), () => {
+            showCertificateScreen();
+          });
+        });
+        return;
       }
       if (wasBoss) {
         Audio.playSE('clear');
@@ -1326,10 +1558,22 @@
         if (dan >= save.unlockedDan && dan < 10) save.unlockedDan = dan + 1;
         save.herbs = Math.min(9, save.herbs + 2);
         save.mpPotions = Math.min(9, save.mpPotions + 1);
+        const clearedFallLock = (save.uraFallLockDan && save.uraFallLockDan === dan);
+        if (clearedFallLock) {
+          save.uraFallLockDan = 0;
+          save.uraFallDefeatedSubs = [];
+        }
         Storage.writeSave(save);
         const titleEarned = battle.area.title;
         battle = null;
-        if (wasTempleBoss) {
+        if (clearedFallLock) {
+          showDialog(
+            t('uraUnlockReturnTitle'),
+            t('uraUnlockReturnMsg', { dan }),
+            () => { enterFloor(11); switchView('dungeon'); },
+            () => switchView('dungeon')
+          );
+        } else if (wasTempleBoss) {
           showDialog(t('templeClearTitle'), t('templeClearMsg'), () => switchView('dungeon'));
         } else {
           const nextDesc = dan === 9
@@ -1341,6 +1585,20 @@
             () => switchView('dungeon')
           );
         }
+      } else if (dan === 11) {
+        if (activeDungeon && !activeDungeon.bossUnlocked && (save.uraSeals || 0) >= 6) {
+          Dungeon.spawnBoss(activeDungeon);
+          battle = null;
+          Audio.playSE('boss_roar');
+          showDialog(t('uraBossAppearedTitle'), t('uraBossAppearedMsg'), () => {
+            switchView('dungeon');
+            setWorldMessage('uraBossAppearedTitle');
+          });
+          return;
+        }
+        battle = null;
+        switchView('dungeon');
+        setWorldMessage('cardSealedDungeon');
       } else {
         if (activeDungeon) {
           Dungeon.refreshMonsterSealFlags(activeDungeon, getSealedSubsForDan(dan));
@@ -1424,26 +1682,31 @@
     } else if (sp.id === 'flare') {
       Audio.playSE('spell_flare');
       battle.locked = true;
-      const flareDmg = save.heroClass === 'mage' ? 20 : 14;
+      const heroAtk = currentHeroAtk();
+      const flareDmg = Math.round(heroAtk * (save.heroClass === 'mage' ? 1.25 : 0.9));
       battle.fx.popupMs = 950;
       battle.fx.popupText = t('spellFlarePopup', { dmg: flareDmg });
       battle.fx.popupColor = '#ff8830';
 
       let anySealed = false;
       let totalGold = 0;
+      let totalExp = 0;
       battle.enemies.forEach((e) => {
         if (e.hp > 0) {
-          const d = e.isInfinityBoss ? 1 : flareDmg;
+          const d = e.isInfinityBoss
+            ? Math.max(90, Math.round(flareDmg * 1.1))
+            : Math.max(flareDmg, Math.round((e.unitHp || 14) * 0.6));
           const res = applyCardDamageAndSeal(e, d, 3000, false);
           e.hitFlashMs = 300;
           if (res.sealedCards.length > 0) {
             e.sealAnimMs = 550;
             anySealed = true;
             totalGold += res.sealedCards.reduce((s, c) => s + c.gold, 0);
-            grantExp(res.expGain);
+            totalExp += res.expGain;
           }
         }
       });
+      const lvUpInfo = totalExp > 0 ? grantExp(totalExp) : null;
       if (anySealed) Audio.playSE('card');
       Storage.writeSave(save);
       syncTopHud();
@@ -1451,8 +1714,7 @@
 
       const allSealed = battle.enemies.every((e) => e.hp <= 0);
       const goldTxt = totalGold > 0 ? ` (+${totalGold} G)` : '';
-      setBattleMessage(`${t('spellFlareMsg')}${goldTxt}`);
-      setTimeout(() => {
+      const proceedAfterFlare = () => {
         if (!battle) return;
         if (allSealed) {
           finishBattleVictory();
@@ -1460,7 +1722,25 @@
           battle.locked = false;
           refreshBattleUI();
         }
-      }, 1000);
+      };
+
+      setBattleMessage(`${t('spellFlareMsg')}${goldTxt}`, false, () => {
+        if (lvUpInfo) {
+          Audio.playSE('levelup');
+          setBattleMessage(
+            t('levelUpMsg', {
+              lv: save.level,
+              atk: lvUpInfo.atk,
+              hp: lvUpInfo.hp,
+              mp: lvUpInfo.mp
+            }),
+            false,
+            () => setTimeout(proceedAfterFlare, 2200)
+          );
+        } else {
+          setTimeout(proceedAfterFlare, 900);
+        }
+      });
     }
   }
 
@@ -1599,7 +1879,161 @@
       caught: caughtCount
     });
     $('ui-ending-password').textContent = Storage.encodePassword(save, I18n.getLang());
+    if ($('btn-ending-ura')) {
+      $('btn-ending-ura').disabled = !!save.uraFallLockDan;
+      $('btn-ending-ura').textContent = save.uraFallLockDan
+        ? t('btnUraLocked', { dan: save.uraFallLockDan })
+        : t('btnUraWorld');
+    }
+    if ($('btn-ending-cert')) {
+      $('btn-ending-cert').classList.toggle('hidden', !save.uraCleared);
+    }
     switchView('ending');
+  }
+
+  // =========================================================
+  // Goddess Appreciation Certificate (PNG Save & Print)
+  // =========================================================
+  function renderCertificateCanvas() {
+    const cvs = $('cert-canvas');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width;
+    const H = cvs.height;
+    const isEn = I18n.getLang() === 'en';
+    const rawName = (save.playerName || '').trim();
+    const displayName = rawName || (isEn ? 'Brave Hero' : 'ゆうしゃ');
+    const dateStr = save.uraClearedDate || new Date().toISOString().slice(0, 10);
+    const totalZukan = Data.getAllZukanEntries().length;
+    const caughtCount = Object.keys(save.zukan).length;
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#101438');
+    bg.addColorStop(0.5, '#1d164e');
+    bg.addColorStop(1, '#0b102c');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = 'rgba(255, 232, 128, 0.35)';
+    for (let i = 0; i < 42; i++) {
+      const sx = ((i * 197 + 43) % (W - 100)) + 50;
+      const sy = ((i * 131 + 37) % (H - 100)) + 50;
+      const sr = (i % 3 === 0) ? 4 : 2;
+      ctx.fillRect(sx, sy, sr, sr);
+    }
+
+    ctx.strokeStyle = '#ffd84d';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+    ctx.strokeStyle = '#fff3b0';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(42, 42, W - 84, H - 84);
+
+    [[42, 42], [W - 42, 42], [42, H - 42], [W - 42, H - 42]].forEach(([cx, cy]) => {
+      ctx.fillStyle = '#ffe048';
+      ctx.fillRect(cx - 10, cy - 10, 20, 20);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 4, cy - 4, 8, 8);
+    });
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#80e8ff';
+    ctx.font = 'bold 26px "DotGothic16", monospace';
+    ctx.fillText('★  KUKU QUEST  -  MIRROR REALM CHAMPION  ★', W / 2, 108);
+
+    ctx.fillStyle = '#ffe038';
+    ctx.font = 'bold 64px "DotGothic16", monospace';
+    ctx.fillText(isEn ? 'CERTIFICATE OF MASTERY' : 'か ん し ゃ じ ょ う', W / 2, 186);
+
+    ctx.fillStyle = '#ffe038';
+    ctx.fillRect(W / 2 - 280, 230, 560, 4);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 48px "DotGothic16", monospace';
+    ctx.fillText(isEn ? `To: ${displayName}` : `${displayName} どの`, W / 2, 306);
+
+    ctx.font = 'bold 30px "DotGothic16", monospace';
+    const lines = isEn
+      ? [
+          'You mastered every multiplication table (1–9),',
+          'braved the hidden pitfalls of Mirror Castle,',
+          'and sealed Mirror King Miraze with reverse math!',
+          'With great pride, I name you:',
+          'TRUE MASTER OF THE TIMES TABLE!'
+        ]
+      : [
+          'あなたは 1〜9 のだんを すべて マスターし、',
+          'おとしあな たくさんの かがみの じょうへ いどみ、',
+          '「あなうめ九九」で かがみおう ミラーゼを ふういんしました！',
+          'その ゆうきと どりょくを たたえ、',
+          '「真・くくマスター」の しょうごうを おくります！'
+        ];
+    lines.forEach((ln, idx) => {
+      ctx.fillStyle = idx === lines.length - 1 ? '#ffe038' : '#f5f0ff';
+      ctx.fillText(ln, W / 2, 388 + idx * 48);
+    });
+
+    ctx.fillStyle = 'rgba(20, 32, 76, 0.85)';
+    ctx.fillRect(140, 622, W - 280, 74);
+    ctx.strokeStyle = '#60d8ff';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(140, 622, W - 280, 74);
+
+    ctx.fillStyle = '#a8f0ff';
+    ctx.font = 'bold 26px "DotGothic16", monospace';
+    const statLine = isEn
+      ? `LV ${save.level}   |   Cards ${caughtCount}/${totalZukan}   |   Date: ${dateStr}`
+      : `LV ${save.level}   ｜   ふういん ${caughtCount}/${totalZukan}   ｜   ${dateStr}`;
+    ctx.fillText(statLine, W / 2, 659);
+
+    const sx = W - 185;
+    const sy = 758;
+    ctx.fillStyle = '#d89810';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffe048';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 40, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff8c8';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#5c2800';
+    ctx.font = 'bold 46px "DotGothic16", monospace';
+    ctx.fillText('×', sx, sy + 2);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffe8a0';
+    ctx.font = 'bold 28px "DotGothic16", monospace';
+    ctx.fillText(
+      isEn ? 'From: The Goddess of Light, KUKU QUEST' : 'ひかりの めがみさま より（くくクエスト）',
+      100,
+      760
+    );
+
+    const img = $('cert-print-img');
+    if (img) {
+      try {
+        img.src = cvs.toDataURL('image/png');
+      } catch (_) {}
+    }
+  }
+
+  function showCertificateScreen() {
+    if ($('input-cert-name')) $('input-cert-name').value = save.playerName || '';
+    renderCertificateCanvas();
+    switchView('certificate');
+  }
+
+  function openUraConsentModal() {
+    if (save.uraFallLockDan) {
+      showDialog(t('uraFallTitle'), t('btnUraLocked', { dan: save.uraFallLockDan }));
+      return;
+    }
+    Audio.playSE('decide');
+    openModal('modal-ura-consent');
   }
 
   // =========================================================
@@ -1716,22 +2150,36 @@
     });
 
     $('ui-zukan-count').textContent = caught;
+    if ($('ui-zukan-total')) $('ui-zukan-total').textContent = entries.length;
     if (!skipModalOpen) openModal('modal-zukan');
   }
 
   let pwGojuonValue = '';
+  let pwTabMode = 'main';
+
+  function currentPwMaxLen() {
+    return pwTabMode === 'ura' ? 16 : 12;
+  }
 
   function syncPasswordInputMode() {
     const isEn = I18n.getLang() === 'en';
     if ($('pw-gojuon-panel')) $('pw-gojuon-panel').classList.toggle('hidden', isEn);
     if ($('pw-en-input-wrap')) $('pw-en-input-wrap').classList.toggle('hidden', !isEn);
+    if ($('btn-pw-tab-main')) $('btn-pw-tab-main').classList.toggle('active', pwTabMode === 'main');
+    if ($('btn-pw-tab-ura')) $('btn-pw-tab-ura').classList.toggle('active', pwTabMode === 'ura');
+    if ($('ui-pw-input-label')) {
+      $('ui-pw-input-label').textContent = pwTabMode === 'ura'
+        ? (isEn ? t('pwInputLabelUraEn') : t('pwInputLabelUraJa'))
+        : t('pwInputLabel');
+    }
   }
 
   function renderPwGojuonSlots() {
     const box = $('pw-slot-display');
     if (!box) return;
     box.innerHTML = '';
-    for (let g = 0; g < 3; g++) {
+    const groups = pwTabMode === 'ura' ? 4 : 3;
+    for (let g = 0; g < groups; g++) {
       const grp = document.createElement('span');
       grp.className = 'pw-slot-group';
       for (let i = 0; i < 4; i++) {
@@ -1770,7 +2218,7 @@
       btn.style.gridRow = String(rowIdx + 1);
       btn.textContent = ch;
       btn.addEventListener('click', () => {
-        if (pwGojuonValue.length >= 12) {
+        if (pwGojuonValue.length >= currentPwMaxLen()) {
           Audio.playSE('cancel');
           return;
         }
@@ -1801,20 +2249,28 @@
     renderPwGojuonSlots();
   }
 
+  function switchPasswordTab(mode) {
+    pwTabMode = mode === 'ura' ? 'ura' : 'main';
+    pwGojuonValue = '';
+    if ($('input-password')) $('input-password').value = '';
+    $('pw-status').textContent = '';
+    $('ui-current-password').textContent = pwTabMode === 'ura'
+      ? Storage.encodeUraPassword(save, I18n.getLang())
+      : Storage.encodePassword(save, I18n.getLang());
+    $('pw-lead-text').textContent = pwTabMode === 'ura' ? t('pwUraLead') : t('pwLeadNormal');
+    syncPasswordInputMode();
+    renderPwGojuonSlots();
+  }
+
   function openPasswordModal(fromReturnToTitle = false) {
     save.currentDan = selectedDan;
     Storage.writeSave(save);
-    $('ui-current-password').textContent = Storage.encodePassword(save, I18n.getLang());
-    pwGojuonValue = '';
-    $('input-password').value = '';
-    $('pw-status').textContent = '';
-    syncPasswordInputMode();
-    renderPwGojuonSlots();
+    pwTabMode = selectedDan === 11 ? 'ura' : 'main';
+    switchPasswordTab(pwTabMode);
     if (fromReturnToTitle) {
-      $('pw-lead-text').textContent = t('pwLeadReturn');
+      $('pw-lead-text').textContent = pwTabMode === 'ura' ? t('pwUraLead') : t('pwLeadReturn');
       $('btn-pw-go-title').classList.remove('hidden');
     } else {
-      $('pw-lead-text').textContent = t('pwLeadNormal');
       $('btn-pw-go-title').classList.add('hidden');
     }
     openModal('modal-password');
@@ -1890,6 +2346,7 @@
       Sprites.drawBattleScene(cvs.getContext('2d'), cvs.width, cvs.height, {
         dan: battle.dan,
         enemies: battle.enemies,
+        heroAtk: currentHeroAtk(),
         isInfinityCastle: battle.isInfinityCastle,
         time: now,
         slashMs: battle.fx.slashMs,
@@ -1953,6 +2410,63 @@
       }
     });
     $('btn-title-password').addEventListener('click', () => openPasswordModal(false));
+    if ($('btn-title-ura')) $('btn-title-ura').addEventListener('click', openUraConsentModal);
+    if ($('btn-title-cert')) $('btn-title-cert').addEventListener('click', showCertificateScreen);
+    if ($('btn-ending-ura')) $('btn-ending-ura').addEventListener('click', openUraConsentModal);
+    if ($('btn-ending-cert')) $('btn-ending-cert').addEventListener('click', showCertificateScreen);
+    if ($('btn-ura-consent-cancel')) {
+      $('btn-ura-consent-cancel').addEventListener('click', () => {
+        Audio.playSE('cancel');
+        closeModal('modal-ura-consent');
+      });
+    }
+    if ($('btn-ura-consent-ok')) {
+      $('btn-ura-consent-ok').addEventListener('click', () => {
+        Audio.playSE('decide');
+        closeModal('modal-ura-consent');
+        save.heroChosen = true;
+        save.goddessBlessed = true;
+        enterFloor(11);
+        switchView('dungeon');
+      });
+    }
+    if ($('btn-pw-tab-main')) $('btn-pw-tab-main').addEventListener('click', () => { Audio.playSE('cursor'); switchPasswordTab('main'); });
+    if ($('btn-pw-tab-ura')) $('btn-pw-tab-ura').addEventListener('click', () => { Audio.playSE('cursor'); switchPasswordTab('ura'); });
+    if ($('input-cert-name')) {
+      $('input-cert-name').addEventListener('input', (e) => {
+        save.playerName = e.target.value;
+        Storage.writeSave(save);
+        renderCertificateCanvas();
+      });
+    }
+    if ($('btn-cert-save')) {
+      $('btn-cert-save').addEventListener('click', () => {
+        const cvs = $('cert-canvas');
+        if (!cvs) return;
+        renderCertificateCanvas();
+        const a = document.createElement('a');
+        a.download = 'kukuquest_certificate.png';
+        a.href = cvs.toDataURL('image/png');
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        Audio.playSE('card');
+      });
+    }
+    if ($('btn-cert-print')) {
+      $('btn-cert-print').addEventListener('click', () => {
+        renderCertificateCanvas();
+        Audio.playSE('decide');
+        window.print();
+      });
+    }
+    if ($('btn-cert-back')) {
+      $('btn-cert-back').addEventListener('click', () => {
+        Audio.playSE('decide');
+        syncTopHud();
+        switchView('title');
+      });
+    }
 
     document.querySelectorAll('.dpad-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2026,6 +2540,27 @@
 
     $('btn-load-pw').addEventListener('click', () => {
       const rawPw = I18n.getLang() === 'en' ? $('input-password').value : pwGojuonValue;
+      if (pwTabMode === 'ura') {
+        const parsedUra = Storage.decodeUraPassword(rawPw);
+        if (!parsedUra) {
+          Audio.playSE('cancel');
+          $('pw-status').textContent = t('pwUraBad');
+          return;
+        }
+        Object.assign(save, parsedUra);
+        selectedDan = parsedUra.currentDan || 11;
+        activeDungeon = null;
+        save.hp = Data.maxHpForLevel(save.level, save.heroClass, save.shopUpgrades);
+        save.mp = Data.maxMpForLevel(save.level, save.heroClass, save.shopUpgrades);
+        Storage.writeSave(save);
+        Audio.playSE('pw_ok');
+        closeModal('modal-password');
+        syncTopHud();
+        enterFloor(selectedDan);
+        switchView('dungeon');
+        showDialog(t('pwLoadedTitle'), t('pwUraLoaded'));
+        return;
+      }
       const parsed = Storage.decodePassword(rawPw);
       if (!parsed) {
         Audio.playSE('cancel');
@@ -2097,6 +2632,8 @@
       $('teacher-panel').classList.add('hidden');
       if (val === 'throne') {
         startInfinityCastleSequence();
+      } else if (val === '11') {
+        openUraConsentModal();
       } else {
         const dan = parseInt(val, 10) || 1;
         save.heroChosen = true;

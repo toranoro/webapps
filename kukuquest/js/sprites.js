@@ -398,7 +398,8 @@
     hidden_boss: ['#40d8ff', '#184898', '#c0f4ff', '#0c1c48', '#ff3878'],
     maou:        ['#d82848', '#680828', '#ff8868', '#2c0410', '#ffe030'],
     true_boss:   ['#ff48f0', '#6018b8', '#ffffff', '#280858', '#ffe840'],
-    temple_boss: ['#f0c038', '#8c5810', '#fff0a0', '#482808', '#40e8ff']
+    temple_boss: ['#f0c038', '#8c5810', '#fff0a0', '#482808', '#40e8ff'],
+    mirror_boss: ['#c068ff', '#3c0c80', '#e8d0ff', '#180438', '#48f8ff']
   };
 
   const HERO_PALETTE = {
@@ -459,6 +460,9 @@
     let base;
     if (bossType && BOSS_PALETTES[bossType]) {
       base = BOSS_PALETTES[bossType];
+    } else if (Number(dan) === 11) {
+      const mBase = TRIBE_PALETTES[Math.max(1, Math.min(9, Number(subIndex) || 1))] || TRIBE_PALETTES[8];
+      base = [mixHex(mBase[0], '#b058ff', 0.45), mixHex(mBase[1], '#2c0860', 0.55), mixHex(mBase[2], '#80f0ff', 0.45), '#160830', '#48f8ff'];
     } else {
       base = TRIBE_PALETTES[dan] || TRIBE_PALETTES[1];
     }
@@ -585,10 +589,12 @@
   function getCachedSpriteCanvas(templateKey, palette, options = {}) {
     const rank = (!options.isProp && options.subIndex) ? Math.max(1, Math.min(9, Number(options.subIndex) || 1)) : 0;
     const isBossCrown = !!options.isAreaBoss;
-    const cacheKey = `${templateKey}|${JSON.stringify(palette)}|${options.flashWhite ? 1 : 0}|${isBossCrown ? 1 : 0}|r${rank}`;
+    const mirrorFlip = !!options.mirrorFlip;
+    const cacheKey = `${templateKey}|${JSON.stringify(palette)}|${options.flashWhite ? 1 : 0}|${isBossCrown ? 1 : 0}|r${rank}|m${mirrorFlip ? 1 : 0}`;
     if (spriteCache.has(cacheKey)) return spriteCache.get(cacheKey);
 
-    const grid = TEMPLATES[templateKey] || TEMPLATES.slime;
+    const resolvedKey = templateKey === 'mirror_boss' ? 'true_boss' : templateKey;
+    const grid = TEMPLATES[resolvedKey] || TEMPLATES.slime;
     const rows = grid.length;
     const cols = grid[0].length;
     const topPad = isBossCrown ? 4 : (rank >= 8 ? 3 : (rank >= 4 ? 2 : (rank >= 2 ? 1 : 0)));
@@ -603,8 +609,9 @@
       for (let col = 0; col < cols; col++) {
         const ch = row[col];
         if (ch === '.') continue;
+        const drawCol = mirrorFlip ? (cols - 1 - col) : col;
         gctx.fillStyle = options.flashWhite ? '#ffffff' : (palette[ch] || '#ffffff');
-        gctx.fillRect(col, r + topPad, 1, 1);
+        gctx.fillRect(drawCol, r + topPad, 1, 1);
       }
     }
 
@@ -661,7 +668,8 @@
     7: { skyTop: '#1c0808', skyBot: '#581810', ground: '#342424', accent: '#ff5018', wall: '#682418', floor: '#241212' },
     8: { skyTop: '#100824', skyBot: '#381868', ground: '#241840', accent: '#9840e8', wall: '#482078', floor: '#180c2e' },
     9: { skyTop: '#18040c', skyBot: '#480818', ground: '#280c14', accent: '#c82038', wall: '#681024', floor: '#200810' },
-    10: { skyTop: '#241c08', skyBot: '#685018', ground: '#483814', accent: '#f0c038', wall: '#8c6e28', floor: '#282010' }
+    10: { skyTop: '#241c08', skyBot: '#685018', ground: '#483814', accent: '#f0c038', wall: '#8c6e28', floor: '#282010' },
+    11: { skyTop: '#0e0620', skyBot: '#301458', ground: '#241438', accent: '#c068ff', wall: '#482070', floor: '#180c2c' }
   };
 
   function drawBiomeWallTile(ctx, dan, x, y, tile, r, c, theme) {
@@ -741,6 +749,19 @@
       ctx.fillRect(x + 2, y + Math.floor(tile * 0.55), tile - 4, Math.floor(tile * 0.38));
       ctx.fillStyle = '#d82848';
       ctx.fillRect(x + 3, y + 2, u, 2);
+    } else if (dan === 11) {
+      // Mirror Castle shimmering crystal prism wall
+      ctx.fillStyle = '#200c3c';
+      ctx.fillRect(x, y, tile, tile);
+      ctx.fillStyle = '#4c2080';
+      ctx.fillRect(x + 2, y + 2, tile - 4, tile - 4);
+      ctx.fillStyle = '#8848c8';
+      ctx.fillRect(x + 4, y + 4, tile - 10, u);
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#68f0ff' : '#e080ff';
+      ctx.fillRect(x + tile - u - 4, y + 4, u, u);
+      ctx.strokeStyle = '#9858d8';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 1, y + 1, tile - 2, tile - 2);
     } else if (dan === 10) {
       // Ancient Temple golden marble pillars
       ctx.fillStyle = '#4c3a14';
@@ -844,6 +865,30 @@
             ctx.textBaseline = 'middle';
             const shopChar = (global.KukuI18n && global.KukuI18n.getLang() === 'en') ? '$' : '店';
             ctx.fillText(shopChar, x + tile / 2, y + Math.floor(tile * 0.66));
+          } else if (ch === '^') {
+            // Pitfall trap — fades progressively as uraSeals approaches 6!
+            const alphas = [1.0, 0.80, 0.60, 0.42, 0.26, 0.14, 0.0];
+            const pAlpha = alphas[Math.max(0, Math.min(6, dungeon.uraSeals || 0))];
+            if (pAlpha > 0.01) {
+              ctx.save();
+              ctx.globalAlpha = (vis ? 1.0 : 0.72) * pAlpha;
+              const pad = Math.max(4, Math.floor(tile * 0.2));
+              ctx.fillStyle = '#030206';
+              ctx.beginPath();
+              ctx.ellipse(x + tile / 2, y + tile / 2 + 1, Math.max(4, tile / 2 - pad), Math.max(3, tile * 0.32), 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = pAlpha >= 0.5 ? '#c070ff' : '#583880';
+              ctx.lineWidth = Math.max(1, Math.floor(pAlpha * 2));
+              ctx.stroke();
+              // Crack lines
+              ctx.beginPath();
+              ctx.moveTo(x + tile * 0.25, y + tile * 0.32);
+              ctx.lineTo(x + tile * 0.42, y + tile * 0.48);
+              ctx.moveTo(x + tile * 0.75, y + tile * 0.68);
+              ctx.lineTo(x + tile * 0.58, y + tile * 0.54);
+              ctx.stroke();
+              ctx.restore();
+            }
           } else if (ch === 'S') {
             if (dungeon.bossDefeated) {
               const pulse = 0.85 + 0.15 * Math.sin((time || 0) * 0.008);
@@ -883,12 +928,19 @@
       const my = m.y * tile - camY + tile / 2;
       if (mx < -tile || mx > w + tile || my < -tile || my > h + tile) return;
       const bob = Math.round(Math.sin((time || 0) * 0.006 + m.x) * 2);
-      const spriteKey = m.isTempleBoss ? 'temple_boss' : area.spriteKey;
-      const bossType = m.isTempleBoss ? 'temple_boss' : null;
+      const spriteKey = m.isTempleBoss
+        ? 'temple_boss'
+        : (m.isUraBoss
+          ? 'mirror_boss'
+          : (dungeon.dan === 11 && global.KukuData && global.KukuData.URA_SPRITE_KEYS
+            ? (global.KukuData.URA_SPRITE_KEYS[(m.subIndices[0] || 1) - 1] || 'slime')
+            : area.spriteKey));
+      const bossType = m.isTempleBoss ? 'temple_boss' : (m.isUraBoss ? 'mirror_boss' : null);
       const pal = getPalette(m.dan, m.subIndices[0], bossType, spriteKey);
       drawSpriteBox(ctx, spriteKey, pal, mx, my + bob, spriteBox, {
         isAreaBoss: m.isBoss && !m.isTempleBoss,
-        subIndex: (!m.isTempleBoss && m.subIndices) ? m.subIndices[0] : 0
+        subIndex: (!m.isTempleBoss && !m.isUraBoss && m.subIndices) ? m.subIndices[0] : 0,
+        mirrorFlip: dungeon.dan === 11
       });
       if (dungeon.dan <= 9 && !m.isBoss) {
         const subB = m.subIndices[0] || 1;
@@ -1050,6 +1102,7 @@
           flashWhite: false,
           isAreaBoss: e.isAreaBoss && !e.bossType,
           subIndex: !e.bossType ? (e.subIndex || 1) : 0,
+          mirrorFlip: !!(e.isMirror || e.bossType === 'mirror_boss'),
           alpha: alive ? 1 : 0.45
         });
       }
@@ -1060,9 +1113,13 @@
         const totalCards = e.totalQuestions || cardsLeft;
         const parts = e.isInfinityBoss && state.activeBossExpr
           ? [state.activeBossExpr]
-          : [String(e.a), '×', String(e.b)];
+          : (e.isBlank && e.expr
+            ? [e.expr]
+            : [String(e.a), '×', String(e.b)]);
 
-        const fontSize = count >= 3 ? 18 : (count === 2 ? 22 : 28);
+        const fontSize = (e.isBlank || e.isInfinityBoss)
+          ? (count >= 3 ? 16 : (count === 2 ? 19 : 24))
+          : (count >= 3 ? 18 : (count === 2 ? 22 : 28));
         ctx.font = `bold ${fontSize}px "DotGothic16", monospace`;
         const gap = count >= 3 ? 4 : 6; // >= 3px clear gap between numbers and symbols!
         const widths = parts.map((p) => ctx.measureText(p).width);
@@ -1093,48 +1150,42 @@
           curX += widths[pIdx] + gap;
         });
 
-        // Question / Seal Progress Gauge BELOW enemy (outside the card!)
+        // Real HP Progress Gauge BELOW enemy (smooth fill so Level-ups & Crits visibly carve larger chunks!)
         const bw = Math.max(60, Math.min(136, pillW));
         const bh = 9;
         const bx = Math.round(slotX - bw / 2);
         const by = Math.round(h * 0.80);
+        const ratio = Math.max(0, Math.min(1, e.maxHp > 0 ? e.hp / e.maxHp : 0));
+
+        ctx.fillStyle = '#141828';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = ratio <= 0.25 ? '#ffe038' : '#38d8ff';
+        ctx.fillRect(bx, by, Math.round(bw * ratio), bh);
 
         if (!e.isInfinityBoss && totalCards >= 2 && totalCards <= 10) {
-          // Segmented blocks so each solved question drops 1 block cleanly
-          const segGap = 2;
-          const segW = Math.max(3, Math.floor((bw - segGap * (totalCards - 1)) / totalCards));
-          const usedW = segW * totalCards + segGap * (totalCards - 1);
-          const sx0 = Math.round(slotX - usedW / 2);
-          for (let sIdx = 0; sIdx < totalCards; sIdx++) {
-            const sx = sx0 + sIdx * (segW + segGap);
-            const activeSeg = sIdx < cardsLeft;
-            ctx.fillStyle = activeSeg ? (cardsLeft === 1 ? '#ffe038' : '#38d8ff') : '#162038';
-            ctx.fillRect(sx, by, segW, bh);
-            ctx.strokeStyle = activeSeg ? '#ffffff' : '#3c5078';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(sx, by, segW, bh);
+          // Subtle tick marks for expected question segments without hiding real HP fraction
+          ctx.fillStyle = '#070e26';
+          for (let div = 1; div < totalCards; div++) {
+            const dx = bx + Math.round((bw * div) / totalCards);
+            ctx.fillRect(dx, by, 1, bh);
           }
-        } else {
-          const ratio = e.isInfinityBoss ? Math.max(0, e.hp / e.maxHp) : Math.max(0, cardsLeft / Math.max(1, totalCards));
-          ctx.fillStyle = '#141828';
-          ctx.fillRect(bx, by, bw, bh);
-          ctx.fillStyle = ratio <= 0.25 ? '#ffe038' : '#38d8ff';
-          ctx.fillRect(bx, by, Math.round(bw * ratio), bh);
-          if (!e.isInfinityBoss && e.rounds && e.rounds >= 2) {
-            ctx.fillStyle = '#070e26';
-            for (let div = 1; div < e.rounds; div++) {
-              const dx = bx + Math.round((bw * div) / e.rounds);
-              ctx.fillRect(dx, by, 2, bh);
-            }
+        } else if (!e.isInfinityBoss && e.rounds && e.rounds >= 2) {
+          ctx.fillStyle = '#070e26';
+          for (let div = 1; div < e.rounds; div++) {
+            const dx = bx + Math.round((bw * div) / e.rounds);
+            ctx.fillRect(dx, by, 2, bh);
           }
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(bx, by, bw, bh);
         }
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, bw, bh);
 
-        const remCount = e.isInfinityBoss ? e.hp : cardsLeft;
+        const heroAtk = state.heroAtk || e.unitHp || 14;
+        const remCount = global.KukuData && global.KukuData.estHitsLeft
+          ? global.KukuData.estHitsLeft(e, heroAtk)
+          : Math.max(1, Math.ceil(e.hp / Math.max(1, heroAtk)));
         const isEn = global.KukuI18n && global.KukuI18n.getLang() === 'en';
-        const remLabel = isEn ? `${remCount} Qs` : `あと${remCount}もん`;
+        const remLabel = isEn ? `~${remCount} Qs` : `あと${remCount}もん`;
         ctx.font = `bold ${count >= 3 ? 10 : 12}px "DotGothic16", monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';

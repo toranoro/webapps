@@ -12,13 +12,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="くくクエスト">
   <title>KUKU QUEST - くくクエスト</title>
-  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=20261221130723">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261221130723">
-  <link rel="manifest" href="./manifest.webmanifest?v=20261221130723">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png?v=20261221212310">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261221212310">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261221212310">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/style.css?v=20261221130723">
+  <link rel="stylesheet" href="./css/style.css?v=20261221212310">
 </head>
 <body>
   <div id="app-shell">
@@ -60,6 +60,8 @@
           <p id="ui-title-desc" class="title-desc">1のだんから 9つの ダンジョンと こだいしんでんを すすめ！</p>
           <div class="title-actions">
             <button id="btn-start-game" class="fc-btn fc-btn-primary fc-btn-lg" type="button">▶ ぼうけんへ！</button>
+            <button id="btn-title-ura" class="fc-btn fc-btn-lg fc-btn-ura hidden" type="button">🌑 うらワールドへ</button>
+            <button id="btn-title-cert" class="fc-btn fc-btn-lg fc-btn-gold hidden" type="button">🏆 かんしゃじょうを みる</button>
             <button id="btn-choose-char" class="fc-btn fc-btn-lg hidden" type="button">🧙 キャラを えらぶ</button>
             <button id="btn-title-password" class="fc-btn fc-btn-lg" type="button">📜 ふっかつのじゅもん</button>
             <div class="title-sub-row">
@@ -77,7 +79,7 @@
               <button id="btn-qr-zoom" class="fc-btn fc-btn-sm" type="button">🔍 おおきく</button>
             </div>
           </div>
-          <div class="title-version">Ver <span id="ui-version">20261221130723</span></div>
+          <div class="title-version">Ver <span id="ui-version">20261221212310</span></div>
         </div>
       </section>
 
@@ -260,7 +262,29 @@
             <strong id="ui-ending-password" class="pw-text"></strong>
           </div>
           <div class="ending-actions">
+            <button id="btn-ending-ura" class="fc-btn fc-btn-lg fc-btn-ura" type="button">🌑 うらワールドへ</button>
+            <button id="btn-ending-cert" class="fc-btn fc-btn-lg fc-btn-gold hidden" type="button">🏆 かんしゃじょうを みる</button>
             <button id="btn-ending-map" class="fc-btn fc-btn-primary fc-btn-lg" type="button">🏰 もういちど 1のだんから ぼうけん</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CERTIFICATE SCREEN (Goddess of Light Appreciation Certificate) -->
+      <section id="view-certificate" class="view">
+        <div class="cert-card fc-box">
+          <h2 id="ui-cert-title" class="cert-title">🏆 ひかりの めがみさまからの かんしゃじょう</h2>
+          <div class="cert-name-row">
+            <label for="input-cert-name" id="ui-cert-name-label">きみの なまえ（かいてね）：</label>
+            <input id="input-cert-name" class="fc-input cert-name-input" type="text" maxlength="16" placeholder="ゆうしゃ">
+          </div>
+          <div class="cert-canvas-wrap">
+            <canvas id="cert-canvas" width="1200" height="848"></canvas>
+            <img id="cert-print-img" class="cert-print-img" alt="Certificate">
+          </div>
+          <div class="cert-actions">
+            <button id="btn-cert-save" class="fc-btn fc-btn-primary fc-btn-lg" type="button">💾 がぞうで ほぞん (PNG)</button>
+            <button id="btn-cert-print" class="fc-btn fc-btn-lg fc-btn-gold" type="button">🖨 いんさつする</button>
+            <button id="btn-cert-back" class="fc-btn fc-btn-lg" type="button">← タイトルへ もどる</button>
           </div>
         </div>
       </section>
@@ -294,7 +318,7 @@
   <div id="modal-zukan" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card fc-box">
       <div class="modal-head">
-        <h3><span id="ui-modal-zukan-title">📘 ふういんカードずかん</span> (<span id="ui-zukan-count">0</span> / 85)</h3>
+        <h3><span id="ui-modal-zukan-title">📘 ふういんカードずかん</span> (<span id="ui-zukan-count">0</span> / <span id="ui-zukan-total">86</span>)</h3>
         <button id="btn-close-zukan" class="fc-btn fc-btn-sm modal-close" data-close="modal-zukan" type="button">✕ とじる</button>
       </div>
       <div id="zukan-grid" class="scrollable-modal-body zukan-grid"></div>
@@ -309,6 +333,10 @@
         <button id="btn-close-pw" class="fc-btn fc-btn-sm modal-close" data-close="modal-password" type="button">✕ とじる</button>
       </div>
       <div class="scrollable-modal-body pw-body">
+        <div class="pw-mode-tabs" role="tablist">
+          <button id="btn-pw-tab-main" class="fc-btn fc-btn-sm pw-tab-btn active" type="button" role="tab">📖 ほんぺん (12もじ)</button>
+          <button id="btn-pw-tab-ura" class="fc-btn fc-btn-sm pw-tab-btn" type="button" role="tab">🌑 うら (16もじ)</button>
+        </div>
         <p id="pw-lead-text">いまの ぼうけんの じゅもん：</p>
         <div class="pw-display-wrap">
           <code id="ui-current-password" class="pw-text"></code>
@@ -417,6 +445,7 @@
               <option value="9">9</option>
               <option value="10">EX</option>
               <option value="throne">Ω</option>
+              <option value="11">🌑 うらワールド</option>
             </select>
             <button id="btn-test-jump" class="fc-btn fc-btn-sm fc-btn-primary" type="button">いく</button>
           </div>
@@ -435,6 +464,20 @@
       <div class="dialog-actions">
         <button id="dialog-cancel" class="fc-btn fc-btn-sm hidden" type="button">やめる</button>
         <button id="dialog-ok" class="fc-btn fc-btn-sm fc-btn-primary" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: URA WORLD RISK CONSENT -->
+  <div id="modal-ura-consent" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card fc-box modal-sm ura-consent-card">
+      <div class="modal-head">
+        <h3 id="ui-ura-consent-title">🌑 うらワールドの やくそく</h3>
+      </div>
+      <div id="ui-ura-consent-body" class="dialog-msg ura-consent-body"></div>
+      <div class="dialog-actions ura-consent-actions">
+        <button id="btn-ura-consent-cancel" class="fc-btn fc-btn-lg" type="button">🛡 やめておく</button>
+        <button id="btn-ura-consent-ok" class="fc-btn fc-btn-lg fc-btn-ura" type="button">⚔ それでも すすむ！</button>
       </div>
     </div>
   </div>
@@ -459,16 +502,16 @@
     </div>
   </div>
 
-  <script defer src="./js/i18n.js?v=20261221130723"></script>
-  <script defer src="./js/qr.js?v=20261221130723"></script>
-  <script defer src="./js/audio.js?v=20261221130723"></script>
-  <script defer src="./js/sprites.js?v=20261221130723"></script>
-  <script defer src="./js/data.js?v=20261221130723"></script>
-  <script defer src="./js/dungeon.js?v=20261221130723"></script>
-  <script defer src="./js/storage.js?v=20261221130723"></script>
-  <script defer src="./js/mnist-weights.js?v=20261221130723"></script>
-  <script defer src="./js/mnist.js?v=20261221130723"></script>
-  <script defer src="./js/handwriting.js?v=20261221130723"></script>
-  <script defer src="./js/app.js?v=20261221130723"></script>
+  <script defer src="./js/i18n.js?v=20261221212310"></script>
+  <script defer src="./js/qr.js?v=20261221212310"></script>
+  <script defer src="./js/audio.js?v=20261221212310"></script>
+  <script defer src="./js/sprites.js?v=20261221212310"></script>
+  <script defer src="./js/data.js?v=20261221212310"></script>
+  <script defer src="./js/dungeon.js?v=20261221212310"></script>
+  <script defer src="./js/storage.js?v=20261221212310"></script>
+  <script defer src="./js/mnist-weights.js?v=20261221212310"></script>
+  <script defer src="./js/mnist.js?v=20261221212310"></script>
+  <script defer src="./js/handwriting.js?v=20261221212310"></script>
+  <script defer src="./js/app.js?v=20261221212310"></script>
 </body>
 </html>

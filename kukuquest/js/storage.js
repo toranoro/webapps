@@ -36,12 +36,19 @@
       herbs: 3,
       mpPotions: 2,
       gold: 30,
-      shopUpgrades: { sword: 0, charm: 0, mpring: 0, crown: 0 },
+      shopUpgrades: { sword: 0, charm: 0, mpring: 0, crown: 0, mirrorCrown: 0 },
       goddessBlessed: false,
       currentDan: 1,
       unlockedDan: 1,
       clearedDans: [],
       infinityCleared: false,
+      uraSeals: 0,
+      uraFallLockDan: 0,
+      uraFallDefeatedSubs: [],
+      uraCleared: false,
+      mirrorCrown: false,
+      uraClearedDate: '',
+      playerName: '',
       unlockAll: false,
       orderMode: 'order',
       zukan: {},
@@ -58,7 +65,14 @@
       const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('kukuquest_save_v1');
       if (!raw) return createDefaultSave();
       const parsed = JSON.parse(raw);
-      return Object.assign(createDefaultSave(), parsed);
+      const merged = Object.assign(createDefaultSave(), parsed);
+      merged.shopUpgrades = Object.assign(
+        { sword: 0, charm: 0, mpring: 0, crown: 0, mirrorCrown: 0 },
+        parsed.shopUpgrades || {}
+      );
+      if (merged.mirrorCrown) merged.shopUpgrades.mirrorCrown = 1;
+      if (!Array.isArray(merged.uraFallDefeatedSubs)) merged.uraFallDefeatedSubs = [];
+      return merged;
     } catch (_) {
       return createDefaultSave();
     }
@@ -162,14 +176,14 @@
     return `${chars.slice(0, 4).join('')} ${chars.slice(4, 8).join('')} ${chars.slice(8, 12).join('')}`;
   }
 
-  function parsePasswordWords(input) {
+  function parsePasswordWords(input, expectedLen = 12) {
     const raw = (input || '').trim();
     const stripSep = /[\s\u3000\-‐‑‒–—―−ー_・.,'`]+/g;
     const hiraClean = raw.replace(stripSep, '');
-    if (hiraClean.length === 12) {
+    if (hiraClean.length === expectedLen) {
       const words = [];
       let allHira = true;
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < expectedLen; i++) {
         const idx = HIRAGANA_CHARS.indexOf(hiraClean[i]);
         if (idx === -1) { allHira = false; break; }
         words.push(idx);
@@ -182,7 +196,7 @@
     if (!roma || !/^[a-z]+$/.test(roma)) return null;
     const words = [];
     let pos = 0;
-    while (pos < roma.length && words.length < 13) {
+    while (pos < roma.length && words.length < expectedLen + 1) {
       let matched = false;
       for (let t = 0; t < ROMAJI_TOKENS.length; t++) {
         const [tok, idx] = ROMAJI_TOKENS[t];
@@ -195,11 +209,11 @@
       }
       if (!matched) return null;
     }
-    return words.length === 12 && pos === roma.length ? words : null;
+    return words.length === expectedLen && pos === roma.length ? words : null;
   }
 
   function decodePassword(input) {
-    const words = parsePasswordWords(input);
+    const words = parsePasswordWords(input, 12);
     if (!words || words.length !== 12) return null;
     let sum = 7;
     for (let i = 0; i < 11; i++) {
@@ -235,6 +249,109 @@
     };
   }
 
+  // Dedicated 16-char (4-4-4-4) Ura World Password — completely separate from main-story 12-char spell!
+  const URA_MAGIC = 21; // 0b10101 header marker
+  function encodeUraPassword(save, lang = 'ja') {
+    const lv = Math.max(1, Math.min(63, save.level || 1));
+    const clsIdx = Math.max(0, CLASS_ORDER.indexOf(save.heroClass || 'hero'));
+    const uraSeals = Math.max(0, Math.min(6, save.uraSeals || 0));
+    const lockDan = (save.uraFallLockDan >= 6 && save.uraFallLockDan <= 9) ? save.uraFallLockDan : 0;
+    const uraClr = save.uraCleared ? 1 : 0;
+    const mCrown = save.mirrorCrown ? 1 : 0;
+    let fallMask = 0;
+    (save.uraFallDefeatedSubs || []).forEach((s) => {
+      if (s >= 1 && s <= 8) fallMask |= (1 << (s - 1));
+    });
+    const herbs = Math.max(0, Math.min(15, save.herbs || 0));
+    const up = save.shopUpgrades || {};
+    const crown = up.crown ? 1 : 0;
+    const sword = Math.max(0, Math.min(5, up.sword || 0));
+    const charm = Math.max(0, Math.min(3, up.charm || 0));
+    const mpring = Math.max(0, Math.min(3, up.mpring || 0));
+    const goldB = Math.max(0, Math.min(63, Math.floor((save.gold || 0) / 50)));
+
+    const words = [
+      URA_MAGIC,
+      lv & 31,
+      ((lv >> 5) & 1) | ((clsIdx & 3) << 1) | ((uraSeals & 3) << 3),
+      ((uraSeals >> 2) & 1) | ((lockDan & 15) << 1),
+      (uraClr & 1) | ((mCrown & 1) << 1) | ((fallMask & 7) << 2),
+      (fallMask >> 3) & 31,
+      (herbs & 15) | ((crown & 1) << 4),
+      (sword & 7) | ((charm & 3) << 3),
+      (mpring & 3) | ((goldB & 7) << 2),
+      (goldB >> 3) & 7,
+      ((lv + uraSeals * 5 + lockDan * 7 + fallMask + clsIdx * 3) & 31),
+      ((sword * 3 + charm * 5 + mpring * 7 + crown * 11 + uraClr * 13 + goldB) & 31),
+      (herbs + uraSeals * 2 + lockDan * 3 + 9) & 31,
+      (URA_MAGIC ^ lv ^ fallMask ^ uraSeals) & 31
+    ];
+    let sum1 = 19;
+    let sum2 = 11;
+    words.forEach((w, i) => {
+      sum1 = (sum1 + w * (i + 5)) & 31;
+      sum2 = (sum2 ^ ((w + i * 3) & 31)) & 31;
+    });
+    words.push(sum1, sum2);
+
+    if (lang === 'en') {
+      const syls = words.map((w) => ROMAJI_SYLLABLES[w & 31]);
+      return `${syls.slice(0, 4).join('-')}  ${syls.slice(4, 8).join('-')}  ${syls.slice(8, 12).join('-')}  ${syls.slice(12, 16).join('-')}`;
+    }
+    const chars = words.map((w) => HIRAGANA_CHARS[w & 31]);
+    return `${chars.slice(0, 4).join('')} ${chars.slice(4, 8).join('')} ${chars.slice(8, 12).join('')} ${chars.slice(12, 16).join('')}`;
+  }
+
+  function decodeUraPassword(input) {
+    const words = parsePasswordWords(input, 16);
+    if (!words || words.length !== 16) return null;
+    if (words[0] !== URA_MAGIC) return null;
+    let sum1 = 19;
+    let sum2 = 11;
+    for (let i = 0; i < 14; i++) {
+      sum1 = (sum1 + words[i] * (i + 5)) & 31;
+      sum2 = (sum2 ^ ((words[i] + i * 3) & 31)) & 31;
+    }
+    if (sum1 !== words[14] || sum2 !== words[15]) return null;
+
+    const lv = (words[1] & 31) | ((words[2] & 1) << 5);
+    const clsIdx = (words[2] >> 1) & 3;
+    const uraSeals = ((words[2] >> 3) & 3) | ((words[3] & 1) << 2);
+    const lockDan = (words[3] >> 1) & 15;
+    const uraClr = words[4] & 1;
+    const mCrown = (words[4] >> 1) & 1;
+    const fallMask = ((words[4] >> 2) & 7) | ((words[5] & 31) << 3);
+    const herbs = words[6] & 15;
+    const crown = (words[6] >> 4) & 1;
+    const sword = words[7] & 7;
+    const charm = (words[7] >> 3) & 3;
+    const mpring = words[8] & 3;
+    const goldB = ((words[8] >> 2) & 7) | ((words[9] & 7) << 3);
+
+    if (lv < 1 || uraSeals > 6 || (lockDan !== 0 && (lockDan < 6 || lockDan > 9))) return null;
+    const uraFallDefeatedSubs = [];
+    for (let s = 1; s <= 8; s++) {
+      if (fallMask & (1 << (s - 1))) uraFallDefeatedSubs.push(s);
+    }
+    return {
+      heroClass: CLASS_ORDER[clsIdx] || 'hero',
+      heroChosen: true,
+      level: lv,
+      infinityCleared: true,
+      unlockedDan: 10,
+      clearedDans: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+      uraSeals,
+      uraFallLockDan: lockDan,
+      uraFallDefeatedSubs,
+      uraCleared: uraClr === 1,
+      mirrorCrown: mCrown === 1,
+      currentDan: lockDan ? lockDan : 11,
+      herbs,
+      gold: goldB * 50,
+      shopUpgrades: { sword, charm, mpring, crown, mirrorCrown: mCrown ? 1 : 0 }
+    };
+  }
+
   global.KukuStorage = {
     createDefaultSave,
     loadSave,
@@ -245,6 +362,8 @@
     getWeakProblems,
     encodePassword,
     decodePassword,
+    encodeUraPassword,
+    decodeUraPassword,
     HIRAGANA_CHARS,
     ROMAJI_SYLLABLES
   };

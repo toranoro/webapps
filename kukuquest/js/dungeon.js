@@ -80,13 +80,49 @@
     return cards;
   }
 
+  function buildBlankCard(aVal, bVal) {
+    if (global.KukuData && typeof global.KukuData.makeBlankQuestion === 'function') {
+      return global.KukuData.makeBlankQuestion(aVal, bVal);
+    }
+    const a = Math.max(2, Math.min(9, Number(aVal) || 2));
+    const b = Math.max(2, Math.min(9, Number(bVal) || 2));
+    const product = a * b;
+    const blankSide = Math.random() < 0.5 ? 'left' : 'right';
+    return {
+      dan: a, a, b, product, blankSide, isBlank: true,
+      answer: blankSide === 'left' ? a : b,
+      expr: blankSide === 'left' ? `□ × ${b} = ${product}` : `${a} × □ = ${product}`
+    };
+  }
+
+  function buildMirrorCards(count = 3) {
+    const cards = [];
+    const seenKeys = new Set();
+    for (let i = 0; i < count; i++) {
+      let a = randInt(2, 9);
+      let b = randInt(2, 9);
+      let tries = 0;
+      while (seenKeys.has(`${a}x${b}`) && tries < 20) {
+        a = randInt(2, 9);
+        b = randInt(2, 9);
+        tries++;
+      }
+      seenKeys.add(`${a}x${b}`);
+      cards.push(buildBlankCard(a, b));
+    }
+    return cards;
+  }
+
   function createDungeon(dan, options = {}) {
     const sealedSubs = options.sealedSubs instanceof Set ? options.sealedSubs : new Set();
+    const uraSeals = Math.max(0, Math.min(6, Number(options.uraSeals) || 0));
     const bossUnlocked = dan === 10
       ? true
-      : (options.bossUnlocked !== undefined
-        ? !!options.bossUnlocked
-        : [1, 2, 3, 4, 5, 6, 7, 8].every((b) => sealedSubs.has(b)));
+      : (dan === 11
+        ? (options.bossUnlocked !== undefined ? !!options.bossUnlocked : uraSeals >= 6)
+        : (options.bossUnlocked !== undefined
+          ? !!options.bossUnlocked
+          : [1, 2, 3, 4, 5, 6, 7, 8].every((b) => sealedSubs.has(b))));
     const grid = Array.from({ length: ROWS }, () => Array(COLS).fill('#'));
     const seen = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
     const visible = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
@@ -299,6 +335,10 @@
             }
             monsterDefs.push({ ownerB: first.b, cards });
           }
+        } else if (dan === 11) {
+          const subIdx = randInt(1, 8);
+          const qCount = randInt(2, 4);
+          monsterDefs = [{ ownerB: subIdx, cards: buildMirrorCards(qCount), isMirror: true }];
         } else {
           const b1 = nextB(usedInGroup);
           usedInGroup.add(b1);
@@ -315,7 +355,7 @@
           }
         }
 
-        const anyUnsealed = dan === 10 ? true : monsterDefs.some((gm) => !sealedSubs.has(gm.ownerB));
+        const anyUnsealed = dan >= 10 ? true : monsterDefs.some((gm) => !sealedSubs.has(gm.ownerB));
         monsters.push({
           uid: `m_${monsters.length}`,
           x: pos.x,
@@ -325,6 +365,7 @@
           subIndices: monsterDefs.map((gm) => gm.ownerB),
           totalCards: monsterDefs.reduce((acc, gm) => acc + gm.cards.length, 0),
           anyUnsealed,
+          isMirror: dan === 11,
           isBoss: false
         });
       }
@@ -382,6 +423,24 @@
       }
     }
 
+    // Place 12 Pitfalls ('^') in Ura World (dan === 11) — fade as uraSeals approaches 6!
+    const pitfalls = [];
+    if (dan === 11) {
+      const targetPits = 12;
+      for (let attempt = 0; attempt < 240 && pitfalls.length < targetPits; attempt++) {
+        const px = randInt(2, COLS - 3);
+        const py = randInt(2, ROWS - 3);
+        const key = `${px},${py}`;
+        if (grid[py][px] !== '.' || occupied.has(key)) continue;
+        if (Math.hypot(px - startX, py - startY) < 3.5) continue;
+        if (monsters.some((m) => m.x === px && m.y === py)) continue;
+        if (peddlers.some((p) => p.x === px && p.y === py)) continue;
+        grid[py][px] = '^';
+        occupied.add(key);
+        pitfalls.push({ x: px, y: py });
+      }
+    }
+
     const dungeon = {
       dan,
       cols: COLS,
@@ -399,6 +458,8 @@
       bossRoomPos: { x: bossRoom.cx, y: bossRoom.cy },
       bossUnlocked,
       bossDefeated: false,
+      uraSeals,
+      pitfalls,
       monsters,
       peddlers,
       chests
@@ -431,6 +492,26 @@
         anyUnsealed: true,
         isBoss: true,
         isTempleBoss: true
+      });
+    } else if (dungeon.dan === 11) {
+      const bossPairs = shuffle([
+        [6, 7], [7, 8], [8, 9], [9, 6], [7, 9], [8, 6],
+        [9, 7], [6, 8], [8, 8], [9, 9], [7, 7], [6, 9]
+      ]);
+      const cards = bossPairs.map(([pa, pb]) => buildBlankCard(pa, pb));
+      dungeon.monsters.push({
+        uid: 'boss',
+        x: pos.x,
+        y: pos.y,
+        dan: 11,
+        monsterDefs: [{ ownerB: 9, cards }],
+        subIndices: [9],
+        totalCards: cards.length,
+        anyUnsealed: true,
+        isMirror: true,
+        isBoss: true,
+        isUraBoss: true,
+        isTempleBoss: false
       });
     } else {
       const bossCards = buildQuestionCards(dungeon.dan, 9);
@@ -539,6 +620,8 @@
     } else if (tile === '~') {
       pickup = { kind: 'spring' };
       dungeon.grid[ny][nx] = '.';
+    } else if (tile === '^') {
+      return { type: 'pitfall', x: nx, y: ny };
     } else if (tile === 'S') {
       return { type: 'stairs', unlocked: dungeon.bossDefeated };
     }
@@ -627,6 +710,9 @@
 
   global.KukuDungeon = {
     createDungeon,
+    buildQuestionCards,
+    buildMirrorCards,
+    buildBlankCard,
     spawnBoss,
     refreshMonsterSealFlags,
     updateVisibility,
