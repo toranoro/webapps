@@ -493,12 +493,20 @@
           });
           break;
         case 'levelup': {
+          // Original bouncy D-major step-up jingle (distinct from DQ/FF)
           const notes = [
-            [523.25, 0, 0.09], [523.25, 0.1, 0.09], [523.25, 0.2, 0.09],
-            [523.25, 0.3, 0.2], [415.3, 0.52, 0.18], [466.16, 0.72, 0.18],
-            [523.25, 0.92, 0.12], [466.16, 1.06, 0.1], [523.25, 1.18, 0.38]
+            [587.33, 0.00, 0.08, 'triangle', 0.22],
+            [659.25, 0.09, 0.08, 'triangle', 0.22],
+            [739.99, 0.18, 0.08, 'triangle', 0.23],
+            [987.77, 0.27, 0.14, 'square',   0.18],
+            [880.00, 0.43, 0.09, 'triangle', 0.21],
+            [739.99, 0.54, 0.09, 'triangle', 0.21],
+            [880.00, 0.65, 0.10, 'triangle', 0.22],
+            [1174.66, 0.77, 0.36, 'square',  0.19]
           ];
-          notes.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.22));
+          notes.forEach(([f, t, d, type, vol]) => this._tone(f, t, d, type, vol));
+          this._tone(739.99, 0.77, 0.34, 'triangle', 0.13);
+          this._tone(880.00, 0.77, 0.34, 'triangle', 0.12);
           break;
         }
         case 'warp':
@@ -508,23 +516,47 @@
           this._tone(110, 0.52, 0.32, 'triangle', 0.24, 55);
           break;
         case 'clear': {
-          const fanfare = [[440, 0, 0.1], [554.37, 0.11, 0.1], [659.25, 0.22, 0.1], [880, 0.34, 0.32]];
-          fanfare.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.22));
+          // Original bright G-major world-clear chime
+          const fanfare = [
+            [392.00, 0.00, 0.09, 'triangle', 0.22],
+            [587.33, 0.10, 0.09, 'triangle', 0.22],
+            [659.25, 0.20, 0.09, 'triangle', 0.23],
+            [523.25, 0.30, 0.09, 'triangle', 0.22],
+            [493.88, 0.40, 0.10, 'triangle', 0.21],
+            [587.33, 0.52, 0.10, 'square',   0.17],
+            [783.99, 0.64, 0.38, 'square',   0.19]
+          ];
+          fanfare.forEach(([f, t, d, type, vol]) => this._tone(f, t, d, type, vol));
+          this._tone(493.88, 0.64, 0.36, 'triangle', 0.13);
+          this._tone(587.33, 0.64, 0.36, 'triangle', 0.12);
           break;
         }
         case 'victory': {
+          // Original grand finale fanfare in E major (distinct from DQ/FF)
           const win = [
-            [523.25, 0, 0.12], [659.25, 0.13, 0.12], [783.99, 0.26, 0.12],
-            [1046.5, 0.4, 0.22], [783.99, 0.65, 0.12], [1046.5, 0.8, 0.45]
+            [659.25, 0.00, 0.11, 'triangle', 0.23],
+            [739.99, 0.12, 0.11, 'triangle', 0.23],
+            [830.61, 0.24, 0.11, 'triangle', 0.24],
+            [987.77, 0.36, 0.18, 'square',   0.19],
+            [880.00, 0.56, 0.10, 'triangle', 0.22],
+            [830.61, 0.68, 0.10, 'triangle', 0.22],
+            [739.99, 0.80, 0.10, 'triangle', 0.22],
+            [987.77, 0.92, 0.17, 'square',   0.18],
+            [1318.51, 1.12, 0.52, 'square',  0.20]
           ];
-          win.forEach(([f, t, d]) => this._tone(f, t, d, 'square', 0.24));
+          win.forEach(([f, t, d, type, vol]) => this._tone(f, t, d, type, vol));
+          this._tone(830.61, 1.12, 0.50, 'triangle', 0.13);
+          this._tone(987.77, 1.12, 0.50, 'triangle', 0.13);
           break;
         }
         case 'card':
-          this._noise(0, 0.08, 0.18, 2400);
-          [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => {
-            this._tone(f, i * 0.05, 0.12, 'triangle', 0.24);
-          });
+          // Original playful card-throw whoosh + F-major sparkle chime
+          this._noise(0, 0.055, 0.15, 3000);
+          this._tone(698.46, 0.00, 0.06, 'triangle', 0.22);
+          this._tone(880.00, 0.055, 0.06, 'triangle', 0.22);
+          this._tone(783.99, 0.11, 0.06, 'triangle', 0.21);
+          this._tone(1174.66, 0.17, 0.20, 'triangle', 0.24);
+          this._tone(880.00, 0.17, 0.18, 'sine', 0.12);
           break;
         case 'spell':
         case 'spell_heal':

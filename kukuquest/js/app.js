@@ -38,7 +38,7 @@
     openModal('modal-qr');
   }
 
-  const APP_VERSION = '20261219201224';
+  const APP_VERSION = '20261221125515';
   const $ = (id) => document.getElementById(id);
   const t = (key, params) => I18n.t(key, params);
 
