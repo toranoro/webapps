@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <title>くくツム — 九九なぞり消しパズル</title>
+  <meta name="description" content="隣接する3つのボールをなぞって九九を成立させる、1分タイムアタック型の脳トレ・学習パズルゲーム。PC Chrome・iPad Safari・Android Chrome対応。">
+  <meta name="theme-color" content="#5AB8F5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="くくツム">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="manifest" href="manifest.webmanifest?v=0.1.0-20261221">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg?v=0.1.0-20261221">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=0.1.0-20261221">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=0.1.0-20261221">
+  <link rel="stylesheet" href="styles.css?v=0.1.0-20261221">
+</head>
+<body>
+  <div id="app" class="app-shell" data-screen="title">
+    <!-- Decorative floating background circles (CSS only, lightweight) -->
+    <div class="bg-decor" aria-hidden="true">
+      <span class="bg-blob bg-blob-1"></span>
+      <span class="bg-blob bg-blob-2"></span>
+      <span class="bg-blob bg-blob-3"></span>
+    </div>
+
+    <!-- Main game layout (adapts cleanly between portrait & landscape & phone portrait) -->
+    <div class="game-layout">
+      <!-- HUD Panel (Top bar on portrait / Side column on landscape) -->
+      <header class="hud-panel">
+        <div class="hud-brand-row">
+          <div class="hud-title">
+            <span class="hud-title-badge">×</span>
+            <span class="hud-title-text">くくツム</span>
+          </div>
+          <div class="hud-util-buttons">
+            <button id="btn-install" class="icon-btn hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+            </button>
+            <button id="btn-sound" class="icon-btn" type="button" title="サウンド切替" aria-label="サウンドON/OFF" aria-pressed="true">
+              <svg class="ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>
+              <svg class="ico-sound-off hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9l5 6m0-6l-5 6"/></svg>
+            </button>
+            <button id="btn-fullscreen" class="icon-btn" type="button" title="全画面表示" aria-label="全画面表示切替">
+              <svg class="ico-fs-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+              <svg class="ico-fs-exit hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-stats">
+          <div class="stat-card stat-time" id="card-time">
+            <span class="stat-label">のこり時間</span>
+            <span class="stat-value" id="hud-time">60</span>
+          </div>
+          <div class="stat-card stat-score">
+            <span class="stat-label">スコア</span>
+            <span class="stat-value" id="hud-score">0</span>
+          </div>
+          <div class="stat-card stat-combo" id="card-combo">
+            <span class="stat-label">コンボ</span>
+            <span class="stat-value" id="hud-combo">0</span>
+          </div>
+        </div>
+
+        <!-- Fever Gauge -->
+        <div class="fever-box" id="fever-box">
+          <div class="fever-header">
+            <span class="fever-label" id="fever-label">フィーバー</span>
+            <span class="fever-badge hidden" id="fever-badge">×3 発動中!</span>
+          </div>
+          <div class="fever-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fever-track">
+            <div class="fever-fill" id="fever-fill"></div>
+          </div>
+        </div>
+
+        <!-- Live Equation Preview -->
+        <div class="equation-bar" id="equation-bar" aria-live="polite">
+          <span class="equation-placeholder">隣接する3こをなぞろう！</span>
+        </div>
+
+        <!-- Action Buttons (shown inside side panel on landscape, bottom bar on portrait) -->
+        <div class="hud-actions desktop-actions">
+          <button class="action-btn btn-shuffle" data-action="shuffle" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            <span>シャッフル</span>
+            <kbd>Space</kbd>
+          </button>
+          <div class="action-subrow">
+            <button class="action-btn btn-sub" data-action="hint" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.7.5 1.2 1.3 1.4 2.1h4.2c.2-.8.7-1.6 1.4-2.1A6 6 0 0012 3z"/></svg>
+              <span>ヒント</span>
+            </button>
+            <button class="action-btn btn-sub" data-action="restart" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>やり直し</span>
+            </button>
+          </div>
+          <div class="hud-best-row">
+            ベスト: <strong id="hud-best">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Canvas Stage -->
+      <main class="board-stage">
+        <div class="board-frame" id="board-frame">
+          <canvas id="game-canvas" aria-label="くくツム ゲーム盤面"></canvas>
+
+          <!-- Fever Banner Overlay inside board -->
+          <div id="fever-toast" class="board-toast hidden" aria-hidden="true">FEVER ×3! +5秒!</div>
+          <div id="bonus-toast" class="board-toast board-toast-bonus hidden" aria-hidden="true">難問 ×2!</div>
+
+          <!-- Title Overlay -->
+          <section id="overlay-title" class="overlay-card" aria-label="タイトル画面">
+            <div class="logo-cluster" aria-hidden="true">
+              <span class="logo-ball b-pink">3</span>
+              <span class="logo-op">×</span>
+              <span class="logo-ball b-blue">4</span>
+              <span class="logo-op">=</span>
+              <span class="logo-ball b-gold">12</span>
+            </div>
+            <h1 class="game-logo">くくツム</h1>
+            <p class="game-subtitle">1分タイムアタック！九九なぞり消しパズル</p>
+
+            <div class="rule-pills">
+              <div class="rule-pill">隣接する<strong>3こ</strong>をなぞる</div>
+              <div class="rule-pill"><strong>順不同OK</strong>（12→3→4も可）</div>
+              <div class="rule-pill">6〜9の段同士は<strong>×2</strong> / フィーバー<strong>×3</strong></div>
+            </div>
+
+            <div class="best-pill">ベストスコア: <strong id="title-best">0</strong></div>
+
+            <div class="overlay-btn-row">
+              <button id="btn-start" class="primary-btn" type="button">
+                スタート！
+              </button>
+            </div>
+            <div class="overlay-links">
+              <a href="manual/index.html?v=0.1.0-20261221" class="text-link">あそびかた（オンラインマニュアル）</a>
+            </div>
+          </section>
+
+          <!-- Result Overlay -->
+          <section id="overlay-result" class="overlay-card hidden" aria-label="リザルト画面">
+            <div class="result-rank-wrap">
+              <div class="result-rank-label">ランク</div>
+              <div class="result-rank" id="res-rank">A</div>
+            </div>
+            <h2 class="result-title">タイムアップ！</h2>
+            <div class="result-score-box">
+              <span class="result-score-label">スコア</span>
+              <span class="result-score-val" id="res-score">0</span>
+              <span class="result-new-best hidden" id="res-new-best">NEW BEST!</span>
+            </div>
+            <div class="result-grid">
+              <div class="res-stat"><span>消した回数</span><strong id="res-clears">0</strong></div>
+              <div class="res-stat"><span>最大コンボ</span><strong id="res-max-combo">0</strong></div>
+              <div class="res-stat"><span>難問ボーナス</span><strong id="res-hard">0</strong></div>
+              <div class="res-stat"><span>フィーバー</span><strong id="res-fever">0</strong></div>
+            </div>
+            <div class="result-history-wrap" id="res-history-wrap">
+              <div class="result-history-title">成立した九九</div>
+              <div class="result-history" id="res-history"></div>
+            </div>
+            <div class="overlay-btn-row">
+              <button id="btn-retry" class="primary-btn" type="button">もういちど！</button>
+              <button id="btn-to-title" class="secondary-btn" type="button">タイトルへ</button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Bottom Action Bar (portrait / small screens) -->
+      <footer class="bottom-bar mobile-actions">
+        <button class="action-btn btn-shuffle" data-action="shuffle" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          <span>シャッフル</span>
+        </button>
+        <button class="action-btn btn-sub" data-action="hint" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.7.5 1.2 1.3 1.4 2.1h4.2c.2-.8.7-1.6 1.4-2.1A6 6 0 0012 3z"/></svg>
+          <span>ヒント</span>
+        </button>
+        <button class="action-btn btn-sub" data-action="restart" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>やり直し</span>
+        </button>
+      </footer>
+    </div>
+
+    <!-- Subtle Circled "i" Info / License Button -->
+    <button id="btn-info" class="info-fab" type="button" title="著作権・ライセンス情報" aria-label="著作権・ライセンス情報">i</button>
+
+    <!-- Non-blocking toast message (e.g. iOS fullscreen tip, cache clear notice) -->
+    <div id="global-toast" class="global-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- License / Info Modal -->
+    <div id="modal-info" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-info-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="modal-info-title">くくツム — ライセンス・情報</h2>
+          <button id="btn-info-close" class="modal-close" type="button" aria-label="閉じる">×</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-meta">
+            <strong>くくツム</strong>（プロトタイプ）<br>
+            Version: <span id="app-version">0.1.0-20261221</span>
+          </p>
+
+          <h3>ライセンス（MIT License）</h3>
+          <pre class="license-text">MIT License
+
+Copyright (c) 2026 kukutsumu Project
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+
+          <h3>使用技術・外部部品について</h3>
+          <p>
+            本アプリは外部ライブラリ・外部画像・外部フォントファイルを一切使用せず、HTML5 / CSS3 / Vanilla JavaScript（およびブラウザ標準の Web Audio API）のみで構築されています。第三者ライセンスの部品は含まれていません。
+          </p>
+
+          <h3>マニュアル・キャッシュ更新</h3>
+          <div class="modal-actions">
+            <a href="manual/index.html?v=0.1.0-20261221" class="secondary-btn modal-link-btn">オンラインマニュアルを開く</a>
+            <button id="btn-clear-cache" class="secondary-btn" type="button">キャッシュを削除して再読込</button>
+          </div>
+          <p class="modal-note">
+            ※ iPhone / iPad の Safari では、共有ボタン →「ホーム画面に追加」から起動すると全画面表示でお楽しみいただけます。
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic deferred scripts (compatible with both http/https and file://) -->
+  <script src="js/audio.js?v=0.1.0-20261221" defer></script>
+  <script src="js/engine.js?v=0.1.0-20261221" defer></script>
+  <script src="js/renderer.js?v=0.1.0-20261221" defer></script>
+  <script src="js/app.js?v=0.1.0-20261221" defer></script>
+</body>
+</html>

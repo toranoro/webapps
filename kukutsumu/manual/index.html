@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>くくツム — オンラインマニュアル</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
+  <link rel="stylesheet" href="style.css?v=0.1.0-20261221">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="badge">×</span>
+        <div>
+          <h1>くくツム オンラインマニュアル</h1>
+          <p class="subtitle">九九応用・1分タイムアタック型 なぞり消しパズル（Version 0.1.0）</p>
+        </div>
+      </div>
+      <a class="back-btn" href="../index.html?v=0.1.0-20261221">ゲームにもどる</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="toc" aria-label="目次">
+      <a href="#rules">基本ルール</a>
+      <a href="#balls">ボールの種類</a>
+      <a href="#controls">操作方法</a>
+      <a href="#gimmicks">フィーバー・ボーナス</a>
+      <a href="#tips">高得点のコツ</a>
+      <a href="#devices">スマホ・iPad・PCでの使い方</a>
+      <a href="#license">ライセンス・更新</a>
+    </nav>
+
+    <section id="rules" class="card">
+      <h2>1. 基本ルール</h2>
+      <p>
+        制限時間 <strong>60秒</strong> のあいだに、盤面に並んだ隣接する <strong>3つのボール</strong> を指やマウスでなぞり、九九を成立させて消していく脳トレ・学習パズルです。
+      </p>
+      <div class="callout">
+        <strong>順不同・逆算OK！</strong><br>
+        選んだ3つの数字のうち、<strong>2つの積が残りの1つと一致すれば成立</strong>します。<br>
+        例：<code>3 → 4 → 12</code>、<code>12 → 3 → 4</code>、<code>3 → 12 → 4</code> のどれでもOKです！
+      </div>
+      <ul>
+        <li>3つ目までなぞると、画面上部のプレビュー欄に成立／不成立が表示されます。</li>
+        <li>緑や金に光った状態で指（マウス）を離すと、ボールが消えて上から新しいボールが補充されます。</li>
+        <li>途中でなぞるのをやめたい場合は、<strong>2つ目から1つ前（または1つ目）に戻る</strong>と選択を戻せます。</li>
+      </ul>
+    </section>
+
+    <section id="balls" class="card">
+      <h2>2. ボールの種類</h2>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h3>因子ボール（<code>2</code> 〜 <code>9</code>）</h3>
+          <p>丸型のパステルカラーボールです。数字ごとに色分けされているため、慣れてくると形でパッと見分けられます。</p>
+        </div>
+        <div class="mini-card mini-gold">
+          <h3>答えボール（<code>6</code> 〜 <code>81</code>）</h3>
+          <p>やや大きめの<strong>金色の星型バッジ</strong>です。九九の積が入っています（<code>1</code> や <code>4</code> など簡単すぎる数は除いています）。</p>
+        </div>
+      </div>
+      <p class="note">
+        ※ 盤面全体の3〜4割が「答えボール」になるよう調整され、新しく落ちる因子ボールは盤面の答えボールの約数が出やすい仕組み（詰み防止）になっています。
+      </p>
+    </section>
+
+    <section id="controls" class="card">
+      <h2>3. 操作方法</h2>
+      <table>
+        <thead>
+          <tr><th>操作</th><th>PC（Chrome）</th><th>iPad / スマホ</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>ボールを消す</td><td>左ドラッグで3つなぞって離す</td><td>指で3つなぞって離す</td></tr>
+          <tr><td>シャッフル</td><td>「シャッフル」ボタン / <code>Space</code> キー</td><td>「シャッフル」ボタンをタップ</td></tr>
+          <tr><td>ヒント</td><td>「ヒント」ボタン / <code>H</code> キー</td><td>「ヒント」ボタンをタップ</td></tr>
+          <tr><td>サウンドON/OFF</td><td>右上のスピーカー / <code>M</code> キー</td><td>右上のスピーカーをタップ</td></tr>
+          <tr><td>全画面表示</td><td>右上の全画面アイコン</td><td>全画面アイコン / ホーム画面追加</td></tr>
+          <tr><td>開始・再挑戦</td><td>ボタン / <code>Enter</code> キー</td><td>ボタンをタップ</td></tr>
+        </tbody>
+      </table>
+      <p class="note">
+        ※ 約7.5秒あいだ操作が止まると、消せる組み合わせの1つが金色に点滅してさりげなくヒントを表示します。
+      </p>
+    </section>
+
+    <section id="gimmicks" class="card">
+      <h2>4. フィーバー＆ボーナス</h2>
+      <ul>
+        <li><strong>コンボボーナス</strong>：連続で消していくとコンボ数が増え、基本点に <code>+20 × (コンボ数 - 1)</code> が加算されます（最大15段階）。</li>
+        <li><strong>高難易度ボーナス（×2）</strong>：<code>6×6=36</code> や <code>7×8=56</code>、<code>8×9=72</code> など、<strong>6〜9の段同士の組み合わせ</strong>を消すとスコアが <strong>2倍</strong> になり、派手な星エフェクトが出ます。</li>
+        <li><strong>フィーバータイム（×3 ＋ 5秒延長）</strong>：5回消すとゲージが満タンになり、10秒間のフィーバーに突入します。フィーバー中はスコアが <strong>3倍</strong> になり、残り時間が <strong>+5秒</strong> 延長されます。</li>
+        <li><strong>自動シャッフル</strong>：万が一消せる組み合わせが0個になった場合、自動でシャッフルされます。</li>
+      </ul>
+      <h3>スコアランクの目安</h3>
+      <div class="ranks">
+        <span class="rank-pill"><strong>S</strong> 4,500〜</span>
+        <span class="rank-pill"><strong>A</strong> 2,800〜</span>
+        <span class="rank-pill"><strong>B</strong> 1,600〜</span>
+        <span class="rank-pill"><strong>C</strong> 800〜</span>
+        <span class="rank-pill"><strong>D</strong> 〜799</span>
+      </div>
+    </section>
+
+    <section id="tips" class="card">
+      <h2>5. 高得点のコツ</h2>
+      <ol>
+        <li>まずは<strong>金色の「答えボール」</strong>に注目し、まわりの因子ボールから2つ探すのが近道です。</li>
+        <li><code>7×8=56</code> や <code>6×9=54</code> など6〜9の段はスコア2倍。フィーバー中に消せると一気に <strong>6倍</strong> になります！</li>
+        <li>見つけにくいときは無理に粘らず、すぐ<strong>シャッフル</strong>や<strong>ヒント</strong>を使いましょう。</li>
+      </ol>
+    </section>
+
+    <section id="devices" class="card">
+      <h2>6. 全画面表示・インストール（PC / iPad / Android / iPhone）</h2>
+      <h3>PC（Chrome）</h3>
+      <ul>
+        <li>右上の「全画面アイコン」で全画面表示できます（<code>Esc</code> で解除）。</li>
+        <li>インストール対応アイコン（↓）が表示された場合は、アプリとしてインストールして起動できます。</li>
+      </ul>
+      <h3>Android（Chrome）</h3>
+      <ul>
+        <li>右上の全画面アイコン、またはインストールボタンからホーム画面に追加して全画面で遊べます。</li>
+      </ul>
+      <h3>iPad / iPhone（Safari）</h3>
+      <ul>
+        <li>Safariの下部または上部にある「共有」ボタン → <strong>「ホーム画面に追加」</strong> を選び、ホーム画面の「くくツム」アイコンから起動すると、アドレスバーのない全画面アプリとして遊べます。</li>
+      </ul>
+      <p class="note">
+        縦向き・横向きのどちらでも自動的に見やすいレイアウトに切り替わります。また、ゲーム操作以外のスクロールやピンチイン・ピンチアウトによる画面崩れを防止しています。
+      </p>
+    </section>
+
+    <section id="license" class="card">
+      <h2>7. ライセンス・最新版への更新</h2>
+      <p>
+        本アプリは <strong>MIT License</strong> のもとで公開されています。ゲーム画面右下の丸囲み <code>i</code>（ⓘ）ボタンをタップすると、著作権表示・ライセンス全文・キャッシュ削除＆最新版への更新ボタンを確認できます。
+      </p>
+      <p class="note">
+        外部ライブラリ・外部フォント・外部画像ファイルは一切使用していません（HTML5 / CSS3 / Vanilla JavaScript + Web Audio API のみで構成）。
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      © 2026 kukutsumu Project (MIT License)
+    </div>
+  </footer>
+</body>
+</html>
