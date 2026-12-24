@@ -51,14 +51,14 @@
     '  vec3 V = normalize(uCamPos - vWorldPos);',
     '  vec3 L = normalize(uMoonDir);',
     '',
-    '  // Hemisphere sky/snow bounce ambient (dims dramatically inside dark clouds)',
+    '  // Hemisphere sky/snow bounce ambient (cozy snowy cloud-night, never pitch black!)',
     '  float hemi = N.y * 0.5 + 0.5;',
     '  vec3 clearAmb = mix(vec3(0.16, 0.19, 0.30), vec3(0.32, 0.42, 0.64), hemi);',
-    '  vec3 darkAmb  = mix(vec3(0.025, 0.030, 0.060), vec3(0.050, 0.062, 0.115), hemi);',
+    '  vec3 darkAmb  = mix(vec3(0.085, 0.105, 0.215), vec3(0.145, 0.185, 0.340), hemi);',
     '  vec3 ambient = mix(clearAmb, darkAmb, uCloud);',
     '',
-    '  // Moonlight diffuse + crisp cool specular (veiled by clouds)',
-    '  float moonVis = 1.0 - uCloud * 0.88;',
+    '  // Moonlight diffuse + crisp cool specular (softly diffused by fluffy snow clouds)',
+    '  float moonVis = 1.0 - uCloud * 0.65;',
     '  float diff = max(dot(N, L), 0.0);',
     '  vec3 H = normalize(L + V);',
     '  float spec = pow(max(dot(N, H), 0.0), uShininess) * 0.25;',
@@ -69,19 +69,22 @@
     '  float lDist = length(lp);',
     '  float lAtt = 1.0 / (1.0 + 0.032 * lDist * lDist);',
     '  float lDiff = max(dot(N, lp / max(lDist, 0.001)), 0.0);',
-    '  vec3 lantern = uLanternColor * (lDiff * 0.95 + 0.18) * lAtt * mix(1.45, 0.95, uCloud);',
+    '  vec3 lantern = uLanternColor * (lDiff * 0.95 + 0.18) * lAtt * mix(1.45, 1.25, uCloud);',
     '',
-    '  // Rudolph glowing red nose headlight! (illuminates road & facades ahead in dark clouds)',
+    '  // Rudolph glowing nose light: cozy storybook warm peach-gold with gentle rosy blush!',
     '  vec3 rp = uRudolphPos - vWorldPos;',
     '  float rDist = length(rp);',
     '  vec3 toFrag = normalize(vWorldPos - uRudolphPos + vec3(0.0, 0.0, -0.001));',
-    '  // Forward beam cone along -Z (slightly downward onto the snowy street)',
-    '  float cone = smoothstep(0.05, 0.82, dot(toFrag, normalize(vec3(0.0, -0.24, -1.0))));',
-    '  float rAtt = 1.0 / (1.0 + 0.011 * rDist * rDist);',
+    '  // Soft forward guiding glow along -Z onto the snowy street',
+    '  float cone = smoothstep(0.0, 0.85, dot(toFrag, normalize(vec3(0.0, -0.26, -1.0))));',
+    '  float rAtt = 1.0 / (1.0 + 0.015 * rDist * rDist);',
     '  float rDiff = max(dot(N, rp / max(rDist, 0.001)), 0.0);',
-    '  float rHalo = 1.0 / (1.0 + 0.055 * rDist * rDist);',
-    '  vec3 rCol = mix(vec3(1.0, 0.16, 0.20), vec3(1.0, 0.42, 0.36), cone * 0.45);',
-    '  vec3 rudolphLight = rCol * ((rDiff * 0.85 + 0.42) * rAtt * (0.35 + 2.35 * cone) + rHalo * 1.15) * uRudolphPower;',
+    '  float rHalo = 1.0 / (1.0 + 0.075 * rDist * rDist);',
+    '  // Gentle rosy tint right by Rudolph, golden honey-warmth across the snowy village!',
+    '  vec3 rNear = vec3(1.0, 0.56, 0.46);',
+    '  vec3 rWarm = vec3(1.0, 0.82, 0.54);',
+    '  vec3 rCol = mix(rNear, rWarm, clamp(rDist / 9.0, 0.0, 1.0));',
+    '  vec3 rudolphLight = rCol * ((rDiff * 0.72 + 0.36) * rAtt * (0.30 + 1.45 * cone) + rHalo * 0.65) * uRudolphPower;',
     '',
     '  // Subtle storybook moon rim light',
     '  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.28 * moonVis;',
@@ -158,12 +161,12 @@
     '    }',
     '  }',
     '',
-    '  // Rolling velvety night clouds veiling the sky',
+    '  // Soft dreamy snowy night clouds veiling the sky (cozy indigo-blue, never spooky black!)',
     '  if (uCloud > 0.01) {',
     '    float c1 = 0.5 + 0.5 * sin(vUv.x * 7.5 + uTime * 0.38 + sin(vUv.y * 5.0) * 1.1);',
     '    float c2 = 0.5 + 0.5 * sin(vUv.x * 13.0 - uTime * 0.24 + vUv.y * 8.0);',
-    '    vec3 cloudCol = mix(vec3(0.018, 0.022, 0.048), vec3(0.055, 0.068, 0.118), c1 * 0.65 + c2 * 0.35);',
-    '    col = mix(col, cloudCol, uCloud * 0.94);',
+    '    vec3 cloudCol = mix(vec3(0.075, 0.100, 0.205), vec3(0.145, 0.185, 0.320), c1 * 0.65 + c2 * 0.35);',
+    '    col = mix(col, cloudCol, uCloud * 0.84);',
     '  }',
     '',
     '  gl_FragColor = vec4(col, 1.0);',
@@ -351,12 +354,12 @@
     gl.depthMask(true);
     gl.enable(gl.DEPTH_TEST);
 
-    // 2) Setup main 3D shader uniforms
-    var fogR = 0.155 + (0.024 - 0.155) * cloud;
-    var fogG = 0.235 + (0.032 - 0.235) * cloud;
-    var fogB = 0.415 + (0.068 - 0.415) * cloud;
-    var fogStart = 52.0 + (7.5 - 52.0) * cloud;
-    var fogEnd = 155.0 + (42.0 - 155.0) * cloud;
+    // 2) Setup main 3D shader uniforms (cozy snowy twilight fog, never spooky pitch black)
+    var fogR = 0.155 + (0.095 - 0.155) * cloud;
+    var fogG = 0.235 + (0.125 - 0.235) * cloud;
+    var fogB = 0.415 + (0.245 - 0.415) * cloud;
+    var fogStart = 52.0 + (16.0 - 52.0) * cloud;
+    var fogEnd = 155.0 + (68.0 - 155.0) * cloud;
 
     gl.useProgram(this.progMain);
     gl.uniformMatrix4fv(this.mainLoc.uVP, false, this.vp);

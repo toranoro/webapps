@@ -4,9 +4,9 @@
   var Xmas = global.XmasApp = global.XmasApp || {};
 
   Xmas.CONFIG = {
-    appName: '聖夜のサンタデリバリー',
+    appName: '走れ！あかはなのサンタびん',
     appSubTitle: 'Noel Delivery',
-    version: '1.2.0',
+    version: '1.3.0',
     buildDate: '2026-12-24',
     license: 'MIT',
     copyright: 'Copyright (c) 2026 Noel Delivery Contributors',

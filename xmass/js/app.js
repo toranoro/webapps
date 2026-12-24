@@ -453,9 +453,9 @@
         onFinish: showResult,
         onCloudEvent: function (entering) {
           if (entering) {
-            showToast('☁ 濃い雲が…！赤鼻のトナカイが道を照らすよ 🔴');
+            showToast('☁ もくもく雲が…！赤鼻の光があたたかく照らすよ✨');
           } else {
-            showToast('✨ 雲を抜けて星空が広がったよ！');
+            showToast('🌟 雲を抜けて星空が広がったよ！');
           }
         },
         onStateChange: function (st) {

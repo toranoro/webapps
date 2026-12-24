@@ -1079,18 +1079,18 @@
         r.drawMesh(m.box, wtex, rx + as * 0.22, ry + 1.05, rz - 0.66, -0.25, 0, as * -0.42, 0.06, 0.52, 0.06, [0.78, 0.68, 0.52]);
         r.drawMesh(m.box, wtex, rx + as * 0.34, ry + 1.18, rz - 0.72, -0.25, 0, as * -0.95, 0.05, 0.26, 0.05, [0.78, 0.68, 0.52]);
       }
-      // Lead reindeer glowing RED NOSE! (pulses brightly inside dark clouds!)
+      // Lead reindeer glowing RED NOSE! (cute bright cherry with warm storybook sparkle)
       if (ro.lead) {
-        var nosePulse = 1.0 + Math.sin(this.time * 8.0) * 0.14;
-        var nScale = (0.20 + this.cloudLevel * 0.16) * nosePulse;
-        var nEmBoost = 1.0 + this.cloudLevel * 0.85;
+        var nosePulse = 1.0 + Math.sin(this.time * 6.0) * 0.10;
+        var nScale = (0.20 + this.cloudLevel * 0.11) * nosePulse;
+        var nEmBoost = 1.0 + this.cloudLevel * 0.55;
         this.rudolphPos[0] = rx;
         this.rudolphPos[1] = ry + 0.72;
         this.rudolphPos[2] = rz - 1.10;
         r.drawMesh(
           m.sphere, wtex, rx, ry + 0.72, rz - 1.10, 0, 0, 0,
           nScale, nScale, nScale,
-          [1.0, 0.22, 0.20], [1.0 * nEmBoost, 0.18 * nEmBoost, 0.14 * nEmBoost]
+          [1.0, 0.30, 0.28], [1.0 * nEmBoost, 0.36 * nEmBoost, 0.28 * nEmBoost]
         );
       } else {
         r.drawMesh(m.sphere, wtex, rx, ry + 0.72, rz - 1.08, 0, 0, 0, 0.13, 0.13, 0.13, [0.16, 0.11, 0.09]);
@@ -1234,7 +1234,7 @@
       this.sleighY + 0.90,
       sleighZ - 7.6
     ];
-    var rudolphPower = 0.28 + this.cloudLevel * (2.6 + Math.sin(this.time * 6.0) * 0.25);
+    var rudolphPower = 0.25 + this.cloudLevel * (1.75 + Math.sin(this.time * 5.0) * 0.16);
 
     r.beginFrame(this.time, eye, target, fovDeg, lanternPos, rudolphLightPos, this.cloudLevel, rudolphPower);
 
@@ -1347,7 +1347,7 @@
     }
     r.drawPoints(this.smokePos, this.smokeCol, this.smokeSize, scnt, 0.22, false);
 
-    // 7) Draw rolling dark cloud wisps (during Rudolph red-nose event)
+    // 7) Draw soft misty blue-white snowy cloud wisps (cozy winter cloud bank!)
     var cwcnt = this.cloudWisps.length;
     if (cwcnt > 0 && this.cloudLevel > 0.02) {
       for (var cwi = 0; cwi < cwcnt; cwi++) {
@@ -1355,12 +1355,12 @@
         this.cloudPos[cwi * 3 + 0] = cw.x;
         this.cloudPos[cwi * 3 + 1] = cw.y;
         this.cloudPos[cwi * 3 + 2] = cw.z;
-        this.cloudCol[cwi * 3 + 0] = 0.06;
-        this.cloudCol[cwi * 3 + 1] = 0.08;
-        this.cloudCol[cwi * 3 + 2] = 0.14;
+        this.cloudCol[cwi * 3 + 0] = 0.52;
+        this.cloudCol[cwi * 3 + 1] = 0.60;
+        this.cloudCol[cwi * 3 + 2] = 0.78;
         this.cloudSize[cwi] = cw.size;
       }
-      r.drawPoints(this.cloudPos, this.cloudCol, this.cloudSize, cwcnt, 0.34 * this.cloudLevel, false);
+      r.drawPoints(this.cloudPos, this.cloudCol, this.cloudSize, cwcnt, 0.22 * this.cloudLevel, false);
     }
 
     // 8) Draw falling 3D snow
@@ -1389,36 +1389,51 @@
     var ctx = this.ovCtx;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Soft volumetric red-nose halo & guiding beam when Rudolph lights the way through dark clouds!
+    // Soft storybook warm peach-gold aura & cute twinkling star glint on Rudolph's red nose!
     if (this.cloudLevel > 0.04) {
       M.project(vp, this.rudolphPos[0], this.rudolphPos[1], this.rudolphPos[2], this.width, this.height, this.projTmp);
       if (this.projTmp.visible) {
         var rx = this.projTmp.x;
         var ry = this.projTmp.y;
         var cAmt = this.cloudLevel;
-        var pulse = 1.0 + Math.sin(this.time * 7.5) * 0.08;
+        var pulse = 1.0 + Math.sin(this.time * 6.0) * 0.07;
         ctx.save();
-        // Forward rosy searchlight cone fanning slightly upward/ahead into the clouds
-        var beamLen = Math.min(this.width, this.height) * 0.36 * pulse;
-        var coneGrad = ctx.createRadialGradient(rx, ry, 4, rx, ry - beamLen * 0.28, beamLen);
-        coneGrad.addColorStop(0.0, 'rgba(255, 72, 72, ' + (0.62 * cAmt).toFixed(3) + ')');
-        coneGrad.addColorStop(0.28, 'rgba(255, 86, 78, ' + (0.28 * cAmt).toFixed(3) + ')');
-        coneGrad.addColorStop(0.65, 'rgba(255, 62, 72, ' + (0.09 * cAmt).toFixed(3) + ')');
-        coneGrad.addColorStop(1.0, 'rgba(255, 40, 60, 0)');
+        // Gentle golden-rose candlelight glow fanning softly into the snowy mist
+        var beamLen = Math.min(this.width, this.height) * 0.28 * pulse;
+        var coneGrad = ctx.createRadialGradient(rx, ry, 2, rx, ry, beamLen);
+        coneGrad.addColorStop(0.0, 'rgba(255, 226, 176, ' + (0.48 * cAmt).toFixed(3) + ')');
+        coneGrad.addColorStop(0.26, 'rgba(255, 168, 138, ' + (0.24 * cAmt).toFixed(3) + ')');
+        coneGrad.addColorStop(0.60, 'rgba(255, 198, 146, ' + (0.07 * cAmt).toFixed(3) + ')');
+        coneGrad.addColorStop(1.0, 'rgba(255, 210, 160, 0)');
         ctx.fillStyle = coneGrad;
         ctx.beginPath();
         ctx.arc(rx, ry, beamLen, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp bright ruby star-core on Rudolph's nose
-        var coreR = (16 + 18 * cAmt) * pulse;
+        // Cute cherry-warm nose core
+        var coreR = (12 + 11 * cAmt) * pulse;
         var coreGrad = ctx.createRadialGradient(rx, ry, 1, rx, ry, coreR);
-        coreGrad.addColorStop(0.0, 'rgba(255, 236, 226, ' + (0.95 * cAmt).toFixed(3) + ')');
-        coreGrad.addColorStop(0.32, 'rgba(255, 58, 62, ' + (0.85 * cAmt).toFixed(3) + ')');
-        coreGrad.addColorStop(1.0, 'rgba(255, 20, 40, 0)');
+        coreGrad.addColorStop(0.0, 'rgba(255, 250, 232, ' + (0.95 * cAmt).toFixed(3) + ')');
+        coreGrad.addColorStop(0.36, 'rgba(255, 118, 110, ' + (0.80 * cAmt).toFixed(3) + ')');
+        coreGrad.addColorStop(1.0, 'rgba(255, 168, 128, 0)');
         ctx.fillStyle = coreGrad;
         ctx.beginPath();
         ctx.arc(rx, ry, coreR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute twinkling 4-point storybook star sparkle right on Rudolph's nose!
+        var sr = (9 + 6 * cAmt) * pulse;
+        ctx.translate(rx, ry);
+        ctx.rotate(Math.sin(this.time * 1.4) * 0.16);
+        ctx.fillStyle = 'rgba(255, 250, 224, ' + (0.88 * cAmt).toFixed(3) + ')';
+        ctx.beginPath();
+        for (var sp = 0; sp < 4; sp++) {
+          var a1 = (sp * Math.PI) / 2;
+          var a2 = a1 + Math.PI / 4;
+          ctx.lineTo(Math.cos(a1) * sr, Math.sin(a1) * sr);
+          ctx.lineTo(Math.cos(a2) * sr * 0.22, Math.sin(a2) * sr * 0.22);
+        }
+        ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
