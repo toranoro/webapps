@@ -6,7 +6,7 @@
   Xmas.CONFIG = {
     appName: '聖夜のサンタデリバリー',
     appSubTitle: 'Noel Delivery',
-    version: '1.1.0',
+    version: '1.2.0',
     buildDate: '2026-12-24',
     license: 'MIT',
     copyright: 'Copyright (c) 2026 Noel Delivery Contributors',
@@ -17,22 +17,22 @@
     segmentLength: 14.0,        // Z length of each town block
     visibleSegmentsAhead: 12,   // Number of blocks ahead
     visibleSegmentsBehind: 2,   // Number of blocks behind
-    cruiseSpeedClassic: 11.2,   // Units / sec in 90s classic mode
-    cruiseSpeedMax: 15.8,       // Slight speed ramp in final seconds
+    cruiseSpeedClassic: 11.8,   // Units / sec in 30s classic mode
+    cruiseSpeedMax: 16.4,       // Exciting speed ramp in final seconds
     cruiseSpeedRelax: 8.6,      // Cozy pace in relax mode
     cruiseSpeedAmbient: 7.4,    // Serene snow-globe pace in ambient mode
 
     // Cloud & Rudolph glowing red nose event tuning
-    cloudFirstDelayClassic: 18, // Seconds until first dark cloud bank
+    cloudFirstDelayClassic: 11, // Seconds until first dark cloud bank
     cloudFirstDelayAmbient: 14,
     cloudRepeatMin: 28,
     cloudRepeatMax: 40,
-    cloudFadeInSec: 2.5,
-    cloudHoldSec: 7.5,
-    cloudFadeOutSec: 2.8,
+    cloudFadeInSec: 2.2,
+    cloudHoldSec: 6.8,
+    cloudFadeOutSec: 2.5,
 
     // Classic game timing
-    classicDuration: 90,        // Seconds
+    classicDuration: 30,        // Seconds (snappy & fun 30-second dash!)
     comboWindow: 4.2,           // Seconds between deliveries to keep combo
 
     // Peeking children tuning
@@ -84,10 +84,10 @@
 
     ranks: [
       { min: 0,    title: '見習いサンタ',        badge: '🎄' },
-      { min: 1500, title: '街のやさしいサンタ',  badge: '🎁' },
-      { min: 3200, title: '星降る夜のサンタ',    badge: '⭐' },
-      { min: 5200, title: '伝説のサンタクロース', badge: '🛷' },
-      { min: 7600, title: '聖夜の奇跡マスター',  badge: '👑' }
+      { min: 600,  title: '街のやさしいサンタ',  badge: '🎁' },
+      { min: 1200, title: '星降る夜のサンタ',    badge: '⭐' },
+      { min: 2000, title: '伝説のサンタクロース', badge: '🛷' },
+      { min: 3000, title: '聖夜の奇跡マスター',  badge: '👑' }
     ]
   };
 })(window);

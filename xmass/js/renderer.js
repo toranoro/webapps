@@ -182,7 +182,7 @@
     '  vColor = aColor;',
     '  vec4 clip = uVP * vec4(aPos, 1.0);',
     '  gl_Position = clip;',
-    '  gl_PointSize = clamp((aSize * uPixelRatio) / max(clip.w, 1.0), 1.5, 42.0);',
+    '  gl_PointSize = clamp((aSize * uPixelRatio) / max(clip.w, 1.0), 2.0, 48.0);',
     '}'
   ].join('\n');
 

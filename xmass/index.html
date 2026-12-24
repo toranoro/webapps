@@ -14,16 +14,16 @@
   <meta name="theme-color" content="#0b1430">
 
   <!-- PWA & iOS Safari fullscreen / home screen support -->
-  <link rel="manifest" href="./manifest.webmanifest?v=1.1.0">
-  <link rel="icon" type="image/png" href="./icons/favicon.png?v=1.1.0">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=1.1.0">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.2.0">
+  <link rel="icon" type="image/png" href="./icons/favicon.png?v=1.2.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=1.2.0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="サンタデリバリー">
   <meta name="format-detection" content="telephone=no">
 
-  <link rel="stylesheet" href="./css/style.css?v=1.1.0">
+  <link rel="stylesheet" href="./css/style.css?v=1.2.0">
 </head>
 <body>
   <!-- 3D WebGL + 2D crisp target beacon overlay -->
@@ -53,7 +53,7 @@
     </div>
     <div class="hud-pill">
       <span class="hud-label">のこり</span>
-      <span id="hud-time" class="hud-value">1:30</span>
+      <span id="hud-time" class="hud-value">0:30</span>
     </div>
     <span id="hud-combo" class="hud-combo">2コンボ!</span>
   </header>
@@ -75,7 +75,7 @@
       </p>
       <div id="title-best" class="title-best"></div>
       <div class="btn-stack">
-        <button type="button" id="btn-start-classic" class="btn btn--primary">🎅 90秒チャレンジ</button>
+        <button type="button" id="btn-start-classic" class="btn btn--primary">🎅 30秒チャレンジ</button>
         <button type="button" id="btn-start-relax" class="btn btn--secondary">🎄 のんびりモード</button>
         <button type="button" id="btn-start-ambient" class="btn btn--ambient">✨ アンビエント</button>
       </div>
@@ -135,7 +135,7 @@
       </div>
       <div class="modal-body allow-scroll">
         <h3>聖夜のサンタデリバリー (Noel Delivery)</h3>
-        <p>バージョン: <strong id="info-version">v1.1.0</strong><br>
+        <p>バージョン: <strong id="info-version">v1.2.0</strong><br>
         構成: HTML5 / CSS3 / Pure Vanilla JS / WebGL 1.0 / Web Audio API（Node.js不要・外部依存ゼロ）</p>
 
         <h3>あそびかた</h3>
@@ -203,13 +203,13 @@ SOFTWARE.</div>
   </div>
 
   <!-- Pure Vanilla JS modules (cache-busted via query string) -->
-  <script defer src="./js/config.js?v=1.1.0"></script>
-  <script defer src="./js/math3d.js?v=1.1.0"></script>
-  <script defer src="./js/textures.js?v=1.1.0"></script>
-  <script defer src="./js/meshes.js?v=1.1.0"></script>
-  <script defer src="./js/renderer.js?v=1.1.0"></script>
-  <script defer src="./js/audio.js?v=1.1.0"></script>
-  <script defer src="./js/game.js?v=1.1.0"></script>
-  <script defer src="./js/app.js?v=1.1.0"></script>
+  <script defer src="./js/config.js?v=1.2.0"></script>
+  <script defer src="./js/math3d.js?v=1.2.0"></script>
+  <script defer src="./js/textures.js?v=1.2.0"></script>
+  <script defer src="./js/meshes.js?v=1.2.0"></script>
+  <script defer src="./js/renderer.js?v=1.2.0"></script>
+  <script defer src="./js/audio.js?v=1.2.0"></script>
+  <script defer src="./js/game.js?v=1.2.0"></script>
+  <script defer src="./js/app.js?v=1.2.0"></script>
 </body>
 </html>

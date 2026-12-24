@@ -139,7 +139,7 @@
       this.snowCol[i * 3 + 0] = bright;
       this.snowCol[i * 3 + 1] = bright + 0.02;
       this.snowCol[i * 3 + 2] = 1.0;
-      this.snowSize[i] = 18 + Math.random() * 44;
+      this.snowSize[i] = 32 + Math.random() * 68;
     }
   };
 
@@ -705,7 +705,7 @@
       }
 
       // Periodically peek new children from upcoming houses
-      var spawnRate = (this.mode === 'classic') ? 1.95 : (this.mode === 'ambient' ? 1.45 : 1.25);
+      var spawnRate = (this.mode === 'classic') ? 2.45 : (this.mode === 'ambient' ? 1.45 : 1.25);
       if (Math.random() < dt * spawnRate) {
         this.trySpawnChild(false);
       }
