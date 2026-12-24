@@ -34,6 +34,9 @@
     'uniform vec3 uMoonDir;',
     'uniform vec3 uLanternPos;',
     'uniform vec3 uLanternColor;',
+    'uniform vec3 uRudolphPos;',
+    'uniform float uRudolphPower;',
+    'uniform float uCloud;',
     'uniform vec3 uFogColor;',
     'uniform float uFogStart;',
     'uniform float uFogEnd;',
@@ -48,33 +51,52 @@
     '  vec3 V = normalize(uCamPos - vWorldPos);',
     '  vec3 L = normalize(uMoonDir);',
     '',
-    '  // Hemisphere sky/snow bounce ambient',
+    '  // Hemisphere sky/snow bounce ambient (dims dramatically inside dark clouds)',
     '  float hemi = N.y * 0.5 + 0.5;',
-    '  vec3 ambient = mix(vec3(0.16, 0.19, 0.30), vec3(0.32, 0.42, 0.64), hemi);',
+    '  vec3 clearAmb = mix(vec3(0.16, 0.19, 0.30), vec3(0.32, 0.42, 0.64), hemi);',
+    '  vec3 darkAmb  = mix(vec3(0.025, 0.030, 0.060), vec3(0.050, 0.062, 0.115), hemi);',
+    '  vec3 ambient = mix(clearAmb, darkAmb, uCloud);',
     '',
-    '  // Moonlight diffuse + crisp cool specular',
+    '  // Moonlight diffuse + crisp cool specular (veiled by clouds)',
+    '  float moonVis = 1.0 - uCloud * 0.88;',
     '  float diff = max(dot(N, L), 0.0);',
     '  vec3 H = normalize(L + V);',
     '  float spec = pow(max(dot(N, H), 0.0), uShininess) * 0.25;',
-    '  vec3 moonLight = vec3(0.82, 0.90, 1.0) * diff * 0.72 + vec3(0.75, 0.88, 1.0) * spec;',
+    '  vec3 moonLight = (vec3(0.82, 0.90, 1.0) * diff * 0.72 + vec3(0.75, 0.88, 1.0) * spec) * moonVis;',
     '',
     '  // Warm golden sleigh lantern dynamic point light',
     '  vec3 lp = uLanternPos - vWorldPos;',
     '  float lDist = length(lp);',
     '  float lAtt = 1.0 / (1.0 + 0.032 * lDist * lDist);',
     '  float lDiff = max(dot(N, lp / max(lDist, 0.001)), 0.0);',
-    '  vec3 lantern = uLanternColor * (lDiff * 0.95 + 0.18) * lAtt * 1.45;',
+    '  vec3 lantern = uLanternColor * (lDiff * 0.95 + 0.18) * lAtt * mix(1.45, 0.95, uCloud);',
+    '',
+    '  // Rudolph glowing red nose headlight! (illuminates road & facades ahead in dark clouds)',
+    '  vec3 rp = uRudolphPos - vWorldPos;',
+    '  float rDist = length(rp);',
+    '  vec3 toFrag = normalize(vWorldPos - uRudolphPos + vec3(0.0, 0.0, -0.001));',
+    '  // Forward beam cone along -Z (slightly downward onto the snowy street)',
+    '  float cone = smoothstep(0.05, 0.82, dot(toFrag, normalize(vec3(0.0, -0.24, -1.0))));',
+    '  float rAtt = 1.0 / (1.0 + 0.011 * rDist * rDist);',
+    '  float rDiff = max(dot(N, rp / max(rDist, 0.001)), 0.0);',
+    '  float rHalo = 1.0 / (1.0 + 0.055 * rDist * rDist);',
+    '  vec3 rCol = mix(vec3(1.0, 0.16, 0.20), vec3(1.0, 0.42, 0.36), cone * 0.45);',
+    '  vec3 rudolphLight = rCol * ((rDiff * 0.85 + 0.42) * rAtt * (0.35 + 2.35 * cone) + rHalo * 1.15) * uRudolphPower;',
     '',
     '  // Subtle storybook moon rim light',
-    '  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.28;',
+    '  float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.28 * moonVis;',
     '  vec3 rimCol = vec3(0.55, 0.75, 1.0) * rim;',
     '',
-    '  vec3 lit = base * (ambient + moonLight + lantern) + rimCol + uEmissive;',
+    '  // Keep warm emissive windows/stars glowing brightly through dark clouds!',
+    '  vec3 lit = base * (ambient + moonLight + lantern + rudolphLight) + rimCol + uEmissive * (1.0 + uCloud * 0.28);',
     '',
-    '  // Atmospheric twilight distance fog',
+    '  // Atmospheric twilight / cloud distance fog (still reveals nearby red-nose glow)',
     '  float dist = length(uCamPos - vWorldPos);',
     '  float fogFactor = clamp((dist - uFogStart) / (uFogEnd - uFogStart), 0.0, 1.0);',
-    '  vec3 finalCol = mix(lit, uFogColor, fogFactor * fogFactor);',
+    '  float fogAmt = fogFactor * fogFactor;',
+    '  // Slightly pierce fog right inside Rudolph nose halo beam',
+    '  float pierce = clamp(uRudolphPower * cone * rAtt * 0.65, 0.0, 0.60);',
+    '  vec3 finalCol = mix(lit, uFogColor, fogAmt * (1.0 - pierce));',
     '  gl_FragColor = vec4(finalCol, texCol.a * uAlpha);',
     '}'
   ].join('\n');
@@ -93,6 +115,7 @@
     'precision mediump float;',
     'uniform float uTime;',
     'uniform float uAspect;',
+    'uniform float uCloud;',
     'varying vec2 vUv;',
     'float hash(vec2 p) {',
     '  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);',
@@ -111,16 +134,16 @@
     '  float band = exp(-pow((vUv.y - wave) * 7.5, 2.0));',
     '  float curtain = 0.5 + 0.5 * sin(vUv.x * 14.0 - uTime * 0.35);',
     '  vec3 auroraCol = mix(vec3(0.14, 0.88, 0.66), vec3(0.32, 0.58, 0.98), curtain);',
-    '  col += auroraCol * band * (0.24 + 0.12 * curtain) * smoothstep(0.38, 0.70, h);',
+    '  col += auroraCol * band * (0.24 + 0.12 * curtain) * smoothstep(0.38, 0.70, h) * (1.0 - uCloud * 0.90);',
     '',
     '  // Glowing full moon in upper right-center sky',
     '  vec2 moonUv = vec2(0.74, 0.79);',
     '  vec2 d = (vUv - moonUv) * vec2(uAspect, 1.0);',
     '  float mr = length(d);',
     '  float moonGlow = exp(-mr * 4.4) * 0.48 + exp(-mr * 14.0) * 0.55;',
-    '  col += vec3(1.0, 0.94, 0.76) * moonGlow;',
+    '  col += vec3(1.0, 0.94, 0.76) * moonGlow * (1.0 - uCloud * 0.85);',
     '  float moonDisc = 1.0 - smoothstep(0.052, 0.058, mr);',
-    '  col = mix(col, vec3(1.0, 0.98, 0.88), moonDisc);',
+    '  col = mix(col, vec3(1.0, 0.98, 0.88), moonDisc * (1.0 - uCloud * 0.92));',
     '',
     '  // Procedural twinkling stars in upper sky',
     '  if (h > 0.24) {',
@@ -131,8 +154,16 @@
     '      float sd = length(cell);',
     '      float twinkle = 0.55 + 0.45 * sin(uTime * (2.2 + rnd * 4.0) + rnd * 40.0);',
     '      float star = smoothstep(0.26, 0.03, sd) * twinkle * smoothstep(0.24, 0.5, h);',
-    '      col += vec3(1.0, 0.97, 0.88) * star;',
+    '      col += vec3(1.0, 0.97, 0.88) * star * (1.0 - uCloud * 0.94);',
     '    }',
+    '  }',
+    '',
+    '  // Rolling velvety night clouds veiling the sky',
+    '  if (uCloud > 0.01) {',
+    '    float c1 = 0.5 + 0.5 * sin(vUv.x * 7.5 + uTime * 0.38 + sin(vUv.y * 5.0) * 1.1);',
+    '    float c2 = 0.5 + 0.5 * sin(vUv.x * 13.0 - uTime * 0.24 + vUv.y * 8.0);',
+    '    vec3 cloudCol = mix(vec3(0.018, 0.022, 0.048), vec3(0.055, 0.068, 0.118), c1 * 0.65 + c2 * 0.35);',
+    '    col = mix(col, cloudCol, uCloud * 0.94);',
     '  }',
     '',
     '  gl_FragColor = vec4(col, 1.0);',
@@ -230,6 +261,9 @@
       uMoonDir: gl.getUniformLocation(this.progMain, 'uMoonDir'),
       uLanternPos: gl.getUniformLocation(this.progMain, 'uLanternPos'),
       uLanternColor: gl.getUniformLocation(this.progMain, 'uLanternColor'),
+      uRudolphPos: gl.getUniformLocation(this.progMain, 'uRudolphPos'),
+      uRudolphPower: gl.getUniformLocation(this.progMain, 'uRudolphPower'),
+      uCloud: gl.getUniformLocation(this.progMain, 'uCloud'),
       uFogColor: gl.getUniformLocation(this.progMain, 'uFogColor'),
       uFogStart: gl.getUniformLocation(this.progMain, 'uFogStart'),
       uFogEnd: gl.getUniformLocation(this.progMain, 'uFogEnd'),
@@ -241,7 +275,8 @@
     this.skyLoc = {
       aPos: gl.getAttribLocation(this.progSky, 'aPos'),
       uTime: gl.getUniformLocation(this.progSky, 'uTime'),
-      uAspect: gl.getUniformLocation(this.progSky, 'uAspect')
+      uAspect: gl.getUniformLocation(this.progSky, 'uAspect'),
+      uCloud: gl.getUniformLocation(this.progSky, 'uCloud')
     };
     this.skyBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.skyBuf);
@@ -287,9 +322,11 @@
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
   };
 
-  Renderer.prototype.beginFrame = function (timeSec, eye, target, fovDeg, lanternPos) {
+  Renderer.prototype.beginFrame = function (timeSec, eye, target, fovDeg, lanternPos, rudolphPos, cloudLevel, rudolphPower) {
     var gl = this.gl;
     var aspect = this.width / this.height;
+    var cloud = Math.max(0, Math.min(1, cloudLevel || 0));
+    var rPow = rudolphPower === undefined ? (0.35 + cloud * 1.9) : rudolphPower;
     this.camPos = eye;
     this.lanternPos = lanternPos;
 
@@ -297,10 +334,10 @@
     M.lookAt(this.view, eye, target, [0, 1, 0]);
     M.multiply(this.vp, this.proj, this.view);
 
-    gl.clearColor(0.06, 0.10, 0.22, 1.0);
+    gl.clearColor(0.06 * (1 - cloud * 0.72), 0.10 * (1 - cloud * 0.72), 0.22 * (1 - cloud * 0.70), 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // 1) Draw animated starry sky + aurora + moon
+    // 1) Draw animated starry sky + aurora + moon (+ rolling cloud veil)
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(false);
     gl.useProgram(this.progSky);
@@ -309,20 +346,30 @@
     gl.vertexAttribPointer(this.skyLoc.aPos, 2, gl.FLOAT, false, 0, 0);
     gl.uniform1f(this.skyLoc.uTime, timeSec);
     gl.uniform1f(this.skyLoc.uAspect, aspect);
+    gl.uniform1f(this.skyLoc.uCloud, cloud);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.depthMask(true);
     gl.enable(gl.DEPTH_TEST);
 
     // 2) Setup main 3D shader uniforms
+    var fogR = 0.155 + (0.024 - 0.155) * cloud;
+    var fogG = 0.235 + (0.032 - 0.235) * cloud;
+    var fogB = 0.415 + (0.068 - 0.415) * cloud;
+    var fogStart = 52.0 + (7.5 - 52.0) * cloud;
+    var fogEnd = 155.0 + (42.0 - 155.0) * cloud;
+
     gl.useProgram(this.progMain);
     gl.uniformMatrix4fv(this.mainLoc.uVP, false, this.vp);
     gl.uniform3fv(this.mainLoc.uCamPos, eye);
     gl.uniform3f(this.mainLoc.uMoonDir, 0.45, 0.65, -0.60);
     gl.uniform3fv(this.mainLoc.uLanternPos, lanternPos);
     gl.uniform3f(this.mainLoc.uLanternColor, 1.0, 0.78, 0.44);
-    gl.uniform3f(this.mainLoc.uFogColor, 0.155, 0.235, 0.415);
-    gl.uniform1f(this.mainLoc.uFogStart, 52.0);
-    gl.uniform1f(this.mainLoc.uFogEnd, 155.0);
+    gl.uniform3fv(this.mainLoc.uRudolphPos, rudolphPos || lanternPos);
+    gl.uniform1f(this.mainLoc.uRudolphPower, rPow);
+    gl.uniform1f(this.mainLoc.uCloud, cloud);
+    gl.uniform3f(this.mainLoc.uFogColor, fogR, fogG, fogB);
+    gl.uniform1f(this.mainLoc.uFogStart, fogStart);
+    gl.uniform1f(this.mainLoc.uFogEnd, fogEnd);
     gl.uniform1i(this.mainLoc.uTex, 0);
     gl.activeTexture(gl.TEXTURE0);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);

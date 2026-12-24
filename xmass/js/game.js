@@ -28,7 +28,7 @@
 
     // Game state
     this.state = 'title'; // 'title' | 'playing' | 'paused' | 'finished'
-    this.mode = 'classic'; // 'classic' | 'relax'
+    this.mode = 'classic'; // 'classic' | 'relax' | 'ambient'
     this.time = 0;
     this.flyZ = 0; // Camera/sleigh progress along -Z (flyZ increases positively)
     this.timeLeft = C.classicDuration;
@@ -45,6 +45,20 @@
     this.sleighTargetX = 0;
     this.sleighRoll = 0;
     this.throwAnim = 0; // > 0 when Santa raises arm to toss present
+    this.rudolphPos = [0, 6.9, -22.1];
+
+    // Cloud & Rudolph glowing red nose event state
+    this.cloudPhase = 'clear'; // 'clear' | 'in' | 'hold' | 'out'
+    this.cloudTimer = 0;
+    this.cloudLevel = 0; // 0 = bright starry sky, 1 = dark rolling clouds
+    this.nextCloudTime = 18;
+    this.cloudNotified = false;
+
+    // Ambient mode autonomous delivery timer
+    this.ambientThrowTimer = 1.4;
+
+    // Background suspension flag
+    this.suspended = false;
 
     // World entities
     this.segments = [];
@@ -78,6 +92,13 @@
     this.smokePos = new Float32Array(this.smokeMax * 3);
     this.smokeCol = new Float32Array(this.smokeMax * 3);
     this.smokeSize = new Float32Array(this.smokeMax);
+
+    // Drifting dark cloud wisps for Rudolph red-nose event
+    this.cloudWispMax = 44;
+    this.cloudWisps = [];
+    this.cloudPos = new Float32Array(this.cloudWispMax * 3);
+    this.cloudCol = new Float32Array(this.cloudWispMax * 3);
+    this.cloudSize = new Float32Array(this.cloudWispMax);
 
     // Scratch projection object
     this.projTmp = { x: 0, y: 0, z: 0, w: 1, visible: false };
@@ -145,6 +166,11 @@
     this.ripples = [];
     this.fx = [];
     this.smoke = [];
+    this.cloudWisps = [];
+    this.cloudPhase = 'clear';
+    this.cloudTimer = 0;
+    this.cloudLevel = 0;
+    this.cloudNotified = false;
     this.shootingStar = null;
     this.nextStarTime = this.time + 10;
 
@@ -156,17 +182,61 @@
   Game.prototype.start = function () {
     if (this.running) return;
     this.running = true;
+    this.suspended = false;
     this.lastFrameTs = performance.now();
     var self = this;
     function loop(ts) {
-      if (!self.running) return;
-      var dt = Math.min((ts - self.lastFrameTs) / 1000, 0.05);
+      if (!self.running || self.suspended) {
+        self.rafId = 0;
+        return;
+      }
+      var dt = Math.min(Math.max(0, (ts - self.lastFrameTs) / 1000), 0.05);
       self.lastFrameTs = ts;
       self.update(dt);
       self.render();
       self.rafId = requestAnimationFrame(loop);
     }
     this.rafId = requestAnimationFrame(loop);
+  };
+
+  // Completely stop animation loop (used when app moves to background)
+  Game.prototype.suspendLoop = function () {
+    this.suspended = true;
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
+  };
+
+  // Resume animation loop cleanly without huge dt jump
+  Game.prototype.resumeLoop = function () {
+    if (!this.running) {
+      this.start();
+      return;
+    }
+    if (!this.suspended) return;
+    this.suspended = false;
+    this.lastFrameTs = performance.now();
+    var self = this;
+    function loop(ts) {
+      if (!self.running || self.suspended) {
+        self.rafId = 0;
+        return;
+      }
+      var dt = Math.min(Math.max(0, (ts - self.lastFrameTs) / 1000), 0.05);
+      self.lastFrameTs = ts;
+      self.update(dt);
+      self.render();
+      self.rafId = requestAnimationFrame(loop);
+    }
+    this.rafId = requestAnimationFrame(loop);
+  };
+
+  Game.prototype.triggerCloudEvent = function () {
+    if (this.cloudPhase !== 'clear') return;
+    this.cloudPhase = 'in';
+    this.cloudTimer = 0;
+    this.cloudNotified = false;
   };
 
   Game.prototype.startGame = function (mode) {
@@ -182,22 +252,30 @@
     this.sleighTargetX = 0;
     this.sleighRoll = 0;
     this.throwAnim = 0;
+    this.ambientThrowTimer = 1.2;
     this.resetWorld();
+
+    this.nextCloudTime = this.time + (this.mode === 'ambient' ? C.cloudFirstDelayAmbient : C.cloudFirstDelayClassic);
 
     // Seed a couple of eager children right away so action begins immediately!
     this.trySpawnChild(true);
     this.trySpawnChild(true);
 
     Xmas.Audio.unlock();
+    Xmas.Audio.stopMusic();
     Xmas.Audio.startMusic();
     if (this.cb.onHudUpdate) this.cb.onHudUpdate(this.getHudSnapshot());
   };
 
   Game.prototype.returnToTitle = function () {
     this.state = 'title';
+    this.mode = 'classic';
     this.children = [];
     this.presents = [];
     this.popups = [];
+    this.cloudWisps = [];
+    this.cloudPhase = 'clear';
+    this.cloudLevel = 0;
     this.shootingStar = null;
     Xmas.Audio.stopMusic();
     if (this.cb.onStateChange) this.cb.onStateChange('title');
@@ -206,9 +284,11 @@
   Game.prototype.togglePause = function () {
     if (this.state === 'playing') {
       this.state = 'paused';
+      Xmas.Audio.pauseMusic();
       if (this.cb.onStateChange) this.cb.onStateChange('paused');
     } else if (this.state === 'paused') {
       this.state = 'playing';
+      Xmas.Audio.resumeMusic();
       if (this.cb.onStateChange) this.cb.onStateChange('playing');
     }
   };
@@ -315,7 +395,9 @@
   };
 
   Game.prototype.trySpawnChild = function (preferClose) {
-    var maxActive = (this.mode === 'classic') ? C.childActiveMaxClassic : C.childActiveMaxRelax;
+    var maxActive = (this.mode === 'classic')
+      ? C.childActiveMaxClassic
+      : (this.mode === 'ambient' ? C.childActiveMaxAmbient : C.childActiveMaxRelax);
     if (this.children.length >= maxActive) return;
 
     var minZ = preferClose ? -this.flyZ - 58 : -this.flyZ - 76;
@@ -344,7 +426,9 @@
     if (candidates.length === 0) return;
     var pick = candidates[Math.floor(Math.random() * candidates.length)];
     var isGold = Math.random() < C.goldChildChance;
-    var dur = (this.mode === 'classic') ? C.childDurationClassic : C.childDurationRelax;
+    var dur = (this.mode === 'classic')
+      ? C.childDurationClassic
+      : (this.mode === 'ambient' ? C.childDurationAmbient : C.childDurationRelax);
     var outfit = C.childOutfits[Math.floor(Math.random() * C.childOutfits.length)];
 
     this.children.push({
@@ -518,7 +602,7 @@
     if (ch.isGold) label = '★ ' + label + '!';
     if (this.combo >= 3) label += '  ' + this.combo + 'コンボ';
 
-    if (ch.screenVisible) {
+    if (ch.screenVisible && this.mode !== 'ambient') {
       this.addPopup(
         ch.screenX, ch.screenY - 26,
         label,
@@ -527,7 +611,12 @@
       );
     }
 
-    Xmas.Audio.playDeliver(this.combo, ch.isGold);
+    if (this.mode !== 'ambient') {
+      Xmas.Audio.playDeliver(this.combo, ch.isGold);
+    } else {
+      // Gentle crystalline bell chime in Ambient Mode so it stays serene
+      Xmas.Audio.playSleighBell(0.06);
+    }
     if (this.cb.onHudUpdate) this.cb.onHudUpdate(this.getHudSnapshot());
   };
 
@@ -543,13 +632,57 @@
     } else if (this.state === 'playing' && this.mode === 'classic') {
       var progress = 1.0 - (this.timeLeft / C.classicDuration);
       speed = C.cruiseSpeedClassic + (C.cruiseSpeedMax - C.cruiseSpeedClassic) * Math.max(0, Math.min(1, progress));
+    } else if (this.state === 'playing' && this.mode === 'ambient') {
+      speed = C.cruiseSpeedAmbient;
     } else if (this.state === 'finished') {
       speed = 5.5;
     }
 
     this.flyZ += speed * dt;
 
-    // Update timer in classic mode
+    // Cloud bank & Rudolph glowing red nose event state machine
+    if (this.state === 'playing') {
+      if (this.cloudPhase === 'clear') {
+        this.cloudLevel = Math.max(0, this.cloudLevel - dt * 0.5);
+        if (this.time >= this.nextCloudTime) {
+          this.triggerCloudEvent();
+        }
+      } else if (this.cloudPhase === 'in') {
+        this.cloudTimer += dt;
+        var uIn = Math.min(1, this.cloudTimer / C.cloudFadeInSec);
+        this.cloudLevel = uIn * uIn * (3 - 2 * uIn);
+        if (!this.cloudNotified && uIn > 0.25) {
+          this.cloudNotified = true;
+          Xmas.Audio.playRudolphGlow();
+          if (this.cb.onCloudEvent) this.cb.onCloudEvent(true);
+        }
+        if (uIn >= 1) {
+          this.cloudPhase = 'hold';
+          this.cloudTimer = 0;
+        }
+      } else if (this.cloudPhase === 'hold') {
+        this.cloudTimer += dt;
+        this.cloudLevel = 1.0;
+        if (this.cloudTimer >= C.cloudHoldSec) {
+          this.cloudPhase = 'out';
+          this.cloudTimer = 0;
+        }
+      } else if (this.cloudPhase === 'out') {
+        this.cloudTimer += dt;
+        var uOut = Math.min(1, this.cloudTimer / C.cloudFadeOutSec);
+        this.cloudLevel = 1.0 - (uOut * uOut * (3 - 2 * uOut));
+        if (uOut >= 1) {
+          this.cloudPhase = 'clear';
+          this.cloudLevel = 0;
+          this.nextCloudTime = this.time + C.cloudRepeatMin + Math.random() * (C.cloudRepeatMax - C.cloudRepeatMin);
+          if (this.cb.onCloudEvent) this.cb.onCloudEvent(false);
+        }
+      }
+    } else {
+      this.cloudLevel = Math.max(0, this.cloudLevel - dt * 0.8);
+    }
+
+    // Update timer in classic mode & peeking children
     if (this.state === 'playing') {
       if (this.mode === 'classic') {
         this.timeLeft -= dt;
@@ -572,8 +705,32 @@
       }
 
       // Periodically peek new children from upcoming houses
-      if (Math.random() < dt * (this.mode === 'classic' ? 1.95 : 1.25)) {
+      var spawnRate = (this.mode === 'classic') ? 1.95 : (this.mode === 'ambient' ? 1.45 : 1.25);
+      if (Math.random() < dt * spawnRate) {
         this.trySpawnChild(false);
+      }
+
+      // Ambient mode: Santa autonomously delivers presents forever!
+      if (this.mode === 'ambient') {
+        this.ambientThrowTimer -= dt;
+        if (this.ambientThrowTimer <= 0) {
+          var targetAuto = null;
+          var bestZ = -Infinity;
+          var curZ = -this.flyZ;
+          for (var ai = 0; ai < this.children.length; ai++) {
+            var ac = this.children[ai];
+            if (ac.state === 'waiting' && ac.z < curZ - 18 && ac.z > curZ - 58 && ac.z > bestZ) {
+              bestZ = ac.z;
+              targetAuto = ac;
+            }
+          }
+          if (targetAuto) {
+            this.launchPresentTo(targetAuto);
+            this.ambientThrowTimer = 0.95 + Math.random() * 0.65;
+          } else {
+            this.ambientThrowTimer = 0.45;
+          }
+        }
       }
 
       // Shooting star bonus event
@@ -779,6 +936,32 @@
       spk.size += 36 * dt;
     }
 
+    // Spawn & move rolling dark cloud wisps during Rudolph red-nose event
+    if (this.cloudLevel > 0.08 && this.cloudWisps.length < this.cloudWispMax && Math.random() < dt * 16 * this.cloudLevel) {
+      this.cloudWisps.push({
+        x: (Math.random() - 0.5) * 32,
+        y: 3.5 + Math.random() * 11,
+        z: -this.flyZ - 42 - Math.random() * 24,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        vz: 1.8 + Math.random() * 2.5,
+        life: 3.2 + Math.random() * 1.5,
+        maxLife: 4.0,
+        size: 150 + Math.random() * 160
+      });
+    }
+    for (var cw = this.cloudWisps.length - 1; cw >= 0; cw--) {
+      var w = this.cloudWisps[cw];
+      w.life -= dt;
+      if (w.life <= 0 || w.z > -this.flyZ + 6) {
+        this.cloudWisps.splice(cw, 1);
+        continue;
+      }
+      w.x += w.vx * dt;
+      w.y += w.vy * dt;
+      w.z += w.vz * dt;
+    }
+
     // Update 2D screen popups & ripples
     for (var po = this.popups.length - 1; po >= 0; po--) {
       var pp = this.popups[po];
@@ -896,9 +1079,19 @@
         r.drawMesh(m.box, wtex, rx + as * 0.22, ry + 1.05, rz - 0.66, -0.25, 0, as * -0.42, 0.06, 0.52, 0.06, [0.78, 0.68, 0.52]);
         r.drawMesh(m.box, wtex, rx + as * 0.34, ry + 1.18, rz - 0.72, -0.25, 0, as * -0.95, 0.05, 0.26, 0.05, [0.78, 0.68, 0.52]);
       }
-      // Lead reindeer glowing RED NOSE!
+      // Lead reindeer glowing RED NOSE! (pulses brightly inside dark clouds!)
       if (ro.lead) {
-        r.drawMesh(m.sphere, wtex, rx, ry + 0.72, rz - 1.10, 0, 0, 0, 0.20, 0.20, 0.20, [1.0, 0.18, 0.18], [1.0, 0.15, 0.12]);
+        var nosePulse = 1.0 + Math.sin(this.time * 8.0) * 0.14;
+        var nScale = (0.20 + this.cloudLevel * 0.16) * nosePulse;
+        var nEmBoost = 1.0 + this.cloudLevel * 0.85;
+        this.rudolphPos[0] = rx;
+        this.rudolphPos[1] = ry + 0.72;
+        this.rudolphPos[2] = rz - 1.10;
+        r.drawMesh(
+          m.sphere, wtex, rx, ry + 0.72, rz - 1.10, 0, 0, 0,
+          nScale, nScale, nScale,
+          [1.0, 0.22, 0.20], [1.0 * nEmBoost, 0.18 * nEmBoost, 0.14 * nEmBoost]
+        );
       } else {
         r.drawMesh(m.sphere, wtex, rx, ry + 0.72, rz - 1.08, 0, 0, 0, 0.13, 0.13, 0.13, [0.16, 0.11, 0.09]);
       }
@@ -1036,8 +1229,14 @@
     var eye = [this.sleighX * 0.28, camHeight, sleighZ + camBack];
     var target = [this.sleighX * 0.22, 4.2, sleighZ - 26.0];
     var lanternPos = [this.sleighX, this.sleighY + 0.7, sleighZ - 1.5];
+    var rudolphLightPos = [
+      this.sleighX - 0.74,
+      this.sleighY + 0.90,
+      sleighZ - 7.6
+    ];
+    var rudolphPower = 0.28 + this.cloudLevel * (2.6 + Math.sin(this.time * 6.0) * 0.25);
 
-    r.beginFrame(this.time, eye, target, fovDeg, lanternPos);
+    r.beginFrame(this.time, eye, target, fovDeg, lanternPos, rudolphLightPos, this.cloudLevel, rudolphPower);
 
     // 1) Draw endless town segments
     for (var i = 0; i < this.segments.length; i++) {
@@ -1148,10 +1347,26 @@
     }
     r.drawPoints(this.smokePos, this.smokeCol, this.smokeSize, scnt, 0.22, false);
 
-    // 7) Draw falling 3D snow
+    // 7) Draw rolling dark cloud wisps (during Rudolph red-nose event)
+    var cwcnt = this.cloudWisps.length;
+    if (cwcnt > 0 && this.cloudLevel > 0.02) {
+      for (var cwi = 0; cwi < cwcnt; cwi++) {
+        var cw = this.cloudWisps[cwi];
+        this.cloudPos[cwi * 3 + 0] = cw.x;
+        this.cloudPos[cwi * 3 + 1] = cw.y;
+        this.cloudPos[cwi * 3 + 2] = cw.z;
+        this.cloudCol[cwi * 3 + 0] = 0.06;
+        this.cloudCol[cwi * 3 + 1] = 0.08;
+        this.cloudCol[cwi * 3 + 2] = 0.14;
+        this.cloudSize[cwi] = cw.size;
+      }
+      r.drawPoints(this.cloudPos, this.cloudCol, this.cloudSize, cwcnt, 0.34 * this.cloudLevel, false);
+    }
+
+    // 8) Draw falling 3D snow
     r.drawPoints(this.snowPos, this.snowCol, this.snowSize, this.snowCount, 0.88, false);
 
-    // 8) Draw sparkling stardust / gift burst fireworks (additive glow!)
+    // 9) Draw sparkling stardust / gift burst fireworks (additive glow!)
     var fcnt = this.fx.length;
     for (var fi = 0; fi < fcnt; fi++) {
       var f = this.fx[fi];
@@ -1174,6 +1389,41 @@
     var ctx = this.ovCtx;
     ctx.clearRect(0, 0, this.width, this.height);
 
+    // Soft volumetric red-nose halo & guiding beam when Rudolph lights the way through dark clouds!
+    if (this.cloudLevel > 0.04) {
+      M.project(vp, this.rudolphPos[0], this.rudolphPos[1], this.rudolphPos[2], this.width, this.height, this.projTmp);
+      if (this.projTmp.visible) {
+        var rx = this.projTmp.x;
+        var ry = this.projTmp.y;
+        var cAmt = this.cloudLevel;
+        var pulse = 1.0 + Math.sin(this.time * 7.5) * 0.08;
+        ctx.save();
+        // Forward rosy searchlight cone fanning slightly upward/ahead into the clouds
+        var beamLen = Math.min(this.width, this.height) * 0.36 * pulse;
+        var coneGrad = ctx.createRadialGradient(rx, ry, 4, rx, ry - beamLen * 0.28, beamLen);
+        coneGrad.addColorStop(0.0, 'rgba(255, 72, 72, ' + (0.62 * cAmt).toFixed(3) + ')');
+        coneGrad.addColorStop(0.28, 'rgba(255, 86, 78, ' + (0.28 * cAmt).toFixed(3) + ')');
+        coneGrad.addColorStop(0.65, 'rgba(255, 62, 72, ' + (0.09 * cAmt).toFixed(3) + ')');
+        coneGrad.addColorStop(1.0, 'rgba(255, 40, 60, 0)');
+        ctx.fillStyle = coneGrad;
+        ctx.beginPath();
+        ctx.arc(rx, ry, beamLen, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp bright ruby star-core on Rudolph's nose
+        var coreR = (16 + 18 * cAmt) * pulse;
+        var coreGrad = ctx.createRadialGradient(rx, ry, 1, rx, ry, coreR);
+        coreGrad.addColorStop(0.0, 'rgba(255, 236, 226, ' + (0.95 * cAmt).toFixed(3) + ')');
+        coreGrad.addColorStop(0.32, 'rgba(255, 58, 62, ' + (0.85 * cAmt).toFixed(3) + ')');
+        coreGrad.addColorStop(1.0, 'rgba(255, 20, 40, 0)');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(rx, ry, coreR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
     // Project peeking children & draw crisp glowing tap beacons
     for (var i = 0; i < this.children.length; i++) {
       var ch = this.children[i];
@@ -1187,6 +1437,8 @@
       if (!ch.screenVisible || this.state !== 'playing') continue;
 
       if (ch.state === 'waiting') {
+        // In Ambient Mode, skip harsh countdown rings so the snow-globe scene stays serene!
+        if (this.mode === 'ambient') continue;
         var frac = Math.max(0, 1 - ch.age / ch.maxAge);
         var pulse = 1 + Math.sin(this.time * 7.5 + ch.wavePhase) * 0.11;
         var baseR = (this.isPortrait ? 30 : 28) * Math.max(0.75, Math.min(1.2, 28 / Math.max(12, this.projTmp.w)));

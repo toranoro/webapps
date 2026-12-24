@@ -41,6 +41,7 @@
     this.melodyIdx = 0;
     this.bassIdx = 0;
     this.musicPlaying = false;
+    this.musicPaused = false;
     this.tempoBpm = 128;
     this.beatMs = (60 / this.tempoBpm) * 1000;
     this.bellTimer = null;
@@ -133,15 +134,26 @@
   };
 
   AudioEngine.prototype.startMusic = function () {
-    if (this.musicPlaying) return;
+    if (this.musicPlaying && !this.musicPaused) return;
     if (!this.unlock()) return;
+    if (this.musicPaused) {
+      this.resumeMusic();
+      return;
+    }
     this.musicPlaying = true;
+    this.musicPaused = false;
     this.melodyIdx = 0;
     this.bassIdx = 0;
+    this._scheduleLoops();
+  };
+
+  AudioEngine.prototype._scheduleLoops = function () {
     var self = this;
+    if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; }
+    if (this.bellTimer) { clearTimeout(this.bellTimer); this.bellTimer = null; }
 
     function tickMelody() {
-      if (!self.musicPlaying) return;
+      if (!self.musicPlaying || self.musicPaused) return;
       var note = MELODY_SEQ[self.melodyIdx];
       var durMs = note[1] * self.beatMs;
       if (note[0] > 0) {
@@ -152,7 +164,7 @@
     }
 
     function tickBass() {
-      if (!self.musicPlaying) return;
+      if (!self.musicPlaying || self.musicPaused) return;
       var b = BASS_SEQ[self.bassIdx];
       var durMs = b[1] * self.beatMs;
       self.playTone(midiToFreq(b[0]), 0, durMs / 1000 * 0.9, 'triangle', 0.055);
@@ -165,8 +177,36 @@
     tickBass();
   };
 
+  // Pause BGM and suspend AudioContext cleanly (used on Pause & Background)
+  AudioEngine.prototype.pauseMusic = function () {
+    if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; }
+    if (this.bellTimer) { clearTimeout(this.bellTimer); this.bellTimer = null; }
+    if (this.musicPlaying) this.musicPaused = true;
+    if (this.ctx && this.ctx.state === 'running') {
+      try { this.ctx.suspend(); } catch (e) {}
+    }
+  };
+
+  // Resume BGM & AudioContext if music was active before pausing/backgrounding
+  AudioEngine.prototype.resumeMusic = function () {
+    if (!this.musicPlaying) return;
+    if (this.ctx && this.ctx.state === 'suspended') {
+      try { this.ctx.resume(); } catch (e) {}
+    }
+    if (this.musicPaused) {
+      this.musicPaused = false;
+      this._scheduleLoops();
+    }
+  };
+
+  // Suspend audio context outright (even when music isn't playing)
+  AudioEngine.prototype.suspendAll = function () {
+    this.pauseMusic();
+  };
+
   AudioEngine.prototype.stopMusic = function () {
     this.musicPlaying = false;
+    this.musicPaused = false;
     if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; }
     if (this.bellTimer) { clearTimeout(this.bellTimer); this.bellTimer = null; }
   };
@@ -218,6 +258,15 @@
   AudioEngine.prototype.playMissTap = function () {
     if (!this.unlock() || this.muted) return;
     this.playSleighBell(0.05);
+  };
+
+  // SFX: Soft warm chime when Rudolph's glowing red nose lights the way through dark clouds
+  AudioEngine.prototype.playRudolphGlow = function () {
+    if (!this.unlock() || this.muted) return;
+    this.playTone(midiToFreq(76), 0.00, 0.55, 'sine', 0.12);
+    this.playTone(midiToFreq(83), 0.14, 0.70, 'triangle', 0.11);
+    this.playTone(midiToFreq(88), 0.28, 0.85, 'sine', 0.13);
+    this.playSleighBell(0.10);
   };
 
   // SFX: Game finished joyful fanfare

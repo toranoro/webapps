@@ -6,7 +6,7 @@
   Xmas.CONFIG = {
     appName: '聖夜のサンタデリバリー',
     appSubTitle: 'Noel Delivery',
-    version: '1.0.1',
+    version: '1.1.0',
     buildDate: '2026-12-24',
     license: 'MIT',
     copyright: 'Copyright (c) 2026 Noel Delivery Contributors',
@@ -20,6 +20,16 @@
     cruiseSpeedClassic: 11.2,   // Units / sec in 90s classic mode
     cruiseSpeedMax: 15.8,       // Slight speed ramp in final seconds
     cruiseSpeedRelax: 8.6,      // Cozy pace in relax mode
+    cruiseSpeedAmbient: 7.4,    // Serene snow-globe pace in ambient mode
+
+    // Cloud & Rudolph glowing red nose event tuning
+    cloudFirstDelayClassic: 18, // Seconds until first dark cloud bank
+    cloudFirstDelayAmbient: 14,
+    cloudRepeatMin: 28,
+    cloudRepeatMax: 40,
+    cloudFadeInSec: 2.5,
+    cloudHoldSec: 7.5,
+    cloudFadeOutSec: 2.8,
 
     // Classic game timing
     classicDuration: 90,        // Seconds
@@ -28,8 +38,10 @@
     // Peeking children tuning
     childActiveMaxClassic: 6,
     childActiveMaxRelax: 5,
+    childActiveMaxAmbient: 5,
     childDurationClassic: 7.4,  // Seconds before child closes window
     childDurationRelax: 12.5,
+    childDurationAmbient: 11.0,
     goldChildChance: 0.17,      // Special golden star child!
 
     // Present physics

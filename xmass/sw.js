@@ -1,7 +1,7 @@
 /* Strict no-stale-cache Service Worker for PWA installability */
 'use strict';
 
-var SW_VERSION = 'noel-delivery-v1.0.1';
+var SW_VERSION = 'noel-delivery-v1.1.0';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();

@@ -37,9 +37,14 @@
       var el = $(ids[i]);
       if (el) el.classList.toggle('is-visible', ids[i] === screenId);
     }
+    var isAmbient = game && game.mode === 'ambient' && screenId === 'playing';
     var hud = $('hud-bar');
     if (hud) {
-      hud.classList.toggle('is-visible', screenId === 'playing');
+      hud.classList.toggle('is-visible', screenId === 'playing' && !isAmbient);
+    }
+    var amb = $('ambient-bar');
+    if (amb) {
+      amb.classList.toggle('is-visible', isAmbient);
     }
   }
 
@@ -307,13 +312,25 @@
 
     // Start buttons
     $('btn-start-classic').addEventListener('click', function () {
-      showScreen('playing');
       game.startGame('classic');
+      showScreen('playing');
     });
     $('btn-start-relax').addEventListener('click', function () {
-      showScreen('playing');
       game.startGame('relax');
+      showScreen('playing');
     });
+    $('btn-start-ambient').addEventListener('click', function () {
+      game.startGame('ambient');
+      showScreen('playing');
+      showToast('✨ アンビエントモード（タップで追加投下もできます）');
+    });
+    if ($('btn-ambient-exit')) {
+      $('btn-ambient-exit').addEventListener('click', function () {
+        if (!game) return;
+        game.returnToTitle();
+        showScreen('screen-title');
+      });
+    }
 
     // Pause / Resume / Title / Retry
     $('btn-pause').addEventListener('click', function () {
@@ -382,12 +399,36 @@
       game.handleTap(e.clientX - rect.left, e.clientY - rect.top);
     }, { passive: false });
 
-    // Pause automatically when switching tabs or minimizing app
+    // Strictly stop BOTH app loop & BGM when moving to background (PC / iPad / Android / iPhone)
+    function handleEnterBackground() {
+      if (game) {
+        game.suspendLoop();
+        if (game.state === 'playing' && game.mode !== 'ambient') {
+          game.togglePause();
+        }
+      }
+      Xmas.Audio.suspendAll();
+    }
+
+    function handleEnterForeground() {
+      if (document.hidden) return;
+      if (game) {
+        game.resumeLoop();
+        if (game.state === 'playing') {
+          Xmas.Audio.resumeMusic();
+        }
+      }
+    }
+
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden && game && game.state === 'playing') {
-        game.togglePause();
+      if (document.hidden) {
+        handleEnterBackground();
+      } else {
+        handleEnterForeground();
       }
     });
+    global.addEventListener('pagehide', handleEnterBackground);
+    global.addEventListener('pageshow', handleEnterForeground);
 
     // Orientation & resize listeners
     global.addEventListener('resize', updateViewportMetrics);
@@ -410,12 +451,21 @@
         onHudUpdate: updateHud,
         onHudTick: updateHud,
         onFinish: showResult,
+        onCloudEvent: function (entering) {
+          if (entering) {
+            showToast('☁ 濃い雲が…！赤鼻のトナカイが道を照らすよ 🔴');
+          } else {
+            showToast('✨ 雲を抜けて星空が広がったよ！');
+          }
+        },
         onStateChange: function (st) {
           if (st === 'paused') showScreen('screen-pause');
           else if (st === 'playing') showScreen('playing');
           else if (st === 'title') showScreen('screen-title');
         }
       });
+      // Expose read-only/debug handle for verification & automation
+      Xmas.game = game;
     } catch (err) {
       var fallback = $('webgl-fallback');
       if (fallback) {

@@ -14,16 +14,16 @@
   <meta name="theme-color" content="#0b1430">
 
   <!-- PWA & iOS Safari fullscreen / home screen support -->
-  <link rel="manifest" href="./manifest.webmanifest?v=1.0.1">
-  <link rel="icon" type="image/png" href="./icons/favicon.png?v=1.0.1">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=1.0.1">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.1.0">
+  <link rel="icon" type="image/png" href="./icons/favicon.png?v=1.1.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=1.1.0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="サンタデリバリー">
   <meta name="format-detection" content="telephone=no">
 
-  <link rel="stylesheet" href="./css/style.css?v=1.0.1">
+  <link rel="stylesheet" href="./css/style.css?v=1.1.0">
 </head>
 <body>
   <!-- 3D WebGL + 2D crisp target beacon overlay -->
@@ -58,6 +58,12 @@
     <span id="hud-combo" class="hud-combo">2コンボ!</span>
   </header>
 
+  <!-- Minimal Ambient Mode floating bar -->
+  <div id="ambient-bar" class="ambient-bar" aria-label="アンビエントモード操作">
+    <button type="button" id="btn-ambient-exit" class="ambient-chip" title="タイトルに戻る">🏠 タイトル</button>
+    <span class="ambient-badge">✨ アンビエント</span>
+  </div>
+
   <!-- Title Overlay (floating gently over live animated 3D town!) -->
   <main id="screen-title" class="screen is-visible">
     <section class="panel panel--title">
@@ -71,6 +77,7 @@
       <div class="btn-stack">
         <button type="button" id="btn-start-classic" class="btn btn--primary">🎅 90秒チャレンジ</button>
         <button type="button" id="btn-start-relax" class="btn btn--secondary">🎄 のんびりモード</button>
+        <button type="button" id="btn-start-ambient" class="btn btn--ambient">✨ アンビエント</button>
       </div>
     </section>
   </main>
@@ -128,11 +135,11 @@
       </div>
       <div class="modal-body allow-scroll">
         <h3>聖夜のサンタデリバリー (Noel Delivery)</h3>
-        <p>バージョン: <strong id="info-version">v1.0.1</strong><br>
+        <p>バージョン: <strong id="info-version">v1.1.0</strong><br>
         構成: HTML5 / CSS3 / Pure Vanilla JS / WebGL 1.0 / Web Audio API（Node.js不要・外部依存ゼロ）</p>
 
         <h3>あそびかた</h3>
-        <p>窓から手を振る子ども（丸い光のリング）をタップすると、サンタのソリからプレゼントが飛んでいきます。金色の星の子（⭐）は高得点！たまに夜空を流れる流れ星をタップするとボーナス得点＆時間が回復します。</p>
+        <p>窓から手を振る子ども（丸い光のリング）をタップすると、サンタのソリからプレゼントが飛んでいきます。金色の星の子（⭐）は高得点！たまに夜空を流れる流れ星をタップするとボーナス得点＆時間が回復します。時々濃い雲が出て暗くなりますが、<strong>赤鼻のトナカイの鼻</strong>が明るく道を照らしてくれます。ひたすら自動で配り続ける<strong>アンビエントモード</strong>も楽しめます。</p>
 
         <h3>ライセンス（MIT License）</h3>
         <div class="license-box">MIT License
@@ -196,13 +203,13 @@ SOFTWARE.</div>
   </div>
 
   <!-- Pure Vanilla JS modules (cache-busted via query string) -->
-  <script defer src="./js/config.js?v=1.0.1"></script>
-  <script defer src="./js/math3d.js?v=1.0.1"></script>
-  <script defer src="./js/textures.js?v=1.0.1"></script>
-  <script defer src="./js/meshes.js?v=1.0.1"></script>
-  <script defer src="./js/renderer.js?v=1.0.1"></script>
-  <script defer src="./js/audio.js?v=1.0.1"></script>
-  <script defer src="./js/game.js?v=1.0.1"></script>
-  <script defer src="./js/app.js?v=1.0.1"></script>
+  <script defer src="./js/config.js?v=1.1.0"></script>
+  <script defer src="./js/math3d.js?v=1.1.0"></script>
+  <script defer src="./js/textures.js?v=1.1.0"></script>
+  <script defer src="./js/meshes.js?v=1.1.0"></script>
+  <script defer src="./js/renderer.js?v=1.1.0"></script>
+  <script defer src="./js/audio.js?v=1.1.0"></script>
+  <script defer src="./js/game.js?v=1.1.0"></script>
+  <script defer src="./js/app.js?v=1.1.0"></script>
 </body>
 </html>
