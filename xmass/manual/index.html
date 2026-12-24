@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>オンラインマニュアル | 聖夜のサンタデリバリー</title>
+  <style>
+    :root {
+      --bg: #0b1430;
+      --card: #132145;
+      --gold: #ffd966;
+      --crimson: #e03a48;
+      --text: #f6f4ec;
+      --sub: #c6d4ee;
+      --border: rgba(255, 217, 102, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 80% 10%, #243b6b 0%, var(--bg) 52%, #070d20 100%);
+      color: var(--text);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+    header {
+      text-align: center;
+      padding: 28px 20px;
+      background: rgba(19, 33, 69, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.4);
+    }
+    .kicker {
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+    }
+    h1 {
+      margin: 6px 0 8px;
+      font-size: clamp(24px, 4.5vw, 34px);
+    }
+    .subtitle {
+      color: var(--sub);
+      margin: 0 0 16px;
+      font-size: 14px;
+    }
+    .back-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #e63b4b, #c02232);
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      color: var(--gold);
+      font-size: 19px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding-bottom: 8px;
+    }
+    h3 {
+      margin: 14px 0 6px;
+      font-size: 15px;
+      color: #fff3c4;
+    }
+    ul, ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+    li { margin-bottom: 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 9px 12px;
+      text-align: left;
+    }
+    th {
+      background: rgba(255, 217, 102, 0.14);
+      color: var(--gold);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 217, 102, 0.18);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    pre {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      white-space: pre-wrap;
+      color: #d6e2fa;
+      overflow-x: auto;
+    }
+    footer {
+      text-align: center;
+      color: var(--sub);
+      font-size: 12.5px;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker">🎅 オンラインマニュアル</div>
+      <h1>聖夜のサンタデリバリー</h1>
+      <p class="subtitle">雪降る中世ヨーロッパの街並みを舞台にした、3Dクリスマス・プレゼント配達ゲーム（v1.0.1）</p>
+      <a class="back-btn" href="../index.html">🎄 ゲームに戻る</a>
+    </header>
+
+    <section>
+      <h2>1. ゲームの概要</h2>
+      <p>
+        サンタクロースがトナカイたちにソリを引いてもらいながら、雪の降る中世ヨーロッパの街並みの上空を飛びます。
+        石造りの教会や大きなクリスマスツリーが並ぶ街で、温かい灯りのついた窓から子どもたちが見上げています。
+        <strong>子どもたちをタップ（クリック）して、プレゼントを届けましょう！</strong>
+      </p>
+    </section>
+
+    <section>
+      <h2>2. ゲームモード</h2>
+      <table>
+        <tr>
+          <th style="min-width:140px;">モード</th>
+          <th>説明</th>
+        </tr>
+        <tr>
+          <td><strong>🎅 90秒チャレンジ</strong></td>
+          <td>制限時間90秒でどれだけ多くのプレゼントを届けられるかに挑戦します。連続で届けるとコンボボーナスが加算され、最後にスコアに応じたサンタランクが発表されます。</td>
+        </tr>
+        <tr>
+          <td><strong>🎄 のんびりモード</strong></td>
+          <td>時間制限なしのエンドレスモードです。オルゴールBGMを聴きながら、雪景色と街並みをゆっくり楽しんでプレゼント配達ができます。</td>
+        </tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. あそびかた・操作方法</h2>
+      <ul>
+        <li><strong>プレゼントを落とす：</strong>窓から手を振る子どもに表示される<strong>光の丸いリング</strong>をタップ（PCはクリック）します。サンタのソリからリボン付きプレゼントが放物線を描いて届きます。</li>
+        <li><strong>金色の星の子（⭐）：</strong>ときどき光る金色の帽子の子どもが現れます。届けると<strong>250点（＋コンボボーナス）</strong>の特別得点！</li>
+        <li><strong>コンボ：</strong>続けてプレゼントを届けるとコンボが増え、1回の得点が最大＋200点アップします。90秒チャレンジでは窓が閉じる前に届けましょう。</li>
+        <li><strong>流れ星ボーナス：</strong>たまに夜空を横切る明るい流れ星をタップすると、<strong>＋350点</strong>（90秒チャレンジではさらに<strong>残り時間＋5秒</strong>）！</li>
+        <li><strong>一時停止（⏸）：</strong>画面左上のボタンでいつでも一時停止・再開できます。別タブやホーム画面へ切り替えたときも自動で一時停止します。</li>
+      </ul>
+      <p style="margin-top:10px;color:#c6d4ee;font-size:13.5px;">
+        ※ 操作以外のダブルタップ拡大・ピンチイン／アウト・スクロール・ドラッグは自動で無効化されているため、スマホやiPadでも快適に連打タップできます。
+      </p>
+    </section>
+
+    <section>
+      <h2>4. 画面上のボタン</h2>
+      <table>
+        <tr>
+          <th>ボタン</th>
+          <th>機能</th>
+        </tr>
+        <tr><td><span class="badge">⏸</span></td><td>ゲームの一時停止 / 再開</td></tr>
+        <tr><td><span class="badge">📲 インストール</span></td><td>Chrome などでアプリとしてホーム画面・デスクトップに追加します（対応環境のみ表示）</td></tr>
+        <tr><td><span class="badge">🔔 / 🔇</span></td><td>オルゴールBGM・効果音のオン / ミュート切替</td></tr>
+        <tr><td><span class="badge">⛶ / 🗗</span></td><td>全画面表示の切替（iPhone Safari ではホーム画面追加の手順を表示）</td></tr>
+        <tr><td><span class="badge">i</span></td><td>アプリ情報・MITライセンス表記・オンラインマニュアルリンク・キャッシュ削除</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>5. 全画面表示・インストール方法</h2>
+      <h3>PC / Android の Chrome</h3>
+      <ul>
+        <li>右上の <strong>⛶</strong> ボタンで全画面表示に切り替えられます。</li>
+        <li>右上の <strong>📲 インストール</strong> ボタン（またはアドレスバーのインストールアイコン）から、独立したアプリとしてインストールできます。</li>
+      </ul>
+      <h3>iPad / iPhone の Safari</h3>
+      <ul>
+        <li>iPad では <strong>⛶</strong> ボタンで全画面表示できる場合があります。</li>
+        <li>iPhone / iPad でアドレスバーを完全に隠すには、Safari の<strong>共有ボタン（□↑）→「ホーム画面に追加」</strong>から起動してください。</li>
+        <li>縦向き・横向きのどちらでも、カメラ視野が自動調整されて快適にプレイできます。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>6. 動作環境とキャッシュについて</h2>
+      <ul>
+        <li><strong>推奨環境：</strong>PC Google Chrome、iPad Safari、Android Chrome、iPhone Safari（いずれも最新版）</li>
+        <li><strong>キャッシュ対策：</strong>常に最新バージョンが読み込まれるよう、HTTPメタタグ・バージョン付きURL・ネットワーク優先Service Workerで厳格にキャッシュを無効化／削除しています。もし表示が古い場合は、画面右上の <strong>i</strong> ボタン内の<strong>「キャッシュ削除・再読み込み」</strong>を押してください。</li>
+        <li><strong>技術構成：</strong>HTML5 / CSS3 / Pure Vanilla JavaScript / WebGL 1.0 / Web Audio API（Node.js・外部ライブラリ不要）</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>7. トラブルシューティング</h2>
+      <ul>
+        <li><strong>音が出ない：</strong>画面を1回タップすると音が有効になります。また右上の <strong>🔔</strong> ボタンがミュート（🔇）になっていないか、端末のマナーモード／音量設定をご確認ください。</li>
+        <li><strong>「WebGLが利用できません」と表示される：</strong>ブラウザのハードウェアアクセラレーションが有効かご確認のうえ、最新版の Chrome / Safari をお試しください。</li>
+        <li><strong>画面が重く感じる：</strong>他のブラウザタブやアプリを閉じるとスムーズになります。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>8. ライセンス（MIT License）</h2>
+      <p>本アプリおよびオンラインマニュアルは MIT License のもとで提供されています。外部ライブラリ・外部画像・外部フォント・外部音源は一切使用していません。</p>
+      <pre>MIT License
+
+Copyright (c) 2026 Noel Delivery Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </section>
+
+    <footer>
+      聖夜のサンタデリバリー (Noel Delivery) v1.0.1 — 2026-12-24
+    </footer>
+  </div>
+</body>
+</html>

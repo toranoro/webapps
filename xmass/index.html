@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <!-- Strict no-cache directives -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <title>聖夜のサンタデリバリー | Noel Delivery</title>
+  <meta name="description" content="雪降る中世ヨーロッパの街並みをサンタとトナカイのソリで飛び、窓からのぞく子どもたちにタップでプレゼントを届ける3Dクリスマスゲーム。">
+  <meta name="theme-color" content="#0b1430">
+
+  <!-- PWA & iOS Safari fullscreen / home screen support -->
+  <link rel="manifest" href="./manifest.webmanifest?v=1.0.1">
+  <link rel="icon" type="image/png" href="./icons/favicon.png?v=1.0.1">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=1.0.1">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="サンタデリバリー">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="stylesheet" href="./css/style.css?v=1.0.1">
+</head>
+<body>
+  <!-- 3D WebGL + 2D crisp target beacon overlay -->
+  <div class="stage">
+    <canvas id="gl-canvas" aria-label="3Dクリスマスゲーム画面"></canvas>
+    <canvas id="overlay-canvas" aria-label="プレゼント投下タップ操作エリア"></canvas>
+  </div>
+
+  <!-- Top-right utility buttons (Install, Sound, Fullscreen, Info/MIT License) -->
+  <nav class="top-controls" aria-label="アプリ操作">
+    <button type="button" id="btn-install" class="install-btn" title="アプリをインストール">📲 インストール</button>
+    <button type="button" id="btn-sound" class="icon-btn" title="音をオン・オフ" aria-label="音をオン・オフ">🔔</button>
+    <button type="button" id="btn-fullscreen" class="icon-btn" title="全画面表示" aria-label="全画面表示">⛶</button>
+    <button type="button" id="btn-info" class="icon-btn icon-btn--info" title="アプリ情報・MITライセンス" aria-label="アプリ情報・MITライセンス">i</button>
+  </nav>
+
+  <!-- In-game HUD -->
+  <header id="hud-bar" class="hud-bar" aria-live="polite">
+    <button type="button" id="btn-pause" class="hud-pause-btn" title="一時停止" aria-label="一時停止">⏸</button>
+    <div class="hud-pill">
+      <span class="hud-label">スコア</span>
+      <span id="hud-score" class="hud-value hud-value--gold">0</span>
+    </div>
+    <div class="hud-pill">
+      <span class="hud-label">🎁</span>
+      <span id="hud-delivered" class="hud-value">0</span>
+    </div>
+    <div class="hud-pill">
+      <span class="hud-label">のこり</span>
+      <span id="hud-time" class="hud-value">1:30</span>
+    </div>
+    <span id="hud-combo" class="hud-combo">2コンボ!</span>
+  </header>
+
+  <!-- Title Overlay (floating gently over live animated 3D town!) -->
+  <main id="screen-title" class="screen is-visible">
+    <section class="panel panel--title">
+      <div class="title-kicker">✨ Merry Christmas 3D ✨</div>
+      <h1 class="title-main">聖夜のサンタデリバリー</h1>
+      <p class="title-desc">
+        雪降る中世ヨーロッパの街並みの上空を飛んで、<br>
+        窓からのぞく子どもたちを<strong>タップ</strong>してプレゼントを届けよう！
+      </p>
+      <div id="title-best" class="title-best"></div>
+      <div class="btn-stack">
+        <button type="button" id="btn-start-classic" class="btn btn--primary">🎅 90秒チャレンジ</button>
+        <button type="button" id="btn-start-relax" class="btn btn--secondary">🎄 のんびりモード</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pause Overlay -->
+  <section id="screen-pause" class="screen screen--dim" aria-label="一時停止">
+    <div class="panel">
+      <h2 class="title-main" style="font-size:24px;margin-bottom:16px;">⏸ 一時停止</h2>
+      <div class="btn-stack">
+        <button type="button" id="btn-resume" class="btn btn--primary">▶ 再開する</button>
+        <button type="button" id="btn-pause-title" class="btn btn--ghost">🏠 タイトルにもどる</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Result Overlay -->
+  <section id="screen-result" class="screen screen--dim" aria-label="結果発表">
+    <div class="panel">
+      <div class="title-kicker">配達おつかれさま！</div>
+      <div class="result-rank">
+        <div id="result-rank-badge" class="result-badge">🎁</div>
+        <div id="result-rank-title" class="result-rank-title">街のやさしいサンタ</div>
+      </div>
+      <div class="result-grid">
+        <div class="result-cell">
+          <div class="result-cell-label">スコア</div>
+          <div id="result-score" class="result-cell-val">0</div>
+        </div>
+        <div class="result-cell">
+          <div class="result-cell-label">届けた数</div>
+          <div id="result-delivered" class="result-cell-val">0 こ</div>
+        </div>
+        <div class="result-cell">
+          <div class="result-cell-label">最大コンボ</div>
+          <div id="result-combo" class="result-cell-val">0 コンボ</div>
+        </div>
+        <div class="result-cell">
+          <div class="result-cell-label">ハイスコア</div>
+          <div id="result-best" class="result-cell-val">0</div>
+        </div>
+      </div>
+      <div class="btn-stack">
+        <button type="button" id="btn-retry" class="btn btn--primary">🎅 もう一度あそぶ</button>
+        <button type="button" id="btn-result-title" class="btn btn--ghost">🏠 タイトルにもどる</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Info / MIT License Modal (opened via ⓘ button) -->
+  <div id="dialog-info" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="info-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="info-title">ⓘ アプリ情報・ライセンス</h2>
+        <button type="button" class="modal-close" data-close-dialog="dialog-info" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body allow-scroll">
+        <h3>聖夜のサンタデリバリー (Noel Delivery)</h3>
+        <p>バージョン: <strong id="info-version">v1.0.1</strong><br>
+        構成: HTML5 / CSS3 / Pure Vanilla JS / WebGL 1.0 / Web Audio API（Node.js不要・外部依存ゼロ）</p>
+
+        <h3>あそびかた</h3>
+        <p>窓から手を振る子ども（丸い光のリング）をタップすると、サンタのソリからプレゼントが飛んでいきます。金色の星の子（⭐）は高得点！たまに夜空を流れる流れ星をタップするとボーナス得点＆時間が回復します。</p>
+
+        <h3>ライセンス（MIT License）</h3>
+        <div class="license-box">MIT License
+
+Copyright (c) 2026 Noel Delivery Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</div>
+
+        <h3>外部ライブラリ・第三者素材のライセンス表記</h3>
+        <p>本アプリは<strong>外部ライブラリ・外部フォント・外部画像・外部音源を一切使用していません</strong>。3D描画・テクスチャ・オルゴールBGM・効果音・PWAアイコンはすべて本プロジェクト内で手続き的に生成されています。BGMのモチーフはパブリックドメインの伝統的クリスマス楽曲「Jingle Bells」を使用しています。</p>
+
+        <div class="modal-actions">
+          <a href="./manual/index.html" target="_blank" rel="noopener" class="btn btn--secondary btn--small">📖 オンラインマニュアルを開く</a>
+          <button type="button" id="btn-clear-cache" class="btn btn--ghost btn--small">🔄 キャッシュ削除・再読み込み</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Fullscreen / Home Screen Guide -->
+  <div id="dialog-ios-fs" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ios-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="ios-title">📱 iPhone / iPad で全画面表示</h2>
+        <button type="button" class="modal-close" data-close-dialog="dialog-ios-fs" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body allow-scroll">
+        <p>iOS の Safari では、ホーム画面に追加するとアドレスバーの無い<strong>フルスクリーンアプリ</strong>として遊べます！</p>
+        <p>1. Safari の画面下部（iPadは上部）にある<strong>共有ボタン（□↑）</strong>をタップします。</p>
+        <p>2. メニューから<strong>「ホーム画面に追加」</strong>を選びます。</p>
+        <p>3. 右上の<strong>「追加」</strong>をタップすると、ホーム画面にアイコンが作成されます。そこから起動すると全画面で楽しめます🎄</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- WebGL fallback notice -->
+  <div id="webgl-fallback" class="webgl-fallback">
+    <div class="panel">
+      <h2 style="color:var(--gold);margin-top:0;">WebGL が利用できません</h2>
+      <p id="webgl-error-msg">お使いのブラウザまたは設定で3D描画（WebGL）が無効になっているようです。Chrome または Safari の最新版をご利用ください。</p>
+    </div>
+  </div>
+
+  <!-- Pure Vanilla JS modules (cache-busted via query string) -->
+  <script defer src="./js/config.js?v=1.0.1"></script>
+  <script defer src="./js/math3d.js?v=1.0.1"></script>
+  <script defer src="./js/textures.js?v=1.0.1"></script>
+  <script defer src="./js/meshes.js?v=1.0.1"></script>
+  <script defer src="./js/renderer.js?v=1.0.1"></script>
+  <script defer src="./js/audio.js?v=1.0.1"></script>
+  <script defer src="./js/game.js?v=1.0.1"></script>
+  <script defer src="./js/app.js?v=1.0.1"></script>
+</body>
+</html>

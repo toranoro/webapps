@@ -1,0 +1,33 @@
+{
+  "name": "聖夜のサンタデリバリー (Noel Delivery)",
+  "short_name": "サンタデリバリー",
+  "description": "雪降る中世ヨーロッパの街並みをサンタとトナカイのソリで飛び、窓からのぞく子どもたちにプレゼントを届ける3Dクリスマスゲーム",
+  "start_url": "./index.html?v=1.0.1",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0b1430",
+  "theme_color": "#0b1430",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
