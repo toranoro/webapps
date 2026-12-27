@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>オンラインマニュアル — 8種総合トランプソリティア</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg?v=1.0.0">
+  <link rel="stylesheet" href="./manual.css?v=1.0.0">
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <h1>8種総合トランプソリティア オンラインマニュアル</h1>
+      <p>HTML5 / CSS3 / Vanilla JS（外部依存なし）で動作する8種類のトランプソリティア集の使い方とルールガイドです。</p>
+      <a class="btn-back" href="../index.html">← アプリに戻る</a>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ul>
+        <li><a href="#overview">1. 概要と対応環境</a></li>
+        <li><a href="#install">2. 全画面表示・インストール</a></li>
+        <li><a href="#controls">3. 基本操作とボタン</a></li>
+        <li><a href="#cache">4. キャッシュ対策・更新方法</a></li>
+        <li><a href="#g-klondike">5. クロンダイク</a></li>
+        <li><a href="#g-spider">6. スパイダー</a></li>
+        <li><a href="#g-golf">7. ゴルフ</a></li>
+        <li><a href="#g-pyramid">8. ピラミッド</a></li>
+        <li><a href="#g-calculation">9. カルキュー</a></li>
+        <li><a href="#g-quadrille">10. カドリール</a></li>
+        <li><a href="#g-towers">11. タワーズ</a></li>
+        <li><a href="#g-canfield">12. キャンフィールド</a></li>
+        <li><a href="#license">13. 著作権・ライセンス</a></li>
+      </ul>
+    </nav>
+
+    <section class="panel" id="overview">
+      <h2>1. 概要と対応環境</h2>
+      <p>本アプリは Node.js や外部ライブラリを一切使用せず、ブラウザ単体で動作する8種総合トランプソリティアです。</p>
+      <table>
+        <thead><tr><th>対象環境</th><th>縦向き / 横向き</th><th>備考</th></tr></thead>
+        <tbody>
+          <tr><td>PC（Google Chrome）</td><td>対応</td><td>キーボードショートカット・全画面API・PWAインストール対応</td></tr>
+          <tr><td>iPad（Safari）</td><td>両対応</td><td>タッチ操作・ズーム防止・ホーム画面追加で全画面起動</td></tr>
+          <tr><td>Android（Google Chrome）</td><td>両対応</td><td>全画面API・PWAインストール対応</td></tr>
+          <tr><td>iPhone / スマートフォン</td><td>縦向き・横向き対応</td><td>10列ゲームもコンパクト高視認SVGカードで表示</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="install">
+      <h2>2. 全画面表示・アプリインストール（PWA）</h2>
+      <h3>PC / Android Chrome</h3>
+      <ul>
+        <li>画面上部の <code>⛶</code> ボタンを押すと全画面表示のON/OFFを切り替えます。</li>
+        <li>インストール可能な環境では画面上部に <code>＋</code> ボタンが表示されます。タップするとアプリとして端末に追加できます。</li>
+      </ul>
+      <h3>iPhone / iPad Safari</h3>
+      <ul>
+        <li>iOS Safari の仕様上、ページ内ボタンからの全画面APIには非対応です。</li>
+        <li>Safari の「共有」ボタン → <strong>「ホーム画面に追加」</strong> を選び、ホーム画面のアイコンから起動するとブラウザ枠のない全画面で快適に遊べます。</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="controls">
+      <h2>3. 基本操作とボタン説明</h2>
+      <ul>
+        <li><strong>カード移動：</strong>ドラッグ＆ドロップ、ワンタップ自動移動、または「カードを選択 → 移動先をタップ」で操作できます。ダブルタップで組札送りを優先します。</li>
+        <li><strong>無制限 Undo（<code>↩ 戻す</code>）：</strong>直前の手を何度でも戻せます（PCでは <code>Ctrl+Z</code>）。</li>
+        <li><strong>ヒント（<code>💡 ヒント</code>）：</strong>次に可能な有効手を光らせて案内します（PCでは <code>H</code>）。</li>
+        <li><strong>再挑戦（<code>↻ 再挑戦</code>）：</strong>同じカード配置のまま最初からやり直します。</li>
+        <li><strong>新規（<code>新規</code>）：</strong>新しいシャッフル配置でゲームを始めます（PCでは <code>N</code>）。</li>
+        <li><strong>自動回収：</strong>クロンダイクやタワーズでクリア確定状態になると表示され、自動で組札へ回収します。</li>
+        <li><strong>テーマ（<code>🎨</code>）・音（<code>🔊/🔇</code>）：</strong>3種のマット色とWeb Audio効果音を切り替えできます。</li>
+        <li><strong>戦績（<code>📊</code>）：</strong>ゲームごとのプレイ回数・勝利数・勝率・ベストタイム・最小手数を <code>localStorage</code> に保存します。</li>
+      </ul>
+      <div class="note">誤操作防止のため、盤面でのピンチイン／ピンチアウト・ダブルタップ拡大・長押し選択・オーバースクロールは無効化しています。ルールや設定などのモーダル内は縦スクロール可能です。</div>
+    </section>
+
+    <section class="panel" id="cache">
+      <h2>4. キャッシュ対策・最新版への更新</h2>
+      <p>本アプリは古いキャッシュが残らないよう、HTMLメタ指定・アセットへのバージョン付与・<code>no-store</code> 方針のService Worker（起動時に既存キャッシュを全削除）を実装しています。</p>
+      <p>更新が反映されないと感じた場合は、右下の <code>ⓘ</code> ボタンまたは <code>⚙ 設定</code> モーダル内の <strong>「キャッシュクリア＆再読込」</strong> を押してください。</p>
+    </section>
+
+    <section class="panel" id="g-klondike">
+      <h2>5. クロンダイク（Klondike）</h2>
+      <p>場札7列から4つの組札にスート別で <code>A → K</code> を揃える定番ソリティアです。</p>
+      <ul>
+        <li>場札は<strong>赤黒交互・降順</strong>に重ねます。空き列には <code>K</code>（または K 先頭の列）のみ置けます。</li>
+        <li>設定（<code>⚙</code>）で山札「1枚めくり／3枚めくり」を切替可能（周回無制限）。</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="g-spider">
+      <h2>6. スパイダー（Spider）</h2>
+      <p>2組（計104枚）を使い、同スートの <code>K → Q → ... → A</code> を8セット完成させます。</p>
+      <ul>
+        <li>単体移動はスート不問・降順。複数枚まとめて移動できるのは<strong>同スートかつ連続降順</strong>の並びのみです。</li>
+        <li>空き列には任意のカード／同スート連番束を置けます。</li>
+        <li>山札配布は原則「空き列がないこと」が条件です（設定で緩和可能）。</li>
+        <li>設定（<code>⚙</code>）で <strong>1スート（初級）／2スート（中級）／4スート（上級）</strong> を選べます。</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="g-golf">
+      <h2>7. ゴルフ（Golf）</h2>
+      <p>場札7列×5枚をすべて捨て札へ回収するスピードパズルです。</p>
+      <ul>
+        <li>各列の一番下のカードのみ選べます。捨て札トップより <strong>±1 の数字</strong>（スート不問）を拾います。</li>
+        <li>設定（<code>⚙</code>）で <code>K ↔ A</code> 循環の ON / OFF を切替可能。山札は1周のみ。</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="g-pyramid">
+      <h2>8. ピラミッド（Pyramid）</h2>
+      <p>7段28枚のピラミッドをすべて消去します。</p>
+      <ul>
+        <li>左右の子カードがない露出カードと捨て札トップを使い、合計 <strong>13</strong> になるペア（<code>K</code> は単独）で消します。</li>
+        <li>数値：<code>A=1, J=11, Q=12, K=13</code>。山札の周回制限（1周／3周／無制限）は設定で変更できます。</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="g-calculation">
+      <h2>9. カルキュー（Calculation）</h2>
+      <p>スート不問で <code>+1, +2, +3, +4</code> の加算ルールに従い、4つの組札を <code>K</code> まで積み上げます。</p>
+      <ul>
+        <li>A列（+1）：<code>A,2,3,4,5,6,7,8,9,10,J,Q,K</code></li>
+        <li>2列（+2）：<code>2,4,6,8,10,Q,A,3,5,7,9,J,K</code></li>
+        <li>3列（+3）：<code>3,6,9,Q,2,5,8,J,A,4,7,10,K</code></li>
+        <li>4列（+4）：<code>4,8,Q,3,7,J,2,6,10,A,5,9,K</code></li>
+        <li>捨て場4列へは自由に置けますが、<strong>捨て場同士の移動はできません</strong>。各組札の「次: ◯」ガイドを活用してください。</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="g-quadrille">
+      <h2>10. カドリール（Quadrille）</h2>
+      <p><code>Q×4</code> と <code>J×4</code> を中央に固定装飾として配置し、残り44枚を8つの組札に収めます。</p>
+      <ul>
+        <li>昇順組札（左4つ）：スート別に <code>6 → 7 → 8 → 9 → 10 → K</code>。</li>
+        <li>降順組札（右4つ）：スート別に <code>5 → 4 → 3 → 2 → A</code>。</li>
+        <li>空き置場4つに捨て札トップを一時保管できます。山札は標準3枚めくり（設定で1枚めくり可）、周回無制限。</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="g-towers">
+      <h2>11. タワーズ（Seahaven Towers）</h2>
+      <p>全52枚が最初から表で見える完全情報ソリティアです。</p>
+      <ul>
+        <li>場札10列×5枚。<strong>同スート・降順</strong>に重ねます。空き列には <code>K</code> のみ置けます。</li>
+        <li>塔（フリーセル4つ）は各1枚一時保管できます。空き塔数＋1枚までの同スート連番はまとめて移動可能です。</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="g-canfield">
+      <h2>12. キャンフィールド（Canfield）</h2>
+      <p>組札の開始数字（ベース）が毎回変わるクラシックゲームです。</p>
+      <ul>
+        <li>最初に組札へ置かれたカードの数字がベースになります（画面の「組札ベース」バッジに表示）。</li>
+        <li>場札が空になると予備束（13枚）から自動補充されます。</li>
+        <li>場札は<strong>赤黒交互・降順（<code>A ↔ K</code> 循環あり）</strong>、複数枚移動可。山札は標準3枚めくり（設定で1枚可）、周回無制限。</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="license">
+      <h2>13. 著作権・ライセンス</h2>
+      <p>本ソフトウェアは <strong>MIT License</strong> のもとで提供されます。外部ライブラリ・サードパーティ製コンポーネントは使用していません（自作のHTML5 / CSS3 / Vanilla JS / インラインSVG / Web Audio APIのみで構成）。</p>
+      <p>ライセンス全文はアプリ右下の <code>ⓘ</code> ボタン、または配布フォルダ内の <code>LICENSE</code> ファイルをご確認ください。</p>
+    </section>
+
+    <footer>
+      <p>8種総合トランプソリティア v1.0.0 — MIT License | <a href="../index.html">アプリを開く</a></p>
+    </footer>
+  </div>
+</body>
+</html>

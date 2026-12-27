@@ -585,11 +585,116 @@ body {
   -webkit-user-select: text;
 }
 
-/* ステージ選択グリッド */
+/* ステージ選択グリッド & 100レベル用チャプターUI */
+.modal-wide {
+  max-width: 720px;
+}
+
+.stage-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 16px;
+  background: rgba(15, 23, 42, 0.9);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.summary-stats {
+  display: flex;
+  gap: 14px;
+  font-size: 0.85rem;
+  color: var(--text-sub);
+}
+
+.summary-stats strong {
+  color: #fde68a;
+}
+
+.jump-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: rgba(2, 132, 199, 0.75);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chapter-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  background: rgba(7, 19, 36, 0.85);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.chapter-tab {
+  padding: 6px 6px;
+  min-height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: rgba(30, 41, 59, 0.8);
+  color: var(--text-sub);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+@media (max-width: 540px) {
+  .chapter-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .chapter-tab {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    min-height: 32px;
+    overflow: visible;
+  }
+}
+
+.chapter-tab.active {
+  background: linear-gradient(135deg, #0284c7, #0e7490);
+  border-color: #7dd3fc;
+  color: #fff;
+}
+
+.gimmick-pill {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.66rem;
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+}
+
+.gimmick-pill.hook {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fecaca;
+}
+
 .stage-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 9px;
 }
 
 .stage-card {

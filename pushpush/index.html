@@ -16,20 +16,20 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="さいきプッシュ">
-  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=1.0.0.20261216222421">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=1.1.0.20261227220208">
 
   <!-- Chrome / Android PWA 対応 -->
-  <link rel="manifest" href="./manifest.webmanifest?v=1.0.0.20261216222421">
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=1.0.0.20261216222421">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.1.0.20261227220208">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=1.1.0.20261227220208">
 
-  <link rel="stylesheet" href="./css/style.css?v=1.0.0.20261216222421">
+  <link rel="stylesheet" href="./css/style.css?v=1.1.0.20261227220208">
 </head>
 <body>
   <div id="app" class="app-shell">
     <!-- トップバー -->
     <header class="topbar">
       <div class="brand">
-        <img src="./assets/icons/icon-192.png?v=1.0.0.20261216222421" alt="" class="brand-icon" draggable="false">
+        <img src="./assets/icons/icon-192.png?v=1.1.0.20261227220208" alt="" class="brand-icon" draggable="false">
         <div class="brand-text">
           <span class="brand-title">さいきプッシュ！</span>
           <span class="brand-sub">佐伯名産品 出荷パズル</span>
@@ -37,7 +37,7 @@
       </div>
 
       <button id="btnStageSelect" class="pill-btn stage-picker-btn" type="button" aria-label="ステージ選択">
-        <span id="headerStageNum">Stage 1/8</span>
+        <span id="headerStageNum">Lv.1 / 100</span>
         <span class="chevron">▼</span>
       </button>
 
@@ -50,7 +50,7 @@
         </button>
         <button id="btnEncyclopedia" class="icon-btn" type="button" title="佐伯名産品図鑑" aria-label="佐伯名産品図鑑">
           <span>📖</span><span class="btn-label">図鑑</span>
-          <span id="badgeUnlocked" class="mini-badge">0/8</span>
+          <span id="badgeUnlocked" class="mini-badge">0/10</span>
         </button>
         <button id="btnSound" class="icon-btn" type="button" title="効果音 ON/OFF" aria-label="効果音切替">
           <span id="iconSound">🔊</span>
@@ -136,11 +136,19 @@
 
   <!-- ステージ選択モーダル -->
   <div id="modalStages" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalStagesTitle">
-    <div class="modal-card">
+    <div class="modal-card modal-wide">
       <div class="modal-header">
-        <h2 id="modalStagesTitle">出荷ステージ選択</h2>
+        <h2 id="modalStagesTitle">出荷レベル選択（全100レベル）</h2>
         <button class="modal-close" data-close="modalStages" type="button" aria-label="閉じる">✕</button>
       </div>
+      <div class="stage-summary-bar">
+        <div class="summary-stats">
+          <span>達成: <strong id="summaryCleared">0 / 100</strong></span>
+          <span>星: <strong id="summaryStars">★ 0 / 300</strong></span>
+        </div>
+        <button id="btnJumpNextUncleared" class="jump-btn" type="button">▶ 未クリアへ</button>
+      </div>
+      <div id="chapterTabs" class="chapter-tabs" role="tablist" aria-label="エリア別チャプター"></div>
       <div id="stageListContainer" class="modal-body stage-grid"></div>
     </div>
   </div>
@@ -218,6 +226,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=1.0.0.20261216222421"></script>
+  <script type="module" src="./js/app.js?v=1.1.0.20261227220208"></script>
 </body>
 </html>

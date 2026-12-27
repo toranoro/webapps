@@ -467,6 +467,49 @@ export class BoardRenderer {
         ctx.fill();
         break;
       }
+      case 'hiougi': {
+        // 蒲江のひおうぎ貝（色鮮やかな扇形）
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + r * 0.72);
+        ctx.arc(cx, cy + r * 0.35, r * 0.95, Math.PI * 1.15, Math.PI * 1.85, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#fda4af';
+        ctx.lineWidth = Math.max(1, r * 0.1);
+        for (let a = -0.35; a <= 0.35; a += 0.35) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + r * 0.55);
+          ctx.lineTo(cx + Math.sin(a) * r * 0.85, cy - r * 0.45);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#fef3c7';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + r * 0.68, r * 0.32, r * 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        break;
+      }
+      case 'himono': {
+        // 米水津のあじ干物（開き）
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.ellipse(cx - r * 0.26, cy, r * 0.42, r * 0.72, 0.15, 0, Math.PI * 2);
+        ctx.ellipse(cx + r * 0.26, cy, r * 0.42, r * 0.72, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.ellipse(cx - r * 0.18, cy + r * 0.05, r * 0.22, r * 0.5, 0.15, 0, Math.PI * 2);
+        ctx.ellipse(cx + r * 0.18, cy + r * 0.05, r * 0.22, r * 0.5, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + r * 0.55);
+        ctx.lineTo(cx - r * 0.35, cy + r * 0.92);
+        ctx.lineTo(cx + r * 0.35, cy + r * 0.92);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      }
       case 'ramen':
       default: {
         // 佐伯ラーメン丼

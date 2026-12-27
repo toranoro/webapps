@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c35" id="meta-theme-color">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ソリティア8">
+  <meta name="format-detection" content="telephone=no">
+  <title>8種総合トランプソリティア</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=1.0.0">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg?v=1.0.0">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=1.0.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.0.0">
+  <link rel="stylesheet" href="./style.css?v=1.0.0">
+</head>
+<body class="theme-green">
+  <div id="app">
+    <header class="app-header">
+      <div class="header-top">
+        <!-- Mobile / Compact Game Picker Button -->
+        <button id="btn-game-picker" class="game-picker-btn" type="button" aria-label="ゲーム選択">
+          <span id="current-game-label">クロンダイク</span>
+          <span class="caret" aria-hidden="true">▾</span>
+        </button>
+
+        <!-- Wide Screen 8-Game Tabs -->
+        <nav id="game-tabs" class="game-tabs" aria-label="ゲーム切替"></nav>
+
+        <!-- Utility Actions -->
+        <div class="header-utils">
+          <button id="btn-install" class="icon-btn is-hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">＋</button>
+          <button id="btn-fullscreen" class="icon-btn" type="button" title="全画面表示" aria-label="全画面表示">⛶</button>
+          <button id="btn-theme" class="icon-btn" type="button" title="背景テーマ切替" aria-label="背景テーマ切替">🎨</button>
+          <button id="btn-mute" class="icon-btn" type="button" title="効果音 ON/OFF" aria-label="効果音切替">🔊</button>
+          <button id="btn-stats" class="icon-btn" type="button" title="戦績・統計" aria-label="戦績">📊</button>
+          <button id="btn-options" class="icon-btn" type="button" title="設定・ルールオプション" aria-label="設定">⚙</button>
+          <button id="btn-rules" class="icon-btn" type="button" title="ルール説明" aria-label="ルール説明">?</button>
+        </div>
+      </div>
+
+      <div class="header-bar">
+        <div class="hud-stats">
+          <span class="hud-chip" id="hud-time" title="経過時間">0:00</span>
+          <span class="hud-chip" id="hud-moves" title="手数">0手</span>
+          <span class="hud-chip hud-badge" id="hud-badge"></span>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-autocomplete" class="action-btn is-accent is-hidden" type="button">自動回収</button>
+          <button id="btn-undo" class="action-btn" type="button" title="一手戻す (Ctrl+Z)" disabled>↩ 戻す</button>
+          <button id="btn-hint" class="action-btn" type="button" title="ヒント (H)">💡 ヒント</button>
+          <button id="btn-restart" class="action-btn" type="button" title="同じ配置でやり直し">↻ 再挑戦</button>
+          <button id="btn-new" class="action-btn is-primary" type="button" title="新しいゲーム (N)">新規</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="board-wrap">
+      <div id="board" aria-label="ソリティア盤面"></div>
+    </main>
+
+    <!-- Discreet bottom-right Info / MIT License button -->
+    <button id="btn-info" class="info-btn" type="button" title="著作権・ライセンス情報" aria-label="著作権・ライセンス情報">i</button>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+  </div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop is-hidden" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button id="modal-close" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Core Scripts (Vanilla JS, zero external dependencies, works on file:// & http(s)://) -->
+  <script defer src="./src/cards.js?v=1.0.0"></script>
+  <script defer src="./src/audio.js?v=1.0.0"></script>
+  <script defer src="./src/stats.js?v=1.0.0"></script>
+  <script defer src="./src/engine.js?v=1.0.0"></script>
+  <!-- 8 Solitaire Games -->
+  <script defer src="./src/games/klondike.js?v=1.0.0"></script>
+  <script defer src="./src/games/spider.js?v=1.0.0"></script>
+  <script defer src="./src/games/golf.js?v=1.0.0"></script>
+  <script defer src="./src/games/pyramid.js?v=1.0.0"></script>
+  <script defer src="./src/games/calculation.js?v=1.0.0"></script>
+  <script defer src="./src/games/quadrille.js?v=1.0.0"></script>
+  <script defer src="./src/games/towers.js?v=1.0.0"></script>
+  <script defer src="./src/games/canfield.js?v=1.0.0"></script>
+  <!-- App Bootstrap -->
+  <script defer src="./src/main.js?v=1.0.0"></script>
+</body>
+</html>

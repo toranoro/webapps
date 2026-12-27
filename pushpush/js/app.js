@@ -3,12 +3,12 @@
  * マルチデバイス操作(キーボード/D-Pad/スワイプ/スマートタップ)、PWA/全画面、厳格キャッシュ管理
  */
 
-import { STAGES, SPECIALTIES } from './stages.js';
+import { STAGES, SPECIALTIES, CHAPTERS } from './stages.js';
 import { PuzzleGame, DIR_MAP } from './game.js';
 import { BoardRenderer } from './renderer.js';
 import { sound } from './sound.js';
 
-const APP_VERSION = '1.0.0.20261216222421';
+const APP_VERSION = '1.1.0.20261227220208';
 const STORAGE_KEY = 'saiki_push_save_v1';
 
 const game = new PuzzleGame();
@@ -21,6 +21,7 @@ let autoWalkTimer = null;
 let toastTimer = null;
 let deferredInstallPrompt = null;
 let dpadHidden = localStorage.getItem('saiki_push_dpad_hidden') === '1';
+let activeChapterId = 1;
 
 // UI要素参照
 const el = {
@@ -49,6 +50,10 @@ const el = {
   iconSound: document.getElementById('iconSound'),
   btnSettings: document.getElementById('btnSettings'),
   modalStages: document.getElementById('modalStages'),
+  summaryCleared: document.getElementById('summaryCleared'),
+  summaryStars: document.getElementById('summaryStars'),
+  btnJumpNextUncleared: document.getElementById('btnJumpNextUncleared'),
+  chapterTabs: document.getElementById('chapterTabs'),
   stageListContainer: document.getElementById('stageListContainer'),
   modalClear: document.getElementById('modalClear'),
   clearStars: document.getElementById('clearStars'),
@@ -117,12 +122,22 @@ function resizeBoard() {
   renderer.resize(rect.width, rect.height, game);
 }
 
+function getUnlockedSpecialties() {
+  const set = new Set();
+  for (const st of STAGES) {
+    if (progress.cleared[st.id]) {
+      set.add(st.specialtyId);
+    }
+  }
+  return set;
+}
+
 function updateHUD() {
   const st = game.stage;
   const spec = SPECIALTIES[st.specialtyId] || SPECIALTIES.buri;
   const onGoalCount = game.boxes.filter((b) => game.goals.has(game.key(b.x, b.y))).length;
 
-  el.headerStageNum.textContent = `Stage ${game.stageIndex + 1}/${STAGES.length}`;
+  el.headerStageNum.textContent = `Lv.${game.stageIndex + 1} / ${STAGES.length}`;
   el.hudSpecialtyBadge.textContent = spec.name;
   el.hudSpecialtyBadge.style.background = spec.color;
   el.hudStageTitle.textContent = st.title;
@@ -146,8 +161,9 @@ function updateHUD() {
   el.btnUndo.disabled = game.history.length === 0;
   el.iconSound.textContent = sound.isMuted() ? '🔇' : '🔊';
 
-  const unlockedCount = Object.keys(progress.cleared).length;
-  el.badgeUnlocked.textContent = `${unlockedCount}/${STAGES.length}`;
+  const unlockedSet = getUnlockedSpecialties();
+  const totalSpecs = Object.keys(SPECIALTIES).length;
+  el.badgeUnlocked.textContent = `${unlockedSet.size}/${totalSpecs}`;
 }
 
 function executeStep(dirName, options = {}) {
@@ -199,8 +215,14 @@ function handleStageClear() {
   updateHUD();
 
   el.clearStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
-  el.clearRankText.textContent =
-    stars === 3 ? '特選出荷ランク！（目標以内達成）' : stars === 2 ? '上出荷ランク！' : '出荷完了！';
+  const isFinal = game.stageIndex === STAGES.length - 1;
+  el.clearRankText.textContent = isFinal
+    ? '🏆 全100レベル制覇！佐伯出荷マスター！'
+    : stars === 3
+      ? '特選出荷ランク！（目標以内達成）'
+      : stars === 2
+        ? '上出荷ランク！'
+        : '出荷完了！';
   el.clearMoves.textContent = String(game.moves);
   el.clearPar.textContent = String(st.parMoves);
 
@@ -210,7 +232,7 @@ function handleStageClear() {
   `;
 
   const hasNext = game.stageIndex < STAGES.length - 1;
-  el.btnClearNext.textContent = hasNext ? '次のステージへ ▶' : 'Stage 1から遊ぶ ↺';
+  el.btnClearNext.textContent = hasNext ? '次のレベルへ ▶' : 'Lv.1から遊ぶ ↺';
   openModal('modalClear');
 }
 
@@ -248,20 +270,70 @@ function isAnyModalOpen() {
   return !!document.querySelector('.modal-backdrop:not(.hidden)');
 }
 
-function renderStageList() {
+function renderStageList(targetChapter = null) {
+  if (targetChapter !== null) {
+    activeChapterId = targetChapter;
+  } else {
+    const curStage = game.stage || STAGES[0];
+    activeChapterId = curStage.chapter || 1;
+  }
+
+  // 総計計算
+  let clearedCount = 0;
+  let totalStars = 0;
+  let firstUnclearedIdx = -1;
+  STAGES.forEach((st, i) => {
+    const rec = progress.cleared[st.id];
+    if (rec) {
+      clearedCount++;
+      totalStars += rec.stars;
+    } else if (firstUnclearedIdx < 0) {
+      firstUnclearedIdx = i;
+    }
+  });
+  el.summaryCleared.textContent = `${clearedCount} / ${STAGES.length}`;
+  el.summaryStars.textContent = `★ ${totalStars} / ${STAGES.length * 3}`;
+  el.btnJumpNextUncleared.onclick = () => {
+    const idx = firstUnclearedIdx >= 0 ? firstUnclearedIdx : 0;
+    closeModal('modalStages');
+    startStage(idx);
+  };
+
+  // チャプタータブ描画
+  el.chapterTabs.innerHTML = '';
+  CHAPTERS.forEach((ch) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `chapter-tab${ch.id === activeChapterId ? ' active' : ''}`;
+    btn.textContent = ch.label;
+    btn.title = ch.title;
+    btn.addEventListener('click', () => renderStageList(ch.id));
+    el.chapterTabs.appendChild(btn);
+  });
+
+  // 選択チャプター内のステージ一覧描画
   el.stageListContainer.innerHTML = '';
+  el.stageListContainer.scrollTop = 0;
   STAGES.forEach((st, idx) => {
+    const stChapter = st.chapter || 1;
+    if (stChapter !== activeChapterId) return;
+
     const spec = SPECIALTIES[st.specialtyId] || SPECIALTIES.buri;
     const rec = progress.cleared[st.id];
     const starsStr = rec ? '★'.repeat(rec.stars) + '☆'.repeat(3 - rec.stars) : '☆☆☆';
     const bestStr = rec ? `ベスト ${rec.bestMoves}手` : `目標 ${st.parMoves}手`;
+    const hasIce = st.map.some((row) => row.includes('~'));
+    const hasHook = (st.hooks || 0) > 0;
+    const gimmickHtml =
+      (hasIce ? '<span class="gimmick-pill">❄️氷</span>' : '') +
+      (hasHook ? `<span class="gimmick-pill hook">🪝×${st.hooks}</span>` : '');
 
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `stage-card${idx === game.stageIndex ? ' current' : ''}`;
     card.innerHTML = `
       <div class="stage-card-top">
-        <span>Stage ${idx + 1} ・ ${spec.name}</span>
+        <span>Lv.${idx + 1} ・ ${spec.name}${gimmickHtml}</span>
         <span class="stage-card-stars">${starsStr}</span>
       </div>
       <div class="stage-card-title">${st.title}</div>
@@ -277,24 +349,26 @@ function renderStageList() {
 
 function renderEncyclopedia() {
   el.encyclopediaContainer.innerHTML = '';
-  STAGES.forEach((st, idx) => {
-    const spec = SPECIALTIES[st.specialtyId] || SPECIALTIES.buri;
-    const unlocked = !!progress.cleared[st.id];
+  const unlockedSet = getUnlockedSpecialties();
+  Object.values(SPECIALTIES).forEach((spec, idx) => {
+    const unlocked = unlockedSet.has(spec.id);
+    const firstStage = STAGES.find((s) => s.specialtyId === spec.id);
 
     const card = document.createElement('div');
     card.className = `enc-card${unlocked ? '' : ' locked'}`;
     if (unlocked) {
       card.innerHTML = `
-        <div class="enc-area">📍 ${spec.area}（Stage ${idx + 1}）</div>
+        <div class="enc-area">📍 ${spec.area}（No.${idx + 1}）</div>
         <h3 class="enc-name">${spec.name}</h3>
         <p class="enc-catch">${spec.catchcopy}</p>
         <p class="enc-desc">${spec.description}</p>
       `;
     } else {
+      const unlockHint = firstStage ? `Lv.${firstStage.id} などのクリアで解放` : '関連ステージクリアで解放';
       card.innerHTML = `
-        <div class="enc-area">📍 Stage ${idx + 1} クリアで解放</div>
+        <div class="enc-area">📍 ${unlockHint}</div>
         <h3 class="enc-name">？？？</h3>
-        <p class="enc-desc">「${st.title}」を出荷完了すると、佐伯の名産品情報が登録されます。</p>
+        <p class="enc-desc">${spec.area}の名産品です。対応ステージを出荷完了すると図鑑に登録されます。</p>
       `;
     }
     el.encyclopediaContainer.appendChild(card);
