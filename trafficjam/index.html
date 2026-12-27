@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="TrafficJam">
   <title>Traffic Jam - 渋滞脱出マッチパズル</title>
 
-  <link rel="manifest" href="./manifest.webmanifest?v=20261227-165218">
-  <link rel="icon" type="image/png" href="./icons/favicon.png?v=20261227-165218">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261227-165218">
-  <link rel="stylesheet" href="./css/style.css?v=20261227-165218">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261227-203755">
+  <link rel="icon" type="image/png" href="./icons/favicon.png?v=20261227-203755">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261227-203755">
+  <link rel="stylesheet" href="./css/style.css?v=20261227-203755">
 </head>
 <body>
   <div id="app" role="application" aria-label="Traffic Jam 渋滞脱出マッチパズル">
@@ -45,7 +45,7 @@
         <button id="btn-reset" class="icon-btn" type="button" title="リトライ" aria-label="レベルをやり直す">↻</button>
         <button id="btn-fullscreen" class="icon-btn" type="button" title="全画面表示" aria-label="全画面表示切替">⛶</button>
         <button id="btn-install" class="icon-btn btn-install" type="button" title="アプリをインストール" aria-label="アプリをインストール" hidden>＋導入</button>
-        <a id="link-manual" class="icon-btn" href="./manual/index.html?v=20261227-165218" title="オンラインマニュアル" aria-label="オンラインマニュアルを開く">？</a>
+        <a id="link-manual" class="icon-btn" href="./manual/index.html?v=20261227-203755" title="オンラインマニュアル" aria-label="オンラインマニュアルを開く">？</a>
       </div>
     </header>
 
@@ -61,7 +61,7 @@
 
         <section id="waiting-zone" class="waiting-zone" aria-label="縦型駐車レーン（最大5枠）">
           <div class="zone-header">
-            <span class="zone-title">🅿️ 縦型駐車レーン（バス対応・5枠）</span>
+            <span id="waiting-zone-title" class="zone-title">🅿️ 縦型駐車レーン（5枠）</span>
             <span id="bay-counter" class="bay-counter">0/5</span>
           </div>
           <div id="waiting-bays" class="waiting-bays"></div>
@@ -69,6 +69,7 @@
       </div>
 
       <section id="parking-zone" class="parking-zone" aria-label="駐車場エリア">
+        <div id="gimmick-strip" class="gimmick-strip" hidden></div>
         <div class="parking-frame">
           <div id="parking-board" class="parking-board"></div>
         </div>
@@ -82,13 +83,17 @@
     <button id="btn-info" class="info-btn" type="button" title="著作権・ライセンス表示" aria-label="著作権とライセンス情報を表示">ⓘ</button>
   </div>
 
-  <!-- Level Select Modal -->
+  <!-- Level Select Modal (100 Levels / 8 Chapters) -->
   <div id="modal-levels" class="modal-backdrop" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-levels-title">
+    <div class="modal-card is-wide" role="dialog" aria-modal="true" aria-labelledby="modal-levels-title">
       <div class="modal-header">
-        <h2 id="modal-levels-title" class="modal-title">レベル選択</h2>
+        <div>
+          <h2 id="modal-levels-title" class="modal-title">レベル選択（全100面）</h2>
+          <div id="level-progress-summary" class="level-progress-summary">クリア済: 0 / 100</div>
+        </div>
         <button class="modal-close" type="button" data-close-modal="modal-levels" aria-label="閉じる">×</button>
       </div>
+      <div id="chapter-tabs" class="chapter-tabs" data-scrollable></div>
       <div class="modal-body" data-scrollable>
         <div id="level-grid" class="level-grid"></div>
       </div>
@@ -130,7 +135,7 @@
       <div class="modal-body">
         <div class="result-summary">
           <div class="result-emoji">🚧</div>
-          <div>待機レーン5枠が埋まり、先頭の乗客グループを乗せられる車がありません。</div>
+          <div id="lose-message">待機レーン5枠が埋まり、先頭の乗客グループを乗せられる車がありません。</div>
           <div class="result-stats">
             <span id="lose-level">Lv.1</span>
             <span id="lose-progress">0/4組 乗車済</span>
@@ -175,7 +180,7 @@
       </div>
       <div class="modal-body" data-scrollable>
         <p><strong>Traffic Jam - 渋滞脱出マッチパズル</strong><br>
-          Version: <span id="license-version">0.7.1</span> (Build: <span id="license-build">-</span>)</p>
+          Version: <span id="license-version">1.0.0</span> (Build: <span id="license-build">-</span>)</p>
         <pre class="license-pre">MIT License
 
 Copyright (c) 2026 Traffic Jam Prototype Contributors
@@ -204,17 +209,17 @@ SOFTWARE.</pre>
         </div>
       </div>
       <div class="modal-footer">
-        <a class="btn" href="./manual/index.html?v=20261227-165218">マニュアル</a>
+        <a class="btn" href="./manual/index.html?v=20261227-203755">マニュアル</a>
         <button class="btn btn-primary" type="button" data-close-modal="modal-license">閉じる</button>
       </div>
     </div>
   </div>
 
-  <script defer src="./js/config.js?v=20261227-165218"></script>
-  <script defer src="./js/sound.js?v=20261227-165218"></script>
-  <script defer src="./js/levels.js?v=20261227-165218"></script>
-  <script defer src="./js/engine.js?v=20261227-165218"></script>
-  <script defer src="./js/renderer.js?v=20261227-165218"></script>
-  <script defer src="./js/app.js?v=20261227-165218"></script>
+  <script defer src="./js/config.js?v=20261227-203755"></script>
+  <script defer src="./js/sound.js?v=20261227-203755"></script>
+  <script defer src="./js/levels.js?v=20261227-203755"></script>
+  <script defer src="./js/engine.js?v=20261227-203755"></script>
+  <script defer src="./js/renderer.js?v=20261227-203755"></script>
+  <script defer src="./js/app.js?v=20261227-203755"></script>
 </body>
 </html>

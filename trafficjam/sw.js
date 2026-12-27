@@ -1,5 +1,5 @@
 /* Traffic Jam Service Worker - Strictly disables caching and purges CacheStorage */
-const SW_BUILD = '20261227-165218';
+const SW_BUILD = '20261227-203755';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());

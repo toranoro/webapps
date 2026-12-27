@@ -220,7 +220,7 @@
         <span>🚗 Traffic Jam</span>
         <small>オンラインマニュアル</small>
       </div>
-      <a class="back-btn" href="../index.html?v=20261227-165218">← ゲームに戻る</a>
+      <a class="back-btn" href="../index.html?v=20261227-203755">← ゲームに戻る</a>
     </div>
   </header>
 
@@ -231,10 +231,11 @@
       <div class="toc">
         <a href="#overview">1. ルールと勝敗</a>
         <a href="#layout">2. 画面構成</a>
-        <a href="#vehicles">3. 車両と乗客</a>
-        <a href="#controls">4. 操作・便利機能</a>
-        <a href="#fullscreen">5. 全画面・導入手順</a>
-        <a href="#cache">6. キャッシュと著作権</a>
+        <a href="#vehicles">3. 車両と8色</a>
+        <a href="#campaign">4. 全100面とギミック</a>
+        <a href="#controls">5. 操作・便利機能</a>
+        <a href="#fullscreen">6. 全画面・導入手順</a>
+        <a href="#cache">7. キャッシュと著作権</a>
       </div>
     </div>
 
@@ -278,8 +279,8 @@
     </section>
 
     <section id="vehicles">
-      <h2>3. 車両の種類と色・記号一覧</h2>
-      <p>乗客は常に <strong>縦4人1組</strong>（3Dミニチュアの◯＋□造形）で左右両側から中央の回転ロータリーへ向かって等間隔に並びます。各レベルは全車両の定員合計と全乗客の総数が色ごとに完全に一致し、全10レベル（最大 <strong>16×16 マス・72台・134組 / 536人</strong>）でクリア手順の存在を保証しています。</p>
+      <h2>3. 車両の種類と色・記号一覧（全8色）</h2>
+      <p>乗客は常に <strong>縦4人1組</strong>（3Dミニチュアの◯＋□造形・完全ベタ塗り）で左右両側から中央の16枠ロータリーへ向かって等間隔に並びます。全100レベルは全車両（トンネル内含む）の定員合計と全乗客の総数が色ごとに完全に一致し、クリア手順の完全再生テストで到達可能性を保証しています。</p>
       <table>
         <thead>
           <tr>
@@ -311,8 +312,8 @@
         </tbody>
       </table>
 
-      <h3>カラーと色覚サポート記号（6色）</h3>
-      <p>通常プレイ画面ではマークを省いたすっきりした見た目です。色覚サポートが必要な場合は、ヘッダーの <strong>◈</strong> ボタンで車両・乗客・駐車枠に記号バッジを表示できます。</p>
+      <h3>カラーと色覚サポート記号（全8色）</h3>
+      <p>通常プレイ画面ではマークを省いたすっきりしたベタ塗りです。色覚サポートが必要な場合は、ヘッダーの <strong>◈</strong> ボタンで車両・乗客・駐車枠に記号バッジを表示できます（オレンジは Lv.68〜、水色は Lv.71〜 で参戦）。</p>
       <div class="color-grid">
         <div class="color-chip">
           <span class="chip-dot" style="background:#dc2626;color:#fff;">●</span>
@@ -338,17 +339,55 @@
           <span class="chip-dot" style="background:#84cc16;color:#142407;">✚</span>
           <div><strong>黄緑</strong><br><small>Lime / 十字</small></div>
         </div>
+        <div class="color-chip">
+          <span class="chip-dot" style="background:#f97316;color:#fff;">▼</span>
+          <div><strong>オレンジ</strong><br><small>Orange / 逆三角</small></div>
+        </div>
+        <div class="color-chip">
+          <span class="chip-dot" style="background:#22d3ee;color:#083344;">◎</span>
+          <div><strong>水色</strong><br><small>Cyan / 二重丸</small></div>
+        </div>
       </div>
     </section>
 
+    <section id="campaign">
+      <h2>4. 全100レベル・8章構成と新ギミック一覧</h2>
+      <p>レベル選択画面上部のタブで章ごとに切り替えられます。10の倍数などは <strong>BOSS</strong> 面として歯ごたえのある構成になり、合間に息抜き面を挟むことでLv.100まで飽きずに楽しめます。</p>
+      <table>
+        <thead>
+          <tr><th>章</th><th>レベル帯</th><th>解禁テーマ・新ギミック</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>第1章</strong></td><td>Lv.1〜10</td><td>基本編（8×8 〜 16×16・最大72台）</td></tr>
+          <tr><td><strong>第2章</strong></td><td>Lv.11〜20</td><td>🧱 固定柱・🚧 封鎖壁・深層チェーン</td></tr>
+          <tr><td><strong>第3章</strong></td><td>Lv.21〜35</td><td>❓ ミステリー車（前が空くと色が判明）</td></tr>
+          <tr><td><strong>第4章</strong></td><td>Lv.36〜50</td><td>🅿 工事中枠（4枠／段階解放）・👤 謎乗客シルエット</td></tr>
+          <tr><td><strong>第5章</strong></td><td>Lv.51〜65</td><td>❄ 氷結カウント車・🚇 トンネル湧き車庫</td></tr>
+          <tr><td><strong>第6章</strong></td><td>Lv.66〜80</td><td>🔑 鍵＆ロック車・🌈 7〜8色（オレンジ・水色）</td></tr>
+          <tr><td><strong>第7章</strong></td><td>Lv.81〜95</td><td>💣 時限爆弾車（0になる前に出庫）・複合試練</td></tr>
+          <tr><td><strong>最終章</strong></td><td>Lv.96〜100</td><td>全ギミック総動員の超渋滞ボス連戦（Lv.100 決戦）</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>🧱 固定柱 / 🚧 封鎖壁：</strong>柱は通り抜け不可。外周の黄黒ストライプ側からは出庫できません。</li>
+        <li><strong>❓ ミステリー車：</strong>前を塞がれている間はグレーの「？」で色が隠れ、出庫可能になった瞬間に判明します。</li>
+        <li><strong>🅿 工事中駐車枠：</strong>三角コーンの枠は一時的に使えません。「あとX組」を達成すると解放されます。</li>
+        <li><strong>👤 ミステリー乗客：</strong>左右のうねり列にいる間は暗色シルエットで、ロータリーへ入った瞬間に色が判明します。</li>
+        <li><strong>❄ 氷結カウント車：</strong>他の車を1台出庫するたびに数字が1減り、0になると氷が割れて動かせます。</li>
+        <li><strong>🚇 トンネル車庫：</strong>前の車が出庫すると、表示された残り台数分だけ新しい車が湧き出ます。</li>
+        <li><strong>🔑 鍵＆ロック車：</strong>🔒番号付きの車は、同じ番号の🔑鍵車を出庫するまで動かせません。</li>
+        <li><strong>💣 時限爆弾車：</strong>他の車を出庫するたびにカウントが減り、0になると爆発して失敗になります。</li>
+      </ul>
+    </section>
+
     <section id="controls">
-      <h2>4. 操作方法・便利機能・攻略のコツ</h2>
+      <h2>5. 操作方法・便利機能・攻略のコツ</h2>
       <table>
         <thead>
           <tr><th>ボタン</th><th>機能</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Lv.X ▾</strong></td><td>レベル選択モーダルを開きます（全10レベル・クリア状況 ✓ 表示）。</td></tr>
+          <tr><td><strong>Lv.X ▾</strong></td><td>章タブ付きレベル選択モーダルを開きます（全100レベル・クリア進捗・BOSS・ギミック表示）。</td></tr>
           <tr><td><strong>💡</strong></td><td>ヒント機能。次に動かすべきおすすめの車を光らせて教えます。</td></tr>
           <tr><td><strong>◈</strong></td><td>色覚サポートモード切替。車両・乗客の記号バッジを大きく強調表示します。</td></tr>
           <tr><td><strong>🔊 / 🔇</strong></td><td>Web Audio API による効果音のオン／オフを切り替えます。</td></tr>
@@ -365,7 +404,7 @@
     </section>
 
     <section id="fullscreen">
-      <h2>5. 全画面表示・アプリインストール手順</h2>
+      <h2>6. 全画面表示・アプリインストール手順</h2>
       <h3>PC / Android の Chrome ブラウザ</h3>
       <ul>
         <li>右上の <strong>⛶</strong> ボタンを押すと全画面表示に切り替わります（再度押すか Esc キーで解除）。</li>
@@ -382,7 +421,7 @@
     </section>
 
     <section id="cache">
-      <h2>6. キャッシュ無効化・トラブルシューティング・ライセンス</h2>
+      <h2>7. キャッシュ無効化・トラブルシューティング・ライセンス</h2>
       <ul>
         <li><strong>厳格なキャッシュ無効化：</strong>本アプリは HTML メタタグ・ビルドID付きクエリ・<code>CacheStorage</code> 自動削除・<code>no-store</code> 取得を行う Service Worker により、常に最新版が読み込まれる設計です。</li>
         <li><strong>自動更新：</strong>サーバー上の <code>version.json</code> とビルドIDが異なることを検知すると、古いキャッシュを削除して自動的に最新版へ再読み込みします。</li>
@@ -392,7 +431,7 @@
     </section>
 
     <footer>
-      Traffic Jam - 渋滞脱出マッチパズル (Version 0.7.1 / Build: 20261227-165218)
+      Traffic Jam - 渋滞脱出マッチパズル (Version 1.0.0 / Build: 20261227-203755)
     </footer>
   </main>
 </body>

@@ -146,6 +146,44 @@
       notes.forEach((f, i) => {
         playTone({ type: 'sawtooth', freq: f, endFreq: f * 0.94, duration: i === 3 ? 0.35 : 0.16, delay: i * 0.11, volume: 0.06 });
       });
+    },
+
+    reveal() {
+      playTone({ type: 'sine', freq: 660, duration: 0.075, volume: 0.06 });
+      playTone({ type: 'sine', freq: 990, duration: 0.11, delay: 0.065, volume: 0.065 });
+    },
+
+    iceBreak() {
+      playTone({ type: 'triangle', freq: 1200, duration: 0.07, volume: 0.065 });
+      playTone({ type: 'triangle', freq: 1600, duration: 0.08, delay: 0.045, volume: 0.055 });
+      playTone({ type: 'triangle', freq: 880, duration: 0.12, delay: 0.085, volume: 0.06 });
+    },
+
+    unlockKey() {
+      playTone({ type: 'triangle', freq: 440, duration: 0.07, volume: 0.07 });
+      playTone({ type: 'sine', freq: 880, duration: 0.09, delay: 0.06, volume: 0.07 });
+      playTone({ type: 'sine', freq: 1175, duration: 0.15, delay: 0.12, volume: 0.075 });
+    },
+
+    tunnelSpawn() {
+      playTone({ type: 'triangle', freq: 160, endFreq: 290, duration: 0.14, volume: 0.065 });
+    },
+
+    bayUnlock() {
+      const notes = [523.25, 659.25, 1046.5];
+      notes.forEach((f, i) => {
+        playTone({ type: 'triangle', freq: f, duration: i === 2 ? 0.24 : 0.1, delay: i * 0.08, volume: 0.085 });
+      });
+    },
+
+    bombWarn() {
+      playTone({ type: 'square', freq: 880, duration: 0.06, volume: 0.04 });
+      playTone({ type: 'square', freq: 880, duration: 0.06, delay: 0.1, volume: 0.04 });
+    },
+
+    bombExplode() {
+      playTone({ type: 'sawtooth', freq: 180, endFreq: 42, duration: 0.42, volume: 0.11 });
+      playTone({ type: 'square', freq: 125, endFreq: 38, duration: 0.36, delay: 0.03, volume: 0.06 });
     }
   };
 

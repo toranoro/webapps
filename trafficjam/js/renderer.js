@@ -44,7 +44,9 @@
 
   function buildCuboidVehicleSvg(vehicle, orientation, opts) {
     const options = opts || {};
-    const color = Config.COLORS[vehicle.color] || Config.COLORS.red;
+    const color = options.mystery
+      ? { fill: '#64748b', dark: '#334155', light: '#94a3b8' }
+      : (Config.COLORS[vehicle.color] || Config.COLORS.red);
     const typeSpec = Config.VEHICLE_TYPES[vehicle.type] || Config.VEHICLE_TYPES.taxi;
     const dir = options.direction || vehicle.direction || 'up';
     const isHorizontal = orientation === 'horizontal';
@@ -245,6 +247,10 @@
     sym.title = color.label;
     squad.appendChild(sym);
 
+    const mysteryMark = el('span', 'pax-mystery-mark');
+    mysteryMark.textContent = '?';
+    squad.appendChild(mysteryMark);
+
     const figs = [];
     for (let k = 0; k < Config.GROUP_SIZE; k++) {
       const f = buildPassengerFigure(color, 'is-radial');
@@ -254,6 +260,7 @@
     }
     squad._figs = figs;
     squad._sym = sym;
+    squad._mysteryMark = mysteryMark;
     return squad;
   }
 
@@ -514,6 +521,28 @@
           : '残り ' + snapshot.remainingGroups + '組 (' + (snapshot.remainingGroups * 4) + '人)';
         this.dom.queueOverflow.hidden = false;
       }
+      if (this.dom.gimmickStrip) {
+        const list = (snapshot.level && snapshot.level.gimmicks) || [];
+        if (list.length === 0) {
+          this.dom.gimmickStrip.hidden = true;
+          this.dom.gimmickStrip.innerHTML = '';
+        } else {
+          this.dom.gimmickStrip.hidden = false;
+          this.dom.gimmickStrip.innerHTML = '';
+          for (let i = 0; i < list.length; i++) {
+            const meta = Config.GIMMICK_META[list[i]];
+            if (!meta) continue;
+            const chip = el('span', 'gimmick-chip', { title: meta.short + '：' + meta.tip });
+            const iconEl = el('span');
+            iconEl.textContent = meta.icon;
+            const lblEl = el('span', 'gimmick-label');
+            lblEl.textContent = meta.short;
+            chip.appendChild(iconEl);
+            chip.appendChild(lblEl);
+            this.dom.gimmickStrip.appendChild(chip);
+          }
+        }
+      }
     }
 
     ensurePlazaStage() {
@@ -717,6 +746,11 @@
         squad._sym.style.transform = 'translate3d(' + (mid.x + 6).toFixed(1) + 'px, ' + (mid.y + 4).toFixed(1) + 'px, 0) translate(-50%, -50%)';
         squad._sym.style.zIndex = String(isHead ? 999 : Math.max(20, Math.round(mid.y * 2) + 10));
       }
+      if (squad._mysteryMark) {
+        const midM = coords[2];
+        squad._mysteryMark.style.transform = 'translate3d(' + midM.x.toFixed(1) + 'px, ' + midM.y.toFixed(1) + 'px, 0) translate(-50%, -50%)';
+        squad._mysteryMark.style.zIndex = String(Math.max(24, Math.round(midM.y * 2) + 14));
+      }
       squad.classList.toggle('is-head', Boolean(isHead));
     }
 
@@ -766,12 +800,14 @@
           this.queueNodes.set(item.id, squad);
         }
         squad.dataset.slotName = name;
+        squad.classList.remove('is-mystery-pax');
         const coords = this.getRingPositions(SLOT_ANGLES[name]);
         this.applySquadCoords(squad, coords, name === 'head');
       }
 
       // 2) Equal-arc-length wavy SINE-CURVE left & right feeder queues (strictly non-overlapping!)
       const MAX_CURVE_DRAW = 26;
+      const hideQueueColors = Boolean(snapshot.mysteryPassengers);
       let leftDrawn = 0;
       let rightDrawn = 0;
 
@@ -788,6 +824,7 @@
           this.queueNodes.set(item.id, squad);
         }
         squad.dataset.slotName = 'L_curve_' + i;
+        squad.classList.toggle('is-mystery-pax', hideQueueColors);
         this.applySquadCoords(squad, this.getCurvePositions(s, 'left'), false);
       }
 
@@ -804,6 +841,7 @@
           this.queueNodes.set(item.id, squad);
         }
         squad.dataset.slotName = 'R_curve_' + i;
+        squad.classList.toggle('is-mystery-pax', hideQueueColors);
         this.applySquadCoords(squad, this.getCurvePositions(s, 'right'), false);
       }
 
@@ -843,6 +881,7 @@
       if (incoming) {
         incSquad = this.queueNodes.get(incoming.id);
         if (incSquad) {
+          incSquad.classList.remove('is-mystery-pax');
           const arc = side === 'left' ? geom.leftArc : geom.rightArc;
           incFromCoords = this.getCurvePositions(arc.sampleAtDist(geom.stepPx * 0.5), side);
           incToCoords = this.getRingPositions(entryAngle);
@@ -919,15 +958,32 @@
       this.shiftAnimRaf = window.requestAnimationFrame(step);
     }
 
-    buildBayInner(slot, i, bay) {
+    buildBayInner(slot, i, bay, lockInfo, boardedGroups) {
       slot.innerHTML = '';
-      slot.className = 'waiting-bay' + (bay ? ' is-occupied status-' + bay.status : ' is-empty');
+      const isLocked = Boolean(lockInfo && !lockInfo.unlocked && lockInfo.unlockAtGroups > (boardedGroups || 0));
+      slot.className = 'waiting-bay' + (isLocked ? ' is-bay-locked' : (bay ? ' is-occupied status-' + bay.status : ' is-empty'));
       slot.dataset.bayIndex = String(i);
       slot.appendChild(el('span', 'bay-wheelstop'));
 
       const num = el('span', 'bay-number');
       num.textContent = 'P' + (i + 1);
       slot.appendChild(num);
+
+      if (isLocked) {
+        slot.style.removeProperty('--bay-color');
+        slot.style.borderColor = '';
+        const lockMark = el('div', 'bay-lock-mark');
+        const icon = el('span');
+        icon.textContent = '🚧';
+        const lbl = el('small');
+        lbl.textContent = lockInfo.unlockAtGroups === Infinity
+          ? '工事中'
+          : 'あと' + Math.max(1, lockInfo.unlockAtGroups - (boardedGroups || 0)) + '組';
+        lockMark.appendChild(icon);
+        lockMark.appendChild(lbl);
+        slot.appendChild(lockMark);
+        return;
+      }
 
       if (bay) {
         const color = Config.COLORS[bay.color] || Config.COLORS.red;
@@ -977,13 +1033,17 @@
       if (!container) return;
 
       const filledCount = snapshot.waitingBays.filter((b) => b !== null).length;
-      const isDanger = filledCount >= Config.MAX_WAITING_SLOTS - 1;
+      const unlockedMax = snapshot.unlockedBayCount != null ? snapshot.unlockedBayCount : Config.MAX_WAITING_SLOTS;
+      const isDanger = filledCount >= unlockedMax - 1;
       container.classList.toggle('is-danger', isDanger);
-      container.classList.toggle('is-full', filledCount >= Config.MAX_WAITING_SLOTS);
+      container.classList.toggle('is-full', filledCount >= unlockedMax);
 
       if (this.dom.bayCounter) {
-        this.dom.bayCounter.textContent = filledCount + '/' + Config.MAX_WAITING_SLOTS;
+        this.dom.bayCounter.textContent = filledCount + '/' + unlockedMax;
         this.dom.bayCounter.classList.toggle('is-danger', isDanger);
+      }
+      if (this.dom.waitingZoneTitle) {
+        this.dom.waitingZoneTitle.textContent = '🅿️ 縦型駐車レーン（' + unlockedMax + '枠）';
       }
 
       if (this.bayElements.length !== Config.MAX_WAITING_SLOTS) {
@@ -996,15 +1056,17 @@
         }
       }
 
+      const locks = snapshot.bayLocks || [];
       for (let i = 0; i < Config.MAX_WAITING_SLOTS; i++) {
-        this.buildBayInner(this.bayElements[i], i, snapshot.waitingBays[i]);
+        const lockInfo = locks.find((lk) => lk.bayIndex === i) || null;
+        this.buildBayInner(this.bayElements[i], i, snapshot.waitingBays[i], lockInfo, snapshot.boardedGroups);
       }
     }
 
     updateSingleBay(bayIndex, bay) {
       const slot = this.bayElements[bayIndex];
       if (!slot) return;
-      this.buildBayInner(slot, bayIndex, bay);
+      this.buildBayInner(slot, bayIndex, bay, null, 0);
       slot.classList.remove('is-boarding-pulse');
       void slot.offsetWidth;
       slot.classList.add('is-boarding-pulse');
@@ -1019,6 +1081,16 @@
       const rows = snapshot.gridSize.rows;
       const cols = snapshot.gridSize.cols;
 
+      // Apply hazard wall border classes on .parking-frame
+      const frame = board.parentNode;
+      if (frame && frame.classList) {
+        const wallSet = new Set(snapshot.blockedWalls || []);
+        frame.classList.toggle('wall-up', wallSet.has('up'));
+        frame.classList.toggle('wall-down', wallSet.has('down'));
+        frame.classList.toggle('wall-left', wallSet.has('left'));
+        frame.classList.toggle('wall-right', wallSet.has('right'));
+      }
+
       const gridBg = el('div', 'lot-grid');
       gridBg.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
       gridBg.style.gridTemplateRows = 'repeat(' + rows + ', 1fr)';
@@ -1027,21 +1099,68 @@
       }
       board.appendChild(gridBg);
 
+      // Fixed Pillars
+      const pillars = snapshot.pillars || [];
+      for (let p = 0; p < pillars.length; p++) {
+        const pil = el('div', 'lot-pillar', { 'aria-hidden': 'true' });
+        pil.style.left = 'calc(' + pillars[p].c + ' * (var(--cell-size) + var(--grid-gap)))';
+        pil.style.top = 'calc(' + pillars[p].r + ' * (var(--cell-size) + var(--grid-gap)))';
+        pil.style.width = 'var(--cell-size)';
+        pil.style.height = 'var(--cell-size)';
+        board.appendChild(pil);
+      }
+
+      // Garage Tunnel Portals
+      const tunnels = snapshot.tunnels || [];
+      for (let t = 0; t < tunnels.length; t++) {
+        const tun = tunnels[t];
+        const rem = tun.queue ? tun.queue.length : 0;
+        const port = el('div', 'lot-tunnel dir-' + tun.direction + (rem === 0 ? ' is-empty' : ''), {
+          'data-tunnel-id': tun.id,
+          'aria-label': 'トンネル車庫 残り' + rem + '台'
+        });
+        port.style.left = 'calc(' + tun.col + ' * (var(--cell-size) + var(--grid-gap)))';
+        port.style.top = 'calc(' + tun.row + ' * (var(--cell-size) + var(--grid-gap)))';
+        port.style.width = 'var(--cell-size)';
+        port.style.height = 'var(--cell-size)';
+
+        const cnt = el('span', 'lot-tunnel-count');
+        cnt.textContent = String(rem);
+        const arr = el('span', 'lot-tunnel-arrow');
+        arr.textContent = Config.DIRECTIONS[tun.direction].arrow;
+        port.appendChild(cnt);
+        port.appendChild(arr);
+        board.appendChild(port);
+      }
+
       const layer = el('div', 'lot-vehicles');
       for (let i = 0; i < snapshot.lotVehicles.length; i++) {
         const v = snapshot.lotVehicles[i];
         const dims = Levels.getVehicleDims(v);
         const blocker = Levels.getBlockingVehicle(v, snapshot.lotVehicles, snapshot.gridSize);
-        const isFree = !blocker;
+        const isFree = !blocker && !v.lockedBy && !(v.iceCount > 0);
         const color = Config.COLORS[v.color] || Config.COLORS.red;
         const typeSpec = Config.VEHICLE_TYPES[v.type];
 
-        const btn = el('button', 'lot-vehicle' + (isFree ? ' is-free' : ' is-blocked'), {
+        const extraCls =
+          (v.mystery ? ' is-mystery' : '') +
+          (v.iceCount > 0 ? ' is-frozen' : '') +
+          (v.lockedBy ? ' is-locked' : '') +
+          (v.keyId ? ' has-key' : '') +
+          (v.bombFuse != null && v.bombFuse <= 3 ? ' is-bomb-urgent' : '') +
+          (v.justSpawned ? ' is-spawning' : '');
+
+        const statusLabel = v.lockedBy
+          ? 'ロック中（鍵' + v.lockedBy + '）'
+          : (v.iceCount > 0 ? '氷結中（あと' + v.iceCount + '）' : (isFree ? '出庫可能' : '前方に障害車あり'));
+        const colorLabel = v.mystery ? '正体不明' : color.label;
+
+        const btn = el('button', 'lot-vehicle' + (isFree ? ' is-free' : ' is-blocked') + extraCls, {
           type: 'button',
           'data-vehicle-id': v.id,
           'data-direction': v.direction,
-          'data-color': v.color,
-          'aria-label': color.label + 'の' + typeSpec.label + ' ' + Config.DIRECTIONS[v.direction].arrow + ' ' + (isFree ? '出庫可能' : '前方に障害車あり')
+          'data-color': v.mystery ? 'mystery' : v.color,
+          'aria-label': colorLabel + 'の' + typeSpec.label + ' ' + Config.DIRECTIONS[v.direction].arrow + ' ' + statusLabel
         });
 
         btn.style.left = 'calc(' + v.col + ' * (var(--cell-size) + var(--grid-gap)))';
@@ -1053,14 +1172,48 @@
 
         if (v.id === this.hintVehicleId) btn.classList.add('is-hint');
 
-        btn.appendChild(buildCuboidVehicleSvg(v, dims.isHorizontal ? 'horizontal' : 'vertical', { direction: v.direction }));
+        btn.appendChild(buildCuboidVehicleSvg(v, dims.isHorizontal ? 'horizontal' : 'vertical', {
+          direction: v.direction,
+          mystery: Boolean(v.mystery)
+        }));
 
-        const badge = el('span', 'color-symbol-badge veh-sym');
-        badge.textContent = color.symbol;
-        badge.style.backgroundColor = color.fill;
-        badge.style.color = color.text;
-        badge.style.borderColor = '#ffffff';
-        btn.appendChild(badge);
+        if (!v.mystery) {
+          const badge = el('span', 'color-symbol-badge veh-sym');
+          badge.textContent = color.symbol;
+          badge.style.backgroundColor = color.fill;
+          badge.style.color = color.text;
+          badge.style.borderColor = '#ffffff';
+          btn.appendChild(badge);
+        }
+
+        // Gimmick overlay badge (only the single highest-priority active gimmick shows cleanly)
+        if (v.bombFuse != null && v.bombFuse > 0) {
+          const gb = el('span', 'veh-gimmick-badge is-bomb');
+          gb.textContent = '💣' + v.bombFuse;
+          btn.appendChild(gb);
+        } else if (v.lockedBy) {
+          const ks = (Config.KEY_STYLES && Config.KEY_STYLES[(v.lockedBy - 1) % Config.KEY_STYLES.length]) || { fill: '#facc15', text: '#1e293b' };
+          const gb = el('span', 'veh-gimmick-badge is-lock');
+          gb.textContent = '🔒' + v.lockedBy;
+          gb.style.backgroundColor = ks.fill;
+          gb.style.color = ks.text;
+          btn.appendChild(gb);
+        } else if (v.keyId) {
+          const ks = (Config.KEY_STYLES && Config.KEY_STYLES[(v.keyId - 1) % Config.KEY_STYLES.length]) || { fill: '#facc15', text: '#1e293b' };
+          const gb = el('span', 'veh-gimmick-badge is-key');
+          gb.textContent = '🔑' + v.keyId;
+          gb.style.backgroundColor = ks.fill;
+          gb.style.color = ks.text;
+          btn.appendChild(gb);
+        } else if (v.iceCount > 0) {
+          const gb = el('span', 'veh-gimmick-badge is-ice');
+          gb.textContent = '❄' + v.iceCount;
+          btn.appendChild(gb);
+        } else if (v.mystery) {
+          const gb = el('span', 'veh-gimmick-badge is-mystery-q');
+          gb.textContent = '?';
+          btn.appendChild(gb);
+        }
 
         const capBadge = el('span', 'veh-cap-badge');
         capBadge.textContent = String(v.capacity);
@@ -1079,6 +1232,23 @@
       }
       board.appendChild(layer);
     }
+
+    flashVehicles(ids, className, durationMs) {
+      if (!ids || ids.length === 0) return;
+      for (let i = 0; i < ids.length; i++) {
+        const node = this.vehicleElements.get(ids[i]);
+        if (!node) continue;
+        node.classList.remove(className);
+        void node.offsetWidth;
+        node.classList.add(className);
+        window.setTimeout(() => node.classList.remove(className), durationMs || 400);
+      }
+    }
+
+    animateReveal(ids) { this.flashVehicles(ids, 'is-revealed', 380); }
+    animateIceBreak(ids) { this.flashVehicles(ids, 'is-ice-broken', 380); }
+    animateKeyUnlock(ids) { this.flashVehicles(ids, 'is-key-unlocked', 440); }
+    animateBombExplode(vehicleId) { this.flashVehicles([vehicleId], 'is-exploded', 420); }
 
     animateBlocked(vehicleId, blockerId) {
       const node = this.vehicleElements.get(vehicleId);

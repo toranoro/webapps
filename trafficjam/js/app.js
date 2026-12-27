@@ -10,6 +10,7 @@
   let clearedLevels = new Set();
   let deferredInstallPrompt = null;
   let lastTouchEnd = 0;
+  let activeChapterId = 1;
 
   function loadPrefs() {
     try {
@@ -188,7 +189,9 @@
       queueTrack: document.getElementById('queue-track'),
       queueOverflow: document.getElementById('queue-overflow'),
       waitingBays: document.getElementById('waiting-bays'),
+      waitingZoneTitle: document.getElementById('waiting-zone-title'),
       bayCounter: document.getElementById('bay-counter'),
+      gimmickStrip: document.getElementById('gimmick-strip'),
       parkingZone: document.getElementById('parking-zone'),
       parkingBoard: document.getElementById('parking-board'),
       fxLayer: document.getElementById('fx-layer'),
@@ -201,7 +204,10 @@
       btnFullscreen: document.getElementById('btn-fullscreen'),
       btnInstall: document.getElementById('btn-install'),
       btnInfo: document.getElementById('btn-info'),
+      levelProgressSummary: document.getElementById('level-progress-summary'),
+      chapterTabs: document.getElementById('chapter-tabs'),
       levelGrid: document.getElementById('level-grid'),
+      loseMessage: document.getElementById('lose-message'),
       modalLevels: document.getElementById('modal-levels'),
       modalWin: document.getElementById('modal-win'),
       modalLose: document.getElementById('modal-lose'),
@@ -231,16 +237,80 @@
       },
       onLevelLoaded(info) {
         saveLastLevelIndex(info.levelIndex);
-        if (renderer) renderer.setHintVehicle(null);
+        if (renderer) {
+          renderer.setHintVehicle(null);
+          if (info.level && info.level.isBoss) {
+            renderer.showToast('👑 BOSS: Lv.' + info.level.level + ' ' + info.level.title, 'warn');
+          } else if (info.level && info.level.gimmicks && info.level.gimmicks.length > 0 && info.level.level === 11) {
+            renderer.showToast('🧱 固定柱が登場！回避して出庫しよう');
+          } else if (info.level && info.level.level === 21) {
+            renderer.showToast('❓ ミステリー車：前が空くと色が判明！');
+          } else if (info.level && info.level.level === 36) {
+            renderer.showToast('🚧 工事中の駐車枠は条件達成で解放！');
+          } else if (info.level && info.level.level === 41) {
+            renderer.showToast('👤 うねり列の乗客はロータリー入りで判明！');
+          } else if (info.level && info.level.level === 51) {
+            renderer.showToast('❄ 氷結車：他の車を出庫して解凍しよう！');
+          } else if (info.level && info.level.level === 56) {
+            renderer.showToast('🚇 トンネル車庫：次の車が湧き出ます！');
+          } else if (info.level && info.level.level === 66) {
+            renderer.showToast('🔑 鍵持ち車を先に出庫してロック解除！');
+          } else if (info.level && info.level.level === 68) {
+            renderer.showToast('🌈 オレンジ色参戦！全7色チャレンジ');
+          } else if (info.level && info.level.level === 71) {
+            renderer.showToast('🌈 水色参戦！全8色フルパレット');
+          } else if (info.level && info.level.level === 81) {
+            renderer.showToast('💣 時限爆弾車：0になる前に出庫しよう！', 'error');
+          }
+        }
       },
       onBlocked(info) {
         Sound.blocked();
         renderer.animateBlocked(info.vehicle.id, info.blocker.id);
         renderer.showToast('前方に別の車があります', 'warn');
       },
+      onVehicleLocked(info) {
+        Sound.blocked();
+        renderer.animateBlocked(info.vehicle.id, info.keyVehicle ? info.keyVehicle.id : null);
+        renderer.showToast('🔑' + info.vehicle.lockedBy + ' の鍵持ち車を先に出庫しよう', 'warn');
+      },
+      onVehicleFrozen(info) {
+        Sound.blocked();
+        renderer.animateBlocked(info.vehicle.id, null);
+        renderer.showToast('❄ あと ' + info.vehicle.iceCount + ' 台出庫すると解凍されます', 'warn');
+      },
+      onMysteryReveal(info) {
+        Sound.reveal();
+        window.setTimeout(() => renderer.animateReveal(info.vehicleIds), 24);
+      },
+      onIceBroken(info) {
+        Sound.iceBreak();
+        window.setTimeout(() => renderer.animateIceBreak(info.vehicleIds), 24);
+      },
+      onKeyUnlocked(info) {
+        Sound.unlockKey();
+        window.setTimeout(() => renderer.animateKeyUnlock(info.unlockedIds), 24);
+        renderer.showToast('🔓 鍵' + info.keyId + ' でロック解除！');
+      },
+      onTunnelSpawn() {
+        Sound.tunnelSpawn();
+      },
+      onBayUnlocked(info) {
+        Sound.bayUnlock();
+        renderer.showToast('🎉 駐車枠 P' + (info.bayIndex + 1) + ' が解放されました！');
+      },
+      onBombWarn() {
+        Sound.bombWarn();
+        renderer.showToast('💣 爆弾車のカウントが残りわずか！', 'error');
+      },
+      onBombExploded(info) {
+        Sound.bombExplode();
+        renderer.animateBombExplode(info.vehicle.id);
+        renderer.showToast('💥 時限爆弾が爆発しました…', 'error');
+      },
       onBaysFull() {
         Sound.blocked();
-        renderer.showToast('待機レーン（5枠）が満車です', 'error');
+        renderer.showToast('利用可能な待機レーンが満車です', 'error');
       },
       onDispatchStart(info) {
         Sound.dispatch();
@@ -270,7 +340,7 @@
         document.getElementById('win-level').textContent = 'Lv.' + info.level.level + ' ' + info.level.title;
         document.getElementById('win-moves').textContent = '出庫 ' + info.moves + '回';
         document.getElementById('win-message').textContent = isLast
-          ? '全10レベル制覇おめでとうございます！'
+          ? '全100レベル完全制覇おめでとうございます！！🏆'
           : 'すべての乗客グループを送り出しました！';
         const nextBtn = document.getElementById('btn-win-next');
         nextBtn.textContent = isLast ? 'Lv.1から遊ぶ ▶' : '次のレベルへ ▶';
@@ -281,6 +351,11 @@
         document.getElementById('lose-level').textContent = 'Lv.' + info.level.level + ' ' + info.level.title;
         document.getElementById('lose-progress').textContent =
           engine.boardedGroups + '/' + engine.totalGroups + '組 乗車済';
+        if (dom.loseMessage) {
+          dom.loseMessage.textContent = info.reason === 'bomb'
+            ? '時限爆弾車（💣）のカウントが0になり爆発しました！'
+            : '利用可能な待機レーンが埋まり、先頭の乗客グループを乗せられる車がありません。';
+        }
         openModal(dom.modalLose);
       }
     });
@@ -302,19 +377,78 @@
       modal.hidden = true;
     }
 
+    function findChapterIdForLevel(levelNum) {
+      const chapters = Config.CHAPTERS || [];
+      for (let i = 0; i < chapters.length; i++) {
+        if (levelNum >= chapters[i].range[0] && levelNum <= chapters[i].range[1]) {
+          return chapters[i].id;
+        }
+      }
+      return 1;
+    }
+
+    function renderChapterTabs() {
+      if (!dom.chapterTabs) return;
+      dom.chapterTabs.innerHTML = '';
+      const chapters = Config.CHAPTERS || [];
+      for (let i = 0; i < chapters.length; i++) {
+        const ch = chapters[i];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chapter-tab' + (activeChapterId === ch.id ? ' is-active' : '');
+        btn.textContent = ch.range[0] + '-' + ch.range[1];
+        btn.title = ch.name + '：' + ch.desc;
+        btn.addEventListener('click', () => {
+          Sound.click();
+          activeChapterId = ch.id;
+          renderChapterTabs();
+          renderLevelGrid();
+        });
+        dom.chapterTabs.appendChild(btn);
+      }
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'chapter-tab' + (activeChapterId === 'all' ? ' is-active' : '');
+      allBtn.textContent = '全100';
+      allBtn.addEventListener('click', () => {
+        Sound.click();
+        activeChapterId = 'all';
+        renderChapterTabs();
+        renderLevelGrid();
+      });
+      dom.chapterTabs.appendChild(allBtn);
+    }
+
     function renderLevelGrid() {
+      if (dom.levelProgressSummary) {
+        dom.levelProgressSummary.textContent =
+          'クリア済: ' + clearedLevels.size + ' / ' + Levels.getCount();
+      }
       dom.levelGrid.innerHTML = '';
       for (let i = 0; i < Levels.getCount(); i++) {
         const meta = Levels.getLevelMeta(i);
+        if (activeChapterId !== 'all' && meta.chapter !== activeChapterId) continue;
+
         const tile = document.createElement('button');
         tile.type = 'button';
         tile.className = 'level-tile';
         if (i === engine.levelIndex) tile.classList.add('is-current');
         if (clearedLevels.has(meta.level)) tile.classList.add('is-cleared');
+        if (meta.isBoss) tile.classList.add('is-boss');
 
+        const top = document.createElement('div');
+        top.className = 'level-tile-top';
         const num = document.createElement('span');
         num.className = 'level-tile-num';
         num.textContent = 'Lv.' + meta.level;
+        top.appendChild(num);
+
+        if (meta.isBoss) {
+          const boss = document.createElement('span');
+          boss.className = 'boss-pill';
+          boss.textContent = 'BOSS';
+          top.appendChild(boss);
+        }
 
         const name = document.createElement('span');
         name.className = 'level-tile-name';
@@ -324,11 +458,21 @@
         metaEl.className = 'level-tile-meta';
         metaEl.textContent =
           meta.gridSize.rows + '×' + meta.gridSize.cols + ' ・ ' +
-          meta.vehicleCount + '台 ・ ' + meta.groupCount + '組 (' + meta.peopleCount + '人)';
+          meta.colorCount + '色 ・ ' + meta.vehicleCount + '台 ・ ' +
+          meta.groupCount + '組';
 
-        tile.appendChild(num);
+        tile.appendChild(top);
         tile.appendChild(name);
         tile.appendChild(metaEl);
+
+        if (meta.gimmicks && meta.gimmicks.length > 0) {
+          const gm = document.createElement('span');
+          gm.className = 'level-tile-gimmicks';
+          gm.textContent = meta.gimmicks
+            .map((k) => (Config.GIMMICK_META[k] ? Config.GIMMICK_META[k].icon : ''))
+            .join(' ');
+          tile.appendChild(gm);
+        }
 
         tile.addEventListener('click', () => {
           Sound.unlock();
@@ -360,6 +504,8 @@
     dom.btnLevelSelect.addEventListener('click', () => {
       Sound.unlock();
       Sound.click();
+      activeChapterId = findChapterIdForLevel(engine.levelIndex + 1);
+      renderChapterTabs();
       renderLevelGrid();
       openModal(dom.modalLevels);
     });
@@ -505,6 +651,8 @@
     document.getElementById('btn-lose-levels').addEventListener('click', () => {
       Sound.click();
       closeModal(dom.modalLose);
+      activeChapterId = findChapterIdForLevel(engine.levelIndex + 1);
+      renderChapterTabs();
       renderLevelGrid();
       openModal(dom.modalLevels);
     });
@@ -523,6 +671,49 @@
 
     syncToggleButtons();
     engine.loadLevel(loadLastLevelIndex());
+
+    // Optional read-only 100-level full-replay self-test (?selftest=1)
+    if (window.location.search.indexOf('selftest=1') !== -1) {
+      window.setTimeout(() => {
+        const t0 = performance.now();
+        const results = Levels.validateAllLevels();
+        const elapsed = Math.round(performance.now() - t0);
+        const passed = results.filter((r) => r.valid).length;
+        const failed = results.filter((r) => !r.valid);
+
+        const chStats = {};
+        results.forEach((r) => {
+          const c = r.chapter || 1;
+          if (!chStats[c]) chStats[c] = { pass: 0, total: 0 };
+          chStats[c].total += 1;
+          if (r.valid) chStats[c].pass += 1;
+        });
+
+        const lines = [
+          '=== TRAFFIC JAM v' + Config.APP_VERSION + ' SELF-TEST ===',
+          'PASS: ' + passed + '/' + results.length + '  (' + elapsed + ' ms, avg ' + (elapsed / results.length).toFixed(1) + ' ms/lv)',
+          ''
+        ];
+        Object.keys(chStats).sort((a, b) => Number(a) - Number(b)).forEach((c) => {
+          lines.push('Chapter ' + c + ': ' + chStats[c].pass + '/' + chStats[c].total);
+        });
+        if (failed.length > 0) {
+          lines.push('', '--- FAILURES ---');
+          failed.forEach((f) => lines.push('Lv.' + f.level + ' (' + f.title + '): ' + f.errors.join('; ')));
+        }
+
+        const pre = document.createElement('pre');
+        pre.id = 'selftest-report';
+        pre.setAttribute('data-scrollable', '');
+        pre.style.cssText =
+          'position:fixed;inset:8px;z-index:9999;background:#0f172a;color:' +
+          (failed.length === 0 ? '#4ade80' : '#f87171') +
+          ';border:2px solid ' + (failed.length === 0 ? '#22c55e' : '#ef4444') +
+          ';border-radius:12px;padding:14px;overflow:auto;font-size:12px;line-height:1.5;margin:0;white-space:pre-wrap;user-select:text;';
+        pre.textContent = lines.join('\n');
+        document.body.appendChild(pre);
+      }, 60);
+    }
 
     // Strict cache hygiene on HTTP(S)
     purgeAllCaches().then(() => {
