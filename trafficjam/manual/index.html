@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>オンラインマニュアル | Traffic Jam - 渋滞脱出マッチパズル</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151f33;
+      --card: #1e293b;
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --success: #4ade80;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top left, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      line-height: 1.7;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand small {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+      display: grid;
+      gap: 18px;
+    }
+    .hero, section {
+      background: rgba(21, 31, 51, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 4vw, 30px);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: #7dd3fc;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    h3 {
+      margin: 14px 0 6px;
+      font-size: 15px;
+      color: #f8fafc;
+    }
+    ul, ol {
+      margin: 6px 0 10px;
+      padding-left: 22px;
+    }
+    li { margin-bottom: 5px; color: var(--muted); }
+    strong { color: #f8fafc; }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .toc a {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--border);
+      color: #bae6fd;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: rgba(30, 41, 59, 0.95);
+      color: #e2e8f0;
+    }
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .color-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .chip-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .layout-pair {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .wire-box {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .wire-part {
+      background: rgba(30, 41, 59, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+    .wire-cols {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .badge-ok { color: var(--success); font-weight: 800; }
+    .badge-warn { color: var(--warn); font-weight: 800; }
+    .callout {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 13px;
+      color: #e0f2fe;
+      margin-top: 10px;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>🚗 Traffic Jam</span>
+        <small>オンラインマニュアル</small>
+      </div>
+      <a class="back-btn" href="../index.html?v=20261227-165218">← ゲームに戻る</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>Traffic Jam 渋滞脱出マッチパズル</h1>
+      <p>色とりどりの車を渋滞した駐車場から脱出させ、行列を作って待っている同じ色の乗客グループ（4人1組）を次々と乗せていくパズルアクション・Webゲームです。</p>
+      <div class="toc">
+        <a href="#overview">1. ルールと勝敗</a>
+        <a href="#layout">2. 画面構成</a>
+        <a href="#vehicles">3. 車両と乗客</a>
+        <a href="#controls">4. 操作・便利機能</a>
+        <a href="#fullscreen">5. 全画面・導入手順</a>
+        <a href="#cache">6. キャッシュと著作権</a>
+      </div>
+    </div>
+
+    <section id="overview">
+      <h2>1. ゲーム概要と勝利・敗北条件</h2>
+      <ol>
+        <li><strong>駐車場から出庫＆走行（1:1等倍サイズ）：</strong>下の駐車場は駐車枠に停まっている車と<strong>同じサイズ感</strong>で最大 <strong>16×16・72台</strong> がぎっしり並ぶ高密度パズルです。前方に障害車がない車をタップすると、滑らかな走行アニメーションで縦型駐車枠へ向かって駐車します。</li>
+        <li><strong>縦型駐車レーン（最大5台・バスサイズ対応）：</strong>出庫した車は大型バスも縦に停められる駐車枠 P1〜P5 に車種ごとの縦サイズで自動停車します。</li>
+        <li><strong>16枠ギッチギチ・4同心円ロータリー＆サインカーブうねり合流：</strong>中央ロータリーには<strong>16組（64人）</strong>が押し合いへし合い並ぶ4本の同心円軌道（内周＝小円・外周＝大円、3時・9時で真横）があり、左右の外側には<strong>サインカーブのようにうねりながらギッチギチに詰まった行列</strong>が続きます（ロータリーとは被らない非接触設計）。6時先頭が1人ずつ乗車して空くと、左右から交互に1ステップずつ詰まり、左入口（L6）・右入口（R6）から1組ずつ補充されます。</li>
+        <li><strong>満員発車：</strong>定員がいっぱいになった車は、乗客を乗せたまま上方向へ勢いよく発車して画面外へ抜け、駐車枠が1つ空きます。</li>
+      </ol>
+      <p>
+        <span class="badge-ok">● レベルクリア：</span>駐車場のすべての車を出庫させ、待機列のすべての乗客を乗せきって発車させたらクリアです。<br>
+        <span class="badge-warn">● ゲームオーバー：</span>待機レーン5枠がすべて埋まり、先頭の乗客グループを乗せられる車が存在しない場合に手詰まりとなります。
+      </p>
+    </section>
+
+    <section id="layout">
+      <h2>2. 画面構成（縦向き・横向き自動最適化）</h2>
+      <p>お使いの端末の向きに合わせて、スクロールなしで全体が見えるようにレイアウトが自動切替されます。</p>
+      <div class="layout-pair">
+        <div class="wire-box">
+          <strong>縦向き（iPhone / Android / iPad縦）</strong>
+          <div class="wire-part">ヘッダー（レベル選択・操作ボタン）</div>
+          <div class="wire-part">乗客広場（両側カーブ合流・中央ロータリー）</div>
+          <div class="wire-part">縦型駐車レーン（バス対応・P1〜P5）</div>
+          <div class="wire-part" style="padding: 18px 8px;">1:1等倍・高密度駐車場（最大16×16・72台）</div>
+        </div>
+        <div class="wire-box">
+          <strong>横向き（PC Chrome / iPad横 / スマホ横）</strong>
+          <div class="wire-part">ヘッダー（レベル選択・操作ボタン）</div>
+          <div class="wire-cols">
+            <div>
+              <div class="wire-part" style="padding: 18px 6px;">乗客エリア</div>
+              <div class="wire-part">待機レーン（5枠）</div>
+            </div>
+            <div class="wire-part" style="display:flex;align-items:center;justify-content:center;">駐車場エリア</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="vehicles">
+      <h2>3. 車両の種類と色・記号一覧</h2>
+      <p>乗客は常に <strong>縦4人1組</strong>（3Dミニチュアの◯＋□造形）で左右両側から中央の回転ロータリーへ向かって等間隔に並びます。各レベルは全車両の定員合計と全乗客の総数が色ごとに完全に一致し、全10レベル（最大 <strong>16×16 マス・72台・134組 / 536人</strong>）でクリア手順の存在を保証しています。</p>
+      <table>
+        <thead>
+          <tr>
+            <th>車両タイプ</th>
+            <th>定員</th>
+            <th>必要グループ数</th>
+            <th>占有マス</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>普通タクシー</strong></td>
+            <td>4人</td>
+            <td>1組</td>
+            <td>1 × 2 マス</td>
+          </tr>
+          <tr>
+            <td><strong>中型ワゴン車</strong></td>
+            <td>8人</td>
+            <td>2組</td>
+            <td>1 × 3 マス</td>
+          </tr>
+          <tr>
+            <td><strong>大型バス</strong></td>
+            <td>16人</td>
+            <td>4組</td>
+            <td>1 × 4 マス</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>カラーと色覚サポート記号（6色）</h3>
+      <p>通常プレイ画面ではマークを省いたすっきりした見た目です。色覚サポートが必要な場合は、ヘッダーの <strong>◈</strong> ボタンで車両・乗客・駐車枠に記号バッジを表示できます。</p>
+      <div class="color-grid">
+        <div class="color-chip">
+          <span class="chip-dot" style="background:#dc2626;color:#fff;">●</span>
+          <div><strong>赤</strong><br><small>Red / 丸</small></div>
+        </div>
+        <div class="color-chip">
+          <span class="chip-dot" style="background:#facc15;color:#1e293b;">▲</span>
+          <div><strong>黄</strong><br><small>Yellow / 三角</small></div>
+        </div>
+        <div class="color-chip">
+          <span class="chip-dot" style="background:#3b82f6;color:#fff;">■</span>
+          <div><strong>青</strong><br><small>Blue / 四角</small></div>
+        </div>
+        <div class="color-chip">
+          <span class="chip-dot" style="background:#a855f7;color:#fff;">◆</span>
+          <div><strong>紫</strong><br><small>Purple / ダイヤ</small></div>
+        </div>
+        <div class="color-chip">
+          <span class="chip-dot" style="background:#ff6ec7;color:#1e293b;">★</span>
+          <div><strong>ピンク</strong><br><small>Pink / 星</small></div>
+        </div>
+        <div class="color-chip">
+          <span class="chip-dot" style="background:#84cc16;color:#142407;">✚</span>
+          <div><strong>黄緑</strong><br><small>Lime / 十字</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="controls">
+      <h2>4. 操作方法・便利機能・攻略のコツ</h2>
+      <table>
+        <thead>
+          <tr><th>ボタン</th><th>機能</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Lv.X ▾</strong></td><td>レベル選択モーダルを開きます（全10レベル・クリア状況 ✓ 表示）。</td></tr>
+          <tr><td><strong>💡</strong></td><td>ヒント機能。次に動かすべきおすすめの車を光らせて教えます。</td></tr>
+          <tr><td><strong>◈</strong></td><td>色覚サポートモード切替。車両・乗客の記号バッジを大きく強調表示します。</td></tr>
+          <tr><td><strong>🔊 / 🔇</strong></td><td>Web Audio API による効果音のオン／オフを切り替えます。</td></tr>
+          <tr><td><strong>↻</strong></td><td>現在のレベルを最初からやり直します。</td></tr>
+          <tr><td><strong>⛶</strong></td><td>全画面表示（iOS / iPadOS の Safari では全画面化の手順ガイドを表示）。</td></tr>
+          <tr><td><strong>＋導入</strong></td><td>対応ブラウザ（Chrome 等）でアプリとしてインストールします。</td></tr>
+          <tr><td><strong>？</strong></td><td>このオンラインマニュアルを開きます。</td></tr>
+          <tr><td><strong>ⓘ（右下）</strong></td><td>著作権および MIT ライセンス表示を開きます。</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <strong>攻略のコツ：</strong>大型バス（16人・4組）は満員になるまで待機枠を長く使います。先頭付近に同色の乗客が続いているタイミングを狙って出庫させ、待機枠（最大5台）を圧迫しないように進めるのがポイントです。
+      </div>
+    </section>
+
+    <section id="fullscreen">
+      <h2>5. 全画面表示・アプリインストール手順</h2>
+      <h3>PC / Android の Chrome ブラウザ</h3>
+      <ul>
+        <li>右上の <strong>⛶</strong> ボタンを押すと全画面表示に切り替わります（再度押すか Esc キーで解除）。</li>
+        <li>インストール条件を満たした環境では、ヘッダーの <strong>＋導入</strong> ボタン（またはブラウザのアドレスバー右端アイコン）からホーム画面／デスクトップへアプリとしてインストールできます。</li>
+      </ul>
+      <h3>iPad / iPhone の Safari ブラウザ</h3>
+      <ol>
+        <li>Safari の「共有」ボタン（□に↑）をタップします。</li>
+        <li>メニューから <strong>「ホーム画面に追加」</strong> を選択します。</li>
+        <li>右上の「追加」をタップして完了です。</li>
+        <li>ホーム画面に作成された <strong>TrafficJam</strong> アイコンから起動すると、アドレスバーのない全画面で遊べます。</li>
+      </ol>
+      <p><small>※プレイ画面は誤操作防止のため、ゲーム操作以外のスクロール・ピンチ拡大縮小・ドラッグ・長押し選択を抑止しています。</small></p>
+    </section>
+
+    <section id="cache">
+      <h2>6. キャッシュ無効化・トラブルシューティング・ライセンス</h2>
+      <ul>
+        <li><strong>厳格なキャッシュ無効化：</strong>本アプリは HTML メタタグ・ビルドID付きクエリ・<code>CacheStorage</code> 自動削除・<code>no-store</code> 取得を行う Service Worker により、常に最新版が読み込まれる設計です。</li>
+        <li><strong>自動更新：</strong>サーバー上の <code>version.json</code> とビルドIDが異なることを検知すると、古いキャッシュを削除して自動的に最新版へ再読み込みします。</li>
+        <li><strong>画面が古いままの場合：</strong>ブラウザの再読み込み（PC: <code>Ctrl+Shift+R</code>）や、ホーム画面アイコンの削除・再追加をお試しください。</li>
+        <li><strong>ライセンス：</strong>本ソフトウェアは <strong>MIT ライセンス</strong> で提供されます。アプリ画面右下の <strong>ⓘ</strong> ボタンからライセンス全文および使用部品情報を確認できます（外部ライブラリ不使用）。</li>
+      </ul>
+    </section>
+
+    <footer>
+      Traffic Jam - 渋滞脱出マッチパズル (Version 0.7.1 / Build: 20261227-165218)
+    </footer>
+  </main>
+</body>
+</html>

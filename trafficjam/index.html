@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1e293b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TrafficJam">
+  <title>Traffic Jam - 渋滞脱出マッチパズル</title>
+
+  <link rel="manifest" href="./manifest.webmanifest?v=20261227-165218">
+  <link rel="icon" type="image/png" href="./icons/favicon.png?v=20261227-165218">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png?v=20261227-165218">
+  <link rel="stylesheet" href="./css/style.css?v=20261227-165218">
+</head>
+<body>
+  <div id="app" role="application" aria-label="Traffic Jam 渋滞脱出マッチパズル">
+    <header class="app-header">
+      <div class="header-left">
+        <button id="btn-level-select" class="level-select-btn" type="button" aria-label="レベルを選択">
+          <span id="level-badge">Lv.1</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div class="level-meta">
+          <span id="level-subtitle" class="level-subtitle">はじめての渋滞脱出</span>
+          <div class="progress-row">
+            <div class="progress-track" aria-hidden="true">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <span id="remaining-groups">0/4</span>
+            <span>組</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-hint" class="icon-btn" type="button" title="ヒント" aria-label="ヒントを表示">💡</button>
+        <button id="btn-colorblind" class="icon-btn" type="button" title="色覚サポート切替" aria-label="色覚サポートモード切替">◈</button>
+        <button id="btn-sound" class="icon-btn" type="button" title="音声切替" aria-label="音声のオン・オフ">🔊</button>
+        <button id="btn-reset" class="icon-btn" type="button" title="リトライ" aria-label="レベルをやり直す">↻</button>
+        <button id="btn-fullscreen" class="icon-btn" type="button" title="全画面表示" aria-label="全画面表示切替">⛶</button>
+        <button id="btn-install" class="icon-btn btn-install" type="button" title="アプリをインストール" aria-label="アプリをインストール" hidden>＋導入</button>
+        <a id="link-manual" class="icon-btn" href="./manual/index.html?v=20261227-165218" title="オンラインマニュアル" aria-label="オンラインマニュアルを開く">？</a>
+      </div>
+    </header>
+
+    <main class="game-main">
+      <div class="top-column">
+        <section id="passenger-zone" class="passenger-zone" aria-label="乗客待機列">
+          <div class="zone-header">
+            <span class="zone-title">🧍 乗客ロータリー（16枠密集・うねり合流）</span>
+            <span id="queue-overflow" class="queue-overflow" hidden></span>
+          </div>
+          <div id="queue-track" class="queue-track"></div>
+        </section>
+
+        <section id="waiting-zone" class="waiting-zone" aria-label="縦型駐車レーン（最大5枠）">
+          <div class="zone-header">
+            <span class="zone-title">🅿️ 縦型駐車レーン（バス対応・5枠）</span>
+            <span id="bay-counter" class="bay-counter">0/5</span>
+          </div>
+          <div id="waiting-bays" class="waiting-bays"></div>
+        </section>
+      </div>
+
+      <section id="parking-zone" class="parking-zone" aria-label="駐車場エリア">
+        <div class="parking-frame">
+          <div id="parking-board" class="parking-board"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Discreet MIT license / copyright button -->
+    <button id="btn-info" class="info-btn" type="button" title="著作権・ライセンス表示" aria-label="著作権とライセンス情報を表示">ⓘ</button>
+  </div>
+
+  <!-- Level Select Modal -->
+  <div id="modal-levels" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-levels-title">
+      <div class="modal-header">
+        <h2 id="modal-levels-title" class="modal-title">レベル選択</h2>
+        <button class="modal-close" type="button" data-close-modal="modal-levels" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body" data-scrollable>
+        <div id="level-grid" class="level-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" type="button" data-close-modal="modal-levels">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win Modal -->
+  <div id="modal-win" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-win-title">
+      <div class="modal-header">
+        <h2 id="modal-win-title" class="modal-title">ステージクリア！</h2>
+      </div>
+      <div class="modal-body">
+        <div class="result-summary">
+          <div class="result-emoji">🎉</div>
+          <div id="win-message">すべての乗客を送り出しました！</div>
+          <div class="result-stats">
+            <span id="win-level">Lv.1</span>
+            <span id="win-moves">出庫 0回</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-win-retry" class="btn" type="button">もう一度</button>
+        <button id="btn-win-next" class="btn btn-success" type="button">次のレベルへ ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lose Modal -->
+  <div id="modal-lose" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-lose-title">
+      <div class="modal-header">
+        <h2 id="modal-lose-title" class="modal-title">満車で手詰まり…</h2>
+      </div>
+      <div class="modal-body">
+        <div class="result-summary">
+          <div class="result-emoji">🚧</div>
+          <div>待機レーン5枠が埋まり、先頭の乗客グループを乗せられる車がありません。</div>
+          <div class="result-stats">
+            <span id="lose-level">Lv.1</span>
+            <span id="lose-progress">0/4組 乗車済</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-lose-levels" class="btn" type="button">レベル選択</button>
+        <button id="btn-lose-retry" class="btn btn-primary" type="button">やり直す ↻</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Fullscreen Guide Modal -->
+  <div id="modal-ios" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-ios-title">
+      <div class="modal-header">
+        <h2 id="modal-ios-title" class="modal-title">iPhone / iPad 全画面表示</h2>
+        <button class="modal-close" type="button" data-close-modal="modal-ios" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body" data-scrollable>
+        <p>iOS / iPadOS の Safari では、ホーム画面に追加するとアドレスバーなしの全画面で快適に遊べます。</p>
+        <ol class="ios-steps">
+          <li>Safari の「共有」ボタン（□に↑）をタップします。</li>
+          <li>メニューから「<strong>ホーム画面に追加</strong>」を選択します。</li>
+          <li>右上の「追加」をタップします。</li>
+          <li>ホーム画面の「TrafficJam」アイコンから起動すると全画面表示になります。</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="button" data-close-modal="modal-ios">わかりました</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copyright / MIT License Modal -->
+  <div id="modal-license" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-license-title">
+      <div class="modal-header">
+        <h2 id="modal-license-title" class="modal-title">著作権・ライセンス情報</h2>
+        <button class="modal-close" type="button" data-close-modal="modal-license" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body" data-scrollable>
+        <p><strong>Traffic Jam - 渋滞脱出マッチパズル</strong><br>
+          Version: <span id="license-version">0.7.1</span> (Build: <span id="license-build">-</span>)</p>
+        <pre class="license-pre">MIT License
+
+Copyright (c) 2026 Traffic Jam Prototype Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        <div class="license-note">
+          <strong>外部部品・サードパーティ製ライセンス：</strong><br>
+          本アプリは純粋な HTML5 / CSS3 / Vanilla JavaScript（および Web Audio API / インライン SVG）のみで実装されており、外部ライブラリ・サードパーティ製部品は一切使用していません。<br>
+          今後、他ライセンスの部品を利用する場合は本欄に名称・著作権表示・ライセンス条項を明記します。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a class="btn" href="./manual/index.html?v=20261227-165218">マニュアル</a>
+        <button class="btn btn-primary" type="button" data-close-modal="modal-license">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="./js/config.js?v=20261227-165218"></script>
+  <script defer src="./js/sound.js?v=20261227-165218"></script>
+  <script defer src="./js/levels.js?v=20261227-165218"></script>
+  <script defer src="./js/engine.js?v=20261227-165218"></script>
+  <script defer src="./js/renderer.js?v=20261227-165218"></script>
+  <script defer src="./js/app.js?v=20261227-165218"></script>
+</body>
+</html>
