@@ -13,11 +13,11 @@
   <meta name="apple-mobile-web-app-title" content="牌パズル">
   <meta name="format-detection" content="telephone=no">
   <title>上海・四川省 統合麻雀牌パズル</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=20261227205436">
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=20261227205436">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20261227205436">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=20261227205436">
-  <link rel="stylesheet" href="./style.css?v=20261227205436">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261227215213">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=20261227215213">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20261227215213">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=20261227215213">
+  <link rel="stylesheet" href="./style.css?v=20261227215213">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -28,7 +28,11 @@
           <button type="button" id="tab-shanghai" class="mode-tab is-active" role="tab" aria-selected="true" data-mode="shanghai">上海</button>
           <button type="button" id="tab-shisensho" class="mode-tab" role="tab" aria-selected="false" data-mode="shisensho">四川省</button>
         </div>
-        <select id="layout-select" class="layout-select" aria-label="盤面レイアウト"></select>
+        <button type="button" id="btn-stage-picker" class="stage-picker-btn" aria-label="上海ステージ選択（全100種）">
+          <span id="stage-picker-label">#004 亀（クラシック）</span>
+          <span class="picker-caret" aria-hidden="true">▾</span>
+        </button>
+        <select id="layout-select" class="layout-select" aria-label="盤面レイアウト" hidden></select>
       </div>
 
       <div class="bar-group stats-group" aria-live="polite">
@@ -65,6 +69,13 @@
       <div id="board-container" class="board-container" aria-label="ゲーム盤面">
         <div id="tiles-layer" class="tiles-layer"></div>
         <svg id="path-overlay" class="path-overlay" aria-hidden="true"></svg>
+      </div>
+
+      <!-- 盤面ズーム操作ピル（ピンチ操作・ホイール操作にも対応） -->
+      <div class="zoom-controls" aria-label="盤面ズーム操作">
+        <button type="button" id="btn-zoom-out" class="zoom-btn" title="縮小" aria-label="盤面を縮小">−</button>
+        <button type="button" id="btn-zoom-reset" class="zoom-btn zoom-label" title="等倍に戻す" aria-label="ズームを100%に戻す">100%</button>
+        <button type="button" id="btn-zoom-in" class="zoom-btn" title="拡大" aria-label="盤面を拡大">＋</button>
       </div>
 
       <!-- 手詰まり通知バナー -->
@@ -105,6 +116,29 @@
     </footer>
   </div>
 
+  <!-- 上海 100ステージ・ギャラリーモーダル -->
+  <div id="modal-stages" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stages-title" hidden>
+    <div class="modal-card modal-gallery">
+      <div class="modal-header gallery-header">
+        <div class="gallery-title-wrap">
+          <h2 id="stages-title">上海ステージ選択（全100種）</h2>
+          <span id="stage-progress-badge" class="progress-badge">クリア 0 / 100</span>
+        </div>
+        <div class="gallery-header-actions">
+          <button type="button" id="btn-stage-random" class="modal-btn small-btn">🎲 ランダム</button>
+          <button type="button" class="modal-close" data-close-modal="modal-stages" aria-label="閉じる">✕</button>
+        </div>
+      </div>
+      <div id="stage-categories" class="stage-cats" role="tablist" aria-label="ステージ分類"></div>
+      <div class="modal-body gallery-body">
+        <div id="stage-grid" class="stage-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn primary" data-close-modal="modal-stages">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <!-- クリアモーダル -->
   <div id="modal-clear" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="clear-title" hidden>
     <div class="modal-card">
@@ -112,7 +146,7 @@
         <h2 id="clear-title">🎉 クリア！</h2>
       </div>
       <div class="modal-body">
-        <p id="clear-subtitle" class="clear-subtitle">上海 — 亀（144枚）</p>
+        <p id="clear-subtitle" class="clear-subtitle">上海 — 亀（クラシック）</p>
         <div id="clear-record-badge" class="record-badge" hidden>★ 自己ベスト更新！</div>
         <div class="clear-stats">
           <div class="clear-stat"><span>クリア時間</span><strong id="clear-time">00:00</strong></div>
@@ -121,8 +155,9 @@
           <div class="clear-stat"><span>戻す使用</span><strong id="clear-undos">0回</strong></div>
         </div>
       </div>
-      <div class="modal-footer">
-        <button type="button" id="btn-clear-again" class="modal-btn primary">もう一度遊ぶ</button>
+      <div class="modal-footer clear-footer">
+        <button type="button" id="btn-clear-next" class="modal-btn primary">次のステージへ</button>
+        <button type="button" id="btn-clear-again" class="modal-btn">もう一度遊ぶ</button>
         <button type="button" id="btn-clear-switch" class="modal-btn">モード切替</button>
       </div>
     </div>
@@ -138,7 +173,7 @@
       <div class="modal-body">
         <section class="info-section">
           <h3>上海・四川省 統合麻雀牌パズル</h3>
-          <p>バージョン: <strong id="info-version">0.1.0</strong> ／ ビルド: <code id="info-build">-</code></p>
+          <p>バージョン: <strong id="info-version">0.2.0</strong> ／ ビルド: <code id="info-build">-</code></p>
           <p>外部ライブラリ・Node.js 不要の純粋な HTML5 / CSS3 / Vanilla JS 製 Web アプリです。</p>
         </section>
 
@@ -169,7 +204,7 @@ SOFTWARE.</pre>
 
         <section class="info-section">
           <h3>使用部品・第三者ライセンスについて</h3>
-          <p>本アプリの麻雀牌グラフィック（インラインSVG）、効果音（Web Audio API 合成音）、アイコンおよびソースコードはすべてオリジナル実装であり、外部ライブラリ・外部画像・外部フォント等の第三者ライセンス部品は使用していません。将来サードパーティ部品を追加した場合は本欄へライセンス表記を追記します。</p>
+          <p>本アプリの麻雀牌グラフィック（インラインSVG）、効果音（Web Audio API 合成音）、アイコン、100種の上海ステージ設計図およびソースコードはすべてオリジナル実装であり、外部ライブラリ・外部画像・外部フォント等の第三者ライセンス部品は使用していません。将来サードパーティ部品を追加した場合は本欄へライセンス表記を追記します。</p>
         </section>
 
         <section class="info-section info-actions">
@@ -205,11 +240,12 @@ SOFTWARE.</pre>
     </div>
   </div>
 
-  <script defer src="./src/version.js?v=20261227205436"></script>
-  <script defer src="./src/tiles.js?v=20261227205436"></script>
-  <script defer src="./src/audio.js?v=20261227205436"></script>
-  <script defer src="./src/shanghai.js?v=20261227205436"></script>
-  <script defer src="./src/shisensho.js?v=20261227205436"></script>
-  <script defer src="./src/main.js?v=20261227205436"></script>
+  <script defer src="./src/version.js?v=20261227215213"></script>
+  <script defer src="./src/tiles.js?v=20261227215213"></script>
+  <script defer src="./src/audio.js?v=20261227215213"></script>
+  <script defer src="./src/shanghai-layouts.js?v=20261227215213"></script>
+  <script defer src="./src/shanghai.js?v=20261227215213"></script>
+  <script defer src="./src/shisensho.js?v=20261227215213"></script>
+  <script defer src="./src/main.js?v=20261227215213"></script>
 </body>
 </html>

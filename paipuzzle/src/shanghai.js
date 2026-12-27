@@ -1,85 +1,16 @@
-/* 上海モード（立体積層・自由牌判定・逆算配置ジェネレータ） */
+/* 上海モード（立体積層・自由牌判定・逆算配置ジェネレータ・100ステージ検証） */
 (function (global) {
   'use strict';
 
   var PaiPuzzle = global.PaiPuzzle = global.PaiPuzzle || {};
   var Tiles = PaiPuzzle.Tiles;
+  var LayoutRepo = PaiPuzzle.ShanghaiLayouts;
 
-  function addRect(list, z, xStart, yStart, cols, rows) {
-    for (var r = 0; r < rows; r++) {
-      for (var c = 0; c < cols; c++) {
-        list.push({ x: xStart + c * 2, y: yStart + r * 2, z: z });
-      }
-    }
-  }
-
-  function addRow(list, z, xStart, xEnd, y) {
-    for (var x = xStart; x <= xEnd; x += 2) {
-      list.push({ x: x, y: y, z: z });
-    }
-  }
-
-  function buildMiniSlots() {
-    /* 合計36枚: 24 + 8 + 4 */
-    var s = [];
-    addRect(s, 0, 0, 0, 6, 4);
-    addRect(s, 1, 2, 2, 4, 2);
-    addRect(s, 2, 4, 2, 2, 2);
-    return s;
-  }
-
-  function buildPyramidSlots() {
-    /* 合計72枚: 40 + 24 + 8 */
-    var s = [];
-    addRect(s, 0, 0, 0, 8, 5);
-    addRect(s, 1, 2, 1, 6, 4);
-    addRect(s, 2, 4, 3, 4, 2);
-    return s;
-  }
-
-  function buildTowerSlots() {
-    /* 縦長スマホ・タブレット縦向き向け 72枚: 42 + 20 + 8 + 2 */
-    var s = [];
-    addRect(s, 0, 0, 0, 6, 7);
-    addRect(s, 1, 2, 2, 4, 5);
-    addRect(s, 2, 4, 3, 2, 4);
-    addRect(s, 3, 4, 6, 2, 1);
-    return s;
-  }
-
-  function buildTurtleSlots() {
-    /* クラシック亀 144枚: z0(87) + z1(36) + z2(16) + z3(4) + z4(1) = 144 */
-    var s = [];
-    addRow(s, 0, 2, 24, 0);   /* 12 */
-    addRow(s, 0, 6, 20, 2);   /* 8 */
-    addRow(s, 0, 4, 22, 4);   /* 10 */
-    addRow(s, 0, 2, 24, 6);   /* 12 */
-    addRow(s, 0, 2, 24, 8);   /* 12 */
-    addRow(s, 0, 4, 22, 10);  /* 10 */
-    addRow(s, 0, 6, 20, 12);  /* 8 */
-    addRow(s, 0, 2, 24, 14);  /* 12 */
-    s.push({ x: 0, y: 7, z: 0 });   /* 左翼 1 */
-    s.push({ x: 26, y: 7, z: 0 });  /* 右翼 1 */
-    s.push({ x: 28, y: 7, z: 0 });  /* 右翼端 1 */
-    addRect(s, 1, 8, 2, 6, 6);      /* 36 */
-    addRect(s, 2, 10, 4, 4, 4);     /* 16 */
-    addRect(s, 3, 12, 6, 2, 2);     /* 4 */
-    s.push({ x: 13, y: 7, z: 4 });  /* 頂点 1 */
-    return s;
-  }
-
-  var LAYOUTS = [
-    { id: 'mini', name: 'ミニ（36枚）', build: buildMiniSlots },
-    { id: 'pyramid', name: 'ピラミッド（72枚）', build: buildPyramidSlots },
-    { id: 'tower', name: '縦タワー（72枚）', build: buildTowerSlots },
-    { id: 'turtle', name: '亀（144枚）', build: buildTurtleSlots }
-  ];
+  var LAYOUTS = LayoutRepo ? LayoutRepo.LAYOUTS : [];
 
   function getLayout(layoutId) {
-    for (var i = 0; i < LAYOUTS.length; i++) {
-      if (LAYOUTS[i].id === layoutId) return LAYOUTS[i];
-    }
-    return LAYOUTS[LAYOUTS.length - 1];
+    if (LayoutRepo) return LayoutRepo.getLayout(layoutId);
+    return LAYOUTS[0];
   }
 
   /* 自由牌判定: 真上に牌がなく、かつ左右のどちらか一方が空いている */
@@ -126,17 +57,17 @@
   }
 
   function pickWeightedFreePair(freeSlots) {
-    /* 上層にあるスロットをやや優先しつつランダムに2つ選び、縦一列詰まりを避ける */
+    /* 上層ほど強く重み付けし、高層タワー系（五重塔・灯台・超高層ビル等）でも確実に逆算剥離する */
     var pool = freeSlots.slice();
     var pickOne = function (list) {
       var total = 0;
       var i;
       for (i = 0; i < list.length; i++) {
-        total += 1 + list[i].z * 0.65;
+        total += 1 + Math.pow(list[i].z + 1, 2);
       }
       var r = Math.random() * total;
       for (i = 0; i < list.length; i++) {
-        r -= 1 + list[i].z * 0.65;
+        r -= 1 + Math.pow(list[i].z + 1, 2);
         if (r <= 0) return i;
       }
       return list.length - 1;
@@ -151,7 +82,7 @@
 
   /* 逆算剥離法で確実に解ける配置を生成する */
   function assignByReversePeel(slots, pairList, maxAttempts) {
-    var attempts = maxAttempts || 80;
+    var attempts = maxAttempts || 100;
     for (var attempt = 0; attempt < attempts; attempt++) {
       var remaining = slots.map(function (s, idx) {
         return { slotIndex: idx, x: s.x, y: s.y, z: s.z, removed: false };
@@ -187,12 +118,11 @@
   function generateBoard(layoutId) {
     var layout = getLayout(layoutId);
     var slots = layout.build();
-    var pairCount = slots.length / 2;
+    var pairCount = Math.floor(slots.length / 2);
     var pairList = Tiles.pickPairs(pairCount);
-    var assigned = assignByReversePeel(slots, pairList, 100);
+    var assigned = assignByReversePeel(slots, pairList, 120);
 
     if (!assigned) {
-      /* 非常時のフォールバック（ランダム配置） */
       var flat = [];
       for (var p = 0; p < pairList.length; p++) {
         flat.push(pairList[p][0], pairList[p][1]);
@@ -266,7 +196,6 @@
       return true;
     }
 
-    /* フォールバック: 最低1ペア取れるランダム配置を探す */
     var flat = [];
     for (i = 0; i < pairs.length; i++) {
       flat.push(pairs[i][0], pairs[i][1]);
@@ -315,6 +244,73 @@
     };
   }
 
+  /* 全100ステージの整合性＆逆算生成セルフテスト */
+  function validateAllLayouts() {
+    var failures = [];
+    var seenIds = Object.create(null);
+    var total = LAYOUTS.length;
+
+    for (var i = 0; i < total; i++) {
+      var layout = LAYOUTS[i];
+      var reasons = [];
+
+      if (seenIds[layout.id]) reasons.push('duplicate_id');
+      seenIds[layout.id] = true;
+
+      var slots = layout.build();
+      var count = slots.length;
+      if (count < 24 || count > 144) reasons.push('count_out_of_range:' + count);
+      if (count % 2 !== 0) reasons.push('odd_count:' + count);
+
+      /* 同一zレイヤーでの重なりチェック */
+      var overlap = false;
+      for (var a = 0; a < count && !overlap; a++) {
+        for (var b = a + 1; b < count; b++) {
+          if (slots[a].z === slots[b].z &&
+              Math.abs(slots[a].x - slots[b].x) < 2 &&
+              Math.abs(slots[a].y - slots[b].y) < 2) {
+            reasons.push('overlap_z' + slots[a].z + ':(' + slots[a].x + ',' + slots[a].y + ')-(' + slots[b].x + ',' + slots[b].y + ')');
+            overlap = true;
+            break;
+          }
+        }
+      }
+
+      if (reasons.length === 0) {
+        var pairList = Tiles.pickPairs(count / 2);
+        var assigned = assignByReversePeel(slots, pairList, 100);
+        if (!assigned) {
+          reasons.push('reverse_peel_failed');
+        } else {
+          var testTiles = slots.map(function (s, idx) {
+            return {
+              id: 't-' + idx,
+              matchGroup: assigned[idx].matchGroup,
+              x: s.x,
+              y: s.y,
+              z: s.z,
+              removed: false
+            };
+          });
+          if (findAvailablePairs(testTiles).length === 0) {
+            reasons.push('no_initial_pairs');
+          }
+        }
+      }
+
+      if (reasons.length > 0) {
+        failures.push({ num: layout.num, id: layout.id, name: layout.name, count: count, reasons: reasons });
+      }
+    }
+
+    return {
+      total: total,
+      passed: total - failures.length,
+      failed: failures.length,
+      failures: failures
+    };
+  }
+
   PaiPuzzle.Shanghai = {
     LAYOUTS: LAYOUTS,
     getLayout: getLayout,
@@ -323,6 +319,7 @@
     generateBoard: generateBoard,
     shuffleRemaining: shuffleRemaining,
     sortForRender: sortForRender,
-    getBounds: getBounds
+    getBounds: getBounds,
+    validateAllLayouts: validateAllLayouts
   };
 })(window);

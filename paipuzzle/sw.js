@@ -1,7 +1,7 @@
 /* 牌パズル Service Worker（厳格ノーキャッシュ方針: 常に最新配信ファイルを取得） */
 'use strict';
 
-const SW_BUILD_ID = '20261227205436';
+const SW_BUILD_ID = '20261227215213';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();

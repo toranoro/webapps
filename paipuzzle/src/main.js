@@ -5,6 +5,7 @@
   var PaiPuzzle = global.PaiPuzzle = global.PaiPuzzle || {};
   var Tiles = PaiPuzzle.Tiles;
   var AudioFX = PaiPuzzle.Audio;
+  var ShanghaiLayouts = PaiPuzzle.ShanghaiLayouts;
   var Shanghai = PaiPuzzle.Shanghai;
   var Shisensho = PaiPuzzle.Shisensho;
 
@@ -18,11 +19,19 @@
   var MAX_SHUFFLES = 3;
   var COMBO_WINDOW_MS = 6000;
   var SHISENSHO_PATH_MS = 220;
+  var MIN_ZOOM = 0.6;
+  var MAX_ZOOM = 2.6;
 
   var state = {
     mode: 'shanghai',
     layoutId: 'turtle',
     theme: 'classic',
+    galleryCategory: 'all',
+    /* 盤面ズーム・パン */
+    zoom: 1.0,
+    panX: 0,
+    panY: 0,
+    suppressClickUntil: 0,
     /* 上海状態 */
     shTiles: [],
     /* 四川省状態 */
@@ -62,6 +71,8 @@
     dom.root = document.documentElement;
     dom.tabShanghai = $('tab-shanghai');
     dom.tabShisensho = $('tab-shisensho');
+    dom.btnStagePicker = $('btn-stage-picker');
+    dom.stagePickerLabel = $('stage-picker-label');
     dom.layoutSelect = $('layout-select');
     dom.statRemaining = $('stat-remaining');
     dom.statPairs = $('stat-pairs');
@@ -76,6 +87,9 @@
     dom.boardContainer = $('board-container');
     dom.tilesLayer = $('tiles-layer');
     dom.pathOverlay = $('path-overlay');
+    dom.btnZoomOut = $('btn-zoom-out');
+    dom.btnZoomReset = $('btn-zoom-reset');
+    dom.btnZoomIn = $('btn-zoom-in');
     dom.deadlockBanner = $('deadlock-banner');
     dom.deadlockText = $('deadlock-text');
     dom.btnDeadlockShuffle = $('btn-deadlock-shuffle');
@@ -88,6 +102,11 @@
     dom.btnNew = $('btn-new');
     dom.bestRecord = $('best-record');
     dom.btnInfo = $('btn-info');
+    dom.modalStages = $('modal-stages');
+    dom.stageProgressBadge = $('stage-progress-badge');
+    dom.btnStageRandom = $('btn-stage-random');
+    dom.stageCategories = $('stage-categories');
+    dom.stageGrid = $('stage-grid');
     dom.modalClear = $('modal-clear');
     dom.clearSubtitle = $('clear-subtitle');
     dom.clearRecordBadge = $('clear-record-badge');
@@ -95,6 +114,7 @@
     dom.clearScore = $('clear-score');
     dom.clearShuffles = $('clear-shuffles');
     dom.clearUndos = $('clear-undos');
+    dom.btnClearNext = $('btn-clear-next');
     dom.btnClearAgain = $('btn-clear-again');
     dom.btnClearSwitch = $('btn-clear-switch');
     dom.modalInfo = $('modal-info');
@@ -154,8 +174,235 @@
     return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
   }
 
+  function pad3(n) {
+    if (n < 10) return '00' + n;
+    if (n < 100) return '0' + n;
+    return String(n);
+  }
+
   function recordKey() {
     return state.mode + ':' + state.layoutId;
+  }
+
+  /* ---------- 盤面ズーム＆パン ---------- */
+  function clampZoom(z) {
+    return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z));
+  }
+
+  function clampPan(px, py, z) {
+    if (z <= 1.0) return { x: 0, y: 0 };
+    var stageRect = dom.boardStage.getBoundingClientRect();
+    var bw = dom.boardContainer.offsetWidth * z;
+    var bh = dom.boardContainer.offsetHeight * z;
+    var maxX = Math.max(stageRect.width * 0.45, (bw - stageRect.width) / 2 + 48);
+    var maxY = Math.max(stageRect.height * 0.45, (bh - stageRect.height) / 2 + 48);
+    return {
+      x: Math.max(-maxX, Math.min(maxX, px)),
+      y: Math.max(-maxY, Math.min(maxY, py))
+    };
+  }
+
+  function applyBoardTransform() {
+    state.zoom = clampZoom(state.zoom);
+    var p = clampPan(state.panX, state.panY, state.zoom);
+    state.panX = p.x;
+    state.panY = p.y;
+    dom.boardContainer.style.transform =
+      'translate3d(' + state.panX.toFixed(1) + 'px,' + state.panY.toFixed(1) + 'px,0) scale(' + state.zoom.toFixed(3) + ')';
+    dom.boardStage.classList.toggle('is-zoomed', state.zoom > 1.02);
+    if (dom.btnZoomReset) {
+      dom.btnZoomReset.textContent = Math.round(state.zoom * 100) + '%';
+    }
+  }
+
+  function resetZoom() {
+    state.zoom = 1.0;
+    state.panX = 0;
+    state.panY = 0;
+    applyBoardTransform();
+  }
+
+  function zoomAroundPoint(targetZoom, clientX, clientY) {
+    var oldZoom = state.zoom;
+    var newZoom = clampZoom(targetZoom);
+    if (Math.abs(newZoom - oldZoom) < 0.001) return;
+
+    var rect = dom.boardStage.getBoundingClientRect();
+    var centerX = rect.left + rect.width / 2;
+    var centerY = rect.top + rect.height / 2;
+    var dx = clientX - centerX;
+    var dy = clientY - centerY;
+    var ratio = newZoom / oldZoom;
+
+    state.panX = dx - (dx - state.panX) * ratio;
+    state.panY = dy - (dy - state.panY) * ratio;
+    state.zoom = newZoom;
+    applyBoardTransform();
+  }
+
+  function setupBoardZoomAndPan() {
+    var stage = dom.boardStage;
+    var touchMode = null; /* 'pinch' | 'pan' | null */
+    var pinchStartDist = 1;
+    var pinchStartZoom = 1;
+    var pinchStartMidX = 0;
+    var pinchStartMidY = 0;
+    var pinchStartPanX = 0;
+    var pinchStartPanY = 0;
+
+    var panStartX = 0;
+    var panStartY = 0;
+    var panOriginX = 0;
+    var panOriginY = 0;
+    var panMoved = false;
+
+    function getTouchDist(t0, t1) {
+      var dx = t1.clientX - t0.clientX;
+      var dy = t1.clientY - t0.clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    stage.addEventListener('touchstart', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.zoom-controls')) return;
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        touchMode = 'pinch';
+        var t0 = e.touches[0], t1 = e.touches[1];
+        pinchStartDist = Math.max(10, getTouchDist(t0, t1));
+        pinchStartZoom = state.zoom;
+        pinchStartMidX = (t0.clientX + t1.clientX) / 2;
+        pinchStartMidY = (t0.clientY + t1.clientY) / 2;
+        pinchStartPanX = state.panX;
+        pinchStartPanY = state.panY;
+        state.suppressClickUntil = Date.now() + 300;
+      } else if (e.touches.length === 1 && state.zoom > 1.02) {
+        touchMode = 'pan';
+        panStartX = e.touches[0].clientX;
+        panStartY = e.touches[0].clientY;
+        panOriginX = state.panX;
+        panOriginY = state.panY;
+        panMoved = false;
+      }
+    }, { passive: false });
+
+    stage.addEventListener('touchmove', function (e) {
+      if (touchMode === 'pinch' && e.touches.length === 2) {
+        e.preventDefault();
+        var t0 = e.touches[0], t1 = e.touches[1];
+        var dist = Math.max(10, getTouchDist(t0, t1));
+        var midX = (t0.clientX + t1.clientX) / 2;
+        var midY = (t0.clientY + t1.clientY) / 2;
+        var rect = stage.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + rect.height / 2;
+
+        var newZoom = clampZoom(pinchStartZoom * (dist / pinchStartDist));
+        var ratio = newZoom / pinchStartZoom;
+        var startDx = pinchStartMidX - cx;
+        var startDy = pinchStartMidY - cy;
+
+        state.zoom = newZoom;
+        state.panX = (midX - cx) - (startDx - pinchStartPanX) * ratio;
+        state.panY = (midY - cy) - (startDy - pinchStartPanY) * ratio;
+        applyBoardTransform();
+        state.suppressClickUntil = Date.now() + 280;
+      } else if (touchMode === 'pan' && e.touches.length === 1) {
+        var dx = e.touches[0].clientX - panStartX;
+        var dy = e.touches[0].clientY - panStartY;
+        if (!panMoved && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+          panMoved = true;
+          stage.classList.add('is-panning');
+        }
+        if (panMoved) {
+          e.preventDefault();
+          state.panX = panOriginX + dx;
+          state.panY = panOriginY + dy;
+          applyBoardTransform();
+          state.suppressClickUntil = Date.now() + 260;
+        }
+      }
+    }, { passive: false });
+
+    stage.addEventListener('touchend', function (e) {
+      if (touchMode === 'pinch') {
+        state.suppressClickUntil = Date.now() + 280;
+        if (e.touches.length < 2) {
+          touchMode = null;
+        }
+      } else if (touchMode === 'pan') {
+        if (panMoved) {
+          state.suppressClickUntil = Date.now() + 260;
+        }
+        stage.classList.remove('is-panning');
+        if (e.touches.length === 0) touchMode = null;
+      }
+    }, { passive: true });
+
+    /* PCホイール・トラックパッドピンチ（ctrlKey付き）ズーム */
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      var step = e.ctrlKey ? -e.deltaY * 0.01 : -e.deltaY * 0.0016;
+      var factor = Math.exp(step);
+      zoomAroundPoint(state.zoom * factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    /* PCマウスドラッグパン（拡大時のみ） */
+    var mousePanning = false;
+    var mouseMoved = false;
+    var mStartX = 0, mStartY = 0, mOriginX = 0, mOriginY = 0;
+
+    stage.addEventListener('mousedown', function (e) {
+      if (e.button !== 0 || state.zoom <= 1.02) return;
+      if (e.target && e.target.closest && e.target.closest('.zoom-controls')) return;
+      mousePanning = true;
+      mouseMoved = false;
+      mStartX = e.clientX;
+      mStartY = e.clientY;
+      mOriginX = state.panX;
+      mOriginY = state.panY;
+    });
+
+    global.addEventListener('mousemove', function (e) {
+      if (!mousePanning) return;
+      var dx = e.clientX - mStartX;
+      var dy = e.clientY - mStartY;
+      if (!mouseMoved && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+        mouseMoved = true;
+        stage.classList.add('is-panning');
+      }
+      if (mouseMoved) {
+        state.panX = mOriginX + dx;
+        state.panY = mOriginY + dy;
+        applyBoardTransform();
+      }
+    });
+
+    global.addEventListener('mouseup', function () {
+      if (!mousePanning) return;
+      if (mouseMoved) {
+        state.suppressClickUntil = Date.now() + 180;
+      }
+      mousePanning = false;
+      mouseMoved = false;
+      stage.classList.remove('is-panning');
+    });
+
+    dom.btnZoomIn.addEventListener('click', function () {
+      AudioFX.unlock();
+      state.zoom = Math.round((state.zoom + 0.2) * 10) / 10;
+      applyBoardTransform();
+    });
+
+    dom.btnZoomOut.addEventListener('click', function () {
+      AudioFX.unlock();
+      state.zoom = Math.round((state.zoom - 0.2) * 10) / 10;
+      applyBoardTransform();
+    });
+
+    dom.btnZoomReset.addEventListener('click', function () {
+      AudioFX.unlock();
+      resetZoom();
+    });
   }
 
   /* ---------- キャッシュ厳格無効化 / Service Worker ---------- */
@@ -221,20 +468,18 @@
     });
   }
 
-  /* ---------- タッチ・ジェスチャー厳格ガード ---------- */
+  /* ---------- タッチ・ジェスチャー厳格ガード（外側ページ保護） ---------- */
   function isInsideScrollableModal(target) {
-    return !!(target && target.closest && target.closest('.modal-body'));
+    return !!(target && target.closest && target.closest('.modal-body, .stage-cats'));
   }
 
   function installGestureGuards() {
-    /* iOS Safari のピンチズーム（gesture*）禁止 */
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evName) {
       document.addEventListener(evName, function (e) {
         e.preventDefault();
       }, { passive: false });
     });
 
-    /* マルチタッチによるピンチイン/アウト禁止 */
     document.addEventListener('touchstart', function (e) {
       AudioFX.unlock();
       if (e.touches && e.touches.length > 1) {
@@ -248,7 +493,6 @@
       }
     }, { passive: false });
 
-    /* ダブルタップ拡大防止（短時間の連続 touchend を抑止しつつクリックは維持） */
     var lastTouchEnd = 0;
     document.addEventListener('touchend', function (e) {
       if (isInsideScrollableModal(e.target)) return;
@@ -261,7 +505,6 @@
       lastTouchEnd = now;
     }, { passive: false });
 
-    /* Ctrl/Meta + ホイールズーム防止 */
     document.addEventListener('wheel', function (e) {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
@@ -270,7 +513,6 @@
       }
     }, { passive: false });
 
-    /* ドラッグ・長押しメニュー抑止 */
     document.addEventListener('dragstart', function (e) {
       e.preventDefault();
     });
@@ -280,6 +522,90 @@
         e.preventDefault();
       }
     });
+  }
+
+  /* ---------- 上海 100ステージ・ギャラリー ---------- */
+  function updateStagePickerButton() {
+    if (state.mode === 'shanghai') {
+      var layout = Shanghai.getLayout(state.layoutId);
+      dom.btnStagePicker.hidden = false;
+      dom.layoutSelect.hidden = true;
+      dom.stagePickerLabel.textContent = '#' + pad3(layout.num) + ' ' + layout.name;
+    } else {
+      dom.btnStagePicker.hidden = true;
+      dom.layoutSelect.hidden = false;
+    }
+  }
+
+  function renderStageCategories() {
+    dom.stageCategories.innerHTML = '';
+    var cats = ShanghaiLayouts.CATEGORIES;
+    for (var i = 0; i < cats.length; i++) {
+      var c = cats[i];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'stage-cat-btn' + (state.galleryCategory === c.id ? ' is-active' : '');
+      btn.textContent = c.name;
+      btn.dataset.catId = c.id;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', state.galleryCategory === c.id ? 'true' : 'false');
+      btn.addEventListener('click', function () {
+        state.galleryCategory = this.dataset.catId;
+        renderStageCategories();
+        renderStageGrid();
+      });
+      dom.stageCategories.appendChild(btn);
+    }
+  }
+
+  function renderStageGrid() {
+    var allRecords = loadBestRecords();
+    var allLayouts = ShanghaiLayouts.LAYOUTS;
+    var clearedCount = 0;
+    var i;
+    for (i = 0; i < allLayouts.length; i++) {
+      if (allRecords['shanghai:' + allLayouts[i].id]) clearedCount++;
+    }
+    dom.stageProgressBadge.textContent = 'クリア ' + clearedCount + ' / ' + allLayouts.length;
+
+    dom.stageGrid.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    for (i = 0; i < allLayouts.length; i++) {
+      var layout = allLayouts[i];
+      if (state.galleryCategory !== 'all' && layout.category !== state.galleryCategory) continue;
+
+      var rec = allRecords['shanghai:' + layout.id];
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'stage-card' +
+        (layout.id === state.layoutId && state.mode === 'shanghai' ? ' is-current' : '') +
+        (rec ? ' is-cleared' : '');
+      card.dataset.layoutId = layout.id;
+      card.innerHTML =
+        '<div class="stage-card-top">' +
+          '<span>#' + pad3(layout.num) + '</span>' +
+          (rec ? '<span class="stage-cleared-tag">✓ クリア</span>' : '') +
+        '</div>' +
+        '<div class="stage-preview">' + ShanghaiLayouts.getPreviewSvg(layout) + '</div>' +
+        '<div class="stage-card-name">' + layout.name + '</div>' +
+        '<div class="stage-card-meta">' + layout.tileCount + '枚' +
+          (rec ? '・' + formatTime(rec.timeSec) : '') +
+        '</div>';
+      card.addEventListener('click', function () {
+        var id = this.dataset.layoutId;
+        dom.modalStages.hidden = true;
+        AudioFX.unlock();
+        startNewGame('shanghai', id);
+      });
+      frag.appendChild(card);
+    }
+    dom.stageGrid.appendChild(frag);
+  }
+
+  function openStageGallery() {
+    renderStageCategories();
+    renderStageGrid();
+    dom.modalStages.hidden = false;
   }
 
   /* ---------- UI補助 ---------- */
@@ -313,7 +639,8 @@
   }
 
   function populateLayoutSelect() {
-    var layouts = state.mode === 'shanghai' ? Shanghai.LAYOUTS : Shisensho.LAYOUTS;
+    if (state.mode === 'shanghai') return;
+    var layouts = Shisensho.LAYOUTS;
     dom.layoutSelect.innerHTML = '';
     var found = false;
     for (var i = 0; i < layouts.length; i++) {
@@ -327,7 +654,7 @@
       dom.layoutSelect.appendChild(opt);
     }
     if (!found) {
-      state.layoutId = state.mode === 'shanghai' ? 'turtle' : 'compact';
+      state.layoutId = 'compact';
       dom.layoutSelect.value = state.layoutId;
     }
   }
@@ -471,12 +798,11 @@
     var bounds = Shanghai.getBounds(state.shTiles);
     var colsInTiles = bounds.widthUnits / 2;
     var rowsInTiles = bounds.heightUnits / 2;
-    var ratio = 1.32; /* 牌の縦横比 height / width */
+    var ratio = 1.32;
     var depthFactorX = 0.11;
     var depthFactorY = 0.14;
     var maxZ = bounds.maxZ;
 
-    /* tileW * (cols + (maxZ + 1) * depthFactorX) <= availW */
     var maxTileWByWidth = availW / (colsInTiles + (maxZ + 1.2) * depthFactorX + 0.18);
     var maxTileWByHeight = availH / (rowsInTiles * ratio + (maxZ + 1.2) * depthFactorY + 0.18);
     var tileW = Math.max(18, Math.min(82, Math.floor(Math.min(maxTileWByWidth, maxTileWByHeight))));
@@ -511,6 +837,7 @@
       el.style.top = Math.round(top) + 'px';
       el.style.zIndex = String(t.z * 1000 + t.y * 10 + t.x);
     }
+    applyBoardTransform();
   }
 
   function refreshShanghaiTileStates() {
@@ -557,13 +884,12 @@
     var availW = Math.max(120, stageRect.width - 10);
     var availH = Math.max(120, stageRect.height - 10);
 
-    /* 縦長画面では行と列を自動転置して牌を最大化 */
     var transpose = availH > availW * 1.05 && state.ssCols > state.ssRows;
     var visCols = transpose ? state.ssRows : state.ssCols;
     var visRows = transpose ? state.ssCols : state.ssRows;
     var ratio = 1.28;
     var gapRatio = 0.08;
-    var trackFactor = 0.56; /* 外周通り道（見た目上の余白幅、牌幅比） */
+    var trackFactor = 0.56;
 
     var denomW = visCols + (visCols - 1) * gapRatio + trackFactor * 2;
     var denomH = visRows * ratio + (visRows - 1) * gapRatio + trackFactor * 2 * ratio * 0.65;
@@ -590,7 +916,6 @@
     };
   }
 
-  /* 論理座標 (r, c)（外周 0..rows+1, 0..cols+1 含む）→ 描画矩形＆中心座標 */
   function cellToVisualCenter(r, c, geom) {
     var vr = geom.transpose ? c : r;
     var vc = geom.transpose ? r : c;
@@ -598,22 +923,14 @@
     var maxVC = geom.visCols + 1;
 
     var cx;
-    if (vc === 0) {
-      cx = geom.trackX * 0.45;
-    } else if (vc === maxVC) {
-      cx = geom.boardW - geom.trackX * 0.45;
-    } else {
-      cx = geom.trackX + (vc - 1) * (geom.tileW + geom.gap) + geom.tileW / 2;
-    }
+    if (vc === 0) cx = geom.trackX * 0.45;
+    else if (vc === maxVC) cx = geom.boardW - geom.trackX * 0.45;
+    else cx = geom.trackX + (vc - 1) * (geom.tileW + geom.gap) + geom.tileW / 2;
 
     var cy;
-    if (vr === 0) {
-      cy = geom.trackY * 0.45;
-    } else if (vr === maxVR) {
-      cy = geom.boardH - geom.trackY * 0.45;
-    } else {
-      cy = geom.trackY + (vr - 1) * (geom.tileH + geom.gap) + geom.tileH / 2;
-    }
+    if (vr === 0) cy = geom.trackY * 0.45;
+    else if (vr === maxVR) cy = geom.boardH - geom.trackY * 0.45;
+    else cy = geom.trackY + (vr - 1) * (geom.tileH + geom.gap) + geom.tileH / 2;
 
     return { x: cx, y: cy };
   }
@@ -650,6 +967,7 @@
         el.style.zIndex = String(r * 20 + c);
       }
     }
+    applyBoardTransform();
   }
 
   function refreshShisenshoTileStates() {
@@ -738,7 +1056,6 @@
   function flashError(el) {
     if (!el) return;
     el.classList.remove('is-error');
-    /* 再トリガ用 */
     void el.offsetWidth;
     el.classList.add('is-error');
   }
@@ -753,7 +1070,10 @@
     var layoutObj = state.mode === 'shanghai'
       ? Shanghai.getLayout(state.layoutId)
       : Shisensho.getLayout(state.layoutId);
-    dom.clearSubtitle.textContent = (state.mode === 'shanghai' ? '上海' : '四川省') + ' — ' + layoutObj.name;
+    dom.clearSubtitle.textContent = state.mode === 'shanghai'
+      ? '上海 — #' + pad3(layoutObj.num) + ' ' + layoutObj.name + '（' + layoutObj.tileCount + '枚）'
+      : '四川省 — ' + layoutObj.name;
+    dom.btnClearNext.hidden = state.mode !== 'shanghai';
     dom.clearRecordBadge.hidden = !isNewBest;
     dom.clearTime.textContent = formatTime(state.elapsedSec);
     dom.clearScore.textContent = state.score + '点';
@@ -765,6 +1085,7 @@
 
   function handleTileClick(tileId) {
     if (state.busy || state.cleared) return;
+    if (Date.now() < state.suppressClickUntil) return;
     AudioFX.unlock();
 
     var tile = findTileById(tileId);
@@ -825,11 +1146,8 @@
   }
 
   function refreshSelectionView() {
-    if (state.mode === 'shanghai') {
-      refreshShanghaiTileStates();
-    } else {
-      refreshShisenshoTileStates();
-    }
+    if (state.mode === 'shanghai') refreshShanghaiTileStates();
+    else refreshShisenshoTileStates();
   }
 
   function matchShanghaiPair(a, b) {
@@ -978,7 +1296,6 @@
     state.shufflesUsed += 1;
     state.combo = 0;
     state.lastMatchAt = 0;
-    /* シャッフル後は Undo で座標ズレが起きないよう履歴をクリア */
     state.history = [];
     AudioFX.playShuffle();
     showToast(ok ? '残り牌をシャッフルしました' : 'シャッフル完了（ペアが見つかりませんでした）', 1400);
@@ -993,11 +1310,16 @@
 
     if (mode) state.mode = mode;
     if (layoutId) state.layoutId = layoutId;
+    if (state.mode === 'shanghai') {
+      state.layoutId = Shanghai.getLayout(state.layoutId).id;
+    }
     writeStorage(STORAGE_MODE, state.mode);
     writeStorage(STORAGE_LAYOUT + '_' + state.mode, state.layoutId);
 
     updateModeTabs();
     populateLayoutSelect();
+    updateStagePickerButton();
+    resetZoom();
 
     state.selectedId = null;
     state.hintIds = [];
@@ -1052,9 +1374,7 @@
 
     if (el.requestFullscreen) {
       el.requestFullscreen().catch(function () {
-        if (isIos() && !isStandalone()) {
-          dom.modalIosFs.hidden = false;
-        }
+        if (isIos() && !isStandalone()) dom.modalIosFs.hidden = false;
       });
     } else if (el.webkitRequestFullscreen) {
       try {
@@ -1092,13 +1412,86 @@
     });
   }
 
+  /* ---------- 診断用セルフテスト（?selftest=1 のときのみ） ---------- */
+  function runSelfTestIfRequested() {
+    if (!global.location || global.location.search.indexOf('selftest=1') === -1) return;
+
+    var shResult = Shanghai.validateAllLayouts();
+
+    /* 花牌・季節牌クロスマッチ判定 */
+    var flowerOk = Tiles.canMatch({ id: 'f1', matchGroup: 'flower' }, { id: 'f3', matchGroup: 'flower' }) === true;
+    var seasonOk = Tiles.canMatch({ id: 'q2', matchGroup: 'season' }, { id: 'q4', matchGroup: 'season' }) === true;
+    var crossRejectOk = Tiles.canMatch({ id: 'f1', matchGroup: 'flower' }, { id: 'q1', matchGroup: 'season' }) === false;
+
+    /* 四川省 BFS 0/1/2折れ・外周経由・3折れ拒否テスト */
+    function makeGrid(rows, cols) {
+      var g = [];
+      for (var r = 0; r < rows + 2; r++) {
+        var row = [];
+        for (var c = 0; c < cols + 2; c++) row.push(null);
+        g.push(row);
+      }
+      return g;
+    }
+    var g = makeGrid(4, 4);
+    var tA = { id: 'a', matchGroup: 'm1' };
+    var tB = { id: 'b', matchGroup: 'm1' };
+    var blk = { id: 'x', matchGroup: 'p1' };
+
+    g[1][1] = tA; g[1][3] = tB;
+    var p0 = Shisensho.findPath(g, 4, 4, 1, 1, 1, 3);
+
+    g = makeGrid(4, 4);
+    g[1][1] = tA; g[2][3] = tB; g[1][3] = blk;
+    var p1 = Shisensho.findPath(g, 4, 4, 1, 1, 2, 3);
+
+    /* 外周（row=0）経由の2回折れ */
+    g = makeGrid(4, 4);
+    g[1][1] = tA; g[1][4] = tB; g[1][2] = blk; g[1][3] = blk;
+    var p2Outer = Shisensho.findPath(g, 4, 4, 1, 1, 1, 4);
+    var outerUsed = !!(p2Outer && p2Outer.some(function (pt) { return pt.r === 0; }));
+
+    /* 3回折れ以上しか存在しないケースは null になること */
+    g = makeGrid(5, 5);
+    g[2][2] = tA; g[4][4] = tB;
+    g[2][1] = blk; g[2][3] = blk; g[1][2] = blk; /* (2,2)の上・左・右を塞ぐ */
+    g[3][3] = blk; g[4][3] = blk; g[5][3] = blk; /* 下の列を壁で塞ぐ */
+    g[3][4] = blk; g[4][5] = blk; g[5][4] = blk; /* 周囲封鎖 */
+    var p3Blocked = Shisensho.findPath(g, 5, 5, 2, 2, 4, 4);
+
+    var report = {
+      shanghaiLayouts: shResult,
+      tiles: { flowerOk: flowerOk, seasonOk: seasonOk, crossRejectOk: crossRejectOk },
+      shisensho: {
+        straight0Turn: !!(p0 && p0.length === 2),
+        corner1Turn: !!(p1 && p1.length === 3),
+        outer2Turn: outerUsed,
+        blocked3TurnNull: p3Blocked === null
+      }
+    };
+    report.ALL_PASS = shResult.failed === 0 &&
+      shResult.total === 100 &&
+      flowerOk && seasonOk && crossRejectOk &&
+      report.shisensho.straight0Turn &&
+      report.shisensho.corner1Turn &&
+      report.shisensho.outer2Turn &&
+      report.shisensho.blocked3TurnNull;
+
+    var pre = document.createElement('pre');
+    pre.id = 'selftest-report';
+    pre.className = 'selftest-overlay';
+    if (!report.ALL_PASS) {
+      pre.style.color = '#fca5a5';
+      pre.style.borderColor = '#ef4444';
+    }
+    pre.textContent = JSON.stringify(report, null, 2);
+    document.body.appendChild(pre);
+  }
+
   /* ---------- リサイズ追従 ---------- */
   function relayoutCurrentBoard() {
-    if (state.mode === 'shanghai') {
-      layoutShanghaiTiles();
-    } else {
-      layoutShisenshoTiles();
-    }
+    if (state.mode === 'shanghai') layoutShanghaiTiles();
+    else layoutShisenshoTiles();
   }
 
   function bindEvents() {
@@ -1114,6 +1507,17 @@
       AudioFX.unlock();
       var saved = readStorage(STORAGE_LAYOUT + '_shisensho', 'compact');
       startNewGame('shisensho', saved);
+    });
+
+    dom.btnStagePicker.addEventListener('click', function () {
+      AudioFX.unlock();
+      openStageGallery();
+    });
+
+    dom.btnStageRandom.addEventListener('click', function () {
+      AudioFX.unlock();
+      dom.modalStages.hidden = true;
+      startNewGame('shanghai', ShanghaiLayouts.getRandomLayoutId(state.layoutId));
     });
 
     dom.layoutSelect.addEventListener('change', function () {
@@ -1150,6 +1554,10 @@
       showToast('新しい盤面を開始しました', 1100);
     });
 
+    dom.btnClearNext.addEventListener('click', function () {
+      startNewGame('shanghai', ShanghaiLayouts.getNextLayoutId(state.layoutId));
+    });
+
     dom.btnClearAgain.addEventListener('click', function () {
       startNewGame(state.mode, state.layoutId);
     });
@@ -1161,7 +1569,7 @@
     });
 
     dom.btnInfo.addEventListener('click', function () {
-      dom.infoVersion.textContent = PaiPuzzle.VERSION || '0.1.0';
+      dom.infoVersion.textContent = PaiPuzzle.VERSION || '0.2.0';
       dom.infoBuild.textContent = PaiPuzzle.BUILD_ID || '-';
       dom.modalInfo.hidden = false;
     });
@@ -1181,7 +1589,7 @@
       });
     }
 
-    [dom.modalInfo, dom.modalIosFs].forEach(function (modal) {
+    [dom.modalStages, dom.modalInfo, dom.modalIosFs].forEach(function (modal) {
       modal.addEventListener('click', function (e) {
         if (e.target === modal) modal.hidden = true;
       });
@@ -1199,6 +1607,7 @@
     }
     global.addEventListener('resize', onResize);
     global.addEventListener('orientationchange', function () {
+      resetZoom();
       setTimeout(relayoutCurrentBoard, 120);
       setTimeout(relayoutCurrentBoard, 320);
     });
@@ -1207,6 +1616,7 @@
   function init() {
     bindDom();
     installGestureGuards();
+    setupBoardZoomAndPan();
     setupServiceWorkerAndCacheGuard();
     setupInstallPrompt();
 
@@ -1221,6 +1631,7 @@
 
     bindEvents();
     startNewGame(initialMode, initialLayout);
+    runSelfTestIfRequested();
   }
 
   if (document.readyState === 'loading') {
