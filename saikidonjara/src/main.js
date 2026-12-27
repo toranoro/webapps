@@ -7,12 +7,13 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261227-222656';
+  var APP_VERSION = '20261227-223412';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
 
   var DEFAULT_SETTINGS = {
+    playerCount: 4,         // 4 | 2
     wildCount: 2,
     allowPon: true,
     discardMode: 'confirm', // 'confirm' | 'instant'
@@ -38,6 +39,7 @@
   var state = {
     round: 1,
     dealer: 0,
+    activeSeats: [0, 1, 2, 3],
     scores: [0, 0, 0, 0],
     deck: [],
     hands: [[], [], [], []],
@@ -74,6 +76,42 @@
     try {
       localStorage.setItem(key, JSON.stringify(obj));
     } catch (e) {}
+  }
+
+  function getActiveSeatsForSetting() {
+    return Number(settings.playerCount) === 2 ? [0, 2] : [0, 1, 2, 3];
+  }
+
+  function getNextSeat(seat) {
+    var list = state.activeSeats;
+    var idx = list.indexOf(seat);
+    if (idx < 0) return list[0];
+    return list[(idx + 1) % list.length];
+  }
+
+  function getOtherSeatsInOrder(fromSeat) {
+    var list = state.activeSeats;
+    var idx = list.indexOf(fromSeat);
+    if (idx < 0) return list.slice();
+    var out = [];
+    for (var i = 1; i < list.length; i++) {
+      out.push(list[(idx + i) % list.length]);
+    }
+    return out;
+  }
+
+  function setPlayerCount(count) {
+    var normalized = Number(count) === 2 ? 2 : 4;
+    if (Number(settings.playerCount) === normalized && state.activeSeats.length === normalized) {
+      return;
+    }
+    settings.playerCount = normalized;
+    saveJSON(STORAGE_SETTINGS_KEY, settings);
+    state.round = 1;
+    state.scores = [0, 0, 0, 0];
+    syncSettingsUI();
+    startNewRound(0);
+    showToast(normalized === 2 ? '2人対戦モード（あなた vs 北）に切り替えました' : '4人対戦モードに切り替えました');
   }
 
   function getCpuDelay() {
@@ -326,7 +364,12 @@
     state.roundToken++;
     closeAllModals();
 
-    if (typeof nextDealer === 'number') state.dealer = nextDealer;
+    state.activeSeats = getActiveSeatsForSetting();
+    if (typeof nextDealer === 'number' && state.activeSeats.indexOf(nextDealer) >= 0) {
+      state.dealer = nextDealer;
+    } else if (state.activeSeats.indexOf(state.dealer) < 0) {
+      state.dealer = 0;
+    }
 
     state.wildCountInRound = Number(settings.wildCount) || 2;
     state.deck = Tiles.buildDeck(state.wildCountInRound);
@@ -340,20 +383,23 @@
     state.lastDiscard = null;
     state.pendingReaction = null;
 
-    // 各家に初期8枚を配牌
+    // 参加各家に初期8枚を配牌
     for (var i = 0; i < 8; i++) {
-      for (var s = 0; s < 4; s++) {
+      for (var k = 0; k < state.activeSeats.length; k++) {
+        var s = state.activeSeats[k];
         state.hands[s].push(state.deck.pop());
       }
     }
-    for (var p = 0; p < 4; p++) {
+    for (var pk = 0; pk < state.activeSeats.length; pk++) {
+      var p = state.activeSeats[pk];
       state.hands[p] = Tiles.sortHand(state.hands[p]);
     }
 
     state.turn = state.dealer;
     state.phase = 'INIT';
     renderAll();
-    setStatus('第' + state.round + '局スタート！' + SEAT_SHORT[state.dealer] + 'から開始します');
+    var modeLabel = state.activeSeats.length === 2 ? '【2人戦】' : '';
+    setStatus(modeLabel + '第' + state.round + '局スタート！' + SEAT_SHORT[state.dealer] + 'から開始します');
 
     schedule(function () {
       beginTurn(state.turn);
@@ -451,10 +497,11 @@
     renderAll();
 
     // ロン判定（ツモ番の次の席から優先チェック）
+    var others = getOtherSeatsInOrder(seat);
     var playerCanRon = false;
     var playerRonRes = null;
-    for (var offset = 1; offset <= 3; offset++) {
-      var checker = (seat + offset) % 4;
+    for (var oi = 0; oi < others.length; oi++) {
+      var checker = others[oi];
       var res = Yaku.evaluateWin(
         state.hands[checker].concat([tileId]),
         state.melds[checker],
@@ -465,8 +512,7 @@
           playerCanRon = true;
           playerRonRes = res;
         } else {
-          // プレイヤーもロン可能な場合はプレイヤーに権利を優先提示せず、
-          // 先にプレイヤーへ提示する方が体験が良いので覚えておく
+          // プレイヤーもロン可能な場合はプレイヤーへの提示を優先
           if (!playerCanRon) {
             handleWin(checker, 'ロン', res, { fromSeat: seat, tileId: tileId });
             return;
@@ -509,8 +555,9 @@
   function proceedAfterNoPlayerReaction(fromSeat, tileId) {
     // CPUのポン確認
     if (settings.allowPon && tileId !== 'wild') {
-      for (var offset = 1; offset <= 3; offset++) {
-        var checker = (fromSeat + offset) % 4;
+      var others = getOtherSeatsInOrder(fromSeat);
+      for (var oi = 0; oi < others.length; oi++) {
+        var checker = others[oi];
         if (checker === 0 || state.riichi[checker]) continue;
         if (AI.shouldPon(state.hands[checker], state.melds[checker], tileId)) {
           performPon(checker, fromSeat, tileId);
@@ -520,7 +567,7 @@
     }
 
     // 次の人のツモへ
-    var nextSeat = (fromSeat + 1) % 4;
+    var nextSeat = getNextSeat(fromSeat);
     if (state.deck.length === 0) {
       handleDrawGame();
       return;
@@ -663,7 +710,8 @@
       });
     }
 
-    for (var s = 0; s < 4; s++) {
+    for (var k = 0; k < state.activeSeats.length; k++) {
+      var s = state.activeSeats[k];
       var card = document.createElement('div');
       card.className = 'score-card' + (s === winner ? ' is-winner' : '');
       card.innerHTML = '<span>' + SEAT_NAMES[s] + '</span><strong>' + state.scores[s] + '点</strong>';
@@ -675,7 +723,16 @@
 
   /* ========== 描画関数 ========== */
   function renderAll() {
-    el('round-label').textContent = '第' + state.round + '局';
+    var is2p = state.activeSeats.length === 2;
+    var felt = document.querySelector('.table-felt');
+    if (felt) felt.classList.toggle('is-2p', is2p);
+
+    var modeBtn = el('btn-mode');
+    var modeText = el('mode-btn-text');
+    if (modeBtn) modeBtn.classList.toggle('is-2p', is2p);
+    if (modeText) modeText.textContent = is2p ? '2人戦' : '4人戦';
+
+    el('round-label').textContent = (is2p ? '2人戦・' : '') + '第' + state.round + '局';
     el('player-score-top').textContent = state.scores[0] + '点';
     el('wall-count').textContent = String(state.deck.length);
     el('wild-badge').textContent = '万能' + state.wildCountInRound + '枚';
@@ -689,8 +746,9 @@
       turnPill.textContent = SEAT_SHORT[state.turn] + 'の番';
     }
 
-    // 各席のスコア・バッジ・アクティブ枠
-    for (var s = 0; s < 4; s++) {
+    // 参加各席のスコア・バッジ・アクティブ枠
+    for (var sk = 0; sk < state.activeSeats.length; sk++) {
+      var s = state.activeSeats[sk];
       el('score-' + s).textContent = state.scores[s] + '点';
       var seatEl = el(s === 0 ? 'seat-south' : s === 1 ? 'seat-west' : s === 2 ? 'seat-north' : 'seat-east');
       seatEl.classList.toggle('is-active', state.turn === s && state.phase !== 'RESULT');
@@ -707,8 +765,10 @@
       }
     }
 
-    // CPU手牌・副露
-    for (var c = 1; c < 4; c++) {
+    // CPU手牌・副露（参加席のみ）
+    for (var ck = 0; ck < state.activeSeats.length; ck++) {
+      var c = state.activeSeats[ck];
+      if (c === 0) continue;
       var cpuHand = el('hand-' + c);
       cpuHand.innerHTML = '';
       var reveal = state.phase === 'RESULT';
@@ -722,8 +782,9 @@
       renderMelds(el('melds-' + c), state.melds[c]);
     }
 
-    // 捨て牌
-    for (var d = 0; d < 4; d++) {
+    // 捨て牌（参加席のみ）
+    for (var dk = 0; dk < state.activeSeats.length; dk++) {
+      var d = state.activeSeats[dk];
       var river = el('river-' + d);
       river.innerHTML = '';
       var list = state.discards[d];
@@ -956,6 +1017,7 @@
   }
 
   function syncSettingsUI() {
+    el('opt-player-count').value = String(Number(settings.playerCount) === 2 ? 2 : 4);
     el('opt-wild-count').value = String(settings.wildCount);
     el('opt-allow-pon').checked = !!settings.allowPon;
     el('opt-discard-mode').value = settings.discardMode;
@@ -968,6 +1030,12 @@
 
   /* ========== イベントバインド ========== */
   function bindEvents() {
+    el('btn-mode').addEventListener('click', function () {
+      AudioFX.unlock();
+      AudioFX.playSelect();
+      setPlayerCount(Number(settings.playerCount) === 2 ? 4 : 2);
+    });
+
     el('btn-sound').addEventListener('click', function () {
       AudioFX.setMuted(!AudioFX.isMuted());
       updateSoundIcon();
@@ -1073,7 +1141,7 @@
     // リザルトボタン
     el('btn-next-round').addEventListener('click', function () {
       state.round += 1;
-      startNewRound((state.dealer + 1) % 4);
+      startNewRound(getNextSeat(state.dealer));
     });
 
     el('btn-reset-match').addEventListener('click', function () {
@@ -1083,6 +1151,10 @@
     });
 
     // 設定変更
+    el('opt-player-count').addEventListener('change', function (e) {
+      setPlayerCount(Number(e.target.value));
+    });
+
     el('opt-wild-count').addEventListener('change', function (e) {
       settings.wildCount = Number(e.target.value) || 2;
       saveJSON(STORAGE_SETTINGS_KEY, settings);

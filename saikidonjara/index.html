@@ -15,11 +15,11 @@
   <meta name="description" content="大分県佐伯市の旧9地域を牌にしたご当地ドンジャラ Webアプリ">
   <title>さいきどんじゃら — 佐伯9地域ドンジャラ</title>
 
-  <link rel="manifest" href="manifest.webmanifest?v=20261227-222656">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261227-222656">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261227-222656">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261227-222656">
-  <link rel="stylesheet" href="style.css?v=20261227-222656">
+  <link rel="manifest" href="manifest.webmanifest?v=20261227-223412">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261227-223412">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261227-223412">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261227-223412">
+  <link rel="stylesheet" href="style.css?v=20261227-223412">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -39,6 +39,9 @@
       <div class="topbar-actions">
         <button id="btn-install" class="icon-btn accent-btn hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">
           <span class="btn-icon" aria-hidden="true">⬇</span><span class="btn-label">導入</span>
+        </button>
+        <button id="btn-mode" class="icon-btn mode-btn" type="button" title="対戦人数切替（4人対戦 / 2人対戦）" aria-label="対戦人数切替">
+          <span id="mode-btn-text">4人戦</span>
         </button>
         <button id="btn-fullscreen" class="icon-btn" type="button" title="全画面表示" aria-label="全画面表示">
           <span class="btn-icon" aria-hidden="true">⛶</span><span class="btn-label">全画面</span>
@@ -202,6 +205,7 @@
               <h3>基本ルール（9枚手牌・3組完成制）</h3>
               <ul class="guide-list">
                 <li>手牌は8枚からスタートし、自分の番で1枚引いて9枚にし、不要な1枚を捨てます。</li>
+                <li>ヘッダーの切替ボタンまたは設定画面から<strong>4人対戦</strong>と<strong>2人対戦（あなた vs CPU 1名）</strong>をいつでも切り替えられます。</li>
                 <li>同じ地域の牌を<strong>3枚1組 × 3組（計9枚）</strong>揃えると<strong>「ドンジャラ（ツモ／ロン）」</strong>であがれます。</li>
                 <li>特殊役<strong>「九地域制覇」</strong>は、ポンなしで9枚すべて異なる地域（オールマイティ代用可）を揃えると成立します。</li>
                 <li><strong>佐伯市（オールマイティ）</strong>はどの地域の牌の代わりにも使えます。</li>
@@ -218,7 +222,7 @@
               </ul>
             </div>
             <div class="guide-section">
-              <a class="manual-link-btn" href="manual/index.html?v=20261227-222656" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
+              <a class="manual-link-btn" href="manual/index.html?v=20261227-223412" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
             </div>
           </div>
 
@@ -246,6 +250,13 @@
           <button class="modal-close" type="button" data-close="modal-settings" aria-label="閉じる">✕</button>
         </div>
         <div class="modal-body scrollable-area">
+          <div class="setting-row">
+            <label for="opt-player-count">対戦人数</label>
+            <select id="opt-player-count">
+              <option value="4">4人対戦（あなた＋CPU 3名）</option>
+              <option value="2">2人対戦（あなた vs CPU 1名）</option>
+            </select>
+          </div>
           <div class="setting-row">
             <label for="opt-wild-count">オールマイティ枚数</label>
             <select id="opt-wild-count">
@@ -279,7 +290,7 @@
             <button id="btn-purge-cache" class="modal-btn secondary" type="button">キャッシュ削除して再読込</button>
             <button id="btn-reset-stats" class="modal-btn danger" type="button">戦績・図鑑を初期化</button>
           </div>
-          <div class="version-info">ビルド版: <span id="app-version-label">20261227-222656</span></div>
+          <div class="version-info">ビルド版: <span id="app-version-label">20261227-223412</span></div>
         </div>
         <div class="modal-footer">
           <button class="modal-btn primary" type="button" data-close="modal-settings">完了</button>
@@ -319,7 +330,7 @@
         <div class="modal-body scrollable-area">
           <div class="guide-section">
             <h3>さいきどんじゃら（佐伯9地域ドンジャラ）</h3>
-            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261227-222656</code></p>
+            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261227-223412</code></p>
             <p class="guide-note">外部ライブラリ・外部フレームワークを使用しない、純粋な HTML5 / CSS3 / Vanilla JavaScript（Web Audio API・インラインSVG）構成です。</p>
           </div>
           <div class="guide-section">
@@ -357,11 +368,11 @@ SOFTWARE.</pre>
     </div>
   </div>
 
-  <script defer src="assets/tiles/custom-tiles.js?v=20261227-222656"></script>
-  <script defer src="src/tiles.js?v=20261227-222656"></script>
-  <script defer src="src/yaku.js?v=20261227-222656"></script>
-  <script defer src="src/ai.js?v=20261227-222656"></script>
-  <script defer src="src/audio.js?v=20261227-222656"></script>
-  <script defer src="src/main.js?v=20261227-222656"></script>
+  <script defer src="assets/tiles/custom-tiles.js?v=20261227-223412"></script>
+  <script defer src="src/tiles.js?v=20261227-223412"></script>
+  <script defer src="src/yaku.js?v=20261227-223412"></script>
+  <script defer src="src/ai.js?v=20261227-223412"></script>
+  <script defer src="src/audio.js?v=20261227-223412"></script>
+  <script defer src="src/main.js?v=20261227-223412"></script>
 </body>
 </html>

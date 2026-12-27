@@ -166,6 +166,21 @@ button, select, input {
   border-color: #ffe08a;
 }
 
+.icon-btn.mode-btn {
+  border-color: rgba(230, 190, 76, 0.65);
+  background: rgba(230, 190, 76, 0.16);
+  color: #ffe8a3;
+  font-size: 12px;
+  padding: 0 9px;
+  white-space: nowrap;
+}
+
+.icon-btn.mode-btn.is-2p {
+  background: linear-gradient(135deg, #2b8a3e, #1b5e20);
+  border-color: #b2f2bb;
+  color: #ffffff;
+}
+
 .btn-icon {
   font-size: 15px;
   line-height: 1;
@@ -196,6 +211,56 @@ button, select, input {
     "south south south";
   gap: 8px;
   position: relative;
+}
+
+/* ========== 2人対戦モードレイアウト（あなた vs 北CPU） ========== */
+.table-felt.is-2p {
+  --discard-tile-w: 38px;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "north"
+    "center"
+    "south";
+}
+
+.table-felt.is-2p #seat-west,
+.table-felt.is-2p #seat-east,
+.table-felt.is-2p .discard-west,
+.table-felt.is-2p .discard-east {
+  display: none;
+}
+
+.table-felt.is-2p .seat-north {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.table-felt.is-2p .seat-north .seat-header {
+  width: auto;
+  gap: 8px;
+}
+
+.table-felt.is-2p .seat-north .cpu-hand {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+.table-felt.is-2p .discards-grid {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.table-felt.is-2p .discard-box {
+  padding: 6px 10px;
+}
+
+.table-felt.is-2p .discard-river {
+  gap: 4px;
 }
 
 /* ========== CPU 席 ========== */
@@ -1245,6 +1310,25 @@ button.tile {
     padding: 0 6px;
   }
 
+  .icon-btn.mode-btn {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+
+  .table-felt.is-2p {
+    --discard-tile-w: 30px;
+    --cpu-tile-w: 20px;
+  }
+
+  .table-felt.is-2p .seat-north {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+
+  .table-felt.is-2p .seat-north .seat-name {
+    font-size: 11.5px;
+  }
+
   .table-area {
     padding: 4px;
   }
@@ -1442,6 +1526,15 @@ button.tile {
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: 1fr;
     gap: 3px;
+  }
+
+  .table-felt.is-2p .discards-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: 1fr;
+  }
+
+  .table-felt.is-2p {
+    --discard-tile-w: 26px;
   }
   .seat-south {
     padding: 4px 8px;

@@ -7,8 +7,8 @@
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>オンラインマニュアル — さいきどんじゃら</title>
-  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=20261227-222656">
-  <link rel="stylesheet" href="manual.css?v=20261227-222656">
+  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=20261227-223412">
+  <link rel="stylesheet" href="manual.css?v=20261227-223412">
 </head>
 <body>
   <header class="hero">
@@ -17,7 +17,7 @@
         <h1>さいきどんじゃら オンラインマニュアル</h1>
         <p>大分県佐伯市の旧9地域を牌にした、ご当地ドンジャラ Webアプリの遊び方ガイド</p>
       </div>
-      <a class="back-btn" href="../index.html?v=20261227-222656">← ゲームに戻る</a>
+      <a class="back-btn" href="../index.html?v=20261227-223412">← ゲームに戻る</a>
     </div>
   </header>
 
@@ -41,7 +41,7 @@
       <h2>1. アプリ概要</h2>
       <p>
         「さいきどんじゃら」は、大分県佐伯市の旧9地域（<strong>佐伯・上浦・弥生・本匠・直川・宇目・鶴見・米水津・蒲江</strong>）を
-        9種類の牌にした4人対戦（あなた＋CPU 3名）の簡易ドンジャラです。
+        9種類の牌にしたご当地ドンジャラです。<strong>4人対戦（あなた＋CPU 3名）</strong>と<strong>2人対戦（あなた vs CPU 1名）</strong>をいつでも切り替えられます。
       </p>
       <ul>
         <li><strong>外部依存ゼロ:</strong> HTML5 / CSS3 / Vanilla JS のみで動作し、外部画像なしでもインラインSVGで即遊べます。</li>
@@ -59,7 +59,7 @@
     <section id="rules">
       <h2>3. 基本ルールと進行</h2>
       <ol>
-        <li><strong>配牌:</strong> 4人にそれぞれ8枚が配られます。</li>
+        <li><strong>配牌:</strong> 参加人数（4人または2人）に応じて各プレイヤーへ8枚ずつ配られます。牌構成はどちらのモードでも全9地域×9枚＋オールマイティ1〜3枚で共通です。</li>
         <li><strong>ツモと打牌:</strong> 自分の番で1枚引いて9枚にし、不要な1枚を選んで捨てます。</li>
         <li><strong>基本あがり形:</strong> 同じ地域（またはオールマイティ代用）の<strong>「3枚1組 × 3組＝計9枚」</strong>を揃えると「ドンジャラ（ツモ／ロン）」であがれます。</li>
         <li><strong>特殊役「九地域制覇」:</strong> ポンをせず、9枚すべて異なる9地域（オールマイティ代用可）を揃えると800点であがれます。</li>
@@ -97,6 +97,7 @@
     <section id="controls">
       <h2>5. 操作方法（PC / iPad / スマホ）</h2>
       <ul>
+        <li><strong>対戦人数切替（4人戦 / 2人戦）:</strong> 画面上部の<strong>「4人戦 / 2人戦」</strong>ボタン、または「⚙ 設定」→「対戦人数」から切り替えられます。2人対戦ではあなた（下）とCPU（上・対面）のシンプルなレイアウトになり、サクサク役作りを楽しめます。</li>
         <li><strong>打牌（初期設定・確認2タップ）:</strong> 1回目のタップで牌が浮き上がって選択されます。同じ牌をもう一度タップするか、「この牌を捨てる」ボタンを押すと捨てられます。</li>
         <li><strong>打牌（1タップ即打牌）:</strong> 右上「⚙ 設定」から「1タップ即打牌」に切り替えることもできます。</li>
         <li><strong>理牌:</strong> 手牌を地域順（オールマイティは右端）に並べ替えます。</li>
@@ -149,7 +150,7 @@
         本ソフトウェアは <strong>MIT License</strong> で提供されます。
         ゲーム画面右下の小さな丸囲み <strong>ⓘ</strong> ボタンを押すと、いつでもライセンス全文と第三者ライセンス表記を確認できます。
       </p>
-      <p class="callout">ビルドバージョン: <code>20261227-222656</code></p>
+      <p class="callout">ビルドバージョン: <code>20261227-223412</code></p>
     </section>
   </main>
 
@@ -157,8 +158,8 @@
     &copy; 2026 Saiki Donjara Project — MIT License
   </footer>
 
-  <script defer src="../assets/tiles/custom-tiles.js?v=20261227-222656"></script>
-  <script defer src="../src/tiles.js?v=20261227-222656"></script>
+  <script defer src="../assets/tiles/custom-tiles.js?v=20261227-223412"></script>
+  <script defer src="../src/tiles.js?v=20261227-223412"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
       var gallery = document.getElementById('manual-tile-gallery');
