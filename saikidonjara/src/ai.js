@@ -3,7 +3,8 @@
 
   var NS = (global.SaikiDonjara = global.SaikiDonjara || {});
   var Yaku = NS.Yaku;
-  var REGION_IDS = NS.Tiles.REGION_IDS;
+  var Tiles = NS.Tiles;
+  var REGION_IDS = Tiles.REGION_IDS;
 
   function evaluateHandPotential(hand8, melds) {
     var waits = Yaku.getWaitingTiles(hand8, melds);
@@ -66,7 +67,7 @@
       var val = evaluateHandPotential(rest, meldList);
 
       // オールマイティは極力捨てない
-      if (tile === 'wild') {
+      if (Tiles.isWildTile(tile)) {
         val -= 5000;
       }
 
@@ -83,7 +84,7 @@
   }
 
   function shouldPon(concealed8, melds, discardedId) {
-    if (discardedId === 'wild') return false;
+    if (Tiles.isWildTile(discardedId)) return false;
     var meldList = Array.isArray(melds) ? melds : [];
     if (meldList.length >= 2) return false;
 
@@ -131,7 +132,7 @@
     var bestWaitScore = -Infinity;
     for (var i = 0; i < indices.length; i++) {
       var idx = indices[i];
-      if (concealed9[idx] === 'wild') continue;
+      if (Tiles.isWildTile(concealed9[idx])) continue;
       var rest = concealed9.slice(0, idx).concat(concealed9.slice(idx + 1));
       var waits = Yaku.getWaitingTiles(rest, melds);
       var s = waits.length * 100;

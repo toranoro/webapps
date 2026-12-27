@@ -16,6 +16,8 @@ window.SAIKI_CUSTOM_TILES = {
   // ume:     'assets/tiles/ume.png',
   // tsurumi: 'assets/tiles/tsurumi.png',
   // yonouzu: 'assets/tiles/yonouzu.png',
-  // kamae:   'assets/tiles/kamae.png',
-  // wild:    'assets/tiles/wild.png'
+  // kamae:      'assets/tiles/kamae.png',
+  // wild_bungo: 'assets/tiles/wild_bungo.png',
+  // wild_sobo:  'assets/tiles/wild_sobo.png',
+  // wild_banjo: 'assets/tiles/wild_banjo.png'
 };

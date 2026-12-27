@@ -7,14 +7,14 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261227-223801';
+  var APP_VERSION = '20261227-225339';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
 
   var DEFAULT_SETTINGS = {
     playerCount: 4,         // 4 | 2
-    wildCount: 2,
+    wildCount: 3,           // 3種すべて（豊後水道・祖母傾大崩・番匠川）
     allowPon: true,
     discardMode: 'confirm', // 'confirm' | 'instant'
     cpuSpeed: 'normal'      // 'fast' | 'normal' | 'slow'
@@ -55,7 +55,7 @@
     pendingReaction: null, // { canRon, canPon, tileId, fromSeat, ronResult }
     timerId: null,
     roundToken: 0,
-    wildCountInRound: 2
+    wildCountInRound: 3
   };
 
   var deferredInstallPrompt = null;
@@ -438,7 +438,7 @@
       state.dealer = 0;
     }
 
-    state.wildCountInRound = Number(settings.wildCount) || 2;
+    state.wildCountInRound = Number(settings.wildCount) || 3;
     state.deck = Tiles.buildDeck(state.wildCountInRound);
     state.hands = [[], [], [], []];
     state.melds = [[], [], [], []];
@@ -590,7 +590,7 @@
 
     // プレイヤーへの反応確認（ロン / ポン）
     var playerCanPon = false;
-    if (seat !== 0 && settings.allowPon && !state.riichi[0] && tileId !== 'wild' && state.melds[0].length < 2) {
+    if (seat !== 0 && settings.allowPon && !state.riichi[0] && !Tiles.isWildTile(tileId) && state.melds[0].length < 2) {
       var matchCount = 0;
       for (var i = 0; i < state.hands[0].length; i++) {
         if (state.hands[0][i] === tileId) matchCount++;
@@ -621,7 +621,7 @@
 
   function proceedAfterNoPlayerReaction(fromSeat, tileId) {
     // CPUのポン確認
-    if (settings.allowPon && tileId !== 'wild') {
+    if (settings.allowPon && !Tiles.isWildTile(tileId)) {
       var others = getOtherSeatsInOrder(fromSeat);
       for (var oi = 0; oi < others.length; oi++) {
         var checker = others[oi];
@@ -1239,7 +1239,7 @@
     });
 
     el('opt-wild-count').addEventListener('change', function (e) {
-      settings.wildCount = Number(e.target.value) || 2;
+      settings.wildCount = Number(e.target.value) || 3;
       saveJSON(STORAGE_SETTINGS_KEY, settings);
       showToast('次の局からオールマイティ' + settings.wildCount + '枚になります');
     });

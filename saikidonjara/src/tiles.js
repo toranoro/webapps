@@ -11,8 +11,8 @@
       color: '#d94848',
       dark: '#a52a2a',
       bg: '#fff5f5',
-      motif: 'ごまだしうどん・佐伯城',
-      desc: '名物「ごまだしうどん」と城山にそびえる佐伯城をモチーフにした中心地域の牌です。'
+      motif: '佐伯城',
+      desc: '城山の緑と重厚な石垣の上にそびえる、歴史のシンボル「佐伯城」を描いた佐伯地域の牌です。'
     },
     {
       id: 'kamiura',
@@ -96,20 +96,51 @@
     }
   ];
 
-  var WILD_TILE = {
-    id: 'wild',
-    name: '佐伯市',
-    reading: 'さいきし',
-    shortLabel: '万能',
-    color: '#d4a017',
-    dark: '#8f6500',
-    bg: '#fffbeb',
-    motif: '番匠川と佐伯市シンボル',
-    desc: 'どの地域の牌の代わりにも使えるオールマイティ牌です。9地域を繋ぐ番匠川と星が目印。',
-    isWild: true
-  };
+  var WILD_TILES = [
+    {
+      id: 'wild_bungo',
+      name: '豊後水道',
+      tileLabel: '豊後水道★',
+      reading: 'ぶんごすいどう',
+      shortLabel: '万能',
+      color: '#d4a017',
+      dark: '#8f6500',
+      bg: '#fffbeb',
+      motif: '豊後水道（オールマイティ）',
+      desc: '黒潮とリアス海岸が広がる雄大な海峡「豊後水道」。どの地域の牌の代わりにも使えます。',
+      isWild: true
+    },
+    {
+      id: 'wild_sobo',
+      name: '祖母傾大崩ユネスコエコパーク',
+      tileLabel: '祖母傾大崩★',
+      reading: 'そぼかたむきおおくえ ゆねすこえこぱーく',
+      shortLabel: '万能',
+      color: '#d4a017',
+      dark: '#8f6500',
+      bg: '#fffbeb',
+      motif: '祖母傾大崩ユネスコエコパーク（オールマイティ）',
+      desc: 'ユネスコエコパーク登録の険しい連峰と原生林。どの地域の牌の代わりにも使えます。',
+      isWild: true
+    },
+    {
+      id: 'wild_banjo',
+      name: '番匠川',
+      tileLabel: '番匠川★',
+      reading: 'ばんじょうがわ',
+      shortLabel: '万能',
+      color: '#d4a017',
+      dark: '#8f6500',
+      bg: '#fffbeb',
+      motif: '番匠川（オールマイティ）',
+      desc: '佐伯の9地域を潤す清流「番匠川」と9地域ドット。どの地域の牌の代わりにも使えます。',
+      isWild: true
+    }
+  ];
 
-  var ALL_TILES = REGIONS.concat([WILD_TILE]);
+  var WILD_TILE = WILD_TILES[2];
+  var WILD_IDS = WILD_TILES.map(function (w) { return w.id; });
+  var ALL_TILES = REGIONS.concat(WILD_TILES);
   var REGION_IDS = REGIONS.map(function (r) { return r.id; });
   var TILE_MAP = {};
   var SORT_ORDER = {};
@@ -117,6 +148,12 @@
     TILE_MAP[t.id] = t;
     SORT_ORDER[t.id] = idx;
   });
+
+  function isWildTile(id) {
+    if (id === 'wild') return true;
+    var info = TILE_MAP[id];
+    return !!(info && info.isWild);
+  }
 
   function getTileInfo(id) {
     return TILE_MAP[id] || WILD_TILE;
@@ -133,23 +170,41 @@
     switch (id) {
       case 'saiki':
         return (
-          // 城山シルエットと佐伯城天守
-          '<path d="M9 66 L26 42 L40 50 L58 39 L71 66 Z" fill="#f3d6d6"/>' +
-          '<rect x="50" y="34" width="12" height="9" fill="#c94f4f" opacity="0.7"/>' +
-          '<path d="M47 34 L56 29 L65 34 Z" fill="#a52a2a" opacity="0.8"/>' +
-          // ごまだしうどん丼
-          '<path d="M14 58 Q16 86 40 86 Q64 86 66 58 Z" fill="#d94848" stroke="#7f1d1d" stroke-width="2"/>' +
-          '<ellipse cx="40" cy="58" rx="26" ry="7" fill="#fff7e6" stroke="#7f1d1d" stroke-width="2"/>' +
-          // 麺とごまだし・ねぎ
-          '<path d="M22 58 Q30 53 40 58 Q50 53 58 58" fill="none" stroke="#f5d08a" stroke-width="3" stroke-linecap="round"/>' +
-          '<circle cx="40" cy="57" r="4.5" fill="#b5763a"/>' +
-          '<circle cx="31" cy="59" r="2.2" fill="#4f9d4a"/>' +
-          '<circle cx="48" cy="56" r="2.2" fill="#4f9d4a"/>' +
-          '<rect x="26" y="70" width="28" height="3.5" rx="1.7" fill="#ffd8d8"/>' +
-          // 湯気
-          '<path d="M30 48 Q27 42 31 36" fill="none" stroke="#d94848" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>' +
-          '<path d="M40 46 Q37 39 41 32" fill="none" stroke="#d94848" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>' +
-          '<path d="M50 48 Q47 43 51 38" fill="none" stroke="#d94848" stroke-width="2.2" stroke-linecap="round" opacity="0.7"/>'
+          // 朝焼けの朱色円背景（テーマ色と調和させ、灯台・橋と一目で区別）
+          '<circle cx="40" cy="54" r="24" fill="#f7b2a8" opacity="0.55"/>' +
+          '<circle cx="40" cy="52" r="17" fill="#ffd8d1" opacity="0.65"/>' +
+          // 城山シルエット
+          '<path d="M9 90 L9 74 Q23 61 40 64 Q57 61 71 74 L71 90 Z" fill="#8fb398"/>' +
+          '<path d="M9 90 L9 79 Q26 70 40 73 Q56 70 71 79 L71 90 Z" fill="#5e8a6c"/>' +
+          // 石垣（台形ベース＋目地線）
+          '<polygon points="18,90 23,71 57,71 62,90" fill="#8d8b84" stroke="#4a4842" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '<path d="M21 77 L59 77 M20 83 L60 83" stroke="#5f5d57" stroke-width="1.1"/>' +
+          '<path d="M31 71 L30 77 M43 71 L43 77 M51 71 L52 77 M26 77 L25 83 M37 77 L37 83 M48 77 L49 83 M32 83 L31 90 M45 83 L46 90" stroke="#5f5d57" stroke-width="1"/>' +
+          // 1層目（壁＋屋根）
+          '<rect x="24" y="61" width="32" height="10" fill="#fffdf8" stroke="#3b2626" stroke-width="1.4"/>' +
+          '<rect x="29" y="64" width="4" height="4" rx="0.5" fill="#7a2626"/>' +
+          '<rect x="38" y="64" width="4" height="4" rx="0.5" fill="#7a2626"/>' +
+          '<rect x="47" y="64" width="4" height="4" rx="0.5" fill="#7a2626"/>' +
+          '<path d="M16 62 Q28 59 31 55 L49 55 Q52 59 64 62 Q52 63 40 62.5 Q28 63 16 62 Z" fill="#3a2f3d" stroke="#1f1722" stroke-width="1.3" stroke-linejoin="round"/>' +
+          // 2層目（壁＋千鳥破風＋屋根）
+          '<rect x="29" y="48" width="22" height="9" fill="#fffdf8" stroke="#3b2626" stroke-width="1.4"/>' +
+          '<polygon points="34,57 40,51 46,57" fill="#d94848" stroke="#7f1d1d" stroke-width="0.9"/>' +
+          '<rect x="32" y="51" width="2.5" height="3.5" fill="#7a2626"/>' +
+          '<rect x="45.5" y="51" width="2.5" height="3.5" fill="#7a2626"/>' +
+          '<path d="M22 49 Q31 46 34 43 L46 43 Q49 46 58 49 Q49 50 40 49.5 Q31 50 22 49 Z" fill="#3a2f3d" stroke="#1f1722" stroke-width="1.3" stroke-linejoin="round"/>' +
+          // 3層目（最上階・高欄・大屋根）
+          '<rect x="33" y="39" width="14" height="6" fill="#fffdf8" stroke="#3b2626" stroke-width="1.4"/>' +
+          '<line x1="31.5" y1="43.5" x2="48.5" y2="43.5" stroke="#d94848" stroke-width="1.4"/>' +
+          '<rect x="36" y="40.3" width="8" height="2.4" fill="#7a2626"/>' +
+          '<path d="M27 39.5 Q34 36.5 36.5 33.5 L43.5 33.5 Q46 36.5 53 39.5 Q46 40.5 40 40 Q34 40.5 27 39.5 Z" fill="#3a2f3d" stroke="#1f1722" stroke-width="1.3" stroke-linejoin="round"/>' +
+          // 棟飾り・金のしゃちほこ
+          '<line x1="35.5" y1="33.5" x2="44.5" y2="33.5" stroke="#d4a017" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M35.5 33.5 L34.2 30.2 L36.4 31.6 Z" fill="#f5b700"/>' +
+          '<path d="M44.5 33.5 L45.8 30.2 L43.6 31.6 Z" fill="#f5b700"/>' +
+          // 桜ひとひらのアクセント（左・右）
+          '<circle cx="16" cy="46" r="2.2" fill="#f783ac" opacity="0.8"/>' +
+          '<circle cx="64" cy="43" r="2.4" fill="#f783ac" opacity="0.8"/>' +
+          '<circle cx="60" cy="34" r="1.7" fill="#faa2c1" opacity="0.85"/>'
         );
 
       case 'kamiura':
@@ -368,26 +423,86 @@
           '</g>'
         );
 
+      case 'wild_bungo':
+        return (
+          '<defs>' +
+            '<linearGradient id="sd-wb-sky" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#ffe8a3"/>' +
+              '<stop offset="100%" stop-color="#90e0ef"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="sd-wb-sea" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#0096c7"/>' +
+              '<stop offset="100%" stop-color="#023e8a"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          // 海峡の空と朝日
+          '<rect x="9" y="28" width="62" height="30" rx="3" fill="url(#sd-wb-sky)"/>' +
+          '<circle cx="40" cy="52" r="10" fill="#ffd166" opacity="0.9"/>' +
+          // 雄大な豊後水道
+          '<rect x="9" y="54" width="62" height="36" rx="4" fill="url(#sd-wb-sea)"/>' +
+          // リアス海岸の両岬
+          '<path d="M9 56 L22 49 L30 58 L9 61 Z" fill="#1b4332"/>' +
+          '<path d="M71 56 L58 49 L50 58 L71 61 Z" fill="#2d6a4f"/>' +
+          // 波頭と黒潮ライン
+          '<path d="M12 66 Q26 61 40 66 Q54 71 68 65" fill="none" stroke="#caf0f8" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M14 75 Q28 70 42 75 Q56 80 67 74" fill="none" stroke="#90e0ef" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<path d="M18 84 Q34 79 48 84 Q58 87 65 83" fill="none" stroke="#48cae4" stroke-width="1.8" stroke-linecap="round"/>' +
+          // 金の星シンボル
+          '<polygon points="40,29 43.2,37 51.8,37.6 45.2,43.2 47.2,51.6 40,47 32.8,51.6 34.8,43.2 28.2,37.6 36.8,37" fill="#ffd43b" stroke="#7c5200" stroke-width="1.5" stroke-linejoin="round"/>'
+        );
+
+      case 'wild_sobo':
+        return (
+          '<defs>' +
+            '<linearGradient id="sd-ws-sky" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#dbeafe"/>' +
+              '<stop offset="100%" stop-color="#fef3c7"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="sd-ws-mtn" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#2d6a4f"/>' +
+              '<stop offset="100%" stop-color="#1b4332"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          // 空
+          '<rect x="9" y="28" width="62" height="62" rx="4" fill="url(#sd-ws-sky)"/>' +
+          // 遠峰（祖母・傾）
+          '<path d="M9 76 L24 47 L38 66 L55 44 L71 72 L71 90 L9 90 Z" fill="#52796f" opacity="0.85"/>' +
+          // 花崗岩の岩壁アクセント（大崩山）
+          '<path d="M55 44 L61 60 L53 64 L50 54 Z" fill="#d8cfc2" opacity="0.8"/>' +
+          '<path d="M24 47 L28 58 L21 62 Z" fill="#e6ddd0" opacity="0.7"/>' +
+          // 雲海
+          '<ellipse cx="26" cy="70" rx="18" ry="5" fill="#ffffff" opacity="0.8"/>' +
+          '<ellipse cx="55" cy="72" rx="17" ry="4.5" fill="#ffffff" opacity="0.78"/>' +
+          // 手前の連峰と原生林
+          '<path d="M9 90 L9 74 L22 65 L39 77 L56 66 L71 76 L71 90 Z" fill="url(#sd-ws-mtn)"/>' +
+          // 飛ぶ鳥シルエット
+          '<path d="M16 40 Q19 37 22 40 Q25 37 28 40" fill="none" stroke="#1b4332" stroke-width="1.5" stroke-linecap="round"/>' +
+          // 金の星シンボル
+          '<polygon points="40,29 43.2,37 51.8,37.6 45.2,43.2 47.2,51.6 40,47 32.8,51.6 34.8,43.2 28.2,37.6 36.8,37" fill="#ffd43b" stroke="#7c5200" stroke-width="1.5" stroke-linejoin="round"/>'
+        );
+
+      case 'wild_banjo':
       case 'wild':
       default:
         return (
           '<defs>' +
-            '<linearGradient id="sd-w-gold" x1="0" y1="0" x2="1" y2="1">' +
+            '<linearGradient id="sd-wr-gold" x1="0" y1="0" x2="1" y2="1">' +
               '<stop offset="0%" stop-color="#ffe066"/>' +
               '<stop offset="50%" stop-color="#e0a81b"/>' +
               '<stop offset="100%" stop-color="#b87e0e"/>' +
             '</linearGradient>' +
-            '<linearGradient id="sd-w-riv" x1="0" y1="0" x2="1" y2="1">' +
+            '<linearGradient id="sd-wr-riv" x1="0" y1="0" x2="1" y2="1">' +
               '<stop offset="0%" stop-color="#4fc3f7"/>' +
               '<stop offset="100%" stop-color="#0277bd"/>' +
             '</linearGradient>' +
           '</defs>' +
+          // 川岸の緑
+          '<path d="M9 63 Q28 54 46 62 Q60 66 71 58 L71 90 L9 90 Z" fill="#95d5b2" opacity="0.65"/>' +
           // 番匠川の流れ
-          '<path d="M9 70 Q24 58 40 68 Q56 78 71 64 L71 89 Q71 91 68 91 L12 91 Q9 91 9 89 Z" fill="url(#sd-w-riv)"/>' +
-          '<path d="M9 77 Q26 67 42 76 Q56 83 71 72" fill="none" stroke="#e1f5fe" stroke-width="2.4" stroke-linecap="round"/>' +
-          // 佐伯市シンボル星
-          '<polygon points="40,30 45,44 60,45 48,54 52,68 40,60 28,68 32,54 20,45 35,44" fill="url(#sd-w-gold)" stroke="#7c5200" stroke-width="1.8" stroke-linejoin="round"/>' +
-          '<text x="40" y="54" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="900" fill="#4f3300">★</text>' +
+          '<path d="M9 69 Q24 58 40 67 Q56 76 71 63 L71 89 Q71 91 68 91 L12 91 Q9 91 9 89 Z" fill="url(#sd-wr-riv)"/>' +
+          '<path d="M9 76 Q26 66 42 75 Q56 82 71 71" fill="none" stroke="#e1f5fe" stroke-width="2.4" stroke-linecap="round"/>' +
+          // 星シンボル
+          '<polygon points="40,29 44.5,41 57.5,42 47.2,50 50.8,63 40,55.5 29.2,63 32.8,50 22.5,42 35.5,41" fill="url(#sd-wr-gold)" stroke="#7c5200" stroke-width="1.6" stroke-linejoin="round"/>' +
           // 9地域ドット
           '<circle cx="16" cy="84" r="2.2" fill="#d94848"/>' +
           '<circle cx="22" cy="84" r="2.2" fill="#2b6cb0"/>' +
@@ -404,8 +519,8 @@
 
   function getTileSvg(id) {
     var info = getTileInfo(id);
-    var label = info.isWild ? '佐伯市★' : info.name;
-    var fontSize = info.name.length >= 3 ? '12.8' : '15.2';
+    var label = info.tileLabel || (info.isWild ? info.name + '★' : info.name);
+    var fontSize = label.length >= 6 ? '10.2' : label.length === 5 ? '11.5' : label.length >= 3 ? '12.8' : '15.2';
     var frameColor = info.color;
     var headerBg = info.color;
     var textColor = info.isWild ? '#3a2400' : '#ffffff';
@@ -414,7 +529,7 @@
       '<svg class="tile-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 104" aria-hidden="true">' +
         '<rect x="1.5" y="1.5" width="77" height="101" rx="9" fill="' + info.bg + '" stroke="' + frameColor + '" stroke-width="3.2"/>' +
         '<rect x="5" y="5" width="70" height="20" rx="5" fill="' + headerBg + '"/>' +
-        '<text x="40" y="19.8" text-anchor="middle" font-family="sans-serif" font-size="' + fontSize + '" font-weight="800" fill="' + textColor + '">' + label + '</text>' +
+        '<text x="40" y="19.6" text-anchor="middle" font-family="sans-serif" font-size="' + fontSize + '" font-weight="800" fill="' + textColor + '">' + label + '</text>' +
         buildIllustration(info.id) +
         (info.isWild
           ? '<rect x="5" y="92" width="70" height="7" rx="3" fill="#d4a017" opacity="0.28"/>' +
@@ -485,7 +600,7 @@
 
   function buildDeck(wildCount) {
     var wc = Number(wildCount);
-    if (!Number.isFinite(wc) || wc < 1) wc = 2;
+    if (!Number.isFinite(wc) || wc < 1) wc = 3;
     if (wc > 3) wc = 3;
 
     var deck = [];
@@ -494,8 +609,16 @@
         deck.push(REGION_IDS[i]);
       }
     }
+
+    var wildPool = WILD_IDS.slice();
+    for (var k = wildPool.length - 1; k > 0; k--) {
+      var wr = Math.floor(Math.random() * (k + 1));
+      var wt = wildPool[k];
+      wildPool[k] = wildPool[wr];
+      wildPool[wr] = wt;
+    }
     for (var w = 0; w < wc; w++) {
-      deck.push('wild');
+      deck.push(wildPool[w]);
     }
 
     // Fisher-Yates shuffle
@@ -517,8 +640,11 @@
   NS.Tiles = {
     REGIONS: REGIONS,
     WILD_TILE: WILD_TILE,
+    WILD_TILES: WILD_TILES,
+    WILD_IDS: WILD_IDS,
     ALL_TILES: ALL_TILES,
     REGION_IDS: REGION_IDS,
+    isWildTile: isWildTile,
     getTileInfo: getTileInfo,
     getTileSvg: getTileSvg,
     getTileBackSvg: getTileBackSvg,

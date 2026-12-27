@@ -820,18 +820,24 @@ button.tile {
 
 .title-tile-strip {
   display: grid;
-  grid-template-columns: repeat(10, auto);
+  grid-template-columns: repeat(12, auto);
   justify-content: center;
-  gap: 6px;
-  padding: 10px 12px;
+  gap: 5px;
+  padding: 9px 10px;
   background: rgba(4, 18, 13, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
 }
 
 .title-tile-strip .tile {
-  width: 52px;
+  width: 47px;
   box-shadow: 0 2px 0 #a99b7b, 0 4px 8px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 759px) {
+  .title-tile-strip {
+    grid-template-columns: repeat(6, auto);
+  }
 }
 
 .title-mode-group {
@@ -1676,13 +1682,13 @@ button.tile {
   }
 
   .title-tile-strip {
-    grid-template-columns: repeat(5, auto);
-    gap: 5px;
-    padding: 8px 10px;
+    grid-template-columns: repeat(6, auto);
+    gap: 4px;
+    padding: 7px 8px;
   }
 
   .title-tile-strip .tile {
-    width: clamp(44px, 13.5vw, 54px);
+    width: clamp(40px, 12.2vw, 48px);
   }
 
   .title-mode-group {
@@ -1875,12 +1881,12 @@ button.tile {
     font-size: 11px;
   }
   .title-tile-strip {
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(6, auto);
     gap: 4px;
     padding: 6px 8px;
   }
   .title-tile-strip .tile {
-    width: 38px;
+    width: 34px;
   }
   .title-mode-card {
     padding: 8px 6px;

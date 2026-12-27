@@ -117,7 +117,7 @@
     var wilds = 0;
     for (var j = 0; j < tileIds.length; j++) {
       var id = tileIds[j];
-      if (id === 'wild') wilds++;
+      if (Tiles.isWildTile(id)) wilds++;
       else counts[id] = (counts[id] || 0) + 1;
     }
     return { counts: counts, wilds: wilds };
@@ -130,7 +130,7 @@
     var wilds = 0;
     for (var i = 0; i < concealed.length; i++) {
       var id = concealed[i];
-      if (id === 'wild') {
+      if (Tiles.isWildTile(id)) {
         wilds++;
       } else {
         if (seen[id]) return null;
