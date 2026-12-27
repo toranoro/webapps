@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f5132">
+  <title>オンラインマニュアル — 上海・四川省 統合麻雀牌パズル</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg">
+  <style>
+    :root {
+      --bg: #0c3322;
+      --surface: #12442f;
+      --surface-2: #0f3826;
+      --border: rgba(242, 201, 76, 0.34);
+      --text: #f3f7f4;
+      --muted: #c6dfd0;
+      --accent: #f2c94c;
+      --accent-dark: #1c2620;
+      --ok: #4ade80;
+      --ng: #f87171;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #134a32 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      line-height: 1.7;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(7, 36, 23, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 17px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+    nav.toc strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--accent);
+      font-size: 14px;
+    }
+    nav.toc ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 4px 18px;
+    }
+    nav.toc a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    section.card h2 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      color: var(--accent);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 6px;
+    }
+    section.card h3 {
+      margin: 14px 0 6px;
+      font-size: 15.5px;
+      color: #fff;
+    }
+    p { margin: 0 0 10px; font-size: 14.5px; }
+    ul, ol { margin: 6px 0 12px; padding-left: 22px; font-size: 14.5px; }
+    li { margin-bottom: 5px; }
+    .diagram-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+    figure {
+      margin: 0;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    figure svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      display: block;
+      margin: 0 auto 8px;
+    }
+    figcaption {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .badge-ok { color: var(--ok); font-weight: 800; }
+    .badge-ng { color: var(--ng); font-weight: 800; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .note {
+      background: rgba(242, 201, 76, 0.12);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      margin: 10px 0;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+      padding: 10px 0 24px;
+    }
+    @media (max-width: 520px) {
+      header { padding: 10px 12px; }
+      header h1 { font-size: 15px; }
+      section.card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>オンラインマニュアル — 上海・四川省</h1>
+    <a class="back-btn" href="../index.html">← ゲームに戻る</a>
+  </header>
+
+  <main>
+    <nav class="toc" aria-label="目次">
+      <strong>目次</strong>
+      <ul>
+        <li><a href="#intro">1. ゲーム概要</a></li>
+        <li><a href="#shanghai">2. 上海モードのルール</a></li>
+        <li><a href="#shisensho">3. 四川省モードのルール</a></li>
+        <li><a href="#tiles">4. 麻雀牌の種類とペア判定</a></li>
+        <li><a href="#controls">5. 画面表示と操作ボタン</a></li>
+        <li><a href="#devices">6. 全画面表示・アプリインストール</a></li>
+        <li><a href="#cache">7. キャッシュ削除・更新手順</a></li>
+        <li><a href="#license">8. 著作権・ライセンス</a></li>
+      </ul>
+    </nav>
+
+    <section id="intro" class="card">
+      <h2>1. ゲーム概要</h2>
+      <p>本アプリは、ブラウザだけで動作する <strong>上海（立体積層）</strong> と <strong>四川省（二角取り）</strong> の統合麻雀牌パズルです。PC の Chrome、iPad の Safari、Android の Chrome、さらにスマートフォン縦向きにも対応しています。</p>
+      <p>画面左上のタブからいつでも2つのモードを切り替えられ、盤面サイズやレイアウトも選択できます。すべての牌を取り除くとクリアです。</p>
+    </section>
+
+    <section id="shanghai" class="card">
+      <h2>2. 上海モードのルール（立体積層）</h2>
+      <p>立体的に積み上げられた牌の中から、<strong>動かせる同じペアの牌を2枚ずつ</strong>選んで取り除きます。</p>
+      <h3>選択できる牌（自由牌）の条件</h3>
+      <ol>
+        <li><strong>真上に他の牌が乗っていない</strong>こと。</li>
+        <li><strong>左または右のどちらか一方が空いている</strong>（同じ段で隣接する牌がない）こと。</li>
+      </ol>
+      <div class="diagram-grid">
+        <figure>
+          <svg viewBox="0 0 240 110" aria-label="選択できる牌の例">
+            <rect x="64" y="34" width="44" height="58" rx="6" fill="#f3ecd9" stroke="#999" stroke-width="2"/>
+            <rect x="110" y="34" width="44" height="58" rx="6" fill="#d9d2bf" stroke="#777" stroke-width="2"/>
+            <rect x="156" y="34" width="44" height="58" rx="6" fill="#fffdf5" stroke="#4ade80" stroke-width="3.5"/>
+            <text x="86" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">可</text>
+            <text x="132" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="#991b1b">不可</text>
+            <text x="178" y="68" text-anchor="middle" font-size="14" font-weight="bold" fill="#15803d">可</text>
+            <text x="32" y="68" text-anchor="middle" font-size="12" fill="#4ade80">空き →</text>
+            <text x="220" y="68" text-anchor="middle" font-size="12" fill="#4ade80">← 空き</text>
+          </svg>
+          <figcaption><span class="badge-ok">○ 両端の牌</span>は片側が空いており選択可。<span class="badge-ng">× 中央の牌</span>は左右を挟まれて選択不可。</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 240 110" aria-label="上に牌が乗っている例">
+            <rect x="76" y="36" width="48" height="58" rx="6" fill="#d9d2bf" stroke="#777" stroke-width="2"/>
+            <rect x="126" y="36" width="48" height="58" rx="6" fill="#d9d2bf" stroke="#777" stroke-width="2"/>
+            <rect x="101" y="16" width="48" height="58" rx="6" fill="#fffdf5" stroke="#4ade80" stroke-width="3.5"/>
+            <text x="125" y="49" text-anchor="middle" font-size="14" font-weight="bold" fill="#15803d">上段 可</text>
+            <text x="90" y="85" text-anchor="middle" font-size="11" fill="#991b1b">不可</text>
+            <text x="160" y="85" text-anchor="middle" font-size="11" fill="#991b1b">不可</text>
+          </svg>
+          <figcaption>下段の牌は少しでも<span class="badge-ng">上段の牌に覆われている</span>と取れません。</figcaption>
+        </figure>
+      </div>
+      <h3>選べるレイアウト</h3>
+      <ul>
+        <li><strong>ミニ（36枚）</strong>：短時間で遊べるコンパクト配置。</li>
+        <li><strong>ピラミッド（72枚）</strong>：中規模の3段ピラミッド。</li>
+        <li><strong>縦タワー（72枚）</strong>：スマホ・タブレットの縦画面で大きく見やすい配置。</li>
+        <li><strong>亀（144枚）</strong>：定番のフル144枚クラシック配置。</li>
+      </ul>
+      <p class="note">本ゲームの上海配置は「完成状態から逆算してペアを置く」方式で生成しているため、すべての牌を取り切れる配置が生成されます。ただし取る順番によっては途中で手詰まりになる場合があります。</p>
+    </section>
+
+    <section id="shisensho" class="card">
+      <h2>3. 四川省モードのルール（二角取り）</h2>
+      <p>平面に並んだ同じペアの牌を、<strong>水平・垂直の直線</strong>で結び、<strong>折れ曲がりが2回以内（最大3本の線分）</strong>でつながる場合に消去できます。</p>
+      <div class="diagram-grid">
+        <figure>
+          <svg viewBox="0 0 240 120" aria-label="折れ0回と1回の例">
+            <rect x="20" y="18" width="32" height="36" rx="4" fill="#fffdf5" stroke="#fde047" stroke-width="2.5"/>
+            <rect x="116" y="18" width="32" height="36" rx="4" fill="#fffdf5" stroke="#fde047" stroke-width="2.5"/>
+            <line x1="52" y1="36" x2="116" y2="36" stroke="#fde047" stroke-width="4"/>
+            <text x="84" y="29" text-anchor="middle" font-size="11" fill="#fde047">0回折れ</text>
+
+            <rect x="20" y="68" width="32" height="36" rx="4" fill="#fffdf5" stroke="#38bdf8" stroke-width="2.5"/>
+            <rect x="176" y="22" width="32" height="36" rx="4" fill="#fffdf5" stroke="#38bdf8" stroke-width="2.5"/>
+            <polyline points="52,86 192,86 192,58" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round"/>
+            <text x="132" y="102" text-anchor="middle" font-size="11" fill="#38bdf8">1回折れ</text>
+          </svg>
+          <figcaption><span class="badge-ok">○ 直線（0回折れ）</span>・<span class="badge-ok">○ L字（1回折れ）</span></figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 240 120" aria-label="外周経由2回折れの例">
+            <rect x="34" y="28" width="172" height="72" rx="6" fill="none" stroke="rgba(255,255,255,0.22)" stroke-dasharray="4 4"/>
+            <rect x="44" y="38" width="30" height="34" rx="4" fill="#fffdf5" stroke="#4ade80" stroke-width="2.5"/>
+            <rect x="166" y="38" width="30" height="34" rx="4" fill="#fffdf5" stroke="#4ade80" stroke-width="2.5"/>
+            <rect x="85" y="38" width="30" height="34" rx="4" fill="#cbd5e1" stroke="#64748b"/>
+            <rect x="125" y="38" width="30" height="34" rx="4" fill="#cbd5e1" stroke="#64748b"/>
+            <polyline points="59,38 59,12 181,12 181,38" fill="none" stroke="#4ade80" stroke-width="4" stroke-linejoin="round"/>
+            <text x="120" y="92" text-anchor="middle" font-size="11" fill="#4ade80">盤面の外周（空き枠）を経由可（2回折れ）</text>
+          </svg>
+          <figcaption><span class="badge-ok">○ 外周経由のコの字（2回折れ）</span>も有効です。</figcaption>
+        </figure>
+      </div>
+      <ul>
+        <li>他の牌をまたぐことはできません。</li>
+        <li><strong>外周1マス分</strong>を通り道として利用できます。</li>
+        <li><strong>3回以上折れ曲がる</strong>経路では消去できません。</li>
+        <li>消去時には結ばれた経路が一瞬ハイライト表示されます。</li>
+        <li>スマホやタブレットの縦向き画面では、自動的に行と列を入れ替えて（縦画面最適化）牌を大きく表示します。</li>
+      </ul>
+    </section>
+
+    <section id="tiles" class="card">
+      <h2>4. 麻雀牌の種類とペア判定</h2>
+      <table>
+        <thead>
+          <tr><th>種別</th><th>枚数（144枚時）</th><th>ペア成立条件</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>萬子（一〜九）</td><td>36枚（各4枚）</td><td>同じ数・同じ種類</td></tr>
+          <tr><td>筒子（1〜9）</td><td>36枚（各4枚）</td><td>同じ数・同じ種類</td></tr>
+          <tr><td>索子（1〜9）</td><td>36枚（各4枚）</td><td>同じ数・同じ種類</td></tr>
+          <tr><td>風牌（東・南・西・北）</td><td>16枚（各4枚）</td><td>同じ漢字</td></tr>
+          <tr><td>三元牌（白・發・中）</td><td>12枚（各4枚）</td><td>同じ牌</td></tr>
+          <tr><td>花牌（梅・蘭・菊・竹）</td><td>4枚（各1枚）</td><td><strong>花牌同士ならどれでもペア成立</strong>（角に「花」表記）</td></tr>
+          <tr><td>季節牌（春・夏・秋・冬）</td><td>4枚（各1枚）</td><td><strong>季節牌同士ならどれでもペア成立</strong>（角に「季」表記）</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="controls" class="card">
+      <h2>5. 画面表示と操作ボタン</h2>
+      <table>
+        <thead>
+          <tr><th>ボタン / 表示</th><th>機能</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>上海 / 四川省</strong></td><td>ゲームモードを切り替えます。</td></tr>
+          <tr><td><strong>レイアウト選択</strong></td><td>盤面の形や枚数を変更し、新規ゲームを開始します。</td></tr>
+          <tr><td><strong>残 / 手 / ⏱ / 点</strong></td><td>残り牌数、現在取れるペア数、経過時間、スコア（連続消去でコンボ倍率上昇）を表示します。</td></tr>
+          <tr><td><strong>🎨</strong></td><td>テーマ切替（クラシック緑マット／ダーク藍マット）。</td></tr>
+          <tr><td><strong>🔊 / 🔇</strong></td><td>効果音のオン／ミュートを切り替えます。</td></tr>
+          <tr><td><strong>⛶</strong></td><td>全画面表示を切り替えます（iOS Safari では案内が表示されます）。</td></tr>
+          <tr><td><strong>＋</strong></td><td>対応ブラウザ（Chrome 等）でアプリインストール可能な場合に表示されます。</td></tr>
+          <tr><td><strong>？</strong></td><td>このオンラインマニュアルを開きます。</td></tr>
+          <tr><td><strong>戻す（Undo）</strong></td><td>直前の1手を戻します（シャッフル後は履歴がリセットされます）。</td></tr>
+          <tr><td><strong>ヒント</strong></td><td>取れるペアの1組を点滅ハイライトで示します。</td></tr>
+          <tr><td><strong>シャッフル</strong></td><td>残り牌を保ったまま再配置します（1ゲーム最大3回）。</td></tr>
+          <tr><td><strong>やり直し</strong></td><td>同じモード・レイアウトで新規盤面を始めます。</td></tr>
+          <tr><td><strong>i（丸囲み）</strong></td><td>バージョン情報、MITライセンス、第三者部品表記、キャッシュ削除ボタンを開きます。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="devices" class="card">
+      <h2>6. 全画面表示・アプリインストール</h2>
+      <h3>PC / Android の Chrome ブラウザ</h3>
+      <ul>
+        <li>右上の <strong>⛶（全画面ボタン）</strong> で全画面表示を切り替えられます。</li>
+        <li><strong>＋（インストールボタン）</strong>、またはブラウザメニューの「アプリをインストール」「ホーム画面に追加」から、単独アプリのように起動できます。</li>
+      </ul>
+      <h3>iPad / iPhone の Safari ブラウザ</h3>
+      <ol>
+        <li>Safari の共有ボタン（□から上向き矢印）をタップします。</li>
+        <li>「<strong>ホーム画面に追加</strong>」を選びます。</li>
+        <li>右上の「<strong>追加</strong>」をタップし、ホーム画面の「<strong>牌パズル</strong>」アイコンから起動するとアドレスバーのない全画面で遊べます。</li>
+      </ol>
+      <p class="note">誤操作防止のため、ゲーム画面ではピンチイン・ピンチアウト、ダブルタップ拡大、不要なスクロールやドラッグを抑止しています。</p>
+    </section>
+
+    <section id="cache" class="card">
+      <h2>7. キャッシュ削除・更新手順</h2>
+      <p>本アプリは配信が更新されるとビルド番号を比較し、古いキャッシュを自動的に削除して最新版を読み込みます。それでも表示が更新されない場合は、次の操作をお試しください。</p>
+      <ol>
+        <li>画面右下の <strong>i（丸囲み）</strong> ボタンをタップします。</li>
+        <li>「<strong>キャッシュを削除して再読み込み</strong>」ボタンを押します。</li>
+      </ol>
+    </section>
+
+    <section id="license" class="card">
+      <h2>8. 著作権・ライセンス</h2>
+      <p>本アプリは <strong>MIT License</strong> のもとで公開されています。著作権表示および全文はアプリ右下の <strong>i</strong> ボタン内、または配布パッケージの <code>LICENSE</code> ファイルで確認できます。</p>
+      <p>麻雀牌のSVGグラフィック・効果音・アイコン・コードはすべてオリジナル実装であり、外部ライブラリやサードパーティ製アセットは使用していません。</p>
+    </section>
+  </main>
+
+  <footer>
+    上海・四川省 統合麻雀牌パズル — Online Manual（MIT License）
+  </footer>
+</body>
+</html>
