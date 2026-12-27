@@ -1,4 +1,4 @@
-/* さいきどんじゃら — レスポンシブ卓UI スタイルシート
+/* さいきいいじゃん — レスポンシブ卓UI スタイルシート
  * PC Chrome / iPad Safari（縦横）/ Android Chrome / スマホ・iPhone（縦横）対応
  */
 
@@ -1176,6 +1176,59 @@ button.tile {
   padding: 10px;
   text-align: center;
   margin-bottom: 12px;
+}
+
+.result-badge-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 5px;
+}
+
+.result-shape-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+.result-shape-badge.shape-3-3-3 {
+  background: linear-gradient(135deg, #2b6cb0, #1e4e8c);
+  border-color: #90cdf4;
+}
+
+.result-shape-badge.shape-4-3-2 {
+  background: linear-gradient(135deg, #d9480f, #b03a0a);
+  border-color: #ffc078;
+}
+
+.result-shape-badge.shape-3-2-2-2 {
+  background: linear-gradient(135deg, #2f9e44, #1b6b2b);
+  border-color: #8ce99a;
+}
+
+.result-shape-badge.shape-nine_regions {
+  background: linear-gradient(135deg, #ae3ec9, #702459);
+  border-color: #f3d9fa;
+}
+
+.yaku-shape-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  vertical-align: middle;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffe8a3;
+  border: 1px solid rgba(255, 224, 102, 0.35);
 }
 
 .result-yaku-name {

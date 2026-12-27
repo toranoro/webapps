@@ -5,11 +5,19 @@
   var Tiles = NS.Tiles;
   var REGION_IDS = Tiles.REGION_IDS;
 
+  var SHAPE_LABELS = {
+    '3-3-3': '3-3-3',
+    '4-3-2': '4-3-2',
+    '3-2-2-2': '3-2-2-2',
+    'nine_regions': '九地域制覇'
+  };
+
   var YAKU_LIST = [
     {
       id: 'all_saiki',
       name: 'オール佐伯（一色）',
       score: 1000,
+      shapeHint: '3-3-3',
       condition: '同じ地域1種類だけで9枚すべて揃える（オールマイティ代用可）',
       isSpecial: true
     },
@@ -17,49 +25,88 @@
       id: 'nine_regions',
       name: '九地域制覇',
       score: 800,
+      shapeHint: '九地域制覇',
       condition: 'ポンなしで手牌9枚すべて異なる9地域（オールマイティ代用可）',
+      isSpecial: true
+    },
+    {
+      id: 'sea_capes_quartet',
+      name: '海と岬カルテット',
+      score: 500,
+      shapeHint: '3-2-2-2',
+      condition: '3-2-2-2形で 上浦 ＋ 鶴見 ＋ 米水津 ＋ 蒲江 の4地域すべてを含む',
+      required: ['kamiura', 'tsurumi', 'yonouzu', 'kamae'],
+      isSpecial: true
+    },
+    {
+      id: 'mountain_flowers_quartet',
+      name: '山と花の恵みカルテット',
+      score: 500,
+      shapeHint: '3-2-2-2',
+      condition: '3-2-2-2形で 弥生 ＋ 本匠 ＋ 直川 ＋ 宇目 の4地域すべてを含む',
+      required: ['yayoi', 'honjo', 'naokawa', 'ume'],
       isSpecial: true
     },
     {
       id: 'hanami_scenery',
       name: 'お花見と絶景セット',
       score: 350,
-      condition: '弥生 ＋ 宇目 ＋ 米水津 の3組',
+      shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
+      condition: '弥生 ＋ 宇目 ＋ 米水津 を含む（3-3-3 / 4-3-2 / 3-2-2-2対応）',
       required: ['yayoi', 'ume', 'yonouzu']
     },
     {
       id: 'gourmet',
       name: 'グルメ・特産セット',
       score: 350,
-      condition: '佐伯 ＋ 蒲江 ＋ 任意1地域の3組',
+      shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
+      condition: '佐伯 ＋ 蒲江 ＋ 任意地域を含む（3-3-3 / 4-3-2 / 3-2-2-2対応）',
       required: ['saiki', 'kamae']
     },
     {
       id: 'sea_capes',
       name: '海と岬セット',
       score: 300,
-      condition: '上浦・鶴見・米水津・蒲江 のうち異なる3地域',
+      shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
+      condition: '上浦・鶴見・米水津・蒲江 のうち異なる3地域以上',
       group: ['kamiura', 'tsurumi', 'yonouzu', 'kamae']
     },
     {
       id: 'mountain_flowers',
       name: '山と花の恵みセット',
       score: 300,
-      condition: '弥生・本匠・直川・宇目 のうち異なる3地域',
+      shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
+      condition: '弥生・本匠・直川・宇目 のうち異なる3地域以上',
       group: ['yayoi', 'honjo', 'naokawa', 'ume']
     },
     {
       id: 'tour_de_saiki',
       name: 'ツール・ド・佐伯賞',
       score: 250,
-      condition: '佐伯 ＋ 本匠 ＋ 米水津 の3組',
+      shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
+      condition: '佐伯 ＋ 本匠 ＋ 米水津 を含む（3-3-3 / 4-3-2 / 3-2-2-2対応）',
       required: ['saiki', 'honjo', 'yonouzu']
     },
     {
+      id: 'quartet_basic',
+      name: '四地域カルテット',
+      score: 200,
+      shapeHint: '3-2-2-2',
+      condition: '同じ地域3枚 ＋ 別地域2枚×3地域（計9枚）で成立'
+    },
+    {
+      id: 'oshi_basic',
+      name: '推し地域セット',
+      score: 150,
+      shapeHint: '4-3-2',
+      condition: '同じ地域4枚 ＋ 別地域3枚 ＋ 別地域2枚（計9枚）で成立'
+    },
+    {
       id: 'basic',
-      name: '基本セット',
+      name: '王道セット',
       score: 100,
-      condition: 'どの3地域でも3枚1組×3組を揃えれば成立'
+      shapeHint: '3-3-3',
+      condition: 'どの3地域でも3枚1組×3組（計9枚）を揃えれば成立'
     }
   ];
 
@@ -69,20 +116,33 @@
   var SEA_SET = { kamiura: true, tsurumi: true, yonouzu: true, kamae: true };
   var MOUNTAIN_SET = { yayoi: true, honjo: true, naokawa: true, ume: true };
 
-  function scoreSetCombination(sets3) {
-    // sets3: array of 3 regionIds (non-wild)
+  function scoreSetCombination(regionList, shape) {
     var unique = {};
     var uniqueList = [];
-    for (var i = 0; i < sets3.length; i++) {
-      var id = sets3[i];
+    for (var i = 0; i < regionList.length; i++) {
+      var id = regionList[i];
       if (!unique[id]) {
         unique[id] = true;
         uniqueList.push(id);
       }
     }
 
-    if (uniqueList.length === 1) {
+    if (shape === '3-3-3' && uniqueList.length === 1) {
       return YAKU_MAP.all_saiki;
+    }
+
+    var seaCount = 0;
+    var mtnCount = 0;
+    for (var k = 0; k < uniqueList.length; k++) {
+      if (SEA_SET[uniqueList[k]]) seaCount++;
+      if (MOUNTAIN_SET[uniqueList[k]]) mtnCount++;
+    }
+
+    if (seaCount === 4) {
+      return YAKU_MAP.sea_capes_quartet;
+    }
+    if (mtnCount === 4) {
+      return YAKU_MAP.mountain_flowers_quartet;
     }
 
     if (unique.yayoi && unique.ume && unique.yonouzu) {
@@ -93,21 +153,23 @@
       return YAKU_MAP.gourmet;
     }
 
-    if (uniqueList.length === 3) {
-      var seaCount = 0;
-      var mtnCount = 0;
-      for (var k = 0; k < uniqueList.length; k++) {
-        if (SEA_SET[uniqueList[k]]) seaCount++;
-        if (MOUNTAIN_SET[uniqueList[k]]) mtnCount++;
-      }
-      if (seaCount === 3) return YAKU_MAP.sea_capes;
-      if (mtnCount === 3) return YAKU_MAP.mountain_flowers;
+    if (seaCount >= 3) {
+      return YAKU_MAP.sea_capes;
+    }
+    if (mtnCount >= 3) {
+      return YAKU_MAP.mountain_flowers;
     }
 
     if (unique.saiki && unique.honjo && unique.yonouzu) {
       return YAKU_MAP.tour_de_saiki;
     }
 
+    if (shape === '3-2-2-2') {
+      return YAKU_MAP.quartet_basic;
+    }
+    if (shape === '4-3-2') {
+      return YAKU_MAP.oshi_basic;
+    }
     return YAKU_MAP.basic;
   }
 
@@ -141,6 +203,7 @@
     if (uniqueRegions + wilds === 9) {
       return {
         yaku: YAKU_MAP.nine_regions,
+        shape: 'nine_regions',
         sets: REGION_IDS.slice(),
         isNineRegions: true
       };
@@ -148,27 +211,7 @@
     return null;
   }
 
-  function evaluateWin(concealed, melds, opts) {
-    var meldList = Array.isArray(melds) ? melds : [];
-    var options = opts || {};
-    var totalCount = concealed.length + meldList.length * 3;
-    if (totalCount !== 9) {
-      return { isWin: false };
-    }
-
-    var best = null;
-
-    // 1. Check Nine Regions (no melds)
-    var nine = checkNineRegions(concealed, meldList);
-    if (nine) {
-      best = nine;
-    }
-
-    // 2. Check 3 x 3 sets
-    var parsed = countTiles(concealed);
-    var counts = parsed.counts;
-    var wilds = parsed.wilds;
-
+  function checkClassic333(counts, wilds, meldList) {
     var minWildsNeeded = 0;
     var baseSets = meldList.map(function (m) { return m.tileId; });
 
@@ -184,42 +227,176 @@
       }
     }
 
-    if (minWildsNeeded <= wilds) {
-      var remWilds = wilds - minWildsNeeded;
-      if (remWilds % 3 === 0) {
-        var extraSets = remWilds / 3;
-        var candidates = [];
+    if (minWildsNeeded > wilds) return null;
+    var remWilds = wilds - minWildsNeeded;
+    if (remWilds % 3 !== 0) return null;
 
-        function assignExtra(remaining, startIdx, current) {
-          if (remaining === 0) {
-            candidates.push(current.slice());
-            return;
-          }
-          for (var r = startIdx; r < REGION_IDS.length; r++) {
-            current.push(REGION_IDS[r]);
-            assignExtra(remaining - 1, r, current);
-            current.pop();
-          }
+    var extraSets = remWilds / 3;
+    var best = null;
+
+    function assignExtra(remaining, startIdx, current) {
+      if (remaining === 0) {
+        if (current.length !== 3) return;
+        var yaku = scoreSetCombination(current, '3-3-3');
+        if (!best || yaku.score > best.yaku.score) {
+          best = {
+            yaku: yaku,
+            shape: '3-3-3',
+            sets: current.slice().sort(function (a, b) {
+              return REGION_IDS.indexOf(a) - REGION_IDS.indexOf(b);
+            }),
+            isNineRegions: false
+          };
         }
-
-        assignExtra(extraSets, 0, baseSets.slice());
-
-        for (var cIdx = 0; cIdx < candidates.length; cIdx++) {
-          var candSets = candidates[cIdx];
-          if (candSets.length !== 3) continue;
-          var yaku = scoreSetCombination(candSets);
-          if (!best || yaku.score > best.yaku.score) {
-            best = {
-              yaku: yaku,
-              sets: candSets.slice().sort(function (a, b) {
-                return REGION_IDS.indexOf(a) - REGION_IDS.indexOf(b);
-              }),
-              isNineRegions: false
-            };
-          }
-        }
+        return;
+      }
+      for (var r = startIdx; r < REGION_IDS.length; r++) {
+        current.push(REGION_IDS[r]);
+        assignExtra(remaining - 1, r, current);
+        current.pop();
       }
     }
+
+    assignExtra(extraSets, 0, baseSets.slice());
+    return best;
+  }
+
+  function checkDistinctShape(shapeName, targetSlots, counts, wilds, meldList) {
+    var remainingSlots = targetSlots.slice();
+    var usedRegions = {};
+    var lockedRegions = [];
+
+    for (var m = 0; m < meldList.length; m++) {
+      var mId = meldList[m].tileId;
+      if (usedRegions[mId]) return null;
+      var slotIdx = remainingSlots.indexOf(3);
+      if (slotIdx < 0) return null;
+      remainingSlots.splice(slotIdx, 1);
+      usedRegions[mId] = true;
+      lockedRegions.push(mId);
+    }
+
+    var active = [];
+    for (var i = 0; i < REGION_IDS.length; i++) {
+      var rid = REGION_IDS[i];
+      if (counts[rid] > 0) {
+        if (usedRegions[rid]) return null;
+        active.push({ id: rid, count: counts[rid] });
+      }
+    }
+
+    if (active.length > remainingSlots.length) return null;
+
+    var slotCount = remainingSlots.length;
+    var slotUsed = [];
+    var slotRegion = [];
+    for (var z = 0; z < slotCount; z++) {
+      slotUsed.push(false);
+      slotRegion.push(null);
+    }
+
+    var best = null;
+
+    function fillEmptySlots(sIdx, chosenRegions, usedMap) {
+      if (sIdx === slotCount) {
+        var allRegs = lockedRegions.concat(chosenRegions);
+        var yaku = scoreSetCombination(allRegs, shapeName);
+        if (!best || yaku.score > best.yaku.score) {
+          best = {
+            yaku: yaku,
+            shape: shapeName,
+            sets: allRegs.slice().sort(function (a, b) {
+              return REGION_IDS.indexOf(a) - REGION_IDS.indexOf(b);
+            }),
+            isNineRegions: false
+          };
+        }
+        return;
+      }
+      if (slotRegion[sIdx] !== null) {
+        chosenRegions.push(slotRegion[sIdx]);
+        fillEmptySlots(sIdx + 1, chosenRegions, usedMap);
+        chosenRegions.pop();
+        return;
+      }
+      for (var r = 0; r < REGION_IDS.length; r++) {
+        var cand = REGION_IDS[r];
+        if (usedMap[cand]) continue;
+        usedMap[cand] = true;
+        chosenRegions.push(cand);
+        fillEmptySlots(sIdx + 1, chosenRegions, usedMap);
+        chosenRegions.pop();
+        delete usedMap[cand];
+      }
+    }
+
+    function assignActive(aIdx, wildsUsed) {
+      if (aIdx === active.length) {
+        var usedCopy = {};
+        var keys = Object.keys(usedRegions);
+        for (var k = 0; k < keys.length; k++) {
+          usedCopy[keys[k]] = true;
+        }
+        fillEmptySlots(0, [], usedCopy);
+        return;
+      }
+      var item = active[aIdx];
+      var triedSizes = {};
+      for (var s = 0; s < slotCount; s++) {
+        if (slotUsed[s]) continue;
+        var sz = remainingSlots[s];
+        if (sz < item.count) continue;
+        if (triedSizes[sz]) continue;
+        var need = sz - item.count;
+        if (wildsUsed + need > wilds) continue;
+        triedSizes[sz] = true;
+        slotUsed[s] = true;
+        slotRegion[s] = item.id;
+        usedRegions[item.id] = true;
+        assignActive(aIdx + 1, wildsUsed + need);
+        delete usedRegions[item.id];
+        slotRegion[s] = null;
+        slotUsed[s] = false;
+      }
+    }
+
+    assignActive(0, 0);
+    return best;
+  }
+
+  function consider(currentBest, candidate) {
+    if (!candidate) return currentBest;
+    if (!currentBest || candidate.yaku.score > currentBest.yaku.score) {
+      return candidate;
+    }
+    return currentBest;
+  }
+
+  function evaluateWin(concealed, melds, opts) {
+    var meldList = Array.isArray(melds) ? melds : [];
+    var options = opts || {};
+    var totalCount = concealed.length + meldList.length * 3;
+    if (totalCount !== 9) {
+      return { isWin: false };
+    }
+
+    var parsed = countTiles(concealed);
+    var counts = parsed.counts;
+    var wilds = parsed.wilds;
+
+    var best = null;
+
+    // 1. Nine Regions (no melds)
+    best = consider(best, checkNineRegions(concealed, meldList));
+
+    // 2. Classic 3-3-3
+    best = consider(best, checkClassic333(counts, wilds, meldList));
+
+    // 3. 4-3-2 (推し地域セット系)
+    best = consider(best, checkDistinctShape('4-3-2', [4, 3, 2], counts, wilds, meldList));
+
+    // 4. 3-2-2-2 (四地域カルテット系)
+    best = consider(best, checkDistinctShape('3-2-2-2', [3, 2, 2, 2], counts, wilds, meldList));
 
     if (!best) return { isWin: false };
 
@@ -227,6 +404,8 @@
     return {
       isWin: true,
       yaku: best.yaku,
+      shape: best.shape,
+      shapeLabel: SHAPE_LABELS[best.shape] || best.shape,
       baseScore: best.yaku.score,
       riichiBonus: riichiBonus,
       totalScore: best.yaku.score + riichiBonus,
@@ -246,6 +425,8 @@
         waits.push({
           tileId: candidate,
           yaku: res.yaku,
+          shape: res.shape,
+          shapeLabel: res.shapeLabel,
           baseScore: res.baseScore
         });
       }
@@ -272,6 +453,7 @@
   NS.Yaku = {
     YAKU_LIST: YAKU_LIST,
     YAKU_MAP: YAKU_MAP,
+    SHAPE_LABELS: SHAPE_LABELS,
     evaluateWin: evaluateWin,
     getWaitingTiles: getWaitingTiles,
     getRiichiDiscardIndices: getRiichiDiscardIndices,

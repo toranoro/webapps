@@ -6,18 +6,18 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>オンラインマニュアル — さいきどんじゃら</title>
-  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=20261227-225339">
-  <link rel="stylesheet" href="manual.css?v=20261227-225339">
+  <title>オンラインマニュアル — さいきいいじゃん</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=20261227-230145">
+  <link rel="stylesheet" href="manual.css?v=20261227-230145">
 </head>
 <body>
   <header class="hero">
     <div class="hero-inner">
       <div>
-        <h1>さいきどんじゃら オンラインマニュアル</h1>
-        <p>大分県佐伯市の旧9地域を牌にした、ご当地ドンジャラ Webアプリの遊び方ガイド</p>
+        <h1>さいきいいじゃん オンラインマニュアル</h1>
+        <p>大分県佐伯市の旧9地域を牌にした、ご当地テーブルゲーム Webアプリの遊び方ガイド</p>
       </div>
-      <a class="back-btn" href="../index.html?v=20261227-225339">← ゲームに戻る</a>
+      <a class="back-btn" href="../index.html?v=20261227-230145">← ゲームに戻る</a>
     </div>
   </header>
 
@@ -40,8 +40,8 @@
     <section id="overview">
       <h2>1. アプリ概要</h2>
       <p>
-        「さいきどんじゃら」は、大分県佐伯市の旧9地域（<strong>佐伯・上浦・弥生・本匠・直川・宇目・鶴見・米水津・蒲江</strong>）を
-        9種類の牌にしたご当地ドンジャラです。<strong>4人対戦（あなた＋CPU 3名）</strong>と<strong>2人対戦（あなた vs CPU 1名）</strong>をいつでも切り替えられます。
+        「さいきいいじゃん」は、大分県佐伯市の旧9地域（<strong>佐伯・上浦・弥生・本匠・直川・宇目・鶴見・米水津・蒲江</strong>）を
+        9種類の牌にしたご当地テーブルゲームです。<strong>4人対戦（あなた＋CPU 3名）</strong>と<strong>2人対戦（あなた vs CPU 1名）</strong>をいつでも切り替えられます。
       </p>
       <ul>
         <li><strong>外部依存ゼロ:</strong> HTML5 / CSS3 / Vanilla JS のみで動作し、外部画像なしでもインラインSVGで即遊べます。</li>
@@ -62,8 +62,14 @@
         <li><strong>タイトル画面:</strong> 起動すると全12種（9地域＋3種のオールマイティ）の牌が並ぶタイトル画面が表示されます。「4人対戦」または「2人対戦」を選んで<strong>「対局スタート」</strong>を押してください。</li>
         <li><strong>配牌:</strong> 参加人数（4人または2人）に応じて各プレイヤーへ8枚ずつ配られます。牌構成はどちらのモードでも全9地域×9枚＋オールマイティ1〜3枚（標準3枚：豊後水道・祖母傾大崩ユネスコエコパーク・番匠川）で共通です。</li>
         <li><strong>ツモと打牌:</strong> 自分の番で1枚引いて9枚にし、不要な1枚を選んで捨てます。</li>
-        <li><strong>基本あがり形:</strong> 同じ地域（またはオールマイティ代用）の<strong>「3枚1組 × 3組＝計9枚」</strong>を揃えると「ドンジャラ（ツモ／ロン）」であがれます。</li>
-        <li><strong>特殊役「九地域制覇」:</strong> ポンをせず、9枚すべて異なる9地域（オールマイティ代用可）を揃えると800点であがれます。</li>
+        <li><strong>あがり形（4種類）:</strong> 以下のいずれかを揃えると「いいじゃん（ツモ／ロン）」であがれます（複数成立時は最高得点を自動採用）。
+          <ul>
+            <li><strong>3-3-3（王道セット・100点）:</strong> 同じ地域3枚組 × 3組（計9枚）</li>
+            <li><strong>4-3-2（推し地域セット・150点）:</strong> 同じ地域4枚 ＋ 別地域3枚 ＋ 別地域2枚（計9枚）</li>
+            <li><strong>3-2-2-2（四地域カルテット・200点）:</strong> 同じ地域3枚 ＋ 別地域2枚 × 3地域（計9枚）</li>
+            <li><strong>九地域制覇（800点）:</strong> ポンなしで9枚すべて異なる9地域（オールマイティ代用可）</li>
+          </ul>
+        </li>
         <li><strong>ポン（任意）:</strong> 他家の捨て牌で3枚組が作れる場合、「ポン」ボタンが表示されます。設定からON/OFF可能です。</li>
         <li><strong>リーチ:</strong> あと1枚であがれる状態（テンパイ）のときに「リーチ」を宣言し、そのままあがると<strong>ボーナス＋50点</strong>が加算されます。</li>
         <li><strong>流局:</strong> 山牌がすべてなくなると引き分け（流局）となり、次の局へ進みます。</li>
@@ -79,17 +85,21 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>役名</th><th>点数</th><th>成立条件</th></tr>
+            <tr><th>役名</th><th>点数</th><th>対応形</th><th>成立条件</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>オール佐伯（一色）</strong></td><td>1,000点</td><td>同じ地域1種類だけで9枚すべて揃える（オールマイティ代用可）</td></tr>
-            <tr><td><strong>九地域制覇</strong></td><td>800点</td><td>ポンなしで手牌9枚すべて異なる9地域（オールマイティ代用可）</td></tr>
-            <tr><td><strong>お花見と絶景セット</strong></td><td>350点</td><td>弥生 ＋ 宇目 ＋ 米水津 の3組</td></tr>
-            <tr><td><strong>グルメ・特産セット</strong></td><td>350点</td><td>佐伯 ＋ 蒲江 ＋ 任意1地域 の3組</td></tr>
-            <tr><td><strong>海と岬セット</strong></td><td>300点</td><td>上浦・鶴見・米水津・蒲江 のうち異なる3地域</td></tr>
-            <tr><td><strong>山と花の恵みセット</strong></td><td>300点</td><td>弥生・本匠・直川・宇目 のうち異なる3地域</td></tr>
-            <tr><td><strong>ツール・ド・佐伯賞</strong></td><td>250点</td><td>佐伯 ＋ 本匠 ＋ 米水津 の3組</td></tr>
-            <tr><td><strong>基本セット</strong></td><td>100点</td><td>どの3地域でも3枚1組 × 3組を揃えれば成立</td></tr>
+            <tr><td><strong>オール佐伯（一色）</strong></td><td>1,000点</td><td>3-3-3</td><td>同じ地域1種類だけで9枚すべて揃える（オールマイティ代用可）</td></tr>
+            <tr><td><strong>九地域制覇</strong></td><td>800点</td><td>九地域制覇</td><td>ポンなしで手牌9枚すべて異なる9地域（オールマイティ代用可）</td></tr>
+            <tr><td><strong>海と岬カルテット</strong></td><td>500点</td><td>3-2-2-2</td><td>上浦 ＋ 鶴見 ＋ 米水津 ＋ 蒲江 の4地域すべてを含む</td></tr>
+            <tr><td><strong>山と花の恵みカルテット</strong></td><td>500点</td><td>3-2-2-2</td><td>弥生 ＋ 本匠 ＋ 直川 ＋ 宇目 の4地域すべてを含む</td></tr>
+            <tr><td><strong>お花見と絶景セット</strong></td><td>350点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>弥生 ＋ 宇目 ＋ 米水津 を含む</td></tr>
+            <tr><td><strong>グルメ・特産セット</strong></td><td>350点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>佐伯 ＋ 蒲江 ＋ 任意地域を含む</td></tr>
+            <tr><td><strong>海と岬セット</strong></td><td>300点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>上浦・鶴見・米水津・蒲江 のうち異なる3地域以上</td></tr>
+            <tr><td><strong>山と花の恵みセット</strong></td><td>300点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>弥生・本匠・直川・宇目 のうち異なる3地域以上</td></tr>
+            <tr><td><strong>ツール・ド・佐伯賞</strong></td><td>250点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>佐伯 ＋ 本匠 ＋ 米水津 を含む</td></tr>
+            <tr><td><strong>四地域カルテット</strong></td><td>200点</td><td>3-2-2-2</td><td>同じ地域3枚 ＋ 別地域2枚×3地域（計9枚）</td></tr>
+            <tr><td><strong>推し地域セット</strong></td><td>150点</td><td>4-3-2</td><td>同じ地域4枚 ＋ 別地域3枚 ＋ 別地域2枚（計9枚）</td></tr>
+            <tr><td><strong>王道セット</strong></td><td>100点</td><td>3-3-3</td><td>どの3地域でも3枚1組 × 3組を揃えれば成立</td></tr>
           </tbody>
         </table>
       </div>
@@ -119,7 +129,7 @@
       <ol>
         <li>Safari のツールバーにある<strong>共有ボタン（□↑）</strong>をタップします。</li>
         <li>メニュー内の<strong>「ホーム画面に追加」</strong>を選び、右上の<strong>「追加」</strong>をタップします。</li>
-        <li>ホーム画面の<strong>「さいきどんじゃら」</strong>アイコンから起動すると、アドレスバーなしの全画面アプリとして遊べます。</li>
+        <li>ホーム画面の<strong>「さいきいいじゃん」</strong>アイコンから起動すると、アドレスバーなしの全画面アプリとして遊べます。</li>
       </ol>
     </section>
 
@@ -152,7 +162,7 @@
         本ソフトウェアは <strong>MIT License</strong> で提供されます。
         ゲーム画面右下の小さな丸囲み <strong>ⓘ</strong> ボタンを押すと、いつでもライセンス全文と第三者ライセンス表記を確認できます。
       </p>
-      <p class="callout">ビルドバージョン: <code>20261227-225339</code></p>
+      <p class="callout">ビルドバージョン: <code>20261227-230145</code></p>
     </section>
   </main>
 
@@ -160,8 +170,8 @@
     &copy; 2026 Saiki Donjara Project — MIT License
   </footer>
 
-  <script defer src="../assets/tiles/custom-tiles.js?v=20261227-225339"></script>
-  <script defer src="../src/tiles.js?v=20261227-225339"></script>
+  <script defer src="../assets/tiles/custom-tiles.js?v=20261227-230145"></script>
+  <script defer src="../src/tiles.js?v=20261227-230145"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
       var gallery = document.getElementById('manual-tile-gallery');

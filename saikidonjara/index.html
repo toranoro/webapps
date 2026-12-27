@@ -10,16 +10,16 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="さいきどんじゃら">
+  <meta name="apple-mobile-web-app-title" content="さいきいいじゃん">
   <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="大分県佐伯市の旧9地域を牌にしたご当地ドンジャラ Webアプリ">
-  <title>さいきどんじゃら — 佐伯9地域ドンジャラ</title>
+  <meta name="description" content="大分県佐伯市の旧9地域を牌にしたご当地テーブルゲーム「さいきいいじゃん」">
+  <title>さいきいいじゃん — 佐伯9地域ご当地ゲーム</title>
 
-  <link rel="manifest" href="manifest.webmanifest?v=20261227-225339">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261227-225339">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261227-225339">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261227-225339">
-  <link rel="stylesheet" href="style.css?v=20261227-225339">
+  <link rel="manifest" href="manifest.webmanifest?v=20261227-230145">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261227-230145">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261227-230145">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261227-230145">
+  <link rel="stylesheet" href="style.css?v=20261227-230145">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -28,7 +28,7 @@
       <div class="brand-group">
         <div class="brand-mark" aria-hidden="true">佐</div>
         <div class="brand-text">
-          <h1 class="brand-title">さいきどんじゃら</h1>
+          <h1 class="brand-title">さいきいいじゃん</h1>
           <div class="round-meta">
             <span id="round-label">第1局</span>
             <span class="meta-sep">・</span>
@@ -158,12 +158,12 @@
     <section id="title-screen" class="title-screen" aria-label="タイトル画面">
       <div class="title-card">
         <div class="title-brand-col">
-          <div class="title-eyebrow">大分県佐伯市 ご当地ドンジャラ</div>
+          <div class="title-eyebrow">大分県佐伯市 ご当地テーブルゲーム</div>
           <div class="title-logo-row">
             <div class="title-emblem" aria-hidden="true">佐</div>
             <div>
-              <h2 class="title-heading">さいきどんじゃら</h2>
-              <p class="title-sub">旧9地域をあつめてドンジャラ！</p>
+              <h2 class="title-heading">さいきいいじゃん</h2>
+              <p class="title-sub">旧9地域をあつめていいじゃん！</p>
             </div>
           </div>
           <div id="title-tile-strip" class="title-tile-strip" aria-label="佐伯9地域と3種のオールマイティ牌"></div>
@@ -186,7 +186,7 @@
           <div class="title-utility-row">
             <button id="btn-title-help" class="title-util-btn" type="button">？ 役・図鑑</button>
             <button id="btn-title-settings" class="title-util-btn" type="button">⚙ 設定</button>
-            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20261227-225339" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
+            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20261227-230145" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
             <button id="btn-title-fullscreen" class="title-util-btn" type="button">⛶ 全画面</button>
             <button id="btn-title-install" class="title-util-btn title-util-accent hidden" type="button">⬇ 導入</button>
           </div>
@@ -199,7 +199,7 @@
     <!-- 目立たぬ右下の著作権ボタン ⓘ -->
     <button id="btn-license" class="license-fab" type="button" title="著作権・ライセンス表示" aria-label="著作権・ライセンス表示">i</button>
 
-    <!-- 演出コールオーバーレイ（ドンジャラ！・ロン！・ポン！・リーチ！） -->
+    <!-- 演出コールオーバーレイ（いいじゃん！・ロン！・ポン！・リーチ！） -->
     <div id="callout-overlay" class="callout-overlay hidden" aria-hidden="true">
       <div id="callout-text" class="callout-text"></div>
     </div>
@@ -216,6 +216,9 @@
         <div class="modal-body scrollable-area">
           <div id="result-winner" class="result-winner"></div>
           <div id="result-yaku-box" class="result-yaku-box">
+            <div class="result-badge-row">
+              <span id="result-shape-badge" class="result-shape-badge hidden"></span>
+            </div>
             <div id="result-yaku-name" class="result-yaku-name"></div>
             <div id="result-score-breakdown" class="result-score-breakdown"></div>
           </div>
@@ -245,12 +248,15 @@
         <div class="modal-body scrollable-area">
           <div id="tab-rules" class="tab-panel">
             <div class="guide-section">
-              <h3>基本ルール（9枚手牌・3組完成制）</h3>
+              <h3>基本ルール（9枚手牌・4つのあがり形）</h3>
               <ul class="guide-list">
                 <li>手牌は8枚からスタートし、自分の番で1枚引いて9枚にし、不要な1枚を捨てます。</li>
                 <li>ヘッダーの切替ボタンまたは設定画面から<strong>4人対戦</strong>と<strong>2人対戦（あなた vs CPU 1名）</strong>をいつでも切り替えられます。</li>
-                <li>同じ地域の牌を<strong>3枚1組 × 3組（計9枚）</strong>揃えると<strong>「ドンジャラ（ツモ／ロン）」</strong>であがれます。</li>
-                <li>特殊役<strong>「九地域制覇」</strong>は、ポンなしで9枚すべて異なる地域（オールマイティ代用可）を揃えると成立します。</li>
+                <li>以下の<strong>4つのあがり形</strong>のいずれかを揃えると<strong>「いいじゃん（ツモ／ロン）」</strong>であがれます（複数成立時は最高得点を自動採用）。</li>
+                <li><strong>3-3-3（王道セット・100点）：</strong>同じ地域3枚組 × 3組（計9枚）</li>
+                <li><strong>4-3-2（推し地域セット・150点）：</strong>同じ地域4枚 ＋ 別地域3枚 ＋ 別地域2枚（計9枚）</li>
+                <li><strong>3-2-2-2（四地域カルテット・200点）：</strong>同じ地域3枚 ＋ 別地域2枚 × 3地域（計9枚）</li>
+                <li><strong>九地域制覇（800点）：</strong>ポンなしで9枚すべて異なる9地域（オールマイティ代用可）</li>
                 <li><strong>オールマイティ牌（3種：豊後水道・祖母傾大崩ユネスコエコパーク・番匠川）</strong>はどの地域の牌の代わりにも使えます。</li>
                 <li>他家の捨て牌で3枚組を作れる場合は<strong>「ポン」</strong>ができます（設定でON/OFF可能）。</li>
                 <li>あと1枚であがれる状態（テンパイ）で<strong>「リーチ」</strong>を宣言してあがるとボーナス＋50点！</li>
@@ -265,7 +271,7 @@
               </ul>
             </div>
             <div class="guide-section">
-              <a class="manual-link-btn" href="manual/index.html?v=20261227-225339" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
+              <a class="manual-link-btn" href="manual/index.html?v=20261227-230145" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
             </div>
           </div>
 
@@ -334,7 +340,7 @@
             <button id="btn-purge-cache" class="modal-btn secondary" type="button">キャッシュ削除して再読込</button>
             <button id="btn-reset-stats" class="modal-btn danger" type="button">戦績・図鑑を初期化</button>
           </div>
-          <div class="version-info">ビルド版: <span id="app-version-label">20261227-225339</span></div>
+          <div class="version-info">ビルド版: <span id="app-version-label">20261227-230145</span></div>
         </div>
         <div class="modal-footer">
           <button class="modal-btn primary" type="button" data-close="modal-settings">完了</button>
@@ -355,7 +361,7 @@
             <li>Safari のツールバーにある<strong>共有ボタン（□↑）</strong>をタップします。</li>
             <li>メニューをスクロールして<strong>「ホーム画面に追加」</strong>をタップします。</li>
             <li>右上の<strong>「追加」</strong>をタップします。</li>
-            <li>ホーム画面に作成された<strong>「さいきどんじゃら」</strong>アイコンから起動すると全画面で楽しめます。</li>
+            <li>ホーム画面に作成された<strong>「さいきいいじゃん」</strong>アイコンから起動すると全画面で楽しめます。</li>
           </ol>
         </div>
         <div class="modal-footer">
@@ -373,8 +379,8 @@
         </div>
         <div class="modal-body scrollable-area">
           <div class="guide-section">
-            <h3>さいきどんじゃら（佐伯9地域ドンジャラ）</h3>
-            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261227-225339</code></p>
+            <h3>さいきいいじゃん（佐伯9地域ご当地ゲーム）</h3>
+            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261227-230145</code></p>
             <p class="guide-note">外部ライブラリ・外部フレームワークを使用しない、純粋な HTML5 / CSS3 / Vanilla JavaScript（Web Audio API・インラインSVG）構成です。</p>
           </div>
           <div class="guide-section">
@@ -412,11 +418,11 @@ SOFTWARE.</pre>
     </div>
   </div>
 
-  <script defer src="assets/tiles/custom-tiles.js?v=20261227-225339"></script>
-  <script defer src="src/tiles.js?v=20261227-225339"></script>
-  <script defer src="src/yaku.js?v=20261227-225339"></script>
-  <script defer src="src/ai.js?v=20261227-225339"></script>
-  <script defer src="src/audio.js?v=20261227-225339"></script>
-  <script defer src="src/main.js?v=20261227-225339"></script>
+  <script defer src="assets/tiles/custom-tiles.js?v=20261227-230145"></script>
+  <script defer src="src/tiles.js?v=20261227-230145"></script>
+  <script defer src="src/yaku.js?v=20261227-230145"></script>
+  <script defer src="src/ai.js?v=20261227-230145"></script>
+  <script defer src="src/audio.js?v=20261227-230145"></script>
+  <script defer src="src/main.js?v=20261227-230145"></script>
 </body>
 </html>

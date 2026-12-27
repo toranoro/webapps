@@ -7,7 +7,7 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261227-225339';
+  var APP_VERSION = '20261227-230145';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
@@ -149,7 +149,7 @@
         statsEl.textContent =
           'これまでの戦績：対局 ' + stats.plays + '回 ／ 勝利 ' + stats.wins + '回 ／ 最高 ' + stats.bestScore + '点 ／ 達成役 ' + achievedKinds + '/' + Yaku.YAKU_LIST.length;
       } else {
-        statsEl.textContent = '佐伯の旧9地域を揃えて「ドンジャラ」を目指そう！';
+        statsEl.textContent = '佐伯の旧9地域を揃えて「いいじゃん」を目指そう！';
       }
     }
   }
@@ -700,7 +700,7 @@
     state.scores[winner] += pts;
 
     AudioFX.playWin();
-    showCallout(winner === 0 ? 'ドンジャラ！' : method + '！');
+    showCallout(winner === 0 ? 'いいじゃん！' : method + '！');
 
     // 記録保存（プレイヤーの戦績）
     stats.plays += 1;
@@ -736,6 +736,7 @@
     var titleEl = el('result-title');
     var winnerEl = el('result-winner');
     var yakuBox = el('result-yaku-box');
+    var shapeBadge = el('result-shape-badge');
     var yakuName = el('result-yaku-name');
     var breakdown = el('result-score-breakdown');
     var handBox = el('result-hand');
@@ -748,10 +749,17 @@
       titleEl.textContent = '流局（引き分け）';
       winnerEl.textContent = '山牌がなくなりました';
       yakuBox.classList.add('hidden');
+      if (shapeBadge) shapeBadge.classList.add('hidden');
     } else {
-      titleEl.textContent = winner === 0 ? 'ドンジャラ！（あなたの勝ち）' : SEAT_NAMES[winner] + ' の' + method;
+      titleEl.textContent = winner === 0 ? 'いいじゃん！（あなたの勝ち）' : SEAT_NAMES[winner] + ' の' + method;
       winnerEl.textContent = (winner === 0 ? 'おめでとうございます！ ' : '') + SEAT_SHORT[winner] + ' が ' + method + ' あがり';
       yakuBox.classList.remove('hidden');
+      if (shapeBadge) {
+        var shapeKey = winRes.shape || (winRes.isNineRegions ? 'nine_regions' : '3-3-3');
+        var shapeText = winRes.shapeLabel || (Yaku.SHAPE_LABELS && Yaku.SHAPE_LABELS[shapeKey]) || shapeKey;
+        shapeBadge.textContent = 'あがり形: ' + shapeText;
+        shapeBadge.className = 'result-shape-badge shape-' + shapeKey;
+      }
       yakuName.textContent = winRes.yaku.name + '  ＋' + winRes.totalScore + '点';
       breakdown.textContent = winRes.riichiBonus > 0
         ? '役点 ' + winRes.baseScore + '点 ＋ リーチボーナス ' + winRes.riichiBonus + '点'
@@ -1055,7 +1063,7 @@
       item.className = 'yaku-item' + (cnt > 0 ? ' is-achieved' : '');
       item.innerHTML =
         '<div>' +
-          '<div class="yaku-item-title">' + y.name + '</div>' +
+          '<div class="yaku-item-title">' + y.name + (y.shapeHint ? '<span class="yaku-shape-tag">' + y.shapeHint + '</span>' : '') + '</div>' +
           '<div class="yaku-item-cond">' + y.condition + '</div>' +
         '</div>' +
         '<div class="yaku-item-score">' +

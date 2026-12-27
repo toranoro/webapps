@@ -6,6 +6,24 @@
   var Tiles = NS.Tiles;
   var REGION_IDS = Tiles.REGION_IDS;
 
+  var SEA_SET = { kamiura: true, tsurumi: true, yonouzu: true, kamae: true };
+  var MOUNTAIN_SET = { yayoi: true, honjo: true, naokawa: true, ume: true };
+
+  function matchSlotsScore(countsList, slots) {
+    var matched = 0;
+    var excess = 0;
+    for (var i = 0; i < countsList.length; i++) {
+      var c = countsList[i];
+      if (i < slots.length) {
+        matched += Math.min(c, slots[i]);
+        if (c > slots[i]) excess += c - slots[i];
+      } else {
+        excess += c;
+      }
+    }
+    return matched * 210 - excess * 45;
+  }
+
   function evaluateHandPotential(hand8, melds) {
     var waits = Yaku.getWaitingTiles(hand8, melds);
     if (waits.length > 0) {
@@ -20,40 +38,72 @@
     var counts = parsed.counts;
     var wilds = parsed.wilds;
 
-    var score = wilds * 350;
     var uniqueRegions = 0;
     var completedSets = melds.length;
     var pairs = 0;
     var singles = 0;
     var maxSame = 0;
+    var seaRegions = 0;
+    var mtnRegions = 0;
+    var nonZeroCounts = [];
+    var meldUsed = {};
+    for (var m = 0; m < melds.length; m++) {
+      meldUsed[melds[m].tileId] = true;
+      if (SEA_SET[melds[m].tileId]) seaRegions++;
+      if (MOUNTAIN_SET[melds[m].tileId]) mtnRegions++;
+    }
 
+    var distinctOverlapWithMeld = false;
     for (var i = 0; i < REGION_IDS.length; i++) {
       var rid = REGION_IDS[i];
       var c = counts[rid];
-      if (c > 0) uniqueRegions++;
+      if (c > 0) {
+        uniqueRegions++;
+        nonZeroCounts.push(c);
+        if (meldUsed[rid]) distinctOverlapWithMeld = true;
+        if (SEA_SET[rid]) seaRegions++;
+        if (MOUNTAIN_SET[rid]) mtnRegions++;
+      }
       if (c > maxSame) maxSame = c;
-      var s = Math.floor(c / 3);
-      completedSets += s;
+      completedSets += Math.floor(c / 3);
       var rem = c % 3;
       if (rem === 2) pairs++;
       else if (rem === 1) singles++;
     }
 
-    score += completedSets * 520;
-    score += pairs * 180;
-    score -= singles * 40;
+    nonZeroCounts.sort(function (a, b) { return b - a; });
 
-    // 同じ地域が多い場合はオール佐伯・セット狙いを少し加点
-    if (maxSame >= 4) score += (maxSame - 3) * 140;
+    // 1. 3-3-3 potential
+    var score333 = wilds * 350 + completedSets * 520 + pairs * 180 - singles * 40;
+    if (maxSame >= 5) score333 += (maxSame - 4) * 200;
 
-    // ポンなし＆7種以上異なる地域がある場合は九地域制覇も考慮
-    if (melds.length === 0 && uniqueRegions + wilds >= 7) {
-      var nineScore = (uniqueRegions + wilds) * 280;
-      if (uniqueRegions + wilds >= 8) nineScore += 500;
-      if (nineScore > score) score = nineScore;
+    var best = score333;
+
+    // 2. 4-3-2 potential (at most 1 meld, no duplicate region with meld)
+    if (melds.length <= 1 && !distinctOverlapWithMeld) {
+      var slots432 = melds.length === 1 ? [4, 2] : [4, 3, 2];
+      var score432 = wilds * 350 + melds.length * 520 + matchSlotsScore(nonZeroCounts, slots432) + 80;
+      if (maxSame === 4) score432 += 120;
+      if (score432 > best) best = score432;
     }
 
-    return score;
+    // 3. 3-2-2-2 potential (at most 1 meld, no duplicate region with meld)
+    if (melds.length <= 1 && !distinctOverlapWithMeld) {
+      var slots3222 = melds.length === 1 ? [2, 2, 2] : [3, 2, 2, 2];
+      var score3222 = wilds * 350 + melds.length * 520 + matchSlotsScore(nonZeroCounts, slots3222) + 110;
+      if (seaRegions >= 3) score3222 += seaRegions * 60;
+      if (mtnRegions >= 3) score3222 += mtnRegions * 60;
+      if (score3222 > best) best = score3222;
+    }
+
+    // 4. Nine Regions potential (no melds & 7+ unique)
+    if (melds.length === 0 && uniqueRegions + wilds >= 7) {
+      var nineScore = (uniqueRegions + wilds) * 290;
+      if (uniqueRegions + wilds >= 8) nineScore += 500;
+      if (nineScore > best) best = nineScore;
+    }
+
+    return best;
   }
 
   function chooseDiscard(concealed9, melds) {
