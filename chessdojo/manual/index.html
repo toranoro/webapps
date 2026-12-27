@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#171a20">
+  <title>ChessDojo オンラインマニュアル</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=1.0.0-20261227">
+  <link rel="stylesheet" href="style.css?v=1.0.0-20261227">
+</head>
+<body>
+  <header class="manual-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">♛</span>
+        <span>ChessDojo マニュアル</span>
+      </div>
+      <a class="back-btn" href="../index.html?v=1.0.0-20261227">← アプリに戻る</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>ChessDojo オンラインマニュアル</h1>
+      <p>初心者でも楽しく遊びながら勝てる・学べるチェスWebアプリの使い方とルールガイドです（HTML5 / Vanilla JS・外部依存ゼロ）。</p>
+    </section>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#sec-overview">ChessDojoの特徴と画面構成</a></li>
+        <li><a href="#sec-controls">操作方法（タップ・ドラッグ）</a></li>
+        <li><a href="#sec-support">初心者サポート機能の使い方</a></li>
+        <li><a href="#sec-modes">CPUレベル・モード・テーマ切替</a></li>
+        <li><a href="#sec-rules">チェスの基本ルール＆特殊ルール</a></li>
+        <li><a href="#sec-fullscreen">全画面表示とアプリインストール</a></li>
+        <li><a href="#sec-cache">最新版が反映されないとき</a></li>
+        <li><a href="#sec-env">動作環境・ライセンス（MIT）</a></li>
+      </ol>
+    </nav>
+
+    <section class="section-card" id="sec-overview">
+      <h2>1. ChessDojoの特徴と画面構成</h2>
+      <p>ChessDojoは、ブラウザだけで動作する初心者フレンドリーなチェスWebアプリです。PC（横向き）、iPad（縦・横）、Androidタブレット・スマホ（縦・横）に最適化されたレスポンシブ設計で、常に盤面が正方形に保たれます。</p>
+      <ul>
+        <li><strong>ヘッダーバー：</strong>手番ステータス（白の番／黒の番／チェック中）、インストール、全画面切替、効果音ON/OFF、ルールガイド（<code>?</code>）、著作権表示（<code>ⓘ</code>）。</li>
+        <li><strong>チェス盤エリア：</strong>相手・自分の持ち駒（取った駒）と駒得表示（<code>+3</code> など）を上下に配置。中央に8×8盤面を表示します。</li>
+        <li><strong>横向き画面：</strong>右側に「コーチのひとこと」「操作ボタン」「設定」「戦績」「棋譜（指し手の記録）」パネルが並びます。</li>
+        <li><strong>縦向き画面（iPad / スマホ）：</strong>上部に1〜2行のコーチ表示、下部に親指で押しやすい5ボタンのクイックドック（待った・ヒント・反転・設定・新規）を配置します。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="sec-controls">
+      <h2>2. 操作方法（タップ・クリック・ドラッグ＆ドロップ）</h2>
+      <p>お好みに合わせて2つの操作方法を使い分けられます。</p>
+      <ul>
+        <li><strong>タップ（クリック）操作：</strong>動かしたい自分の駒をタップすると、進めるマスに「●」、取れる相手駒に「◯」が表示されます。移動先をタップすると指し手が確定します。選択中の駒をもう一度タップすると選択解除されます。</li>
+        <li><strong>ドラッグ＆ドロップ操作：</strong>自分の駒を押さえたまま移動先のマスへスライドし、指（マウスボタン）を離すと駒を動かせます。</li>
+      </ul>
+      <div class="tip-box">
+        <strong>誤操作防止：</strong>iPadやスマホで誤ってピンチイン・ピンチアウト・ダブルタップ・画面スクロールをしてしまっても、盤面レイアウトが崩れたり拡大されたりしないように保護されています。
+      </div>
+    </section>
+
+    <section class="section-card" id="sec-support">
+      <h2>3. 初心者サポート機能の使い方</h2>
+      <ul>
+        <li><strong>移動可能マス＆直前の手ハイライト：</strong>選んだ駒の合法手（自殺手を除外した安全な手）だけがハイライトされ、直前に動いた駒の元マスと移動先マスが色付きで分かります。</li>
+        <li><strong>簡易コーチメッセージ：</strong>盤面の状況に応じて「チェックされています！」「キャスリングのチャンスです」「アンパッサンのチャンス！」など短いアドバイスを表示します。</li>
+        <li><strong>ヒント（💡）：</strong>おすすめの1手を黄色の矢印と枠で盤面に表示し、理由をコーチ欄に説明します。</li>
+        <li><strong>無制限の「待った」（↩）：</strong>何度でも手を取り消せます。CPU対戦中は自分の手番まで自動で巻き戻るため、気軽に試して学べます。</li>
+        <li><strong>盤面反転（⇅）：</strong>白側・黒側の表示方向をワンタップで切り替えられます。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="sec-modes">
+      <h2>4. CPUレベルと対戦モード・テーマ切替</h2>
+      <p>横向きの右パネル、または縦向きの「設定（⚙）」ボタンからいつでも変更できます。</p>
+      <h3>対戦モード</h3>
+      <ul>
+        <li><strong>CPU対戦（白で先手）：</strong>あなたが白番（先手）、CPUが黒番（後手）。</li>
+        <li><strong>CPU対戦（黒で後手）：</strong>CPUが白番（先手）で先に指し、あなたは黒番（後手）で戦います。</li>
+        <li><strong>2人対戦（同じ端末）：</strong>同じ画面で白・黒を交互に指せます。</li>
+      </ul>
+      <h3>CPU強さ</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>レベル</th><th>特徴</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Lv.1 はじめて</strong></td><td>駒の価値評価にランダム要素を強めに加え、初心者でも楽しく勝率を作れる設定です。</td></tr>
+            <tr><td><strong>Lv.2 入門</strong></td><td>深さ2の探索と位置評価（中央優先）を使い、基本的な攻防が楽しめます。</td></tr>
+            <tr><td><strong>Lv.3 初級</strong></td><td>深さ3のアルファベータ枝刈り探索で、しっかり考えて手応えのある指し手を返します。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>盤面テーマと自動保存</h3>
+      <p>「ウッド」「クラシックグリーン」「ダークスレート」の3種類から選べます。テーマ・モード・CPU強さ・戦績（勝・敗・分・連勝・最高連勝）・効果音ON/OFFはブラウザの <code>localStorage</code> に自動保存されます。</p>
+    </section>
+
+    <section class="section-card" id="sec-rules">
+      <h2>5. チェスの基本ルール＆特殊ルール</h2>
+      <h3>各駒の動き</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>駒</th><th>動き</th><th>価値の目安</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>キング (K)</strong></td><td>上下左右・斜めに1マス。チェックメイト（逃げ場なし）で敗北。</td><td>—</td></tr>
+            <tr><td><strong>クイーン (Q)</strong></td><td>縦・横・斜めに好きなだけ進める最強の駒。</td><td>9</td></tr>
+            <tr><td><strong>ルーク (R)</strong></td><td>縦・横に好きなだけ進めます。</td><td>5</td></tr>
+            <tr><td><strong>ビショップ (B)</strong></td><td>斜めに好きなだけ進めます。</td><td>3</td></tr>
+            <tr><td><strong>ナイト (N)</strong></td><td>縦2・横1（または縦1・横2）のL字に移動。他の駒を飛び越えられます。</td><td>3</td></tr>
+            <tr><td><strong>ポーン (P)</strong></td><td>前に1マス（初手のみ2マス）、取る時だけ斜め前1マス。</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>特殊ルール</h3>
+      <ul>
+        <li><strong>キャスリング：</strong>キングとルークがどちらも未移動で、間に駒がなく、キングがチェックされておらず通過・到着マスも攻撃されていない時、キングをルーク側へ2マス動かせます（ルークは自動でキングの隣へ移動します）。</li>
+        <li><strong>アンパッサン：</strong>相手のポーンが初手で2マス進み、自分のポーンの真横に並んだ直後の1手だけ、斜め後ろの空マスに移動して相手のポーンを取れます。</li>
+        <li><strong>プロモーション（昇格）：</strong>ポーンが相手陣の一番奥（白なら8段目、黒なら1段目）に届くと、選択ダイアログでクイーン・ルーク・ビショップ・ナイトに昇格します。</li>
+      </ul>
+      <h3>勝敗と引き分け</h3>
+      <ul>
+        <li><strong>チェックメイト：</strong>チェックを解消する合法手が1つもない状態で決着します。</li>
+        <li><strong>ステイルメイト：</strong>チェックされていないのに合法手が1つもない場合、引き分けです。</li>
+        <li><strong>その他の引き分け：</strong>駒不足（キング同士など）、50手ルール、千日手（同一局面3回）。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="sec-fullscreen">
+      <h2>6. 全画面表示とアプリインストール</h2>
+      <ul>
+        <li><strong>PCのChrome：</strong>右上の「全画面」ボタンで全画面表示できます。また、アドレスバー右端または右上の「インストール」アイコンからデスクトップアプリとして追加できます。</li>
+        <li><strong>AndroidのChrome：</strong>右上の「全画面」ボタン、またはブラウザメニューの「ホーム画面に追加／アプリをインストール」から全画面アプリとして使えます。</li>
+        <li><strong>iPad / iPhoneのSafari：</strong>iOSの仕様上、Webページ内のボタンによる全画面切替が制限されています。Safariの共有ボタン（□に↑）から「<strong>ホーム画面に追加</strong>」を選ぶと、アドレスバーのない全画面アプリとして快適に遊べます。</li>
+      </ul>
+    </section>
+
+    <section class="section-card" id="sec-cache">
+      <h2>7. 最新版が反映されないとき（キャッシュ削除手順）</h2>
+      <p>ChessDojoは厳格なキャッシュ無効化設定（<code>no-store</code> / バージョン付きURL / Cache Storage削除）を備えています。もし古い画面が残っているように見える場合は、以下をお試しください。</p>
+      <ol>
+        <li>アプリ右上の <code>ⓘ</code> ボタン（著作権・アプリ情報）をタップします。</li>
+        <li>下部にある「<strong>キャッシュ削除＆最新再読み込み</strong>」ボタンを押すと、Cache StorageとService Workerを完全に消去して最新版を再読み込みします。</li>
+      </ol>
+    </section>
+
+    <section class="section-card" id="sec-env">
+      <h2>8. 動作環境・ライセンス（MIT）</h2>
+      <ul>
+        <li><strong>対応ブラウザ：</strong>PC版Google Chrome、iPad / iPhone版Safari、Android版Google Chrome</li>
+        <li><strong>構成：</strong>HTML5 / CSS3 / Vanilla JavaScript（Node.js・外部フレームワーク・外部CDN不使用）</li>
+        <li><strong>著作権・ライセンス：</strong>MIT License（Copyright (c) 2026 ChessDojo Project）。すべてのコード・SVG駒・効果音は独自実装です。詳細はアプリ右上の <code>ⓘ</code> ボタンからご確認いただけます。</li>
+      </ul>
+    </section>
+
+    <footer class="manual-footer">
+      <p>ChessDojo v1.0.0-20261227 — MIT License</p>
+      <p><a class="back-btn" href="../index.html?v=1.0.0-20261227">ChessDojo を開く</a></p>
+    </footer>
+  </main>
+</body>
+</html>

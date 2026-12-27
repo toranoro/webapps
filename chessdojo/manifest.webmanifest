@@ -1,0 +1,32 @@
+{
+  "name": "ChessDojo - 初心者フレンドリー チェス",
+  "short_name": "ChessDojo",
+  "description": "初心者が楽しく遊びながら学べる、HTML5・Vanilla JS製のチェスWebアプリ",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a1d24",
+  "theme_color": "#2c3e50",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="felt">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Domino Solitaire">
+  <meta name="theme-color" content="#0f3d2e">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="ダブルシックス（28枚）のドミノ牌を使った一人遊びパズル全6種を収録したWebアプリ。">
+
+  <title>Domino Solitaire — 総合ドミノ・ソリティア</title>
+
+  <link rel="manifest" href="manifest.webmanifest?v=20261227-1">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+  <link rel="stylesheet" href="style.css?v=20261227-1">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <img src="icons/favicon.svg" alt="" class="brand-icon" width="26" height="26">
+          <span class="brand-title">Domino Solitaire</span>
+        </div>
+
+        <!-- Mobile game dropdown (<= 600px) -->
+        <select id="gameSelect" class="game-select" aria-label="ゲーム選択"></select>
+
+        <!-- HUD pills -->
+        <div class="hud-pills" aria-live="polite">
+          <div class="hud-pill">
+            <span class="hud-label" id="hudPrimaryLabel">残り</span>
+            <span class="hud-value" id="hudPrimaryValue">28 / 28</span>
+          </div>
+          <div class="hud-pill" id="hudSecondaryPill">
+            <span class="hud-label" id="hudSecondaryLabel">モード</span>
+            <span class="hud-value" id="hudSecondaryValue">合計12</span>
+          </div>
+          <div class="hud-pill hud-time">
+            <span class="hud-label">時間</span>
+            <span class="hud-value" id="hudTimer">0:00</span>
+          </div>
+        </div>
+
+        <!-- Action Toolbar -->
+        <div class="toolbar">
+          <button type="button" class="tool-btn" id="btnUndo" title="1手戻す (Ctrl+Z)" aria-label="1手戻す" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            <span class="btn-lbl">戻す</span>
+          </button>
+          <button type="button" class="tool-btn" id="btnHint" title="ヒント (H)" aria-label="ヒント">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.2 1 2h6c0-.8.3-1.5 1-2A7 7 0 0 0 12 2z"/></svg>
+            <span class="btn-lbl">ヒント</span>
+          </button>
+          <button type="button" class="tool-btn" id="btnRestart" title="同じ配置でやり直し" aria-label="やり直し">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="btn-lbl">再開</span>
+          </button>
+          <button type="button" class="tool-btn tool-accent" id="btnNew" title="新しいゲーム" aria-label="新規">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="btn-lbl">新規</span>
+          </button>
+          <button type="button" class="tool-btn" id="btnSettings" title="設定・成績" aria-label="設定と成績">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .7.4 1.3 1 1.51.2.07.4.1.51.1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button type="button" class="tool-btn" id="btnFullscreen" title="全画面表示" aria-label="全画面表示">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          </button>
+          <button type="button" class="tool-btn tool-install" id="btnInstall" title="アプリをインストール" aria-label="アプリをインストール" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          </button>
+          <button type="button" class="tool-btn tool-help" id="btnRules" title="ルール説明 (?)" aria-label="ルール説明">
+            <span class="help-mark">?</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6-game tabs (desktop / tablet) -->
+      <nav class="game-tabs" id="gameTabs" aria-label="収録ゲーム"></nav>
+    </header>
+
+    <!-- Main Game Stage -->
+    <main class="game-stage" id="gameStage">
+      <div id="boardContainer" class="board-container"></div>
+      <div id="toastLayer" class="toast-layer" aria-live="polite"></div>
+      <div id="floatLayer" class="float-layer" aria-hidden="true"></div>
+    </main>
+
+    <!-- Discreet bottom-right circled "i" copyright button -->
+    <button type="button" id="btnAbout" class="about-fab" title="著作権・アプリ情報" aria-label="著作権・アプリ情報">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="12" cy="7.6" r="1.2" fill="currentColor"/>
+        <line x1="12" y1="11" x2="12" y2="16.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Rules Modal (?) -->
+  <div id="modalRules" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+      <div class="modal-head">
+        <h2 id="rulesTitle">ルール説明</h2>
+        <button type="button" class="modal-close" data-close="modalRules" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-tabs" id="rulesTabs"></div>
+      <div class="modal-body scrollable" id="rulesBody"></div>
+      <div class="modal-foot">
+        <a href="manual/index.html" class="link-btn" target="_blank" rel="noopener">オンラインマニュアルを開く</a>
+        <button type="button" class="btn-primary" data-close="modalRules">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Stats Modal -->
+  <div id="modalSettings" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <h2 id="settingsTitle">設定・成績</h2>
+        <button type="button" class="modal-close" data-close="modalSettings" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body scrollable">
+        <section class="modal-section">
+          <h3>背景マットテーマ</h3>
+          <div class="theme-picker" id="themePicker">
+            <button type="button" class="theme-swatch" data-theme="felt">
+              <span class="swatch-dot swatch-felt"></span>緑フェルト
+            </button>
+            <button type="button" class="theme-swatch" data-theme="walnut">
+              <span class="swatch-dot swatch-walnut"></span>木目ウォルナット
+            </button>
+            <button type="button" class="theme-swatch" data-theme="slate">
+              <span class="swatch-dot swatch-slate"></span>ダークスレート
+            </button>
+          </div>
+        </section>
+
+        <section class="modal-section">
+          <h3>プレイ設定</h3>
+          <label class="toggle-row">
+            <span>出せる牌・選べる牌のハイライト</span>
+            <input type="checkbox" id="optHighlight">
+          </label>
+          <label class="toggle-row">
+            <span>カラーピップ（数字別カラー）</span>
+            <input type="checkbox" id="optColorPips">
+          </label>
+          <label class="toggle-row">
+            <span>効果音（Web Audio）</span>
+            <input type="checkbox" id="optSound">
+          </label>
+        </section>
+
+        <section class="modal-section">
+          <div class="section-head">
+            <h3>戦績・記録（ローカル保存）</h3>
+            <button type="button" class="btn-danger-ghost" id="btnResetStats">記録をリセット</button>
+          </div>
+          <div id="statsTableWrap" class="stats-table-wrap"></div>
+        </section>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" data-close="modalSettings">完了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div id="modalResult" class="modal-backdrop" hidden>
+    <div class="modal-card modal-compact" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="modal-head">
+        <h2 id="resultTitle">ゲーム終了</h2>
+        <button type="button" class="modal-close" data-close="modalResult" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body scrollable" id="resultBody"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btnResultRestart">同じ配置で再開</button>
+        <button type="button" class="btn-primary" id="btnResultNew">新しいゲーム</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About / MIT License Modal (ⓘ) -->
+  <div id="modalAbout" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <div class="modal-head">
+        <h2 id="aboutTitle">著作権・アプリ情報</h2>
+        <button type="button" class="modal-close" data-close="modalAbout" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body scrollable">
+        <p class="about-meta">
+          <strong>Domino Solitaire（総合ドミノ・ソリティア）</strong><br>
+          Version: <span id="aboutVersion">v0.1.0 (20261227-1)</span><br>
+          構成: HTML5 / CSS3 / Vanilla JavaScript（外部ライブラリ・CDN不使用）
+        </p>
+        <section class="modal-section">
+          <h3>サードパーティ製コンポーネント</h3>
+          <p class="about-note">本アプリは外部ライブラリ・フレームワーク・外部フォント・外部画像を一切使用していません。すべての描画（インラインSVG）、効果音（Web Audio API）、およびロジックは独自実装です。</p>
+        </section>
+        <section class="modal-section">
+          <h3>ライセンス（MIT License）</h3>
+          <pre class="license-box">MIT License
+
+Copyright (c) 2026 Domino Solitaire
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </section>
+        <div class="about-actions">
+          <a href="manual/index.html" class="link-btn" target="_blank" rel="noopener">オンラインマニュアル</a>
+          <button type="button" class="btn-secondary" id="btnPurgeCache">キャッシュを削除して再読込</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" data-close="modalAbout">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Scripts (classic scripts — works on file://, http://, https://) -->
+  <script src="src/domino.js?v=20261227-1"></script>
+  <script src="src/audio.js?v=20261227-1"></script>
+  <script src="src/stats.js?v=20261227-1"></script>
+  <script src="src/rules.js?v=20261227-1"></script>
+  <script src="src/board-layout.js?v=20261227-1"></script>
+
+  <!-- 6 Game Modules -->
+  <script src="src/games/pairs12.js?v=20261227-1"></script>
+  <script src="src/games/neighbors.js?v=20261227-1"></script>
+  <script src="src/games/pyramid.js?v=20261227-1"></script>
+  <script src="src/games/block.js?v=20261227-1"></script>
+  <script src="src/games/fives.js?v=20261227-1"></script>
+  <script src="src/games/combo.js?v=20261227-1"></script>
+
+  <!-- Bootstrap -->
+  <script src="src/main.js?v=20261227-1"></script>
+</body>
+</html>

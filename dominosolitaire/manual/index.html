@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d2e">
+  <link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
+  <title>オンラインマニュアル — Domino Solitaire（総合ドミノ・ソリティア）</title>
+  <style>
+    :root {
+      --bg: #0f2c23;
+      --card: #153b2f;
+      --card-alt: #1b4a3b;
+      --border: rgba(212, 175, 55, 0.34);
+      --accent: #f0c954;
+      --text: #f6f3ea;
+      --dim: rgba(246, 243, 234, 0.78);
+      --ok: #65e3a3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #1d5d48, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.65;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--accent);
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--dim);
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #161816;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+    }
+    .back-btn:hover { filter: brightness(1.08); }
+    nav.toc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+    }
+    nav.toc h2 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+    nav.toc ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 4px 16px;
+    }
+    nav.toc a { color: var(--text); text-decoration: none; font-size: 0.9rem; }
+    nav.toc a:hover { color: var(--accent); text-decoration: underline; }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+      color: var(--accent);
+      border-left: 4px solid var(--accent);
+      padding-left: 10px;
+    }
+    h3 {
+      margin: 16px 0 6px;
+      font-size: 1.02rem;
+      color: var(--ok);
+    }
+    p { margin: 6px 0 10px; }
+    ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+    li { margin-bottom: 4px; }
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .game-card {
+      background: var(--card-alt);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .game-card strong { color: var(--accent); display: block; margin-bottom: 2px; }
+    .game-card span { font-size: 0.84rem; color: var(--dim); }
+    .diagram {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 6px 0 10px;
+      font-size: 0.85rem;
+    }
+    .mini-tile {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 5px;
+      background: #faf4e4;
+      color: #1b1f23;
+      font-weight: 800;
+      padding: 2px 7px;
+      box-shadow: 0 2px 0 #b8a98a;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .mini-tile.ok { outline: 2px solid var(--ok); }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin: 8px 0;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    th { color: var(--accent); background: rgba(0, 0, 0, 0.2); }
+    .note {
+      background: rgba(240, 201, 84, 0.12);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      margin: 10px 0;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--dim);
+      margin-top: 26px;
+    }
+    pre.license {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.74rem;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: var(--dim);
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 14px 12px 36px; }
+      h1 { font-size: 1.2rem; }
+      section { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <img src="../icons/favicon.svg" alt="Domino Solitaire">
+        <div>
+          <h1>Domino Solitaire オンラインマニュアル</h1>
+          <div class="subtitle">総合ドミノ・ソリティア（全6種収録）v0.1.0</div>
+        </div>
+      </div>
+      <a href="../index.html" class="back-btn">← アプリへ戻る</a>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ul>
+        <li><a href="#overview">1. アプリ概要・収録ゲーム</a></li>
+        <li><a href="#controls">2. 基本操作・ボタン説明</a></li>
+        <li><a href="#rules">3. 各ゲームのルールと攻略のコツ</a></li>
+        <li><a href="#fullscreen">4. 全画面表示・インストール手順</a></li>
+        <li><a href="#cache">5. 画面崩れ防止・キャッシュ更新</a></li>
+        <li><a href="#license">6. 著作権・MITライセンス</a></li>
+      </ul>
+    </nav>
+
+    <section id="overview">
+      <h2>1. アプリ概要・収録ゲーム</h2>
+      <p><strong>Domino Solitaire（総合ドミノ・ソリティア）</strong>は、ダブルシックス（<code>0-0</code> 〜 <code>6-6</code> の計28枚）のドミノ牌を使った一人遊びパズル全6種を収録した、HTML5 / CSS3 / Vanilla JavaScript製のWebアプリです。外部フレームワークやCDNを一切使わず、PCのChrome、iPadのSafari、AndroidのChrome、さらにスマートフォン縦向きでも快適に動作します。</p>
+      <div class="game-grid">
+        <div class="game-card"><strong>ペアーズ12</strong><span>合計12のペア（または同じ目ペア）で28枚を全消去</span></div>
+        <div class="game-card"><strong>グッド・ネイバーズ</strong><span>4列の山の手前（露出牌）から同じ目ペアを消去</span></div>
+        <div class="game-card"><strong>ドミノ・ピラミッド</strong><span>7段ピラミッドを露出牌から合計12で崩す</span></div>
+        <div class="game-card"><strong>ソリティア・ブロック</strong><span>28枚すべてを1本のラインに繋ぎ切る</span></div>
+        <div class="game-card"><strong>ファイブス・ソリティア</strong><span>開いている端の合計が5の倍数になるたび得点</span></div>
+        <div class="game-card"><strong>コンボ・チェーン</strong><span>直前の牌と同じ目を連続で消して高連鎖スコア</span></div>
+      </div>
+    </section>
+
+    <section id="controls">
+      <h2>2. 基本操作・ボタン説明</h2>
+      <p>すべてのゲームで<strong>タップ／クリック操作</strong>と<strong>ドラッグ＆ドロップ操作</strong>の両方に対応しています。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ボタン / 操作</th><th>説明</th></tr></thead>
+          <tbody>
+            <tr><td>上部タブ / ゲーム選択欄</td><td>全6種のゲームをいつでも即座に切り替えます（スマホ縦画面ではドロップダウン表示）。</td></tr>
+            <tr><td>戻す（Undo / <code>Ctrl+Z</code>）</td><td>1手ずつ無制限に前の状態へ戻れます（シャッフルやモード操作後にも対応）。</td></tr>
+            <tr><td>ヒント（<code>H</code>）</td><td>次に取れるペアや置ける牌・配置先スロットを金色に点滅表示し、上部に案内を表示します。</td></tr>
+            <tr><td>再開（↻）</td><td>今とまったく同じ牌の並び（シード値）で最初からやり直します。</td></tr>
+            <tr><td>新規（＋）</td><td>新しいシャッフル配置でゲームを開始します。</td></tr>
+            <tr><td>設定・成績（⚙）</td><td>マットテーマ（緑フェルト／木目ウォルナット／ダークスレート）、ハイライト表示、カラーピップ、効果音のON/OFF切替と、各ゲームの戦績・勝率・最速タイム・最高スコアを確認できます。</td></tr>
+            <tr><td>全画面（⛶）</td><td>PC/AndroidのChromeではワンタップで全画面表示。iOS Safariではホーム画面追加の案内を表示します。</td></tr>
+            <tr><td>インストール（↓）</td><td>Chrome等でPWAインストールが可能なときに表示されます。</td></tr>
+            <tr><td>ルール（<code>?</code>）</td><td>プレイ中のゲームのルール説明モーダルを開きます。他のゲームのタブ切替も可能です。</td></tr>
+            <tr><td>著作権情報（画面右下の <code>ⓘ</code>）</td><td>バージョン番号、MITライセンス、サードパーティ部品の有無、キャッシュ削除＆再読込ボタンを表示します。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="rules">
+      <h2>3. 各ゲームのルールと攻略のコツ</h2>
+
+      <h3>3.1 ペアーズ12（Pairs to 12）</h3>
+      <p>28枚をすべて表向きに並べ（横長画面は7列×4行、スマホ縦画面は4列×7行）、条件に合うペアで消去します。</p>
+      <div class="diagram">
+        <span class="mini-tile ok">3 | 2</span> ＋ <span class="mini-tile ok">4 | 3</span> ＝ <strong>合計 12（消去！）</strong>
+      </div>
+      <ul>
+        <li><strong>合計12モード（標準）：</strong>2枚の目の総和（全ドット合計）が12になれば消去できます。<code>6-6</code>（12）と <code>0-0</code>（0）は単独タップでも消去でき（ペアでも可）、詰みにくいバランスです。</li>
+        <li><strong>同じ目ペアモード：</strong>上部バーで切り替えると、同じ数字の面を1つ以上持つ2枚を消すルールになります。</li>
+      </ul>
+
+      <h3>3.2 グッド・ネイバーズ（Good Neighbors）</h3>
+      <p>28枚を4列×7段の重なった山に並べ、各列の一番手前（下端）の露出している牌のみ操作できます。同じ数字の面を1つ以上持つ2枚を選んでペア消去します。</p>
+      <div class="diagram">
+        <span class="mini-tile ok">2 | 5</span> ＋ <span class="mini-tile ok">5 | 0</span> ＝ <strong>「5」が一致（消去！）</strong>
+      </div>
+      <ul>
+        <li>詰まったとき用に、1ゲームにつき<strong>1回だけシャッフル</strong>が使えます（Undoで戻すことも可能）。</li>
+      </ul>
+
+      <h3>3.3 ドミノ・ピラミッド（Domino Pyramid）</h3>
+      <p>1段目1枚〜7段目7枚の計28枚をピラミッド状に配置します。下の段の左右2枚が両方消えて露出している牌を選び、2枚の目の合計が12（または <code>6-6</code> / <code>0-0</code> 単独）になれば消去できます。</p>
+      <p class="note"><strong>攻略のコツ：</strong>中央より片側だけを掘り進めると上が開かなくなるため、左右バランスよく崩すのがポイントです。</p>
+
+      <h3>3.4 ソリティア・ブロック（Solitaire Block / 一人詰め）</h3>
+      <p>場の中央の1枚を起点に、残り27枚の手札を両端へ繋いで1本のラインにします。牌は自動回転して外側に新しい目が出ます。盤面は画面サイズに合わせて自動で縮小・中央配置されます。</p>
+      <ul>
+        <li>片方のみ置ける牌はタップするだけで即配置。両方に置ける牌はタップして端スロットを選ぶか、端スロットへドラッグ＆ドロップしてください。</li>
+        <li>28枚すべてを繋ぎ切ればパーフェクトクリアです。</li>
+      </ul>
+
+      <h3>3.5 ファイブス・ソリティア（All Fives Solo）</h3>
+      <p>開いている全端の目の合計が<strong>5の倍数（5, 10, 15, 20...）</strong>になるたびに、その合計値がそのまま得点に加算されます。</p>
+      <div class="diagram">
+        <span>左端 <span class="mini-tile">4</span></span> ＋ <span>右端（ダブル） <span class="mini-tile ok">3 | 3</span></span> ＝ 4＋6＝<strong>10点！</strong>
+      </div>
+      <ul>
+        <li>最初に出たダブル牌（起点ダブルまたは左右2〜3枚目以内のダブル）が<strong>スピナー</strong>となり、左右両方が埋まると上下方向（4方向）が解放されます。</li>
+        <li>ハイライトON時は、置くだけで得点になる手札に <code>+10</code> のようなプレビューバッジが表示されます。</li>
+        <li>全28枚を出し切ると完了ボーナス <strong>+25点</strong> が加算されます。</li>
+      </ul>
+
+      <h3>3.6 コンボ・チェーン（Combo Chain）</h3>
+      <p>最初に任意の1枚を選んで連鎖スタート。その後は<strong>直前に選んだ牌と同じ目を含む牌</strong>を連続で消し続けます。</p>
+      <ul>
+        <li>1回消すごとにコンボ数が上昇し、<code>10 × コンボ数 ＋ 目の合計</code> 点が加算されます。</li>
+        <li>繋がる牌がなくなったら「次の連鎖を開始」で再スタートするか、「ここで終了」で記録を確定できます。</li>
+        <li>1回の連鎖で28枚すべてを消し切ると<strong>「一筆書きパーフェクト！」（ボーナス +500点）</strong>！</li>
+      </ul>
+    </section>
+
+    <section id="fullscreen">
+      <h2>4. 全画面表示・インストール手順</h2>
+      <ul>
+        <li><strong>PCのChrome：</strong>右上の全画面ボタン（⛶）で全画面表示。インストールボタン（↓）またはアドレスバー右端のインストールアイコンからアプリとして追加できます。</li>
+        <li><strong>AndroidのChrome：</strong>全画面ボタン（⛶）で全画面表示。メニュー →「アプリをインストール」／「ホーム画面に追加」でアプリアイコンが作成され、独立した全画面アプリとして起動できます。</li>
+        <li><strong>iPad / iPhoneのSafari：</strong>Safariの仕様上、ブラウザ内の全画面ボタンの代わりに、画面の<strong>共有ボタン（□↑）→「ホーム画面に追加」</strong>を行うことで、アドレスバーなしの全画面アプリとして快適に遊べます。</li>
+      </ul>
+      <p class="note">縦向き・横向きのどちらに回転しても自動的にレイアウトが再調整されます（ペアーズ12とコンボ・チェーンはスマホ縦画面で4列×7行へ自動変換）。</p>
+    </section>
+
+    <section id="cache">
+      <h2>5. 画面崩れ防止・キャッシュ更新</h2>
+      <ul>
+        <li><strong>誤操作防止：</strong>ダブルタップ拡大、ピンチイン／ピンチアウト、画面外のドラッグ／スクロール（ゴムバンド現象）、長押しメニューによるレイアウト崩れを防止しています。モーダル内と手札トレイのみ縦スクロール可能です。</li>
+        <li><strong>厳格なキャッシュ無効化：</strong>HTMLの <code>no-cache</code> メタ指定、リソースへのバージョン文字列付与、およびキャッシュを一切保存・返却せず毎回ネットワークから取得するService Worker（<code>sw.js</code>）を採用しています。</li>
+        <li><strong>手動リフレッシュ：</strong>画面右下の <code>ⓘ</code> ボタン →「キャッシュを削除して再読込」を実行すると、Service Worker登録とCache Storageを完全に消去して最新版を再読み込みします。</li>
+      </ul>
+    </section>
+
+    <section id="license">
+      <h2>6. 著作権・MITライセンス</h2>
+      <p>本ソフトウェアは外部ライブラリを一切使用しておらず、MITライセンスのもとで提供されます。</p>
+      <pre class="license">MIT License
+
+Copyright (c) 2026 Domino Solitaire
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </section>
+
+    <footer>
+      Domino Solitaire v0.1.0 (20261227-1) — Pure HTML5 / CSS3 / Vanilla JS
+    </footer>
+  </div>
+</body>
+</html>

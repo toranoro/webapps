@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="wood">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#232933">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ChessDojo">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="初心者が楽しく遊びながら学べるチェスWebアプリ（HTML5 / Vanilla JS）">
+  <title>ChessDojo — 初心者フレンドリー チェス</title>
+
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=1.0.0-20261227">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1.0.0-20261227">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.0.0-20261227">
+  <link rel="manifest" href="manifest.webmanifest?v=1.0.0-20261227">
+  <link rel="stylesheet" href="style.css?v=1.0.0-20261227">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">♛</span>
+        <span class="brand-title">ChessDojo</span>
+        <span id="status-pill" class="status-pill">白の番</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btn-install" class="icon-btn hidden" title="アプリをインストール" aria-label="アプリをインストール">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" id="btn-fullscreen" class="icon-btn" title="全画面表示" aria-label="全画面表示">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" id="btn-sound" class="icon-btn" title="効果音 ON/OFF" aria-label="効果音切替">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M23 9l-6 6M17 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" id="btn-help" class="icon-btn" title="ルール・ヘルプ" aria-label="ルールとヘルプ">
+          <span class="glyph-btn">?</span>
+        </button>
+        <button type="button" id="btn-info" class="icon-btn info-btn-subtle" title="著作権・ライセンス・アプリ情報" aria-label="著作権とアプリ情報">
+          <span class="circled-i">i</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Portrait-only compact coach strip -->
+    <div id="coach-strip" class="coach-strip" role="status" aria-live="polite">
+      <span class="coach-dot" aria-hidden="true"></span>
+      <span id="coach-text-compact" class="coach-text-compact">序盤の基本は「中央のポーンを前に」「ナイト・ビショップを早めに展開」です。</span>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Board Stage -->
+      <section class="board-stage" aria-label="チェス盤エリア">
+        <!-- Opponent (Top) Player Bar -->
+        <div class="player-bar" id="top-player-bar">
+          <div class="player-meta">
+            <span class="color-dot" id="top-color-dot"></span>
+            <span class="player-name" id="top-player-name">CPU（黒）</span>
+            <span class="advantage-badge" id="top-adv"></span>
+          </div>
+          <div class="captured-row" id="top-captured"></div>
+        </div>
+
+        <!-- Centered Square Board Container -->
+        <div class="board-frame-wrap" id="board-frame-wrap">
+          <div class="board-frame" id="board-frame">
+            <div class="board" id="board" role="grid" aria-label="8x8 チェス盤"></div>
+            <svg class="hint-layer" id="hint-layer" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <marker id="hint-arrow-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#f5b82e"/>
+                </marker>
+              </defs>
+              <g id="hint-arrow-group"></g>
+            </svg>
+            <!-- Non-blocking Game Over Banner Overlay -->
+            <div id="gameover-overlay" class="gameover-overlay hidden" role="dialog" aria-labelledby="gameover-title">
+              <div class="gameover-card">
+                <div class="gameover-emoji" id="gameover-emoji">🏆</div>
+                <h2 id="gameover-title">チェックメイト！</h2>
+                <p id="gameover-desc">あなたの勝利です。</p>
+                <div class="gameover-actions">
+                  <button type="button" id="btn-go-new" class="btn btn-primary">もう一度対局</button>
+                  <button type="button" id="btn-go-undo" class="btn">待った</button>
+                  <button type="button" id="btn-go-close" class="btn">盤面を確認</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Player (Bottom) Bar -->
+        <div class="player-bar" id="bottom-player-bar">
+          <div class="player-meta">
+            <span class="color-dot" id="bottom-color-dot"></span>
+            <span class="player-name" id="bottom-player-name">あなた（白）</span>
+            <span class="advantage-badge" id="bottom-adv"></span>
+          </div>
+          <div class="captured-row" id="bottom-captured"></div>
+        </div>
+      </section>
+
+      <!-- Side Control Panel (Landscape) -->
+      <aside class="side-panel" aria-label="操作・ガイドパネル">
+        <div class="panel-card coach-card">
+          <div class="card-header">
+            <span>コーチのひとこと</span>
+            <span id="thinking-indicator" class="thinking-badge hidden">思考中…</span>
+          </div>
+          <p id="coach-text" class="coach-text">序盤の基本は「中央のポーンを前に」「ナイト・ビショップを早めに展開」です。</p>
+        </div>
+
+        <div class="panel-card actions-card">
+          <div class="btn-grid-2">
+            <button type="button" id="btn-undo" class="btn">
+              <span class="btn-icon">↩</span>待った
+            </button>
+            <button type="button" id="btn-hint" class="btn btn-accent">
+              <span class="btn-icon">💡</span>ヒント
+            </button>
+            <button type="button" id="btn-flip" class="btn">
+              <span class="btn-icon">⇅</span>反転
+            </button>
+            <button type="button" id="btn-new" class="btn btn-primary">
+              <span class="btn-icon">＋</span>新規対局
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card settings-card">
+          <div class="setting-row">
+            <label for="select-mode">対戦モード</label>
+            <select id="select-mode">
+              <option value="cpu-w">CPU対戦（白で先手）</option>
+              <option value="cpu-b">CPU対戦（黒で後手）</option>
+              <option value="pvp">2人対戦（同じ端末）</option>
+            </select>
+          </div>
+          <div class="setting-row" id="row-level">
+            <label for="select-level">CPU強さ</label>
+            <select id="select-level">
+              <option value="1">Lv.1 はじめて</option>
+              <option value="2">Lv.2 入門</option>
+              <option value="3">Lv.3 初級</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="select-theme">盤面テーマ</label>
+            <select id="select-theme">
+              <option value="wood">ウッド</option>
+              <option value="green">クラシックグリーン</option>
+              <option value="slate">ダークスレート</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-card stats-card">
+          <div class="card-header">
+            <span>戦績（CPU戦）</span>
+            <button type="button" id="btn-reset-stats" class="link-btn">リセット</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-item"><span class="stat-val" id="stat-wins">0</span><span class="stat-lbl">勝</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-losses">0</span><span class="stat-lbl">敗</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-draws">0</span><span class="stat-lbl">分</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-streak">0</span><span class="stat-lbl">連勝</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-best">0</span><span class="stat-lbl">最高</span></div>
+          </div>
+        </div>
+
+        <div class="panel-card log-card">
+          <div class="card-header">
+            <span>棋譜（指し手）</span>
+            <span id="move-count" class="muted-meta">0手</span>
+          </div>
+          <div id="move-list" class="move-list scrollable" role="log" aria-label="指し手の記録"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Portrait-only Bottom Control Dock -->
+    <nav class="bottom-dock" aria-label="クイック操作バー">
+      <button type="button" id="dock-undo" class="dock-btn">
+        <span class="dock-icon">↩</span><span>待った</span>
+      </button>
+      <button type="button" id="dock-hint" class="dock-btn dock-accent">
+        <span class="dock-icon">💡</span><span>ヒント</span>
+      </button>
+      <button type="button" id="dock-flip" class="dock-btn">
+        <span class="dock-icon">⇅</span><span>反転</span>
+      </button>
+      <button type="button" id="dock-settings" class="dock-btn">
+        <span class="dock-icon">⚙</span><span>設定</span>
+      </button>
+      <button type="button" id="dock-new" class="dock-btn dock-primary">
+        <span class="dock-icon">＋</span><span>新規</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Promotion Modal -->
+  <div id="modal-promotion" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+    <div class="modal-dialog modal-sm">
+      <h3 id="promo-title" class="modal-title">ポーンの昇格</h3>
+      <p class="modal-subtitle">変身させる駒を選んでください（通常はクイーンが最強です）。</p>
+      <div id="promo-choices" class="promo-choices"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-promo-cancel" class="btn">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Portrait Settings / Stats / MoveLog Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="settings-title" class="modal-title">設定・戦績・棋譜</h3>
+        <button type="button" class="icon-btn modal-close" data-close="modal-settings" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body scrollable">
+        <div class="setting-row">
+          <label for="m-select-mode">対戦モード</label>
+          <select id="m-select-mode">
+            <option value="cpu-w">CPU対戦（白で先手）</option>
+            <option value="cpu-b">CPU対戦（黒で後手）</option>
+            <option value="pvp">2人対戦（同じ端末）</option>
+          </select>
+        </div>
+        <div class="setting-row" id="m-row-level">
+          <label for="m-select-level">CPU強さ</label>
+          <select id="m-select-level">
+            <option value="1">Lv.1 はじめて</option>
+            <option value="2">Lv.2 入門</option>
+            <option value="3">Lv.3 初級</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="m-select-theme">盤面テーマ</label>
+          <select id="m-select-theme">
+            <option value="wood">ウッド</option>
+            <option value="green">クラシックグリーン</option>
+            <option value="slate">ダークスレート</option>
+          </select>
+        </div>
+
+        <hr class="modal-divider">
+        <div class="card-header">
+          <span>戦績（CPU戦）</span>
+          <button type="button" id="m-btn-reset-stats" class="link-btn">リセット</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item"><span class="stat-val" id="m-stat-wins">0</span><span class="stat-lbl">勝</span></div>
+          <div class="stat-item"><span class="stat-val" id="m-stat-losses">0</span><span class="stat-lbl">敗</span></div>
+          <div class="stat-item"><span class="stat-val" id="m-stat-draws">0</span><span class="stat-lbl">分</span></div>
+          <div class="stat-item"><span class="stat-val" id="m-stat-streak">0</span><span class="stat-lbl">連勝</span></div>
+          <div class="stat-item"><span class="stat-val" id="m-stat-best">0</span><span class="stat-lbl">最高</span></div>
+        </div>
+
+        <hr class="modal-divider">
+        <div class="card-header">
+          <span>棋譜（指し手）</span>
+          <span id="m-move-count" class="muted-meta">0手</span>
+        </div>
+        <div id="m-move-list" class="move-list-inline"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close="modal-settings">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help / Rule Guide Modal -->
+  <div id="modal-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="help-title" class="modal-title">ルール・操作ガイド</h3>
+        <button type="button" class="icon-btn modal-close" data-close="modal-help" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body scrollable">
+        <section class="help-section">
+          <h4>基本操作</h4>
+          <p>動かしたい駒を<strong>タップ（クリック）</strong>して移動先のハイライトマスを選ぶか、そのまま<strong>ドラッグ＆ドロップ</strong>で動かせます。</p>
+        </section>
+
+        <section class="help-section">
+          <h4>駒の動き</h4>
+          <div id="help-pieces-grid" class="help-pieces-grid"></div>
+        </section>
+
+        <section class="help-section">
+          <h4>特殊ルール</h4>
+          <ul class="help-list">
+            <li><strong>キャスリング：</strong>キングとルークが未移動で、間に駒がなく、通るマスが攻撃されていない時、キングを2マス動かせます。</li>
+            <li><strong>アンパッサン：</strong>相手ポーンが2マス進み自分のポーンの真横に並んだ直後の1手だけ、斜め後ろへ移動して取れます。</li>
+            <li><strong>プロモーション（昇格）：</strong>ポーンが相手陣の一番奥に届くと、クイーン・ルーク・ビショップ・ナイトに昇格します。</li>
+          </ul>
+        </section>
+
+        <section class="help-section">
+          <h4>全画面表示・アプリ化</h4>
+          <ul class="help-list">
+            <li><strong>PC / Android Chrome：</strong>右上の全画面ボタン、またはインストールボタン（＋）からアプリのように使えます。</li>
+            <li><strong>iPad / iPhone Safari：</strong>共有ボタン（□に↑）→「<strong>ホーム画面に追加</strong>」で全画面アプリとして起動できます。</li>
+          </ul>
+        </section>
+
+        <div class="help-manual-link-box">
+          <a href="manual/index.html?v=1.0.0-20261227" class="btn btn-accent btn-block">オンラインマニュアルを開く</a>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close="modal-help">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copyright & App Info Modal (ⓘ button) -->
+  <div id="modal-info" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="info-title" class="modal-title">ChessDojo について・著作権表示</h3>
+        <button type="button" class="icon-btn modal-close" data-close="modal-info" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body scrollable">
+        <p class="info-meta"><strong>アプリ名：</strong>ChessDojo — 初心者フレンドリー チェス<br>
+        <strong>バージョン：</strong><span id="app-version-text">1.0.0-20261227</span></p>
+
+        <section class="help-section">
+          <h4>第三者ライブラリ・部品ライセンス</h4>
+          <p>外部ライブラリ・外部素材・CDNは使用していません。すべてのコード・SVG駒・効果音は本プロジェクト独自実装（<strong>MITライセンス</strong>）です。</p>
+        </section>
+
+        <section class="help-section">
+          <h4>MIT License</h4>
+          <pre class="license-box">MIT License
+
+Copyright (c) 2026 ChessDojo Project
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </section>
+
+        <div class="info-actions">
+          <a href="manual/index.html?v=1.0.0-20261227" class="btn">マニュアル</a>
+          <button type="button" id="btn-purge-cache" class="btn btn-accent">キャッシュ削除＆最新再読み込み</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close="modal-info">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drag Ghost Piece -->
+  <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- App Scripts (Vanilla JS, ordered dependencies) -->
+  <script defer src="src/pieces.js?v=1.0.0-20261227"></script>
+  <script defer src="src/audio.js?v=1.0.0-20261227"></script>
+  <script defer src="src/chess_rules.js?v=1.0.0-20261227"></script>
+  <script defer src="src/ai.js?v=1.0.0-20261227"></script>
+  <script defer src="src/main.js?v=1.0.0-20261227"></script>
+</body>
+</html>
