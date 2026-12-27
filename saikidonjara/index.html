@@ -15,11 +15,11 @@
   <meta name="description" content="大分県佐伯市の旧9地域を牌にしたご当地ドンジャラ Webアプリ">
   <title>さいきどんじゃら — 佐伯9地域ドンジャラ</title>
 
-  <link rel="manifest" href="manifest.webmanifest?v=20261227-223412">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261227-223412">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261227-223412">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261227-223412">
-  <link rel="stylesheet" href="style.css?v=20261227-223412">
+  <link rel="manifest" href="manifest.webmanifest?v=20261227-223801">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261227-223801">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261227-223801">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261227-223801">
+  <link rel="stylesheet" href="style.css?v=20261227-223801">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -154,6 +154,48 @@
       </div>
     </main>
 
+    <!-- タイトル画面 -->
+    <section id="title-screen" class="title-screen" aria-label="タイトル画面">
+      <div class="title-card">
+        <div class="title-brand-col">
+          <div class="title-eyebrow">大分県佐伯市 ご当地ドンジャラ</div>
+          <div class="title-logo-row">
+            <div class="title-emblem" aria-hidden="true">佐</div>
+            <div>
+              <h2 class="title-heading">さいきどんじゃら</h2>
+              <p class="title-sub">旧9地域をあつめてドンジャラ！</p>
+            </div>
+          </div>
+          <div id="title-tile-strip" class="title-tile-strip" aria-label="佐伯9地域とオールマイティ牌"></div>
+        </div>
+
+        <div class="title-action-col">
+          <div class="title-mode-group" role="radiogroup" aria-label="対戦人数選択">
+            <button id="btn-title-mode-4" class="title-mode-card is-selected" type="button" data-count="4" aria-pressed="true">
+              <span class="tm-title">4人対戦</span>
+              <span class="tm-desc">あなた＋CPU 3名</span>
+            </button>
+            <button id="btn-title-mode-2" class="title-mode-card" type="button" data-count="2" aria-pressed="false">
+              <span class="tm-title">2人対戦</span>
+              <span class="tm-desc">あなた vs CPU 1名</span>
+            </button>
+          </div>
+
+          <button id="btn-title-start" class="title-start-btn" type="button">対局スタート</button>
+
+          <div class="title-utility-row">
+            <button id="btn-title-help" class="title-util-btn" type="button">？ 役・図鑑</button>
+            <button id="btn-title-settings" class="title-util-btn" type="button">⚙ 設定</button>
+            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20261227-223801" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
+            <button id="btn-title-fullscreen" class="title-util-btn" type="button">⛶ 全画面</button>
+            <button id="btn-title-install" class="title-util-btn title-util-accent hidden" type="button">⬇ 導入</button>
+          </div>
+
+          <div id="title-stats" class="title-stats"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- 目立たぬ右下の著作権ボタン ⓘ -->
     <button id="btn-license" class="license-fab" type="button" title="著作権・ライセンス表示" aria-label="著作権・ライセンス表示">i</button>
 
@@ -181,6 +223,7 @@
           <div id="result-scores-table" class="result-scores-table"></div>
         </div>
         <div class="modal-footer">
+          <button id="btn-to-title-result" class="modal-btn secondary" type="button">タイトルへ</button>
           <button id="btn-reset-match" class="modal-btn secondary" type="button">得点リセット</button>
           <button id="btn-next-round" class="modal-btn primary" type="button">次の局へ</button>
         </div>
@@ -222,7 +265,7 @@
               </ul>
             </div>
             <div class="guide-section">
-              <a class="manual-link-btn" href="manual/index.html?v=20261227-223412" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
+              <a class="manual-link-btn" href="manual/index.html?v=20261227-223801" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
             </div>
           </div>
 
@@ -287,10 +330,11 @@
           <div class="setting-note">※「オールマイティ枚数」の変更は次の局から反映されます。</div>
           <hr class="setting-sep">
           <div class="setting-actions">
+            <button id="btn-to-title-settings" class="modal-btn secondary" type="button">タイトル画面へ戻る</button>
             <button id="btn-purge-cache" class="modal-btn secondary" type="button">キャッシュ削除して再読込</button>
             <button id="btn-reset-stats" class="modal-btn danger" type="button">戦績・図鑑を初期化</button>
           </div>
-          <div class="version-info">ビルド版: <span id="app-version-label">20261227-223412</span></div>
+          <div class="version-info">ビルド版: <span id="app-version-label">20261227-223801</span></div>
         </div>
         <div class="modal-footer">
           <button class="modal-btn primary" type="button" data-close="modal-settings">完了</button>
@@ -330,7 +374,7 @@
         <div class="modal-body scrollable-area">
           <div class="guide-section">
             <h3>さいきどんじゃら（佐伯9地域ドンジャラ）</h3>
-            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261227-223412</code></p>
+            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261227-223801</code></p>
             <p class="guide-note">外部ライブラリ・外部フレームワークを使用しない、純粋な HTML5 / CSS3 / Vanilla JavaScript（Web Audio API・インラインSVG）構成です。</p>
           </div>
           <div class="guide-section">
@@ -368,11 +412,11 @@ SOFTWARE.</pre>
     </div>
   </div>
 
-  <script defer src="assets/tiles/custom-tiles.js?v=20261227-223412"></script>
-  <script defer src="src/tiles.js?v=20261227-223412"></script>
-  <script defer src="src/yaku.js?v=20261227-223412"></script>
-  <script defer src="src/ai.js?v=20261227-223412"></script>
-  <script defer src="src/audio.js?v=20261227-223412"></script>
-  <script defer src="src/main.js?v=20261227-223412"></script>
+  <script defer src="assets/tiles/custom-tiles.js?v=20261227-223801"></script>
+  <script defer src="src/tiles.js?v=20261227-223801"></script>
+  <script defer src="src/yaku.js?v=20261227-223801"></script>
+  <script defer src="src/ai.js?v=20261227-223801"></script>
+  <script defer src="src/audio.js?v=20261227-223801"></script>
+  <script defer src="src/main.js?v=20261227-223801"></script>
 </body>
 </html>

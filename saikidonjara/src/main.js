@@ -7,7 +7,7 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261227-223412';
+  var APP_VERSION = '20261227-223801';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
@@ -47,7 +47,7 @@
     discards: [[], [], [], []],
     riichi: [false, false, false, false],
     turn: 0,
-    phase: 'INIT', // INIT | PLAYER_TURN | PLAYER_REACT | CPU_TURN | RESULT
+    phase: 'TITLE', // TITLE | INIT | PLAYER_TURN | PLAYER_REACT | CPU_TURN | RESULT
     selectedIndex: -1,
     drawnIndex: -1,
     riichiMode: false,
@@ -102,6 +102,13 @@
 
   function setPlayerCount(count) {
     var normalized = Number(count) === 2 ? 2 : 4;
+    if (state.phase === 'TITLE') {
+      settings.playerCount = normalized;
+      saveJSON(STORAGE_SETTINGS_KEY, settings);
+      syncSettingsUI();
+      renderTitleScreen();
+      return;
+    }
     if (Number(settings.playerCount) === normalized && state.activeSeats.length === normalized) {
       return;
     }
@@ -110,8 +117,61 @@
     state.round = 1;
     state.scores = [0, 0, 0, 0];
     syncSettingsUI();
+    renderTitleScreen();
     startNewRound(0);
     showToast(normalized === 2 ? '2人対戦モード（あなた vs 北）に切り替えました' : '4人対戦モードに切り替えました');
+  }
+
+  function renderTitleScreen() {
+    var strip = el('title-tile-strip');
+    if (strip && strip.children.length === 0) {
+      Tiles.ALL_TILES.forEach(function (t) {
+        strip.appendChild(Tiles.createTileNode(t.id, {}));
+      });
+    }
+
+    var is2p = Number(settings.playerCount) === 2;
+    var b4 = el('btn-title-mode-4');
+    var b2 = el('btn-title-mode-2');
+    if (b4) {
+      b4.classList.toggle('is-selected', !is2p);
+      b4.setAttribute('aria-pressed', !is2p ? 'true' : 'false');
+    }
+    if (b2) {
+      b2.classList.toggle('is-selected', is2p);
+      b2.setAttribute('aria-pressed', is2p ? 'true' : 'false');
+    }
+
+    var statsEl = el('title-stats');
+    if (statsEl) {
+      var achievedKinds = Object.keys(stats.achievedYaku).length;
+      if (stats.plays > 0) {
+        statsEl.textContent =
+          'これまでの戦績：対局 ' + stats.plays + '回 ／ 勝利 ' + stats.wins + '回 ／ 最高 ' + stats.bestScore + '点 ／ 達成役 ' + achievedKinds + '/' + Yaku.YAKU_LIST.length;
+      } else {
+        statsEl.textContent = '佐伯の旧9地域を揃えて「ドンジャラ」を目指そう！';
+      }
+    }
+  }
+
+  function showTitleScreen() {
+    clearScheduled();
+    state.roundToken++;
+    state.phase = 'TITLE';
+    closeAllModals();
+    renderTitleScreen();
+    var ts = el('title-screen');
+    if (ts) ts.classList.remove('hidden');
+  }
+
+  function startMatchFromTitle() {
+    AudioFX.unlock();
+    AudioFX.playSelect();
+    var ts = el('title-screen');
+    if (ts) ts.classList.add('hidden');
+    state.round = 1;
+    state.scores = [0, 0, 0, 0];
+    startNewRound(0);
   }
 
   function getCpuDelay() {
@@ -293,68 +353,75 @@
 
   function initInstallAndFullscreen() {
     var btnInstall = el('btn-install');
+    var btnTitleInstall = el('btn-title-install');
     var btnFs = el('btn-fullscreen');
+    var btnTitleFs = el('btn-title-fullscreen');
+
+    function setInstallButtonsVisible(visible) {
+      [btnInstall, btnTitleInstall].forEach(function (b) {
+        if (b) b.classList.toggle('hidden', !visible);
+      });
+    }
+
+    function triggerInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function () {
+          deferredInstallPrompt = null;
+          setInstallButtonsVisible(false);
+        }).catch(function () {});
+      } else if (isIosSafari()) {
+        openModal('modal-ios-guide');
+      }
+    }
+
+    function triggerFullscreen() {
+      if (isStandalone()) {
+        showToast('すでに全画面モードで実行中です');
+        return;
+      }
+      var docEl = document.documentElement;
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document).catch(function () {});
+      } else if (docEl.requestFullscreen) {
+        docEl.requestFullscreen().catch(function () {
+          if (isIosSafari()) openModal('modal-ios-guide');
+          else showToast('このブラウザでは全画面表示を利用できません');
+        });
+      } else if (docEl.webkitRequestFullscreen) {
+        try {
+          docEl.webkitRequestFullscreen();
+        } catch (e) {
+          openModal('modal-ios-guide');
+        }
+      } else if (isIosSafari()) {
+        openModal('modal-ios-guide');
+      } else {
+        showToast('ブラウザメニューから全画面表示をお試しください');
+      }
+    }
 
     global.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferredInstallPrompt = e;
-      if (btnInstall && !isStandalone()) {
-        btnInstall.classList.remove('hidden');
-      }
+      if (!isStandalone()) setInstallButtonsVisible(true);
     });
 
     global.addEventListener('appinstalled', function () {
       deferredInstallPrompt = null;
-      if (btnInstall) btnInstall.classList.add('hidden');
+      setInstallButtonsVisible(false);
       showToast('アプリをインストールしました！');
     });
 
-    if (btnInstall) {
-      btnInstall.addEventListener('click', function () {
-        if (deferredInstallPrompt) {
-          deferredInstallPrompt.prompt();
-          deferredInstallPrompt.userChoice.then(function () {
-            deferredInstallPrompt = null;
-            btnInstall.classList.add('hidden');
-          }).catch(function () {});
-        } else if (isIosSafari()) {
-          openModal('modal-ios-guide');
-        }
-      });
-    }
+    if (btnInstall) btnInstall.addEventListener('click', triggerInstall);
+    if (btnTitleInstall) btnTitleInstall.addEventListener('click', triggerInstall);
+    if (btnFs) btnFs.addEventListener('click', triggerFullscreen);
+    if (btnTitleFs) btnTitleFs.addEventListener('click', triggerFullscreen);
 
-    if (btnFs) {
-      btnFs.addEventListener('click', function () {
-        if (isStandalone()) {
-          showToast('すでに全画面モードで実行中です');
-          return;
-        }
-        var docEl = document.documentElement;
-        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-        if (fsEl) {
-          var exit = document.exitFullscreen || document.webkitExitFullscreen;
-          if (exit) exit.call(document).catch(function () {});
-        } else if (docEl.requestFullscreen) {
-          docEl.requestFullscreen().catch(function () {
-            if (isIosSafari()) openModal('modal-ios-guide');
-            else showToast('このブラウザでは全画面表示を利用できません');
-          });
-        } else if (docEl.webkitRequestFullscreen) {
-          try {
-            docEl.webkitRequestFullscreen();
-          } catch (e) {
-            openModal('modal-ios-guide');
-          }
-        } else if (isIosSafari()) {
-          openModal('modal-ios-guide');
-        } else {
-          showToast('ブラウザメニューから全画面表示をお試しください');
-        }
-      });
-    }
-
-    if (isIosSafari() && !isStandalone() && btnInstall) {
-      btnInstall.classList.remove('hidden');
+    if (isIosSafari() && !isStandalone()) {
+      setInstallButtonsVisible(true);
     }
   }
 
@@ -1030,6 +1097,22 @@
 
   /* ========== イベントバインド ========== */
   function bindEvents() {
+    el('btn-title-mode-4').addEventListener('click', function () {
+      AudioFX.unlock();
+      AudioFX.playSelect();
+      setPlayerCount(4);
+    });
+    el('btn-title-mode-2').addEventListener('click', function () {
+      AudioFX.unlock();
+      AudioFX.playSelect();
+      setPlayerCount(2);
+    });
+    el('btn-title-start').addEventListener('click', startMatchFromTitle);
+    el('btn-title-help').addEventListener('click', function () { openModal('modal-help'); });
+    el('btn-title-settings').addEventListener('click', function () { openModal('modal-settings'); });
+    el('btn-to-title-result').addEventListener('click', showTitleScreen);
+    el('btn-to-title-settings').addEventListener('click', showTitleScreen);
+
     el('btn-mode').addEventListener('click', function () {
       AudioFX.unlock();
       AudioFX.playSelect();
@@ -1187,6 +1270,7 @@
     el('btn-reset-stats').addEventListener('click', function () {
       stats = { plays: 0, wins: 0, bestScore: 0, achievedYaku: {} };
       saveJSON(STORAGE_STATS_KEY, stats);
+      renderTitleScreen();
       showToast('戦績と図鑑を初期化しました');
     });
   }
@@ -1197,11 +1281,12 @@
     initInstallAndFullscreen();
     updateSoundIcon();
     bindEvents();
-    startNewRound(0);
+    showTitleScreen();
   }
 
   NS.Main = {
     init: init,
+    showTitleScreen: showTitleScreen,
     startNewRound: startNewRound,
     getState: function () { return state; }
   };
