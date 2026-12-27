@@ -6,8 +6,8 @@
   window.TrafficJam.Config = {
     APP_NAME: 'Traffic Jam',
     APP_SUBTITLE: '渋滞脱出マッチパズル',
-    APP_VERSION: '1.0.0',
-    BUILD_ID: '20261227-203755',
+    APP_VERSION: '1.1.0',
+    BUILD_ID: '20261227-222449',
     MAX_WAITING_SLOTS: 5,
     GROUP_SIZE: 4,
 

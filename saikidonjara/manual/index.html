@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>オンラインマニュアル — さいきどんじゃら</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=20261227-222656">
+  <link rel="stylesheet" href="manual.css?v=20261227-222656">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>さいきどんじゃら オンラインマニュアル</h1>
+        <p>大分県佐伯市の旧9地域を牌にした、ご当地ドンジャラ Webアプリの遊び方ガイド</p>
+      </div>
+      <a class="back-btn" href="../index.html?v=20261227-222656">← ゲームに戻る</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="toc" aria-label="目次">
+      <strong>目次</strong>
+      <ul>
+        <li><a href="#overview">1. アプリ概要</a></li>
+        <li><a href="#tiles">2. 9地域＋オールマイティ牌</a></li>
+        <li><a href="#rules">3. 基本ルールと進行</a></li>
+        <li><a href="#yaku">4. ご当地役・得点一覧</a></li>
+        <li><a href="#controls">5. 操作方法（PC / iPad / スマホ）</a></li>
+        <li><a href="#fullscreen">6. 全画面表示・アプリインストール</a></li>
+        <li><a href="#custom">7. 自作イラストへの差し替え</a></li>
+        <li><a href="#cache">8. キャッシュ削除・トラブル対応</a></li>
+        <li><a href="#license">9. 著作権・ライセンス</a></li>
+      </ul>
+    </nav>
+
+    <section id="overview">
+      <h2>1. アプリ概要</h2>
+      <p>
+        「さいきどんじゃら」は、大分県佐伯市の旧9地域（<strong>佐伯・上浦・弥生・本匠・直川・宇目・鶴見・米水津・蒲江</strong>）を
+        9種類の牌にした4人対戦（あなた＋CPU 3名）の簡易ドンジャラです。
+      </p>
+      <ul>
+        <li><strong>外部依存ゼロ:</strong> HTML5 / CSS3 / Vanilla JS のみで動作し、外部画像なしでもインラインSVGで即遊べます。</li>
+        <li><strong>マルチデバイス対応:</strong> PC Chrome、iPad Safari（縦横）、Android Chrome、スマホ・iPhone（縦横）に対応しています。</li>
+        <li><strong>記録・図鑑機能:</strong> 対局数、勝利数、最高得点、達成した役の図鑑をブラウザ（<code>localStorage</code>）に保存します。</li>
+      </ul>
+    </section>
+
+    <section id="tiles">
+      <h2>2. 9地域＋オールマイティ牌</h2>
+      <p>全9地域 × 各9枚（81枚）＋オールマイティ牌（設定で1〜3枚変更可能）の計82〜84枚でプレイします。</p>
+      <div id="manual-tile-gallery" class="tile-gallery"></div>
+    </section>
+
+    <section id="rules">
+      <h2>3. 基本ルールと進行</h2>
+      <ol>
+        <li><strong>配牌:</strong> 4人にそれぞれ8枚が配られます。</li>
+        <li><strong>ツモと打牌:</strong> 自分の番で1枚引いて9枚にし、不要な1枚を選んで捨てます。</li>
+        <li><strong>基本あがり形:</strong> 同じ地域（またはオールマイティ代用）の<strong>「3枚1組 × 3組＝計9枚」</strong>を揃えると「ドンジャラ（ツモ／ロン）」であがれます。</li>
+        <li><strong>特殊役「九地域制覇」:</strong> ポンをせず、9枚すべて異なる9地域（オールマイティ代用可）を揃えると800点であがれます。</li>
+        <li><strong>ポン（任意）:</strong> 他家の捨て牌で3枚組が作れる場合、「ポン」ボタンが表示されます。設定からON/OFF可能です。</li>
+        <li><strong>リーチ:</strong> あと1枚であがれる状態（テンパイ）のときに「リーチ」を宣言し、そのままあがると<strong>ボーナス＋50点</strong>が加算されます。</li>
+        <li><strong>流局:</strong> 山牌がすべてなくなると引き分け（流局）となり、次の局へ進みます。</li>
+      </ol>
+      <div class="callout">
+        <strong>ヒント:</strong> テンパイ中は自分の手牌の左上に「待ち」バーが自動で表示され、どの牌が来ればあがれるかひと目で分かります。
+      </div>
+    </section>
+
+    <section id="yaku">
+      <h2>4. ご当地役・得点一覧</h2>
+      <p>複数条件を満たす場合は、最も得点が高い役が自動で適用されます。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>役名</th><th>点数</th><th>成立条件</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>オール佐伯（一色）</strong></td><td>1,000点</td><td>同じ地域1種類だけで9枚すべて揃える（オールマイティ代用可）</td></tr>
+            <tr><td><strong>九地域制覇</strong></td><td>800点</td><td>ポンなしで手牌9枚すべて異なる9地域（オールマイティ代用可）</td></tr>
+            <tr><td><strong>お花見と絶景セット</strong></td><td>350点</td><td>弥生 ＋ 宇目 ＋ 米水津 の3組</td></tr>
+            <tr><td><strong>グルメ・特産セット</strong></td><td>350点</td><td>佐伯 ＋ 蒲江 ＋ 任意1地域 の3組</td></tr>
+            <tr><td><strong>海と岬セット</strong></td><td>300点</td><td>上浦・鶴見・米水津・蒲江 のうち異なる3地域</td></tr>
+            <tr><td><strong>山と花の恵みセット</strong></td><td>300点</td><td>弥生・本匠・直川・宇目 のうち異なる3地域</td></tr>
+            <tr><td><strong>ツール・ド・佐伯賞</strong></td><td>250点</td><td>佐伯 ＋ 本匠 ＋ 米水津 の3組</td></tr>
+            <tr><td><strong>基本セット</strong></td><td>100点</td><td>どの3地域でも3枚1組 × 3組を揃えれば成立</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="controls">
+      <h2>5. 操作方法（PC / iPad / スマホ）</h2>
+      <ul>
+        <li><strong>打牌（初期設定・確認2タップ）:</strong> 1回目のタップで牌が浮き上がって選択されます。同じ牌をもう一度タップするか、「この牌を捨てる」ボタンを押すと捨てられます。</li>
+        <li><strong>打牌（1タップ即打牌）:</strong> 右上「⚙ 設定」から「1タップ即打牌」に切り替えることもできます。</li>
+        <li><strong>理牌:</strong> 手牌を地域順（オールマイティは右端）に並べ替えます。</li>
+        <li><strong>誤操作防止:</strong> 卓上でのダブルタップ拡大、ピンチズーム、意図しないスクロール・バウンスを抑止しています。</li>
+        <li><strong>縦向き・横向き対応:</strong> PC・iPad・Android・iPhoneの縦横どちらでもプレイできます。スマホ縦向きでは手牌が<strong>5枚＋4枚の2段</strong>に配置され、大きくタップしやすくなっています。</li>
+      </ul>
+    </section>
+
+    <section id="fullscreen">
+      <h2>6. 全画面表示・アプリインストール</h2>
+      <h3>PC Chrome / Android Chrome</h3>
+      <ul>
+        <li>画面右上の<strong>「⛶ 全画面」</strong>ボタンで全画面表示に切り替えられます。</li>
+        <li>対応環境では<strong>「⬇ 導入」</strong>ボタンが表示されます。押すとホーム画面やデスクトップにPWAアプリとしてインストールできます。</li>
+      </ul>
+      <h3>iPad / iPhone Safari</h3>
+      <ol>
+        <li>Safari のツールバーにある<strong>共有ボタン（□↑）</strong>をタップします。</li>
+        <li>メニュー内の<strong>「ホーム画面に追加」</strong>を選び、右上の<strong>「追加」</strong>をタップします。</li>
+        <li>ホーム画面の<strong>「さいきどんじゃら」</strong>アイコンから起動すると、アドレスバーなしの全画面アプリとして遊べます。</li>
+      </ol>
+    </section>
+
+    <section id="custom">
+      <h2>7. 自作イラストへの差し替え</h2>
+      <p>
+        後から自作イラストや生成画像を使う場合は、<code>assets/tiles/</code> フォルダに画像を配置し、
+        同フォルダの <code>custom-tiles.js</code> にパスを追記します。
+      </p>
+      <pre>window.SAIKI_CUSTOM_TILES = {
+  saiki: 'assets/tiles/saiki.png',
+  kamiura: 'assets/tiles/kamiura.png'
+  // 必要な地域のみ指定できます（未指定はSVG表示）
+};</pre>
+      <p>推奨サイズは縦横比 <strong>10 : 13</strong>（例: 240 × 312 px PNG / WebP）です。読み込みに失敗した牌は自動で元のSVG表示にフォールバックします。</p>
+    </section>
+
+    <section id="cache">
+      <h2>8. キャッシュ削除・トラブル対応</h2>
+      <p>本アプリは厳格なキャッシュ無効化（HTTPメタタグ・バージョン付きクエリ・非キャッシュService Worker）を採用しています。</p>
+      <ul>
+        <li>画面が古い表示のまま残る場合は、右上の<strong>「⚙ 設定」→「キャッシュ削除して再読込」</strong>を押してください。</li>
+        <li>音が鳴らない場合は、画面を一度タップしてブラウザの音声ロックを解除し、右上のスピーカーボタン（🔊）がオンになっているか確認してください。</li>
+      </ul>
+    </section>
+
+    <section id="license">
+      <h2>9. 著作権・ライセンス</h2>
+      <p>
+        本ソフトウェアは <strong>MIT License</strong> で提供されます。
+        ゲーム画面右下の小さな丸囲み <strong>ⓘ</strong> ボタンを押すと、いつでもライセンス全文と第三者ライセンス表記を確認できます。
+      </p>
+      <p class="callout">ビルドバージョン: <code>20261227-222656</code></p>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 Saiki Donjara Project — MIT License
+  </footer>
+
+  <script defer src="../assets/tiles/custom-tiles.js?v=20261227-222656"></script>
+  <script defer src="../src/tiles.js?v=20261227-222656"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      var gallery = document.getElementById('manual-tile-gallery');
+      if (!gallery || !window.SaikiDonjara || !window.SaikiDonjara.Tiles) return;
+      var Tiles = window.SaikiDonjara.Tiles;
+      Tiles.ALL_TILES.forEach(function (t) {
+        var card = document.createElement('div');
+        card.className = 'tile-card';
+        var node = Tiles.createTileNode(t.id, {});
+        card.appendChild(node);
+        var info = document.createElement('div');
+        info.innerHTML =
+          '<h4>' + t.name + ' <small>(' + t.reading + ')</small></h4>' +
+          '<div class="motif">' + t.motif + '</div>' +
+          '<p>' + t.desc + '</p>';
+        card.appendChild(info);
+        gallery.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>

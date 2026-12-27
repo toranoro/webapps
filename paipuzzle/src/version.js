@@ -2,6 +2,6 @@
 (function (global) {
   'use strict';
   global.PaiPuzzle = global.PaiPuzzle || {};
-  global.PaiPuzzle.VERSION = '0.2.0';
-  global.PaiPuzzle.BUILD_ID = '20261227215447';
+  global.PaiPuzzle.VERSION = '0.3.0';
+  global.PaiPuzzle.BUILD_ID = '20261227222611';
 })(window);

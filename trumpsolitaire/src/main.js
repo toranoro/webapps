@@ -2,13 +2,26 @@
 (function () {
   'use strict';
   const S = (window.Solitaire = window.Solitaire || {});
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   const VERSION_KEY = 'trumpsolitaire_app_version';
   const THEMES = ['green', 'navy', 'wine'];
   const THEME_LABELS = { green: 'クラシックグリーン', navy: 'ダークネイビー', wine: 'ワインレッド' };
   const THEME_COLORS = { green: '#0f4c35', navy: '#132a47', wine: '#4a1723' };
 
+  const GAME_META = {
+    klondike:    { suit: 'spades',   desc: '定番・赤黒交互に積む' },
+    spider:      { suit: 'spades',   desc: '104枚・同スート連番' },
+    golf:        { suit: 'diamonds', desc: '±1 スピードパズル' },
+    pyramid:     { suit: 'hearts',   desc: '合計13ペアで消去' },
+    calculation: { suit: 'clubs',    desc: '+1〜+4 加算パズル' },
+    quadrille:   { suit: 'hearts',   desc: 'Q/J装飾・8つの組札' },
+    towers:      { suit: 'clubs',    desc: '全表・4つの塔で攻略' },
+    canfield:    { suit: 'diamonds', desc: '変動ベース・予備13枚' }
+  };
+
   let deferredInstallPrompt = null;
+  let hasEnteredGame = false;
+  let titleFanRendered = false;
 
   /* ======================== Strict Cache Invalidation & SW ======================== */
 
@@ -60,6 +73,91 @@
     S.stats.saveSettings({ muted: !!muted });
     const btn = document.getElementById('btn-mute');
     if (btn) btn.textContent = muted ? '🔇' : '🔊';
+    const tBtn = document.getElementById('btn-title-mute');
+    if (tBtn) tBtn.textContent = muted ? '🔇 効果音OFF' : '🔊 効果音ON';
+  }
+
+  /* ======================== Title Screen Controller ======================== */
+
+  function isTitleVisible() {
+    const el = document.getElementById('title-screen');
+    return !!(el && !el.classList.contains('is-hidden-screen'));
+  }
+
+  function renderTitleScreen() {
+    if (!titleFanRendered) {
+      const fan = document.getElementById('title-card-fan');
+      if (fan) {
+        const samples = [
+          { suit: 'spades', rank: 1, faceUp: true },
+          { suit: 'hearts', rank: 12, faceUp: true },
+          { suit: 'diamonds', rank: 13, faceUp: true },
+          { suit: 'clubs', rank: 1, faceUp: true }
+        ];
+        fan.innerHTML = samples
+          .map((c) => `<div class="title-fan-card">${S.renderCardSVG(c, { compact: false })}</div>`)
+          .join('');
+        titleFanRendered = true;
+      }
+    }
+
+    const activeGame = S.engine.activeGame;
+    const resumeBtn = document.getElementById('btn-title-resume');
+    if (resumeBtn && activeGame) {
+      if (hasEnteredGame && !S.engine.won) {
+        resumeBtn.textContent = `▶ 今のゲームに戻る（${activeGame.name}・${S.engine.moves}手）`;
+      } else {
+        resumeBtn.textContent = `▶ ${activeGame.name} ですぐ遊ぶ`;
+      }
+    }
+
+    const grid = document.getElementById('title-game-grid');
+    if (grid) {
+      grid.innerHTML = '';
+      S.getAllGames().forEach((g) => {
+        const meta = GAME_META[g.id] || { suit: 'spades', desc: '' };
+        const st = S.stats.getGameStats(g.id);
+        const statText = st.played > 0 ? `勝${st.wins}/戦${st.played}` : '未プレイ';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'title-game-tile' + (g.id === S.engine.activeGameId ? ' is-active' : '');
+        btn.setAttribute('role', 'listitem');
+        btn.innerHTML = `
+          <div class="title-tile-top">
+            <span class="title-tile-suit">${S.suitSVG(meta.suit, 14)}</span>
+            <span class="title-tile-stat">${statText}</span>
+          </div>
+          <div class="title-tile-name">${g.name}</div>
+          <div class="title-tile-desc">${meta.desc}</div>
+        `;
+        btn.addEventListener('click', () => {
+          S.audio.unlock();
+          S.audio.playFlip();
+          hasEnteredGame = true;
+          S.newGame(g.id);
+          hideTitleScreen();
+        });
+        grid.appendChild(btn);
+      });
+    }
+  }
+
+  function showTitleScreen() {
+    const el = document.getElementById('title-screen');
+    if (!el) return;
+    S.setPaused(true);
+    renderTitleScreen();
+    el.classList.remove('is-hidden-screen');
+    el.setAttribute('aria-hidden', 'false');
+  }
+
+  function hideTitleScreen() {
+    const el = document.getElementById('title-screen');
+    if (!el) return;
+    el.classList.add('is-hidden-screen');
+    el.setAttribute('aria-hidden', 'true');
+    S.setPaused(false);
+    S.renderBoard();
   }
 
   /* ======================== Modal Helper ======================== */
@@ -319,6 +417,7 @@ SOFTWARE.</div>
       </ul>
     `;
     openModal('🎉 クリアおめでとうございます！', html, [
+      { label: 'タイトルへ', onClick() { closeModal(); showTitleScreen(); } },
       { label: '閉じる', onClick: closeModal },
       { label: '新しいゲーム', cls: 'is-primary', onClick() { closeModal(); S.newGame(info.game.id); } }
     ]);
@@ -348,22 +447,26 @@ SOFTWARE.</div>
 
   function setupPWAInstall() {
     const btn = document.getElementById('btn-install');
+    const tBtn = document.getElementById('btn-title-install');
+    async function triggerInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;
+      if (btn) btn.classList.add('is-hidden');
+      if (tBtn) tBtn.classList.add('is-hidden');
+    }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
       if (btn) btn.classList.remove('is-hidden');
+      if (tBtn) tBtn.classList.remove('is-hidden');
     });
-    if (btn) {
-      btn.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        try { await deferredInstallPrompt.userChoice; } catch (e) {}
-        deferredInstallPrompt = null;
-        btn.classList.add('is-hidden');
-      });
-    }
+    if (btn) btn.addEventListener('click', triggerInstall);
+    if (tBtn) tBtn.addEventListener('click', triggerInstall);
     window.addEventListener('appinstalled', () => {
       if (btn) btn.classList.add('is-hidden');
+      if (tBtn) tBtn.classList.add('is-hidden');
       S.showToast('アプリをインストールしました！', 2200);
     });
   }
@@ -427,6 +530,7 @@ SOFTWARE.</div>
     });
 
     // Header actions
+    document.getElementById('btn-home').addEventListener('click', showTitleScreen);
     document.getElementById('btn-game-picker').addEventListener('click', openGamePickerModal);
     document.getElementById('btn-undo').addEventListener('click', () => S.undo());
     document.getElementById('btn-hint').addEventListener('click', () => S.showHint());
@@ -438,18 +542,36 @@ SOFTWARE.</div>
     document.getElementById('btn-options').addEventListener('click', openOptionsModal);
     document.getElementById('btn-info').addEventListener('click', openLicenseModal);
     document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
-    document.getElementById('btn-mute').addEventListener('click', () => {
+
+    function handleToggleMute() {
       const next = !S.audio.isMuted();
       applyMute(next);
       S.showToast(next ? '効果音をミュートしました' : '効果音をオンにしました', 1400);
-    });
-    document.getElementById('btn-theme').addEventListener('click', () => {
+    }
+    function handleCycleTheme() {
       const cur = S.stats.getSettings().theme || 'green';
       const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
       applyTheme(next);
       S.renderBoard();
       S.showToast('テーマ: ' + THEME_LABELS[next], 1400);
+    }
+    document.getElementById('btn-mute').addEventListener('click', handleToggleMute);
+    document.getElementById('btn-theme').addEventListener('click', handleCycleTheme);
+
+    // Title screen actions
+    document.getElementById('btn-title-resume').addEventListener('click', () => {
+      S.audio.unlock();
+      S.audio.playFlip();
+      if (!hasEnteredGame || S.engine.won) {
+        hasEnteredGame = true;
+        if (S.engine.won) S.newGame(S.engine.activeGameId);
+      }
+      hideTitleScreen();
     });
+    document.getElementById('btn-title-stats').addEventListener('click', openStatsModal);
+    document.getElementById('btn-title-theme').addEventListener('click', handleCycleTheme);
+    document.getElementById('btn-title-mute').addEventListener('click', handleToggleMute);
+    document.getElementById('btn-title-fullscreen').addEventListener('click', toggleFullscreen);
 
     // Modal close handlers
     document.getElementById('modal-close').addEventListener('click', closeModal);
@@ -463,6 +585,7 @@ SOFTWARE.</div>
         if (e.key === 'Escape') closeModal();
         return;
       }
+      if (isTitleVisible()) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         S.undo();
@@ -478,6 +601,7 @@ SOFTWARE.</div>
 
     const initialGame = S.getGame(settings.lastGame) ? settings.lastGame : 'klondike';
     S.newGame(initialGame);
+    showTitleScreen();
   }
 
   if (document.readyState === 'loading') {

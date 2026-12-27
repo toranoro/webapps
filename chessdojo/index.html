@@ -15,19 +15,21 @@
   <meta name="description" content="初心者が楽しく遊びながら学べるチェスWebアプリ（HTML5 / Vanilla JS）">
   <title>ChessDojo — 初心者フレンドリー チェス</title>
 
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=1.0.0-20261227">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1.0.0-20261227">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.0.0-20261227">
-  <link rel="manifest" href="manifest.webmanifest?v=1.0.0-20261227">
-  <link rel="stylesheet" href="style.css?v=1.0.0-20261227">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=1.1.0-20261227">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1.1.0-20261227">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=1.1.0-20261227">
+  <link rel="manifest" href="manifest.webmanifest?v=1.1.0-20261227">
+  <link rel="stylesheet" href="style.css?v=1.1.0-20261227">
 </head>
 <body>
   <div id="app" class="app-shell">
     <!-- Top Header -->
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-badge" aria-hidden="true">♛</span>
-        <span class="brand-title">ChessDojo</span>
+        <button type="button" id="btn-home" class="brand-btn" title="タイトル画面に戻る" aria-label="タイトル画面に戻る">
+          <span class="brand-badge" aria-hidden="true">♛</span>
+          <span class="brand-title">ChessDojo</span>
+        </button>
         <span id="status-pill" class="status-pill">白の番</span>
       </div>
       <div class="top-actions">
@@ -207,6 +209,103 @@
     </nav>
   </div>
 
+  <!-- Title Screen Overlay -->
+  <section id="title-screen" class="title-screen" aria-label="ChessDojo タイトル画面">
+    <div class="title-bg-pattern" aria-hidden="true"></div>
+    <div class="title-top-actions">
+      <button type="button" id="title-btn-fullscreen" class="icon-btn" title="全画面表示" aria-label="全画面表示">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" id="title-btn-sound" class="icon-btn" title="効果音 ON/OFF" aria-label="効果音切替">
+        <svg id="title-icon-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg id="title-icon-sound-off" class="hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="currentColor"/><path d="M23 9l-6 6M17 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" id="title-btn-help" class="icon-btn" title="ルール・ヘルプ" aria-label="ルールとヘルプ">
+        <span class="glyph-btn">?</span>
+      </button>
+      <button type="button" id="title-btn-info" class="icon-btn info-btn-subtle" title="著作権・ライセンス・アプリ情報" aria-label="著作権とアプリ情報">
+        <span class="circled-i">i</span>
+      </button>
+    </div>
+
+    <div class="title-card">
+      <div class="title-hero">
+        <div class="title-emblem" aria-hidden="true">
+          <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="title-emblem-gold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f7dc94"/>
+                <stop offset="100%" stop-color="#c99335"/>
+              </linearGradient>
+            </defs>
+            <circle cx="48" cy="48" r="44" fill="rgba(255,255,255,0.06)" stroke="url(#title-emblem-gold)" stroke-width="2.5"/>
+            <g transform="translate(15,14) scale(1.48)">
+              <path d="M22,10 C32.5,11 38.5,18 38,39 L15,39 C15,30 25,32.5 23,18" fill="#fffdf5" stroke="#182026" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M24,18 C24.38,20.91 18.45,25.37 16,27 C13,29 13.18,31.34 11,31 C9.96,30.06 12.41,27.96 11,28 C10,28 11.19,29.23 10,30 C9,30 6,31 6,26 C6,24 12,14 12,14 C12,14 13.89,12.1 14,10.5 C13.27,9.51 13.5,8.5 13.5,7.5 C14.5,6.5 16.5,10 16.5,10 L18.5,10 C18.5,10 19.28,8.01 21,7 C22,7 22,10 22,10" fill="#fffdf5" stroke="#182026" stroke-width="1.8" stroke-linejoin="round"/>
+              <circle cx="15" cy="15.5" r="1.2" fill="#182026"/>
+              <path d="M12,39 L39,39" stroke="url(#title-emblem-gold)" stroke-width="2.6" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <h1 class="title-heading">ChessDojo</h1>
+        <p class="title-tagline">遊びながら勝てる・学べる 初心者チェス</p>
+        <div id="title-stats-pill" class="title-stats-pill hidden"></div>
+
+        <div class="title-cta-group title-cta-desktop">
+          <button type="button" id="btn-title-resume" class="btn btn-accent btn-lg hidden">対局に戻る</button>
+          <button type="button" id="btn-title-start" class="btn btn-primary btn-lg">対局をはじめる</button>
+        </div>
+      </div>
+
+      <div class="title-options">
+        <div class="title-opt-block">
+          <span class="title-opt-label">対戦モード</span>
+          <div class="seg-group" role="radiogroup" aria-label="対戦モード">
+            <button type="button" class="seg-btn" data-title-mode="cpu-w">CPU戦 (白)</button>
+            <button type="button" class="seg-btn" data-title-mode="cpu-b">CPU戦 (黒)</button>
+            <button type="button" class="seg-btn" data-title-mode="pvp">2人対戦</button>
+          </div>
+        </div>
+
+        <div class="title-opt-block" id="title-level-group">
+          <span class="title-opt-label">CPU強さ</span>
+          <div class="seg-group" role="radiogroup" aria-label="CPU強さ">
+            <button type="button" class="seg-btn" data-title-level="1">Lv.1 はじめて</button>
+            <button type="button" class="seg-btn" data-title-level="2">Lv.2 入門</button>
+            <button type="button" class="seg-btn" data-title-level="3">Lv.3 初級</button>
+          </div>
+        </div>
+
+        <div class="title-opt-block">
+          <span class="title-opt-label">盤面テーマ</span>
+          <div class="seg-group seg-themes" role="radiogroup" aria-label="盤面テーマ">
+            <button type="button" class="seg-btn theme-swatch-btn" data-title-theme="wood">
+              <span class="theme-swatch swatch-wood" aria-hidden="true"></span>ウッド
+            </button>
+            <button type="button" class="seg-btn theme-swatch-btn" data-title-theme="green">
+              <span class="theme-swatch swatch-green" aria-hidden="true"></span>グリーン
+            </button>
+            <button type="button" class="seg-btn theme-swatch-btn" data-title-theme="slate">
+              <span class="theme-swatch swatch-slate" aria-hidden="true"></span>スレート
+            </button>
+          </div>
+        </div>
+
+        <div class="title-cta-group title-cta-mobile">
+          <button type="button" id="btn-title-resume-m" class="btn btn-accent btn-lg hidden">対局に戻る</button>
+          <button type="button" id="btn-title-start-m" class="btn btn-primary btn-lg">対局をはじめる</button>
+        </div>
+      </div>
+
+      <div class="title-footer-links">
+        <button type="button" id="btn-title-help-link" class="title-link-btn">ルールを見る</button>
+        <span class="title-link-sep" aria-hidden="true">•</span>
+        <a href="manual/index.html?v=1.1.0-20261227" class="title-link-btn">マニュアル</a>
+        <button type="button" id="btn-title-install" class="title-link-btn hidden">アプリをインストール</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Promotion Modal -->
   <div id="modal-promotion" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="promo-title">
     <div class="modal-dialog modal-sm">
@@ -314,7 +413,7 @@
         </section>
 
         <div class="help-manual-link-box">
-          <a href="manual/index.html?v=1.0.0-20261227" class="btn btn-accent btn-block">オンラインマニュアルを開く</a>
+          <a href="manual/index.html?v=1.1.0-20261227" class="btn btn-accent btn-block">オンラインマニュアルを開く</a>
         </div>
       </div>
       <div class="modal-footer">
@@ -332,7 +431,7 @@
       </div>
       <div class="modal-body scrollable">
         <p class="info-meta"><strong>アプリ名：</strong>ChessDojo — 初心者フレンドリー チェス<br>
-        <strong>バージョン：</strong><span id="app-version-text">1.0.0-20261227</span></p>
+        <strong>バージョン：</strong><span id="app-version-text">1.1.0-20261227</span></p>
 
         <section class="help-section">
           <h4>第三者ライブラリ・部品ライセンス</h4>
@@ -365,7 +464,7 @@ SOFTWARE.</pre>
         </section>
 
         <div class="info-actions">
-          <a href="manual/index.html?v=1.0.0-20261227" class="btn">マニュアル</a>
+          <a href="manual/index.html?v=1.1.0-20261227" class="btn">マニュアル</a>
           <button type="button" id="btn-purge-cache" class="btn btn-accent">キャッシュ削除＆最新再読み込み</button>
         </div>
       </div>
@@ -382,10 +481,10 @@ SOFTWARE.</pre>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <!-- App Scripts (Vanilla JS, ordered dependencies) -->
-  <script defer src="src/pieces.js?v=1.0.0-20261227"></script>
-  <script defer src="src/audio.js?v=1.0.0-20261227"></script>
-  <script defer src="src/chess_rules.js?v=1.0.0-20261227"></script>
-  <script defer src="src/ai.js?v=1.0.0-20261227"></script>
-  <script defer src="src/main.js?v=1.0.0-20261227"></script>
+  <script defer src="src/pieces.js?v=1.1.0-20261227"></script>
+  <script defer src="src/audio.js?v=1.1.0-20261227"></script>
+  <script defer src="src/chess_rules.js?v=1.1.0-20261227"></script>
+  <script defer src="src/ai.js?v=1.1.0-20261227"></script>
+  <script defer src="src/main.js?v=1.1.0-20261227"></script>
 </body>
 </html>

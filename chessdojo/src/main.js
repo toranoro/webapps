@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
 
-  var APP_VERSION = '1.0.0-20261227';
+  var APP_VERSION = '1.1.0-20261227';
   var NS = root.ChessDojo;
   var Pieces = NS.Pieces;
   var Rules = NS.Rules;
@@ -31,6 +31,9 @@
   var gameOverDismissed = false;
   var recordedGameOver = false;
   var stats = { wins: 0, losses: 0, draws: 0, streak: 0, bestStreak: 0 };
+  var isOnTitle = true;
+  var hasActiveGame = false;
+  var activeGameMode = null;
   var deferredInstallPrompt = null;
   var dragState = null; // { from, piece, pointerId, startX, startY, active, ghost }
   var toastTimer = null;
@@ -141,11 +144,58 @@
   }
 
   // ========== Rendering ==========
+  function syncTitleControls() {
+    document.querySelectorAll('[data-title-mode]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-title-mode') === mode);
+    });
+    document.querySelectorAll('[data-title-level]').forEach(function (btn) {
+      btn.classList.toggle('is-active', Number(btn.getAttribute('data-title-level')) === cpuLevel);
+    });
+    document.querySelectorAll('[data-title-theme]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.getAttribute('data-title-theme') === theme);
+    });
+    dom.titleLevelGroup.classList.toggle('hidden', mode === 'pvp');
+
+    var canResume = hasActiveGame && state.moveHistory.length > 0 && mode === activeGameMode;
+    dom.btnTitleResume.classList.toggle('hidden', !canResume);
+    dom.btnTitleResumeM.classList.toggle('hidden', !canResume);
+    var startText = canResume ? '新しく対局をはじめる' : '対局をはじめる';
+    dom.btnTitleStart.textContent = startText;
+    dom.btnTitleStartM.textContent = startText;
+
+    var total = stats.wins + stats.losses + stats.draws;
+    if (total > 0) {
+      dom.titleStatsPill.textContent =
+        '通算 ' + stats.wins + '勝 ' + stats.losses + '敗 ' + stats.draws + '分・最高 ' + stats.bestStreak + '連勝';
+      dom.titleStatsPill.classList.remove('hidden');
+    } else {
+      dom.titleStatsPill.classList.add('hidden');
+    }
+  }
+
+  function showTitleScreen() {
+    cancelCpuTask();
+    closePromotionModal(false);
+    isOnTitle = true;
+    syncTitleControls();
+    renderSoundIcon();
+    dom.titleScreen.classList.remove('is-hidden');
+  }
+
+  function hideTitleScreen() {
+    isOnTitle = false;
+    dom.titleScreen.classList.add('is-hidden');
+    requestAnimationFrame(function () {
+      updateBoardSize();
+    });
+  }
+
   function applyTheme(nextTheme) {
     theme = nextTheme;
     document.documentElement.setAttribute('data-theme', theme);
     dom.selectTheme.value = theme;
     dom.mSelectTheme.value = theme;
+    syncTitleControls();
     savePrefs();
   }
 
@@ -159,12 +209,15 @@
     var isCpu = mode !== 'pvp';
     dom.rowLevel.classList.toggle('hidden', !isCpu);
     dom.mRowLevel.classList.toggle('hidden', !isCpu);
+    syncTitleControls();
   }
 
   function renderSoundIcon() {
     var muted = AudioFX.isMuted();
     dom.iconSoundOn.classList.toggle('hidden', muted);
     dom.iconSoundOff.classList.toggle('hidden', !muted);
+    dom.titleIconSoundOn.classList.toggle('hidden', muted);
+    dom.titleIconSoundOff.classList.toggle('hidden', !muted);
   }
 
   function renderStats() {
@@ -490,6 +543,7 @@
       stats.streak = 0;
     }
     saveStats();
+    syncTitleControls();
   }
 
   function commitMove(move) {
@@ -510,6 +564,7 @@
   }
 
   function maybeTriggerCpuMove() {
+    if (isOnTitle) return;
     var pc = getPlayerColor();
     if (pc === 'both' || state.turn === pc || Rules.isGameOver(state.status)) return;
 
@@ -587,6 +642,8 @@
   function startNewGame() {
     cancelCpuTask();
     closePromotionModal(false);
+    hasActiveGame = true;
+    activeGameMode = mode;
     state = Rules.createInitialState();
     stateHistory = [];
     selectedSq = null;
@@ -650,13 +707,15 @@
     showToast(flipped ? '黒側を下に表示しました' : '白側を下に表示しました', 1600);
   }
 
-  function changeMode(nextMode) {
+  function changeMode(nextMode, fromTitle) {
     if (nextMode === mode) return;
     mode = nextMode;
     flipped = (mode === 'cpu-b');
     savePrefs();
     syncSettingControls();
-    startNewGame();
+    if (!fromTitle) {
+      startNewGame();
+    }
   }
 
   function changeLevel(nextLevel) {
@@ -671,6 +730,7 @@
     stats = { wins: 0, losses: 0, draws: 0, streak: 0, bestStreak: 0 };
     saveStats();
     renderStats();
+    syncTitleControls();
     showToast('戦績をリセットしました', 1600);
   }
 
@@ -809,9 +869,10 @@
     var canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
     if (!canFs) {
       dom.btnFullscreen.classList.add('hidden');
+      dom.titleBtnFullscreen.classList.add('hidden');
       return;
     }
-    dom.btnFullscreen.addEventListener('click', function () {
+    function handleFullscreen() {
       var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
       if (fsEl) {
         var exit = document.exitFullscreen || document.webkitExitFullscreen;
@@ -822,7 +883,9 @@
           showToast('このブラウザでは全画面表示が制限されています');
         });
       }
-    });
+    }
+    dom.btnFullscreen.addEventListener('click', handleFullscreen);
+    dom.titleBtnFullscreen.addEventListener('click', handleFullscreen);
   }
 
   function setupPwaAndCache() {
@@ -853,22 +916,27 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       dom.btnInstall.classList.remove('hidden');
+      dom.btnTitleInstall.classList.remove('hidden');
     });
 
     root.addEventListener('appinstalled', function () {
       deferredInstallPrompt = null;
       dom.btnInstall.classList.add('hidden');
+      dom.btnTitleInstall.classList.add('hidden');
       showToast('ChessDojoをインストールしました！');
     });
 
-    dom.btnInstall.addEventListener('click', function () {
+    function handleInstall() {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
       deferredInstallPrompt.userChoice.then(function () {
         deferredInstallPrompt = null;
         dom.btnInstall.classList.add('hidden');
+        dom.btnTitleInstall.classList.add('hidden');
       }).catch(function () {});
-    });
+    }
+    dom.btnInstall.addEventListener('click', handleInstall);
+    dom.btnTitleInstall.addEventListener('click', handleInstall);
 
     dom.btnPurgeCache.addEventListener('click', function () {
       showToast('キャッシュを削除して再読み込みします…', 1500);
@@ -937,6 +1005,23 @@
 
   // ========== Init ==========
   function cacheDom() {
+    dom.titleScreen = qs('title-screen');
+    dom.titleBtnFullscreen = qs('title-btn-fullscreen');
+    dom.titleBtnSound = qs('title-btn-sound');
+    dom.titleIconSoundOn = qs('title-icon-sound-on');
+    dom.titleIconSoundOff = qs('title-icon-sound-off');
+    dom.titleBtnHelp = qs('title-btn-help');
+    dom.titleBtnInfo = qs('title-btn-info');
+    dom.titleLevelGroup = qs('title-level-group');
+    dom.titleStatsPill = qs('title-stats-pill');
+    dom.btnTitleStart = qs('btn-title-start');
+    dom.btnTitleResume = qs('btn-title-resume');
+    dom.btnTitleStartM = qs('btn-title-start-m');
+    dom.btnTitleResumeM = qs('btn-title-resume-m');
+    dom.btnTitleHelpLink = qs('btn-title-help-link');
+    dom.btnTitleInstall = qs('btn-title-install');
+    dom.btnHome = qs('btn-home');
+
     dom.statusPill = qs('status-pill');
     dom.btnInstall = qs('btn-install');
     dom.btnFullscreen = qs('btn-fullscreen');
@@ -1054,10 +1139,65 @@
       if (!muted) AudioFX.play('select');
       showToast(muted ? '効果音をOFFにしました' : '効果音をONにしました', 1500);
     });
+    dom.titleBtnSound.addEventListener('click', function () {
+      var muted = AudioFX.toggleMute();
+      renderSoundIcon();
+      if (!muted) AudioFX.play('select');
+      showToast(muted ? '効果音をOFFにしました' : '効果音をONにしました', 1500);
+    });
 
+    dom.btnHome.addEventListener('click', showTitleScreen);
     dom.btnHelp.addEventListener('click', function () { openModal('modal-help'); });
+    dom.titleBtnHelp.addEventListener('click', function () { openModal('modal-help'); });
+    dom.btnTitleHelpLink.addEventListener('click', function () { openModal('modal-help'); });
     dom.btnInfo.addEventListener('click', function () { openModal('modal-info'); });
+    dom.titleBtnInfo.addEventListener('click', function () { openModal('modal-info'); });
     dom.dockSettings.addEventListener('click', function () { openModal('modal-settings'); });
+
+    // Title screen quick options & CTAs
+    document.querySelectorAll('[data-title-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        AudioFX.unlock();
+        AudioFX.play('select');
+        changeMode(btn.getAttribute('data-title-mode'), true);
+      });
+    });
+    document.querySelectorAll('[data-title-level]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        AudioFX.unlock();
+        AudioFX.play('select');
+        cpuLevel = Number(btn.getAttribute('data-title-level')) || 1;
+        savePrefs();
+        syncSettingControls();
+        renderPlayerBars();
+      });
+    });
+    document.querySelectorAll('[data-title-theme]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        AudioFX.unlock();
+        AudioFX.play('select');
+        applyTheme(btn.getAttribute('data-title-theme'));
+      });
+    });
+
+    function onTitleStart() {
+      AudioFX.unlock();
+      AudioFX.play('select');
+      flipped = (mode === 'cpu-b');
+      hideTitleScreen();
+      startNewGame();
+    }
+    function onTitleResume() {
+      AudioFX.unlock();
+      AudioFX.play('select');
+      hideTitleScreen();
+      renderAll();
+      maybeTriggerCpuMove();
+    }
+    dom.btnTitleStart.addEventListener('click', onTitleStart);
+    dom.btnTitleStartM.addEventListener('click', onTitleStart);
+    dom.btnTitleResume.addEventListener('click', onTitleResume);
+    dom.btnTitleResumeM.addEventListener('click', onTitleResume);
 
     dom.btnPromoCancel.addEventListener('click', function () { closePromotionModal(true); });
 
@@ -1119,13 +1259,14 @@
     setupPwaAndCache();
     updateBoardSize();
     renderAll();
-    maybeTriggerCpuMove();
+    syncTitleControls();
 
     // Expose tiny safe read/debug handle for verification
     NS.App = {
       version: APP_VERSION,
       getState: function () { return state; },
-      startNewGame: startNewGame
+      startNewGame: startNewGame,
+      showTitleScreen: showTitleScreen
     };
   }
 

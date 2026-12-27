@@ -1,4 +1,4 @@
-/* Domino Solitaire — Strict No-Cache Service Worker (v20261227-1)
+/* Domino Solitaire — Strict No-Cache Service Worker (v20261227-2)
  * Keeps PWA installability on Chrome/Android while never storing or serving cached assets.
  */
 'use strict';

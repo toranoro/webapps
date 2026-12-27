@@ -13,11 +13,11 @@
   <meta name="apple-mobile-web-app-title" content="牌パズル">
   <meta name="format-detection" content="telephone=no">
   <title>上海・四川省 統合麻雀牌パズル</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=20261227215447">
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=20261227215447">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20261227215447">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=20261227215447">
-  <link rel="stylesheet" href="./style.css?v=20261227215447">
+  <link rel="manifest" href="./manifest.webmanifest?v=20261227222611">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=20261227222611">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20261227222611">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=20261227222611">
+  <link rel="stylesheet" href="./style.css?v=20261227222611">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -56,6 +56,7 @@
       </div>
 
       <div class="bar-group util-group">
+        <button type="button" id="btn-home" class="icon-btn" title="タイトル画面へ" aria-label="タイトル画面へ">🏠</button>
         <button type="button" id="btn-theme" class="icon-btn" title="テーマ切替" aria-label="テーマ切替">🎨</button>
         <button type="button" id="btn-mute" class="icon-btn" title="効果音オン/オフ" aria-label="効果音切替">🔊</button>
         <button type="button" id="btn-fullscreen" class="icon-btn" title="全画面表示" aria-label="全画面表示">⛶</button>
@@ -116,6 +117,64 @@
     </footer>
   </div>
 
+  <!-- タイトル画面オーバーレイ（モーダルより背面 z-index: 42000） -->
+  <div id="title-screen" class="title-screen is-open" role="dialog" aria-modal="true" aria-label="タイトル画面">
+    <div id="title-bg-tiles" class="title-bg-tiles" aria-hidden="true"></div>
+    <div class="title-scroll">
+      <div class="title-content">
+        <header class="title-hero">
+          <div id="title-emblem" class="title-emblem" aria-hidden="true"></div>
+          <h1 class="title-logo">上海・四川省</h1>
+          <p class="title-sub">統合麻雀牌パズル</p>
+          <div class="title-meta-row">
+            <span class="title-meta-pill">上海 全100ステージ</span>
+            <span id="title-clear-progress" class="title-meta-pill is-accent">クリア 0 / 100</span>
+          </div>
+        </header>
+
+        <button type="button" id="btn-title-resume" class="title-resume-btn" hidden>
+          <span class="resume-icon" aria-hidden="true">▶</span>
+          <span id="title-resume-label">ゲームを再開する</span>
+        </button>
+
+        <div class="title-modes">
+          <section class="title-mode-card" aria-label="上海モード">
+            <div class="mode-card-badge">3D立体積層</div>
+            <h2 class="mode-card-title">上海</h2>
+            <p class="mode-card-desc">積まれた牌から同じペアを取り除く定番パズル。全100種のステージを収録。</p>
+            <div class="mode-card-actions">
+              <button type="button" id="btn-title-shanghai" class="title-cta primary">上海を遊ぶ</button>
+              <button type="button" id="btn-title-stages" class="title-cta secondary">ステージ選択 (100)</button>
+            </div>
+          </section>
+
+          <section class="title-mode-card" aria-label="四川省モード">
+            <div class="mode-card-badge">二角取り</div>
+            <h2 class="mode-card-title">四川省</h2>
+            <p class="mode-card-desc">2回以内の折れ線（外周経由可）で結んで消す爽快パズル。縦画面自動最適化対応。</p>
+            <div class="title-size-pills" role="group" aria-label="四川省の盤面サイズ">
+              <button type="button" class="title-size-pill" data-ss-layout="mini">8×6</button>
+              <button type="button" class="title-size-pill is-selected" data-ss-layout="compact">12×6</button>
+              <button type="button" class="title-size-pill" data-ss-layout="standard">18×8</button>
+            </div>
+            <div class="mode-card-actions">
+              <button type="button" id="btn-title-shisensho" class="title-cta primary">四川省を遊ぶ</button>
+            </div>
+          </section>
+        </div>
+
+        <footer class="title-footer">
+          <button type="button" id="btn-title-theme" class="title-util-btn" aria-label="テーマ切替">🎨 テーマ</button>
+          <button type="button" id="btn-title-mute" class="title-util-btn" aria-label="効果音切替">🔊 効果音</button>
+          <button type="button" id="btn-title-fullscreen" class="title-util-btn" aria-label="全画面表示">⛶ 全画面</button>
+          <button type="button" id="btn-title-install" class="title-util-btn is-install" aria-label="アプリをインストール" hidden>＋ インストール</button>
+          <a class="title-util-btn" href="./manual/index.html" aria-label="オンラインマニュアル">？ マニュアル</a>
+          <button type="button" id="btn-title-info" class="info-circle-btn" title="著作権・アプリ情報" aria-label="著作権・アプリ情報">i</button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
   <!-- 上海 100ステージ・ギャラリーモーダル -->
   <div id="modal-stages" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stages-title" hidden>
     <div class="modal-card modal-gallery">
@@ -173,7 +232,7 @@
       <div class="modal-body">
         <section class="info-section">
           <h3>上海・四川省 統合麻雀牌パズル</h3>
-          <p>バージョン: <strong id="info-version">0.2.0</strong> ／ ビルド: <code id="info-build">-</code></p>
+          <p>バージョン: <strong id="info-version">0.3.0</strong> ／ ビルド: <code id="info-build">-</code></p>
           <p>外部ライブラリ・Node.js 不要の純粋な HTML5 / CSS3 / Vanilla JS 製 Web アプリです。</p>
         </section>
 
@@ -240,12 +299,12 @@ SOFTWARE.</pre>
     </div>
   </div>
 
-  <script defer src="./src/version.js?v=20261227215447"></script>
-  <script defer src="./src/tiles.js?v=20261227215447"></script>
-  <script defer src="./src/audio.js?v=20261227215447"></script>
-  <script defer src="./src/shanghai-layouts.js?v=20261227215447"></script>
-  <script defer src="./src/shanghai.js?v=20261227215447"></script>
-  <script defer src="./src/shisensho.js?v=20261227215447"></script>
-  <script defer src="./src/main.js?v=20261227215447"></script>
+  <script defer src="./src/version.js?v=20261227222611"></script>
+  <script defer src="./src/tiles.js?v=20261227222611"></script>
+  <script defer src="./src/audio.js?v=20261227222611"></script>
+  <script defer src="./src/shanghai-layouts.js?v=20261227222611"></script>
+  <script defer src="./src/shanghai.js?v=20261227222611"></script>
+  <script defer src="./src/shisensho.js?v=20261227222611"></script>
+  <script defer src="./src/main.js?v=20261227222611"></script>
 </body>
 </html>

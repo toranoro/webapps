@@ -16,20 +16,20 @@
 
   <title>Domino Solitaire — 総合ドミノ・ソリティア</title>
 
-  <link rel="manifest" href="manifest.webmanifest?v=20261227-1">
+  <link rel="manifest" href="manifest.webmanifest?v=20261227-2">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
-  <link rel="stylesheet" href="style.css?v=20261227-1">
+  <link rel="stylesheet" href="style.css?v=20261227-2">
 </head>
 <body>
   <div id="app" class="app-shell">
     <!-- Top Header -->
     <header class="app-header">
       <div class="header-top">
-        <div class="brand">
+        <button type="button" id="btnHome" class="brand brand-btn" title="タイトル画面へ戻る" aria-label="タイトル画面へ戻る">
           <img src="icons/favicon.svg" alt="" class="brand-icon" width="26" height="26">
           <span class="brand-title">Domino Solitaire</span>
-        </div>
+        </button>
 
         <!-- Mobile game dropdown (<= 600px) -->
         <select id="gameSelect" class="game-select" aria-label="ゲーム選択"></select>
@@ -93,6 +93,32 @@
       <div id="toastLayer" class="toast-layer" aria-live="polite"></div>
       <div id="floatLayer" class="float-layer" aria-hidden="true"></div>
     </main>
+
+    <!-- Title Screen Overlay -->
+    <section id="titleScreen" class="title-screen" aria-label="タイトル画面">
+      <div class="title-content scrollable">
+        <div class="title-inner">
+          <div class="title-hero">
+            <div id="titleDominoFan" class="title-domino-fan" aria-hidden="true"></div>
+            <h1 class="title-logo">Domino Solitaire</h1>
+            <p class="title-sub">総合ドミノ・ソリティア — 全6種パズルコレクション</p>
+          </div>
+
+          <div id="titleResumeWrap" class="title-resume-wrap" hidden>
+            <button type="button" id="btnTitleResume" class="btn-resume">プレイ中のゲームに戻る</button>
+          </div>
+
+          <div id="titleGameGrid" class="title-game-grid" role="list" aria-label="収録ゲーム一覧"></div>
+
+          <div class="title-actions">
+            <button type="button" id="btnTitleSettings" class="title-action-btn">設定・成績</button>
+            <a href="manual/index.html" target="_blank" rel="noopener" class="title-action-btn">マニュアル</a>
+            <button type="button" id="btnTitleFullscreen" class="title-action-btn">全画面</button>
+            <button type="button" id="btnTitleInstall" class="title-action-btn title-install-btn" hidden>アプリをインストール</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Discreet bottom-right circled "i" copyright button -->
     <button type="button" id="btnAbout" class="about-fab" title="著作権・アプリ情報" aria-label="著作権・アプリ情報">
@@ -182,6 +208,7 @@
       </div>
       <div class="modal-body scrollable" id="resultBody"></div>
       <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="btnResultTitle">タイトルへ</button>
         <button type="button" class="btn-secondary" id="btnResultRestart">同じ配置で再開</button>
         <button type="button" class="btn-primary" id="btnResultNew">新しいゲーム</button>
       </div>
@@ -198,7 +225,7 @@
       <div class="modal-body scrollable">
         <p class="about-meta">
           <strong>Domino Solitaire（総合ドミノ・ソリティア）</strong><br>
-          Version: <span id="aboutVersion">v0.1.0 (20261227-1)</span><br>
+          Version: <span id="aboutVersion">v0.2.0 (20261227-2)</span><br>
           構成: HTML5 / CSS3 / Vanilla JavaScript（外部ライブラリ・CDN不使用）
         </p>
         <section class="modal-section">
@@ -241,21 +268,21 @@ SOFTWARE.</pre>
   </div>
 
   <!-- Core Scripts (classic scripts — works on file://, http://, https://) -->
-  <script src="src/domino.js?v=20261227-1"></script>
-  <script src="src/audio.js?v=20261227-1"></script>
-  <script src="src/stats.js?v=20261227-1"></script>
-  <script src="src/rules.js?v=20261227-1"></script>
-  <script src="src/board-layout.js?v=20261227-1"></script>
+  <script src="src/domino.js?v=20261227-2"></script>
+  <script src="src/audio.js?v=20261227-2"></script>
+  <script src="src/stats.js?v=20261227-2"></script>
+  <script src="src/rules.js?v=20261227-2"></script>
+  <script src="src/board-layout.js?v=20261227-2"></script>
 
   <!-- 6 Game Modules -->
-  <script src="src/games/pairs12.js?v=20261227-1"></script>
-  <script src="src/games/neighbors.js?v=20261227-1"></script>
-  <script src="src/games/pyramid.js?v=20261227-1"></script>
-  <script src="src/games/block.js?v=20261227-1"></script>
-  <script src="src/games/fives.js?v=20261227-1"></script>
-  <script src="src/games/combo.js?v=20261227-1"></script>
+  <script src="src/games/pairs12.js?v=20261227-2"></script>
+  <script src="src/games/neighbors.js?v=20261227-2"></script>
+  <script src="src/games/pyramid.js?v=20261227-2"></script>
+  <script src="src/games/block.js?v=20261227-2"></script>
+  <script src="src/games/fives.js?v=20261227-2"></script>
+  <script src="src/games/combo.js?v=20261227-2"></script>
 
   <!-- Bootstrap -->
-  <script src="src/main.js?v=20261227-1"></script>
+  <script src="src/main.js?v=20261227-2"></script>
 </body>
 </html>

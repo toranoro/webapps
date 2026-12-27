@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#1d6b4f"/>
+      <stop offset="100%" stop-color="#0b2d22"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe57f"/>
+      <stop offset="50%" stop-color="#e0a81b"/>
+      <stop offset="100%" stop-color="#b87e0e"/>
+    </linearGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4fc3f7"/>
+      <stop offset="100%" stop-color="#0277bd"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="url(#gold)" stroke-width="10" opacity="0.65"/>
+  <!-- Tile body -->
+  <g transform="translate(116, 62)">
+    <rect x="8" y="18" width="280" height="378" rx="34" fill="#072017" opacity="0.5"/>
+    <rect x="0" y="12" width="280" height="376" rx="34" fill="#c9a959"/>
+    <rect x="0" y="0" width="280" height="364" rx="34" fill="#fffdf5" stroke="url(#gold)" stroke-width="14"/>
+    <rect x="18" y="18" width="244" height="62" rx="14" fill="url(#gold)"/>
+    <text x="140" y="61" text-anchor="middle" font-family="sans-serif" font-size="36" font-weight="800" fill="#2f1e00" letter-spacing="4">佐伯</text>
+    <!-- Banjo river wave -->
+    <path d="M24 270 C74 220, 128 310, 178 250 C212 210, 236 235, 256 220 L256 320 Q256 340 236 340 L44 340 Q24 340 24 320 Z" fill="url(#river)"/>
+    <path d="M24 294 C78 252, 134 330, 190 278 C222 248, 240 264, 256 254" fill="none" stroke="#e1f5fe" stroke-width="7" stroke-linecap="round"/>
+    <!-- Golden Star -->
+    <polygon points="140,104 159,154 212,158 171,192 184,244 140,214 96,244 109,192 68,158 121,154" fill="url(#gold)" stroke="#8c5a00" stroke-width="5" stroke-linejoin="round"/>
+    <!-- 9 mini dots representing 9 regions -->
+    <circle cx="64" cy="316" r="7" fill="#d94848"/>
+    <circle cx="83" cy="316" r="7" fill="#2b6cb0"/>
+    <circle cx="102" cy="316" r="7" fill="#e67700"/>
+    <circle cx="121" cy="316" r="7" fill="#40916c"/>
+    <circle cx="140" cy="316" r="7" fill="#8d5524"/>
+    <circle cx="159" cy="316" r="7" fill="#1b4332"/>
+    <circle cx="178" cy="316" r="7" fill="#1d3557"/>
+    <circle cx="197" cy="316" r="7" fill="#0096c7"/>
+    <circle cx="216" cy="316" r="7" fill="#e05d88"/>
+  </g>
+</svg>

@@ -16,6 +16,7 @@
     elapsedSec: 0,
     timerId: null,
     timerStarted: false,
+    paused: false,
     won: false,
     playRecorded: false,
     selected: null,       // { zone, index }
@@ -81,10 +82,15 @@
     if (engine.won || engine.timerStarted) return;
     engine.timerStarted = true;
     engine.timerId = setInterval(() => {
-      if (document.hidden || engine.won) return;
+      if (document.hidden || engine.won || engine.paused) return;
       engine.elapsedSec += 1;
       emitHUD();
     }, 1000);
+  }
+
+  function setPaused(val) {
+    engine.paused = !!val;
+    if (engine.paused) cancelDrag();
   }
 
   function stopAutoComplete() {
@@ -666,8 +672,8 @@
         e.preventDefault();
         return;
       }
-      // Allow vertical scrolling only inside .modal-body
-      if (!e.target.closest('.modal-body')) {
+      // Allow vertical scrolling only inside .modal-body or .title-scroll
+      if (!e.target.closest('.modal-body, .title-scroll')) {
         e.preventDefault();
       }
     }, { passive: false });
@@ -675,7 +681,7 @@
     // Prevent double-tap zoom on board/buttons
     let lastTouchEnd = 0;
     document.addEventListener('touchend', (e) => {
-      if (e.target.closest('.modal-body')) return;
+      if (e.target.closest('.modal-body, .title-scroll')) return;
       const now = Date.now();
       if (now - lastTouchEnd <= 320) {
         e.preventDefault();
@@ -752,6 +758,7 @@
   S.showHint = showHint;
   S.runAutoComplete = runAutoComplete;
   S.renderBoard = render;
+  S.setPaused = setPaused;
   S.formatTime = formatTime;
   S.showToast = showToast;
 })();

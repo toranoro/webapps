@@ -8,7 +8,7 @@ import { PuzzleGame, DIR_MAP } from './game.js';
 import { BoardRenderer } from './renderer.js';
 import { sound } from './sound.js';
 
-const APP_VERSION = '1.1.0.20261227220208';
+const APP_VERSION = '1.2.0.20261227222747';
 const STORAGE_KEY = 'saiki_push_save_v1';
 
 const game = new PuzzleGame();
@@ -42,6 +42,7 @@ const el = {
   btnHint: document.getElementById('btnHint'),
   btnToggleDpad: document.getElementById('btnToggleDpad'),
   btnStageSelect: document.getElementById('btnStageSelect'),
+  btnTitleHome: document.getElementById('btnTitleHome'),
   btnInstall: document.getElementById('btnInstall'),
   btnFullscreen: document.getElementById('btnFullscreen'),
   btnEncyclopedia: document.getElementById('btnEncyclopedia'),
@@ -49,6 +50,20 @@ const el = {
   btnSound: document.getElementById('btnSound'),
   iconSound: document.getElementById('iconSound'),
   btnSettings: document.getElementById('btnSettings'),
+  titleScreen: document.getElementById('titleScreen'),
+  btnTitleInstall: document.getElementById('btnTitleInstall'),
+  btnTitleFullscreen: document.getElementById('btnTitleFullscreen'),
+  btnTitleSound: document.getElementById('btnTitleSound'),
+  iconTitleSound: document.getElementById('iconTitleSound'),
+  btnTitleSettings: document.getElementById('btnTitleSettings'),
+  tpCleared: document.getElementById('tpCleared'),
+  tpStars: document.getElementById('tpStars'),
+  tpSpecs: document.getElementById('tpSpecs'),
+  btnTitlePlay: document.getElementById('btnTitlePlay'),
+  titlePlayLabel: document.getElementById('titlePlayLabel'),
+  btnTitleStages: document.getElementById('btnTitleStages'),
+  btnTitleEncyclopedia: document.getElementById('btnTitleEncyclopedia'),
+  btnTitleFromStart: document.getElementById('btnTitleFromStart'),
   modalStages: document.getElementById('modalStages'),
   summaryCleared: document.getElementById('summaryCleared'),
   summaryStars: document.getElementById('summaryStars'),
@@ -296,7 +311,7 @@ function renderStageList(targetChapter = null) {
   el.btnJumpNextUncleared.onclick = () => {
     const idx = firstUnclearedIdx >= 0 ? firstUnclearedIdx : 0;
     closeModal('modalStages');
-    startStage(idx);
+    enterGame(idx);
   };
 
   // チャプタータブ描画
@@ -341,7 +356,7 @@ function renderStageList(targetChapter = null) {
     `;
     card.addEventListener('click', () => {
       closeModal('modalStages');
-      startStage(idx);
+      enterGame(idx);
     });
     el.stageListContainer.appendChild(card);
   });
@@ -502,6 +517,14 @@ window.addEventListener('keydown', (e) => {
     return;
   }
 
+  if (isTitleVisible()) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      enterGame(progress.currentStage || 0);
+    }
+    return;
+  }
+
   const key = e.key.toLowerCase();
   const forceHook = e.shiftKey;
   let dir = null;
@@ -592,10 +615,90 @@ el.btnEncyclopedia.addEventListener('click', () => {
   openModal('modalEncyclopedia');
 });
 
+function isTitleVisible() {
+  return !el.titleScreen.classList.contains('hidden');
+}
+
+function updateTitleScreen() {
+  let clearedCount = 0;
+  let totalStars = 0;
+  STAGES.forEach((st) => {
+    const rec = progress.cleared[st.id];
+    if (rec) {
+      clearedCount++;
+      totalStars += rec.stars;
+    }
+  });
+  const unlockedSpecs = getUnlockedSpecialties().size;
+  const totalSpecs = Object.keys(SPECIALTIES).length;
+
+  el.tpCleared.textContent = `${clearedCount} / ${STAGES.length}`;
+  el.tpStars.textContent = `★ ${totalStars} / ${STAGES.length * 3}`;
+  el.tpSpecs.textContent = `${unlockedSpecs} / ${totalSpecs}`;
+
+  const resumeIdx = Math.max(0, Math.min(STAGES.length - 1, progress.currentStage || 0));
+  const hasProgress = clearedCount > 0 || resumeIdx > 0;
+  el.titlePlayLabel.textContent = hasProgress
+    ? `つづきから遊ぶ（Lv.${resumeIdx + 1}）`
+    : 'はじめから遊ぶ（Lv.1）';
+  el.btnTitleFromStart.classList.toggle('hidden', !hasProgress);
+  el.iconTitleSound.textContent = sound.isMuted() ? '🔇' : '🔊';
+}
+
+function showTitleScreen() {
+  stopAutoWalk();
+  document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.add('hidden'));
+  updateTitleScreen();
+  el.titleScreen.classList.remove('hidden');
+}
+
+function enterGame(stageIndex) {
+  sound.ensureContext();
+  sound.start();
+  el.titleScreen.classList.add('hidden');
+  startStage(stageIndex);
+  requestAnimationFrame(resizeBoard);
+}
+
+el.btnTitleHome.addEventListener('click', showTitleScreen);
+
+el.btnTitlePlay.addEventListener('click', () => {
+  enterGame(progress.currentStage || 0);
+});
+
+el.btnTitleFromStart.addEventListener('click', () => {
+  enterGame(0);
+});
+
+el.btnTitleStages.addEventListener('click', () => {
+  renderStageList();
+  openModal('modalStages');
+});
+
+el.btnTitleEncyclopedia.addEventListener('click', () => {
+  renderEncyclopedia();
+  openModal('modalEncyclopedia');
+});
+
+el.btnTitleSound.addEventListener('click', () => {
+  sound.toggleMute();
+  if (!sound.isMuted()) sound.ensureContext();
+  updateHUD();
+  updateTitleScreen();
+});
+
+el.btnTitleSettings.addEventListener('click', () => {
+  el.appVersionText.textContent = APP_VERSION;
+  openModal('modalSettings');
+});
+
+el.btnTitleFullscreen.addEventListener('click', toggleFullscreen);
+
 el.btnSound.addEventListener('click', () => {
   sound.toggleMute();
   if (!sound.isMuted()) sound.ensureContext();
   updateHUD();
+  updateTitleScreen();
 });
 
 el.btnSettings.addEventListener('click', () => {
@@ -661,19 +764,24 @@ async function toggleFullscreen() {
 el.btnFullscreen.addEventListener('click', toggleFullscreen);
 
 // Chrome PWA インストールプロンプト
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  el.btnInstall.classList.remove('hidden');
-});
-
-el.btnInstall.addEventListener('click', async () => {
+async function handleInstallClick() {
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;
   deferredInstallPrompt = null;
   el.btnInstall.classList.add('hidden');
+  el.btnTitleInstall.classList.add('hidden');
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  el.btnInstall.classList.remove('hidden');
+  el.btnTitleInstall.classList.remove('hidden');
 });
+
+el.btnInstall.addEventListener('click', handleInstallClick);
+el.btnTitleInstall.addEventListener('click', handleInstallClick);
 
 // キャッシュ強制クリア＆更新チェック
 async function purgeCachesAndReload() {
@@ -700,6 +808,7 @@ el.btnResetProgress.addEventListener('click', () => {
     saveProgress();
     closeModal('modalSettings');
     startStage(0);
+    updateTitleScreen();
     showToast('セーブデータを初期化しました');
   }
 });
@@ -792,4 +901,5 @@ registerNoCacheServiceWorker();
 checkRemoteVersion();
 applyDpadVisibility();
 startStage(progress.currentStage || 0);
+updateTitleScreen();
 requestAnimationFrame(tick);

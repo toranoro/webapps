@@ -2,8 +2,17 @@
 (function (App) {
   'use strict';
 
-  var APP_VERSION = '20261227-1';
-  var SEMVER = 'v0.1.0';
+  var APP_VERSION = '20261227-2';
+  var SEMVER = 'v0.2.0';
+
+  var TITLE_CARD_PIPS = {
+    pairs12: [6, 6],
+    neighbors: [5, 2],
+    pyramid: [4, 3],
+    block: [6, 1],
+    fives: [5, 5],
+    combo: [3, 3]
+  };
 
   var currentGameId = 'pairs12';
   var currentState = null;
@@ -17,6 +26,9 @@
   var deferredInstallPrompt = null;
   var modalOpenCount = 0;
   var resizeTimer = null;
+  var isTitleVisible = true;
+  var hasStartedAnyGame = false;
+  var titleHideTimer = null;
 
   var dom = {};
 
@@ -43,8 +55,18 @@
     dom.btnAbout = document.getElementById('btnAbout');
     dom.btnPurgeCache = document.getElementById('btnPurgeCache');
     dom.btnResetStats = document.getElementById('btnResetStats');
+    dom.btnResultTitle = document.getElementById('btnResultTitle');
     dom.btnResultRestart = document.getElementById('btnResultRestart');
     dom.btnResultNew = document.getElementById('btnResultNew');
+    dom.btnHome = document.getElementById('btnHome');
+    dom.titleScreen = document.getElementById('titleScreen');
+    dom.titleDominoFan = document.getElementById('titleDominoFan');
+    dom.titleResumeWrap = document.getElementById('titleResumeWrap');
+    dom.btnTitleResume = document.getElementById('btnTitleResume');
+    dom.titleGameGrid = document.getElementById('titleGameGrid');
+    dom.btnTitleSettings = document.getElementById('btnTitleSettings');
+    dom.btnTitleFullscreen = document.getElementById('btnTitleFullscreen');
+    dom.btnTitleInstall = document.getElementById('btnTitleInstall');
     dom.optHighlight = document.getElementById('optHighlight');
     dom.optColorPips = document.getElementById('optColorPips');
     dom.optSound = document.getElementById('optSound');
@@ -247,33 +269,143 @@
   }
 
   function initInstallPrompt() {
-    window.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      dom.btnInstall.hidden = false;
-    });
+    function syncInstallButtons() {
+      var show = !!deferredInstallPrompt;
+      dom.btnInstall.hidden = !show;
+      if (dom.btnTitleInstall) dom.btnTitleInstall.hidden = !show;
+    }
 
-    window.addEventListener('appinstalled', function () {
-      deferredInstallPrompt = null;
-      dom.btnInstall.hidden = true;
-      toast('アプリをインストールしました！');
-    });
-
-    dom.btnInstall.addEventListener('click', function () {
+    function runInstallPrompt() {
       if (!deferredInstallPrompt) return;
       deferredInstallPrompt.prompt();
       deferredInstallPrompt.userChoice.then(function () {
         deferredInstallPrompt = null;
-        dom.btnInstall.hidden = true;
+        syncInstallButtons();
       }).catch(function () {});
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      syncInstallButtons();
     });
+
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      syncInstallButtons();
+      toast('アプリをインストールしました！');
+    });
+
+    dom.btnInstall.addEventListener('click', runInstallPrompt);
+    if (dom.btnTitleInstall) dom.btnTitleInstall.addEventListener('click', runInstallPrompt);
+  }
+
+  /* ===== Title Screen ===== */
+  function formatCardStat(gameId) {
+    var st = App.Stats.getStats(gameId);
+    if (!st.plays) return { text: 'NEW', isNew: true };
+    if (gameId === 'fives' || gameId === 'combo') {
+      return { text: '最高 ' + st.highScore + '点', isNew: false };
+    }
+    return { text: 'クリア ' + st.wins + ' / ' + st.plays, isNew: false };
+  }
+
+  function renderTitleScreen() {
+    if (!dom.titleScreen) return;
+    // Fanned ivory SVG hero tiles
+    var fanTiles = [
+      { a: 6, b: 6, cls: 'fan-left' },
+      { a: 5, b: 3, cls: 'fan-center' },
+      { a: 4, b: 1, cls: 'fan-right' }
+    ];
+    dom.titleDominoFan.innerHTML = fanTiles.map(function (t) {
+      return '<div class="fan-tile ' + t.cls + '">' +
+        App.Domino.renderTileSVG(t.a, t.b, { orientation: 'v', colorPips: settings.colorPips }) +
+        '</div>';
+    }).join('');
+
+    // Resume button if a game is currently in progress
+    if (hasStartedAnyGame && currentState) {
+      var curInfo = App.Rules.get(currentGameId);
+      dom.btnTitleResume.textContent = 'プレイ中の「' + curInfo.name + '」に戻る';
+      dom.titleResumeWrap.hidden = false;
+    } else {
+      dom.titleResumeWrap.hidden = true;
+    }
+
+    // 6 interactive game cards
+    var games = App.Rules.list;
+    dom.titleGameGrid.innerHTML = '';
+    for (var i = 0; i < games.length; i++) {
+      var g = games[i];
+      var pips = TITLE_CARD_PIPS[g.id] || [6, 6];
+      var stInfo = formatCardStat(g.id);
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'title-card';
+      card.dataset.game = g.id;
+      card.setAttribute('role', 'listitem');
+      card.innerHTML =
+        '<div class="title-card-icon">' +
+        App.Domino.renderTileSVG(pips[0], pips[1], { orientation: 'v', colorPips: settings.colorPips }) +
+        '</div>' +
+        '<div class="title-card-body">' +
+        '<div class="title-card-name">' + g.name + '</div>' +
+        '<div class="title-card-sub">' + g.subtitle + '</div>' +
+        '<span class="title-card-stat' + (stInfo.isNew ? ' is-new' : '') + '">' + stInfo.text + '</span>' +
+        '</div>';
+
+      (function (gid) {
+        card.addEventListener('click', function () {
+          App.Audio.playShuffle();
+          hasStartedAnyGame = true;
+          startGame(gid);
+          hideTitleScreen();
+        });
+      })(g.id);
+
+      dom.titleGameGrid.appendChild(card);
+    }
+
+    if (dom.btnTitleInstall) {
+      dom.btnTitleInstall.hidden = !deferredInstallPrompt;
+    }
+  }
+
+  function showTitleScreen() {
+    if (titleHideTimer) {
+      clearTimeout(titleHideTimer);
+      titleHideTimer = null;
+    }
+    isTitleVisible = true;
+    renderTitleScreen();
+    dom.titleScreen.classList.remove('is-hiding');
+    dom.titleScreen.hidden = false;
+  }
+
+  function hideTitleScreen() {
+    isTitleVisible = false;
+    dom.titleScreen.classList.add('is-hiding');
+    if (titleHideTimer) clearTimeout(titleHideTimer);
+    // Refit chain games immediately and after transition settles
+    var mod = getActiveModule();
+    if (mod && mod.onResize) {
+      window.requestAnimationFrame(function () { mod.onResize(); });
+    }
+    titleHideTimer = setTimeout(function () {
+      dom.titleScreen.hidden = true;
+      dom.titleScreen.classList.remove('is-hiding');
+      titleHideTimer = null;
+      var activeMod = getActiveModule();
+      if (activeMod && activeMod.onResize) activeMod.onResize();
+    }, 240);
   }
 
   /* ===== Timer ===== */
   function startTimer() {
     stopTimer();
     timerHandle = setInterval(function () {
-      if (modalOpenCount > 0 || gameFinishedRecorded) return;
+      if (modalOpenCount > 0 || gameFinishedRecorded || isTitleVisible) return;
       timerSec += 1;
       dom.hudTimer.textContent = formatTime(timerSec);
     }, 1000);
@@ -587,12 +719,42 @@
       openModal('modalSettings');
     });
     dom.btnFullscreen.addEventListener('click', toggleFullscreen);
+    if (dom.btnHome) {
+      dom.btnHome.addEventListener('click', function () {
+        App.Audio.playSelect();
+        showTitleScreen();
+      });
+    }
+    if (dom.btnTitleResume) {
+      dom.btnTitleResume.addEventListener('click', function () {
+        App.Audio.playSelect();
+        hideTitleScreen();
+      });
+    }
+    if (dom.btnTitleSettings) {
+      dom.btnTitleSettings.addEventListener('click', function () {
+        dom.optHighlight.checked = settings.highlight;
+        dom.optColorPips.checked = settings.colorPips;
+        dom.optSound.checked = !settings.muted;
+        renderStatsTable();
+        openModal('modalSettings');
+      });
+    }
+    if (dom.btnTitleFullscreen) {
+      dom.btnTitleFullscreen.addEventListener('click', toggleFullscreen);
+    }
     dom.btnAbout.addEventListener('click', function () {
       dom.aboutVersion.textContent = SEMVER + ' (' + APP_VERSION + ')';
       openModal('modalAbout');
     });
     dom.btnPurgeCache.addEventListener('click', purgeCacheAndReload);
 
+    if (dom.btnResultTitle) {
+      dom.btnResultTitle.addEventListener('click', function () {
+        closeModal('modalResult');
+        showTitleScreen();
+      });
+    }
     dom.btnResultRestart.addEventListener('click', function () {
       closeModal('modalResult');
       startGame(currentGameId, currentState.seed);
@@ -605,6 +767,7 @@
     dom.btnResetStats.addEventListener('click', function () {
       App.Stats.resetStats();
       renderStatsTable();
+      if (isTitleVisible) renderTitleScreen();
       toast('記録をリセットしました');
     });
 
@@ -621,11 +784,12 @@
     }
     dom.optHighlight.addEventListener('change', function () {
       settings = App.Stats.saveSettings({ highlight: dom.optHighlight.checked });
-      renderActiveGame();
+      if (hasStartedAnyGame) renderActiveGame();
     });
     dom.optColorPips.addEventListener('change', function () {
       settings = App.Stats.saveSettings({ colorPips: dom.optColorPips.checked });
-      renderActiveGame();
+      if (hasStartedAnyGame) renderActiveGame();
+      if (isTitleVisible) renderTitleScreen();
     });
     dom.optSound.addEventListener('change', function () {
       settings = App.Stats.saveSettings({ muted: !dom.optSound.checked });
@@ -662,7 +826,7 @@
         doUndo();
         return;
       }
-      if (modalOpenCount > 0) return;
+      if (modalOpenCount > 0 || isTitleVisible) return;
       if (e.key.toLowerCase() === 'h') {
         doHint();
       } else if (e.key === '?') {
@@ -692,7 +856,7 @@
     initGestureGuards();
     initInstallPrompt();
     initServiceWorker();
-    startGame('pairs12');
+    showTitleScreen();
   }
 
   App.VERSION = APP_VERSION;

@@ -27,6 +27,9 @@
     layoutId: 'turtle',
     theme: 'classic',
     galleryCategory: 'all',
+    onTitle: true,
+    hasEnteredGame: false,
+    titleSsLayout: 'compact',
     /* 盤面ズーム・パン */
     zoom: 1.0,
     panX: 0,
@@ -79,10 +82,26 @@
     dom.statTimer = $('stat-timer');
     dom.statScore = $('stat-score');
     dom.statCombo = $('stat-combo');
+    dom.btnHome = $('btn-home');
     dom.btnTheme = $('btn-theme');
     dom.btnMute = $('btn-mute');
     dom.btnFullscreen = $('btn-fullscreen');
     dom.btnInstall = $('btn-install');
+    dom.titleScreen = $('title-screen');
+    dom.titleBgTiles = $('title-bg-tiles');
+    dom.titleEmblem = $('title-emblem');
+    dom.titleClearProgress = $('title-clear-progress');
+    dom.btnTitleResume = $('btn-title-resume');
+    dom.titleResumeLabel = $('title-resume-label');
+    dom.btnTitleShanghai = $('btn-title-shanghai');
+    dom.btnTitleStages = $('btn-title-stages');
+    dom.btnTitleShisensho = $('btn-title-shisensho');
+    dom.btnTitleTheme = $('btn-title-theme');
+    dom.btnTitleMute = $('btn-title-mute');
+    dom.btnTitleFullscreen = $('btn-title-fullscreen');
+    dom.btnTitleInstall = $('btn-title-install');
+    dom.btnTitleInfo = $('btn-title-info');
+    dom.titleSizePills = document.querySelectorAll('.title-size-pill');
     dom.boardStage = $('board-stage');
     dom.boardContainer = $('board-container');
     dom.tilesLayer = $('tiles-layer');
@@ -470,7 +489,7 @@
 
   /* ---------- タッチ・ジェスチャー厳格ガード（外側ページ保護） ---------- */
   function isInsideScrollableModal(target) {
-    return !!(target && target.closest && target.closest('.modal-body, .stage-cats'));
+    return !!(target && target.closest && target.closest('.modal-body, .stage-cats, .title-scroll'));
   }
 
   function installGestureGuards() {
@@ -522,6 +541,88 @@
         e.preventDefault();
       }
     });
+  }
+
+  /* ---------- タイトル画面 ---------- */
+  function renderTitleArtwork() {
+    if (dom.titleEmblem) {
+      dom.titleEmblem.innerHTML =
+        '<div class="emblem-tile left">' + Tiles.getTileSvg('m1') + '</div>' +
+        '<div class="emblem-tile center">' + Tiles.getTileSvg('d3') + '</div>' +
+        '<div class="emblem-tile right">' + Tiles.getTileSvg('s1') + '</div>';
+    }
+    if (dom.titleBgTiles) {
+      var bgCodes = ['w1', 'd2', 'p1', 'f1', 'q1', 'm9'];
+      var html = '';
+      for (var i = 0; i < bgCodes.length; i++) {
+        html += '<div class="bg-float-tile t' + (i + 1) + '">' + Tiles.getTileSvg(bgCodes[i]) + '</div>';
+      }
+      dom.titleBgTiles.innerHTML = html;
+    }
+  }
+
+  function updateTitleProgress() {
+    var allRecords = loadBestRecords();
+    var allLayouts = ShanghaiLayouts.LAYOUTS;
+    var clearedCount = 0;
+    for (var i = 0; i < allLayouts.length; i++) {
+      if (allRecords['shanghai:' + allLayouts[i].id]) clearedCount++;
+    }
+    if (dom.titleClearProgress) {
+      dom.titleClearProgress.textContent = 'クリア ' + clearedCount + ' / ' + allLayouts.length;
+    }
+  }
+
+  function updateTitleSizePills() {
+    if (!dom.titleSizePills) return;
+    for (var i = 0; i < dom.titleSizePills.length; i++) {
+      var pill = dom.titleSizePills[i];
+      pill.classList.toggle('is-selected', pill.getAttribute('data-ss-layout') === state.titleSsLayout);
+    }
+  }
+
+  function openTitleScreen() {
+    state.onTitle = true;
+    stopTimer();
+    updateTitleProgress();
+    updateMuteIcon();
+    updateTitleSizePills();
+    if (dom.btnTitleInstall) {
+      dom.btnTitleInstall.hidden = !state.deferredInstallPrompt;
+    }
+
+    var rem = getActiveCount();
+    if (state.hasEnteredGame && !state.cleared && rem > 0) {
+      var modeLabel = state.mode === 'shanghai' ? '上海' : '四川省';
+      dom.titleResumeLabel.textContent = 'ゲームを再開する（' + modeLabel + '・残' + rem + '枚）';
+      dom.btnTitleResume.hidden = false;
+    } else {
+      dom.btnTitleResume.hidden = true;
+    }
+
+    dom.titleScreen.hidden = false;
+    void dom.titleScreen.offsetWidth;
+    dom.titleScreen.classList.add('is-open');
+  }
+
+  function closeTitleScreen() {
+    state.onTitle = false;
+    state.hasEnteredGame = true;
+    dom.titleScreen.classList.remove('is-open');
+    dom.titleScreen.hidden = true;
+
+    if (state.timerStarted && !state.cleared && state.timerId === null) {
+      state.timerId = setInterval(function () {
+        state.elapsedSec += 1;
+        dom.statTimer.textContent = formatTime(state.elapsedSec);
+      }, 1000);
+    }
+
+    if (global.requestAnimationFrame) {
+      global.requestAnimationFrame(relayoutCurrentBoard);
+    } else {
+      relayoutCurrentBoard();
+    }
   }
 
   /* ---------- 上海 100ステージ・ギャラリー ---------- */
@@ -596,6 +697,7 @@
         dom.modalStages.hidden = true;
         AudioFX.unlock();
         startNewGame('shanghai', id);
+        if (state.onTitle) closeTitleScreen();
       });
       frag.appendChild(card);
     }
@@ -636,6 +738,9 @@
     var muted = AudioFX.isMuted();
     dom.btnMute.textContent = muted ? '🔇' : '🔊';
     dom.btnMute.title = muted ? '効果音をオンにする' : '効果音をミュートにする';
+    if (dom.btnTitleMute) {
+      dom.btnTitleMute.textContent = muted ? '🔇 消音中' : '🔊 効果音';
+    }
   }
 
   function populateLayoutSelect() {
@@ -1390,26 +1495,34 @@
   }
 
   function setupInstallPrompt() {
-    global.addEventListener('beforeinstallprompt', function (e) {
-      e.preventDefault();
-      state.deferredInstallPrompt = e;
-      dom.btnInstall.hidden = false;
-    });
-
-    global.addEventListener('appinstalled', function () {
-      state.deferredInstallPrompt = null;
-      dom.btnInstall.hidden = true;
-      showToast('アプリをインストールしました', 1800);
-    });
-
-    dom.btnInstall.addEventListener('click', function () {
+    var triggerInstall = function () {
       if (!state.deferredInstallPrompt) return;
       state.deferredInstallPrompt.prompt();
       state.deferredInstallPrompt.userChoice.then(function () {
         state.deferredInstallPrompt = null;
         dom.btnInstall.hidden = true;
+        if (dom.btnTitleInstall) dom.btnTitleInstall.hidden = true;
       }).catch(function () {});
+    };
+
+    global.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      state.deferredInstallPrompt = e;
+      dom.btnInstall.hidden = false;
+      if (dom.btnTitleInstall) dom.btnTitleInstall.hidden = false;
     });
+
+    global.addEventListener('appinstalled', function () {
+      state.deferredInstallPrompt = null;
+      dom.btnInstall.hidden = true;
+      if (dom.btnTitleInstall) dom.btnTitleInstall.hidden = true;
+      showToast('アプリをインストールしました', 1800);
+    });
+
+    dom.btnInstall.addEventListener('click', triggerInstall);
+    if (dom.btnTitleInstall) {
+      dom.btnTitleInstall.addEventListener('click', triggerInstall);
+    }
   }
 
   /* ---------- 診断用セルフテスト（?selftest=1 のときのみ） ---------- */
@@ -1518,25 +1631,84 @@
       AudioFX.unlock();
       dom.modalStages.hidden = true;
       startNewGame('shanghai', ShanghaiLayouts.getRandomLayoutId(state.layoutId));
+      if (state.onTitle) closeTitleScreen();
     });
+
+    dom.btnHome.addEventListener('click', function () {
+      AudioFX.unlock();
+      openTitleScreen();
+    });
+
+    dom.btnTitleResume.addEventListener('click', function () {
+      AudioFX.unlock();
+      AudioFX.playSelect();
+      closeTitleScreen();
+    });
+
+    dom.btnTitleShanghai.addEventListener('click', function () {
+      AudioFX.unlock();
+      AudioFX.playSelect();
+      var saved = readStorage(STORAGE_LAYOUT + '_shanghai', 'turtle');
+      startNewGame('shanghai', saved);
+      closeTitleScreen();
+    });
+
+    dom.btnTitleStages.addEventListener('click', function () {
+      AudioFX.unlock();
+      openStageGallery();
+    });
+
+    for (var sp = 0; sp < dom.titleSizePills.length; sp++) {
+      dom.titleSizePills[sp].addEventListener('click', function () {
+        AudioFX.unlock();
+        state.titleSsLayout = this.getAttribute('data-ss-layout') || 'compact';
+        updateTitleSizePills();
+        AudioFX.playSelect();
+      });
+    }
+
+    dom.btnTitleShisensho.addEventListener('click', function () {
+      AudioFX.unlock();
+      AudioFX.playSelect();
+      startNewGame('shisensho', state.titleSsLayout);
+      closeTitleScreen();
+    });
+
+    var toggleThemeHandler = function () {
+      AudioFX.unlock();
+      applyTheme(state.theme === 'classic' ? 'indigo' : 'classic');
+      showToast(state.theme === 'classic' ? 'クラシック緑マット' : 'ダーク藍マット', 1100);
+    };
+
+    var toggleMuteHandler = function () {
+      AudioFX.unlock();
+      AudioFX.toggleMute();
+      updateMuteIcon();
+      if (!AudioFX.isMuted()) AudioFX.playSelect();
+    };
+
+    var openInfoHandler = function () {
+      dom.infoVersion.textContent = PaiPuzzle.VERSION || '0.3.0';
+      dom.infoBuild.textContent = PaiPuzzle.BUILD_ID || '-';
+      dom.modalInfo.hidden = false;
+    };
+
+    dom.btnTitleTheme.addEventListener('click', toggleThemeHandler);
+    dom.btnTitleMute.addEventListener('click', toggleMuteHandler);
+    dom.btnTitleFullscreen.addEventListener('click', function () {
+      AudioFX.unlock();
+      handleFullscreen();
+    });
+    dom.btnTitleInfo.addEventListener('click', openInfoHandler);
 
     dom.layoutSelect.addEventListener('change', function () {
       AudioFX.unlock();
       startNewGame(state.mode, dom.layoutSelect.value);
     });
 
-    dom.btnTheme.addEventListener('click', function () {
-      AudioFX.unlock();
-      applyTheme(state.theme === 'classic' ? 'indigo' : 'classic');
-      showToast(state.theme === 'classic' ? 'クラシック緑マット' : 'ダーク藍マット', 1100);
-    });
+    dom.btnTheme.addEventListener('click', toggleThemeHandler);
 
-    dom.btnMute.addEventListener('click', function () {
-      AudioFX.unlock();
-      AudioFX.toggleMute();
-      updateMuteIcon();
-      if (!AudioFX.isMuted()) AudioFX.playSelect();
-    });
+    dom.btnMute.addEventListener('click', toggleMuteHandler);
 
     dom.btnFullscreen.addEventListener('click', function () {
       AudioFX.unlock();
@@ -1568,11 +1740,7 @@
       startNewGame(nextMode, saved);
     });
 
-    dom.btnInfo.addEventListener('click', function () {
-      dom.infoVersion.textContent = PaiPuzzle.VERSION || '0.2.0';
-      dom.infoBuild.textContent = PaiPuzzle.BUILD_ID || '-';
-      dom.modalInfo.hidden = false;
-    });
+    dom.btnInfo.addEventListener('click', openInfoHandler);
 
     dom.btnClearCache.addEventListener('click', function () {
       dom.btnClearCache.disabled = true;
@@ -1628,9 +1796,12 @@
     if (initialMode !== 'shanghai' && initialMode !== 'shisensho') initialMode = 'shanghai';
     var defaultLayout = initialMode === 'shanghai' ? 'turtle' : 'compact';
     var initialLayout = readStorage(STORAGE_LAYOUT + '_' + initialMode, defaultLayout);
+    state.titleSsLayout = readStorage(STORAGE_LAYOUT + '_shisensho', 'compact');
 
+    renderTitleArtwork();
     bindEvents();
     startNewGame(initialMode, initialLayout);
+    openTitleScreen();
     runSelfTestIfRequested();
   }
 

@@ -16,20 +16,20 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="さいきプッシュ">
-  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=1.1.0.20261227220208">
+  <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=1.2.0.20261227222747">
 
   <!-- Chrome / Android PWA 対応 -->
-  <link rel="manifest" href="./manifest.webmanifest?v=1.1.0.20261227220208">
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=1.1.0.20261227220208">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.2.0.20261227222747">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png?v=1.2.0.20261227222747">
 
-  <link rel="stylesheet" href="./css/style.css?v=1.1.0.20261227220208">
+  <link rel="stylesheet" href="./css/style.css?v=1.2.0.20261227222747">
 </head>
 <body>
   <div id="app" class="app-shell">
     <!-- トップバー -->
     <header class="topbar">
       <div class="brand">
-        <img src="./assets/icons/icon-192.png?v=1.1.0.20261227220208" alt="" class="brand-icon" draggable="false">
+        <img src="./assets/icons/icon-192.png?v=1.2.0.20261227222747" alt="" class="brand-icon" draggable="false">
         <div class="brand-text">
           <span class="brand-title">さいきプッシュ！</span>
           <span class="brand-sub">佐伯名産品 出荷パズル</span>
@@ -42,6 +42,9 @@
       </button>
 
       <div class="top-actions">
+        <button id="btnTitleHome" class="icon-btn" type="button" title="タイトル画面へ" aria-label="タイトル画面へ">
+          <span>🏠</span><span class="btn-label">タイトル</span>
+        </button>
         <button id="btnInstall" class="icon-btn accent-btn hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">
           <span>📲</span><span class="btn-label">導入</span>
         </button>
@@ -133,6 +136,81 @@
       </aside>
     </main>
   </div>
+
+  <!-- タイトル画面 -->
+  <section id="titleScreen" class="title-screen" aria-label="タイトル画面">
+    <div class="title-bg-waves" aria-hidden="true">
+      <span class="float-crate c1">🐟</span>
+      <span class="float-crate c2">🍣</span>
+      <span class="float-crate c3">🍋</span>
+      <span class="float-crate c4">🍄</span>
+      <span class="float-crate c5">🐚</span>
+      <span class="float-crate c6">🍜</span>
+    </div>
+
+    <div class="title-topbar">
+      <span class="title-ver-pill">全100レベル収録</span>
+      <div class="title-top-actions">
+        <button id="btnTitleInstall" class="icon-btn accent-btn hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">
+          <span>📲</span><span class="btn-label">導入</span>
+        </button>
+        <button id="btnTitleFullscreen" class="icon-btn" type="button" title="全画面表示" aria-label="全画面表示">
+          <span>⛶</span><span class="btn-label">全画面</span>
+        </button>
+        <button id="btnTitleSound" class="icon-btn" type="button" title="効果音 ON/OFF" aria-label="効果音切替">
+          <span id="iconTitleSound">🔊</span>
+        </button>
+        <a class="icon-btn" href="./manual/index.html" target="_blank" rel="noopener" title="オンラインマニュアル" aria-label="マニュアル">
+          <span>❓</span>
+        </a>
+        <button id="btnTitleSettings" class="icon-btn" type="button" title="設定・キャッシュ管理" aria-label="設定">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="title-center">
+      <div class="title-hero">
+        <div class="title-emblem-wrap">
+          <img src="./assets/icons/icon-192.png?v=1.2.0.20261227222747" alt="さいきプッシュ！アイコン" class="title-emblem" draggable="false">
+        </div>
+        <div class="title-headings">
+          <p class="title-eyebrow">OITA SAIKI PUZZLE</p>
+          <h1 class="title-logo">さいきプッシュ！</h1>
+          <p class="title-sub">〜佐伯名産品 出荷パズル〜</p>
+        </div>
+      </div>
+
+      <div id="titleProgressCard" class="title-progress-card">
+        <div class="tp-item"><span class="tp-lbl">達成</span><strong id="tpCleared">0 / 100</strong></div>
+        <div class="tp-divider"></div>
+        <div class="tp-item"><span class="tp-lbl">獲得星</span><strong id="tpStars">★ 0 / 300</strong></div>
+        <div class="tp-divider"></div>
+        <div class="tp-item"><span class="tp-lbl">図鑑</span><strong id="tpSpecs">0 / 10</strong></div>
+      </div>
+
+      <div class="title-menu">
+        <button id="btnTitlePlay" class="title-play-btn" type="button">
+          <span class="play-arrow">▶</span>
+          <span id="titlePlayLabel">はじめから遊ぶ（Lv.1）</span>
+        </button>
+
+        <div class="title-sub-btns">
+          <button id="btnTitleStages" class="title-sec-btn" type="button">
+            <span>🗺️</span><span>レベル選択</span>
+          </button>
+          <button id="btnTitleEncyclopedia" class="title-sec-btn" type="button">
+            <span>📖</span><span>名産品図鑑</span>
+          </button>
+        </div>
+
+        <div class="title-footer-links">
+          <button id="btnTitleFromStart" class="title-link-btn hidden" type="button">↺ Lv.1から遊ぶ</button>
+          <a class="title-link-btn" href="./manual/index.html" target="_blank" rel="noopener">📘 オンラインマニュアル</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ステージ選択モーダル -->
   <div id="modalStages" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalStagesTitle">
@@ -226,6 +304,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=1.1.0.20261227220208"></script>
+  <script type="module" src="./js/app.js?v=1.2.0.20261227222747"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@
   let deferredInstallPrompt = null;
   let lastTouchEnd = 0;
   let activeChapterId = 1;
+  let isOnTitleScreen = true;
 
   function loadPrefs() {
     try {
@@ -196,6 +197,17 @@
       parkingBoard: document.getElementById('parking-board'),
       fxLayer: document.getElementById('fx-layer'),
       toast: document.getElementById('toast'),
+      titleScreen: document.getElementById('title-screen'),
+      titleCurrentLabel: document.getElementById('title-current-label'),
+      titleClearedCount: document.getElementById('title-cleared-count'),
+      titleProgressFill: document.getElementById('title-progress-fill'),
+      titleVersionNum: document.getElementById('title-version-num'),
+      btnHome: document.getElementById('btn-home'),
+      btnTitlePlay: document.getElementById('btn-title-play'),
+      btnTitleLevels: document.getElementById('btn-title-levels'),
+      btnTitleSound: document.getElementById('btn-title-sound'),
+      btnTitleFullscreen: document.getElementById('btn-title-fullscreen'),
+      btnTitleInstall: document.getElementById('btn-title-install'),
       btnLevelSelect: document.getElementById('btn-level-select'),
       btnHint: document.getElementById('btn-hint'),
       btnColorblind: document.getElementById('btn-colorblind'),
@@ -223,11 +235,20 @@
 
     // Reflect initial sound & colorblind button state
     function syncToggleButtons() {
-      dom.btnSound.textContent = Sound.isMuted() ? '🔇' : '🔊';
-      dom.btnSound.classList.toggle('is-active', !Sound.isMuted());
+      const muted = Sound.isMuted();
+      dom.btnSound.textContent = muted ? '🔇' : '🔊';
+      dom.btnSound.classList.toggle('is-active', !muted);
       dom.btnColorblind.classList.toggle('is-active', document.body.classList.contains('colorblind-mode'));
       const fsActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement || isStandalone());
       dom.btnFullscreen.classList.toggle('is-active', fsActive);
+
+      if (dom.btnTitleSound) {
+        dom.btnTitleSound.textContent = muted ? '🔇 音OFF' : '🔊 音ON';
+        dom.btnTitleSound.classList.toggle('is-active', !muted);
+      }
+      if (dom.btnTitleFullscreen) {
+        dom.btnTitleFullscreen.classList.toggle('is-active', fsActive);
+      }
     }
 
     let renderer = null;
@@ -237,8 +258,10 @@
       },
       onLevelLoaded(info) {
         saveLastLevelIndex(info.levelIndex);
+        updateTitleScreenUI();
         if (renderer) {
           renderer.setHintVehicle(null);
+          if (isOnTitleScreen) return;
           if (info.level && info.level.isBoss) {
             renderer.showToast('👑 BOSS: Lv.' + info.level.level + ' ' + info.level.title, 'warn');
           } else if (info.level && info.level.gimmicks && info.level.gimmicks.length > 0 && info.level.level === 11) {
@@ -367,6 +390,56 @@
       }
     });
 
+    function updateTitleScreenUI() {
+      if (!dom.titleScreen) return;
+      const meta = Levels.getLevelMeta(engine.levelIndex);
+      const total = Levels.getCount();
+      const cleared = clearedLevels.size;
+      const pct = total > 0 ? Math.round((cleared / total) * 100) : 0;
+
+      if (dom.titleCurrentLabel) {
+        dom.titleCurrentLabel.textContent = 'Lv.' + meta.level + ' ' + meta.title;
+      }
+      if (dom.titleClearedCount) {
+        dom.titleClearedCount.textContent = cleared + ' / ' + total + ' クリア';
+      }
+      if (dom.titleProgressFill) {
+        dom.titleProgressFill.style.width = pct + '%';
+      }
+      if (dom.btnTitlePlay) {
+        dom.btnTitlePlay.textContent = (cleared > 0 || engine.levelIndex > 0)
+          ? '▶ つづきから（Lv.' + meta.level + '）'
+          : '▶ ゲームスタート（Lv.1）';
+      }
+      if (dom.titleVersionNum) {
+        dom.titleVersionNum.textContent = Config.APP_VERSION;
+      }
+    }
+
+    function showTitleScreen() {
+      if (!dom.titleScreen) return;
+      isOnTitleScreen = true;
+      closeModal(dom.modalWin);
+      closeModal(dom.modalLose);
+      updateTitleScreenUI();
+      dom.titleScreen.classList.remove('is-leaving');
+      dom.titleScreen.hidden = false;
+    }
+
+    function hideTitleScreen(playChime) {
+      if (!dom.titleScreen || !isOnTitleScreen) return;
+      isOnTitleScreen = false;
+      if (playChime) Sound.startGame();
+      dom.titleScreen.classList.add('is-leaving');
+      window.setTimeout(() => {
+        if (!isOnTitleScreen) {
+          dom.titleScreen.hidden = true;
+          dom.titleScreen.classList.remove('is-leaving');
+          if (renderer) renderer.fitLayout();
+        }
+      }, 220);
+    }
+
     function openModal(modal) {
       if (!modal) return;
       modal.hidden = false;
@@ -479,6 +552,7 @@
           Sound.click();
           closeModal(dom.modalLevels);
           engine.loadLevel(i);
+          hideTitleScreen(false);
         });
 
         dom.levelGrid.appendChild(tile);
@@ -552,7 +626,7 @@
       renderer.showToast('レベルをリセットしました');
     });
 
-    dom.btnFullscreen.addEventListener('click', async () => {
+    async function handleFullscreenToggle() {
       Sound.unlock();
       Sound.click();
       if (isIOS()) {
@@ -587,7 +661,61 @@
       }
       syncToggleButtons();
       window.setTimeout(() => renderer.fitLayout(), 160);
-    });
+    }
+
+    async function handleInstallPrompt() {
+      Sound.unlock();
+      Sound.click();
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try {
+        await deferredInstallPrompt.userChoice;
+      } catch (_err) {
+        // Ignore
+      }
+      deferredInstallPrompt = null;
+      if (dom.btnInstall) dom.btnInstall.hidden = true;
+      if (dom.btnTitleInstall) dom.btnTitleInstall.hidden = true;
+    }
+
+    dom.btnFullscreen.addEventListener('click', handleFullscreenToggle);
+
+    if (dom.btnHome) {
+      dom.btnHome.addEventListener('click', () => {
+        Sound.unlock();
+        Sound.click();
+        showTitleScreen();
+      });
+    }
+    if (dom.btnTitlePlay) {
+      dom.btnTitlePlay.addEventListener('click', () => {
+        Sound.unlock();
+        hideTitleScreen(true);
+      });
+    }
+    if (dom.btnTitleLevels) {
+      dom.btnTitleLevels.addEventListener('click', () => {
+        Sound.unlock();
+        Sound.click();
+        activeChapterId = findChapterIdForLevel(engine.levelIndex + 1);
+        renderChapterTabs();
+        renderLevelGrid();
+        openModal(dom.modalLevels);
+      });
+    }
+    if (dom.btnTitleSound) {
+      dom.btnTitleSound.addEventListener('click', () => {
+        Sound.toggleMute();
+        syncToggleButtons();
+        renderer.showToast(Sound.isMuted() ? 'サウンド OFF' : 'サウンド ON');
+      });
+    }
+    if (dom.btnTitleFullscreen) {
+      dom.btnTitleFullscreen.addEventListener('click', handleFullscreenToggle);
+    }
+    if (dom.btnTitleInstall) {
+      dom.btnTitleInstall.addEventListener('click', handleInstallPrompt);
+    }
 
     document.addEventListener('fullscreenchange', () => {
       syncToggleButtons();
@@ -599,27 +727,17 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       if (dom.btnInstall) dom.btnInstall.hidden = false;
+      if (dom.btnTitleInstall) dom.btnTitleInstall.hidden = false;
     });
 
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
       if (dom.btnInstall) dom.btnInstall.hidden = true;
+      if (dom.btnTitleInstall) dom.btnTitleInstall.hidden = true;
       renderer.showToast('アプリをインストールしました！');
     });
 
-    dom.btnInstall.addEventListener('click', async () => {
-      Sound.unlock();
-      Sound.click();
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      try {
-        await deferredInstallPrompt.userChoice;
-      } catch (_err) {
-        // Ignore
-      }
-      deferredInstallPrompt = null;
-      dom.btnInstall.hidden = true;
-    });
+    dom.btnInstall.addEventListener('click', handleInstallPrompt);
 
     // Discreet copyright / MIT license modal button
     dom.btnInfo.addEventListener('click', () => {
@@ -666,11 +784,14 @@
       renderer: renderer,
       levels: Levels,
       openModal: openModal,
-      closeModal: closeModal
+      closeModal: closeModal,
+      showTitleScreen: showTitleScreen,
+      hideTitleScreen: hideTitleScreen
     };
 
     syncToggleButtons();
     engine.loadLevel(loadLastLevelIndex());
+    updateTitleScreenUI();
 
     // Optional read-only 100-level full-replay self-test (?selftest=1)
     if (window.location.search.indexOf('selftest=1') !== -1) {

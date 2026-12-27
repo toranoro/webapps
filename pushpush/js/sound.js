@@ -107,6 +107,12 @@ class SoundEngine {
       });
     });
   }
+
+  start() {
+    this.playTone({ freq: 440, type: 'triangle', duration: 0.09, gain: 0.09, delay: 0 });
+    this.playTone({ freq: 554.37, type: 'triangle', duration: 0.09, gain: 0.09, delay: 0.06 });
+    this.playTone({ freq: 659.25, type: 'triangle', duration: 0.16, gain: 0.1, delay: 0.12 });
+  }
 }
 
 export const sound = new SoundEngine();

@@ -13,16 +13,18 @@
   <meta name="apple-mobile-web-app-title" content="ソリティア8">
   <meta name="format-detection" content="telephone=no">
   <title>8種総合トランプソリティア</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=1.0.0">
-  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg?v=1.0.0">
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=1.0.0">
-  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.0.0">
-  <link rel="stylesheet" href="./style.css?v=1.0.0">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.1.0">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg?v=1.1.0">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=1.1.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.1.0">
+  <link rel="stylesheet" href="./style.css?v=1.1.0">
 </head>
 <body class="theme-green">
   <div id="app">
     <header class="app-header">
       <div class="header-top">
+        <button id="btn-home" class="icon-btn" type="button" title="タイトル画面に戻る" aria-label="タイトル画面に戻る">🏠</button>
+
         <!-- Mobile / Compact Game Picker Button -->
         <button id="btn-game-picker" class="game-picker-btn" type="button" aria-label="ゲーム選択">
           <span id="current-game-label">クロンダイク</span>
@@ -65,6 +67,34 @@
       <div id="board" aria-label="ソリティア盤面"></div>
     </main>
 
+    <!-- Title Screen Overlay -->
+    <section id="title-screen" class="title-screen" aria-label="タイトル画面" aria-hidden="false">
+      <div class="title-scroll">
+        <div class="title-container">
+          <div class="title-hero">
+            <div id="title-card-fan" class="title-card-fan" aria-hidden="true"></div>
+            <h1 class="title-heading">8種総合トランプソリティア</h1>
+            <p class="title-sub">8-IN-1 CLASSIC SOLITAIRE COLLECTION</p>
+          </div>
+
+          <div id="title-resume-wrap" class="title-resume-wrap">
+            <button id="btn-title-resume" class="title-resume-btn" type="button"></button>
+          </div>
+
+          <div id="title-game-grid" class="title-game-grid" role="list" aria-label="ゲーム一覧"></div>
+
+          <div class="title-toolbar">
+            <button id="btn-title-stats" class="title-util-btn" type="button">📊 戦績</button>
+            <button id="btn-title-theme" class="title-util-btn" type="button">🎨 テーマ</button>
+            <button id="btn-title-mute" class="title-util-btn" type="button">🔊 効果音ON</button>
+            <button id="btn-title-fullscreen" class="title-util-btn" type="button">⛶ 全画面</button>
+            <button id="btn-title-install" class="title-util-btn is-hidden" type="button">＋ インストール</button>
+            <a class="title-util-btn" href="./manual/index.html" target="_blank" rel="noopener">📖 マニュアル</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Discreet bottom-right Info / MIT License button -->
     <button id="btn-info" class="info-btn" type="button" title="著作権・ライセンス情報" aria-label="著作権・ライセンス情報">i</button>
 
@@ -85,20 +115,20 @@
   </div>
 
   <!-- Core Scripts (Vanilla JS, zero external dependencies, works on file:// & http(s)://) -->
-  <script defer src="./src/cards.js?v=1.0.0"></script>
-  <script defer src="./src/audio.js?v=1.0.0"></script>
-  <script defer src="./src/stats.js?v=1.0.0"></script>
-  <script defer src="./src/engine.js?v=1.0.0"></script>
+  <script defer src="./src/cards.js?v=1.1.0"></script>
+  <script defer src="./src/audio.js?v=1.1.0"></script>
+  <script defer src="./src/stats.js?v=1.1.0"></script>
+  <script defer src="./src/engine.js?v=1.1.0"></script>
   <!-- 8 Solitaire Games -->
-  <script defer src="./src/games/klondike.js?v=1.0.0"></script>
-  <script defer src="./src/games/spider.js?v=1.0.0"></script>
-  <script defer src="./src/games/golf.js?v=1.0.0"></script>
-  <script defer src="./src/games/pyramid.js?v=1.0.0"></script>
-  <script defer src="./src/games/calculation.js?v=1.0.0"></script>
-  <script defer src="./src/games/quadrille.js?v=1.0.0"></script>
-  <script defer src="./src/games/towers.js?v=1.0.0"></script>
-  <script defer src="./src/games/canfield.js?v=1.0.0"></script>
+  <script defer src="./src/games/klondike.js?v=1.1.0"></script>
+  <script defer src="./src/games/spider.js?v=1.1.0"></script>
+  <script defer src="./src/games/golf.js?v=1.1.0"></script>
+  <script defer src="./src/games/pyramid.js?v=1.1.0"></script>
+  <script defer src="./src/games/calculation.js?v=1.1.0"></script>
+  <script defer src="./src/games/quadrille.js?v=1.1.0"></script>
+  <script defer src="./src/games/towers.js?v=1.1.0"></script>
+  <script defer src="./src/games/canfield.js?v=1.1.0"></script>
   <!-- App Bootstrap -->
-  <script defer src="./src/main.js?v=1.0.0"></script>
+  <script defer src="./src/main.js?v=1.1.0"></script>
 </body>
 </html>

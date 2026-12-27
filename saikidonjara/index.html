@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d2e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="さいきどんじゃら">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="大分県佐伯市の旧9地域を牌にしたご当地ドンジャラ Webアプリ">
+  <title>さいきどんじゃら — 佐伯9地域ドンジャラ</title>
+
+  <link rel="manifest" href="manifest.webmanifest?v=20261227-222656">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261227-222656">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261227-222656">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261227-222656">
+  <link rel="stylesheet" href="style.css?v=20261227-222656">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ヘッダーバー -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">佐</div>
+        <div class="brand-text">
+          <h1 class="brand-title">さいきどんじゃら</h1>
+          <div class="round-meta">
+            <span id="round-label">第1局</span>
+            <span class="meta-sep">・</span>
+            <span id="player-score-top">0点</span>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-install" class="icon-btn accent-btn hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">
+          <span class="btn-icon" aria-hidden="true">⬇</span><span class="btn-label">導入</span>
+        </button>
+        <button id="btn-fullscreen" class="icon-btn" type="button" title="全画面表示" aria-label="全画面表示">
+          <span class="btn-icon" aria-hidden="true">⛶</span><span class="btn-label">全画面</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="音声切替" aria-label="音声切替">
+          <span id="sound-icon" class="btn-icon" aria-hidden="true">🔊</span>
+        </button>
+        <button id="btn-help" class="icon-btn" type="button" title="役・地域ガイド・ルール" aria-label="役・地域ガイド・ルール">
+          <span class="btn-icon" aria-hidden="true">？</span>
+        </button>
+        <button id="btn-settings" class="icon-btn" type="button" title="設定" aria-label="設定">
+          <span class="btn-icon" aria-hidden="true">⚙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 対戦卓エリア -->
+    <main class="table-area" aria-label="対戦卓">
+      <div class="table-felt">
+        <!-- CPU 席（西・北・東） -->
+        <section id="seat-west" class="seat seat-west" aria-label="西 CPU1">
+          <div class="seat-header">
+            <span class="seat-name" id="name-1">西（つるみ）</span>
+            <span class="seat-score" id="score-1">0</span>
+            <span class="seat-badge hidden" id="badge-1"></span>
+          </div>
+          <div class="cpu-hand" id="hand-1" aria-label="西の手牌"></div>
+          <div class="melds" id="melds-1"></div>
+        </section>
+
+        <section id="seat-north" class="seat seat-north" aria-label="北 CPU2">
+          <div class="seat-header">
+            <span class="seat-name" id="name-2">北（うめ）</span>
+            <span class="seat-score" id="score-2">0</span>
+            <span class="seat-badge hidden" id="badge-2"></span>
+          </div>
+          <div class="cpu-hand" id="hand-2" aria-label="北の手牌"></div>
+          <div class="melds" id="melds-2"></div>
+        </section>
+
+        <section id="seat-east" class="seat seat-east" aria-label="東 CPU3">
+          <div class="seat-header">
+            <span class="seat-name" id="name-3">東（かまえ）</span>
+            <span class="seat-score" id="score-3">0</span>
+            <span class="seat-badge hidden" id="badge-3"></span>
+          </div>
+          <div class="cpu-hand" id="hand-3" aria-label="東の手牌"></div>
+          <div class="melds" id="melds-3"></div>
+        </section>
+
+        <!-- 中央エリア（ステータス + 捨て牌） -->
+        <section class="center-zone" aria-label="場の情報と捨て牌">
+          <div class="status-hub">
+            <div class="hub-top">
+              <span class="wall-counter">山 <strong id="wall-count">0</strong> 枚</span>
+              <span class="turn-pill" id="turn-pill">準備中</span>
+              <span class="wild-counter" id="wild-badge">万能2枚</span>
+            </div>
+            <p class="status-message" id="status-message">配牌しています…</p>
+          </div>
+
+          <div class="discards-grid">
+            <div class="discard-box discard-west">
+              <span class="discard-label">西</span>
+              <div class="discard-river" id="river-1"></div>
+            </div>
+            <div class="discard-box discard-north">
+              <span class="discard-label">北</span>
+              <div class="discard-river" id="river-2"></div>
+            </div>
+            <div class="discard-box discard-east">
+              <span class="discard-label">東</span>
+              <div class="discard-river" id="river-3"></div>
+            </div>
+            <div class="discard-box discard-south">
+              <span class="discard-label">あなた</span>
+              <div class="discard-river" id="river-0"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- プレイヤーエリア -->
+        <section id="seat-south" class="seat-south" aria-label="あなたの手牌と操作">
+          <div class="player-meta-row">
+            <div class="player-id-group">
+              <span class="seat-name" id="name-0">あなた</span>
+              <span class="seat-score" id="score-0">0</span>
+              <span class="seat-badge hidden" id="badge-0"></span>
+            </div>
+            <div id="wait-bar" class="wait-bar hidden" aria-live="polite">
+              <span class="wait-title">待ち</span>
+              <div id="wait-tiles" class="wait-tiles"></div>
+            </div>
+            <div id="melds-0" class="melds player-melds"></div>
+          </div>
+
+          <div id="player-hand" class="player-hand" aria-label="自分の手牌"></div>
+
+          <div id="action-bar" class="action-bar" role="toolbar" aria-label="対戦操作">
+            <button id="btn-ron" class="act-btn act-win hidden" type="button">ロン！</button>
+            <button id="btn-tsumo" class="act-btn act-win hidden" type="button">ツモ！</button>
+            <button id="btn-pon" class="act-btn act-pon hidden" type="button">ポン</button>
+            <button id="btn-riichi" class="act-btn act-riichi hidden" type="button">リーチ</button>
+            <button id="btn-discard" class="act-btn act-discard hidden" type="button">この牌を捨てる</button>
+            <button id="btn-pass" class="act-btn act-pass hidden" type="button">スルー</button>
+            <button id="btn-sort" class="act-btn act-sort" type="button">理牌</button>
+            <button id="btn-restart-inline" class="act-btn act-sub" type="button">新局</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 目立たぬ右下の著作権ボタン ⓘ -->
+    <button id="btn-license" class="license-fab" type="button" title="著作権・ライセンス表示" aria-label="著作権・ライセンス表示">i</button>
+
+    <!-- 演出コールオーバーレイ（ドンジャラ！・ロン！・ポン！・リーチ！） -->
+    <div id="callout-overlay" class="callout-overlay hidden" aria-hidden="true">
+      <div id="callout-text" class="callout-text"></div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ===== リザルトモーダル ===== -->
+    <div id="modal-result" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-card modal-result-card">
+        <div class="modal-header">
+          <h2 id="result-title">結果</h2>
+        </div>
+        <div class="modal-body scrollable-area">
+          <div id="result-winner" class="result-winner"></div>
+          <div id="result-yaku-box" class="result-yaku-box">
+            <div id="result-yaku-name" class="result-yaku-name"></div>
+            <div id="result-score-breakdown" class="result-score-breakdown"></div>
+          </div>
+          <div id="result-hand" class="result-hand"></div>
+          <div id="result-scores-table" class="result-scores-table"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-reset-match" class="modal-btn secondary" type="button">得点リセット</button>
+          <button id="btn-next-round" class="modal-btn primary" type="button">次の局へ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 役・地域ガイド & 図鑑モーダル ===== -->
+    <div id="modal-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="modal-card modal-wide-card">
+        <div class="modal-header">
+          <h2 id="help-title">役・地域ガイド &amp; 図鑑</h2>
+          <button class="modal-close" type="button" data-close="modal-help" aria-label="閉じる">✕</button>
+        </div>
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn is-active" type="button" data-tab="rules" role="tab" aria-selected="true">ルール・操作</button>
+          <button class="tab-btn" type="button" data-tab="yaku" role="tab" aria-selected="false">役一覧・図鑑</button>
+          <button class="tab-btn" type="button" data-tab="regions" role="tab" aria-selected="false">9地域牌一覧</button>
+        </div>
+        <div class="modal-body scrollable-area">
+          <div id="tab-rules" class="tab-panel">
+            <div class="guide-section">
+              <h3>基本ルール（9枚手牌・3組完成制）</h3>
+              <ul class="guide-list">
+                <li>手牌は8枚からスタートし、自分の番で1枚引いて9枚にし、不要な1枚を捨てます。</li>
+                <li>同じ地域の牌を<strong>3枚1組 × 3組（計9枚）</strong>揃えると<strong>「ドンジャラ（ツモ／ロン）」</strong>であがれます。</li>
+                <li>特殊役<strong>「九地域制覇」</strong>は、ポンなしで9枚すべて異なる地域（オールマイティ代用可）を揃えると成立します。</li>
+                <li><strong>佐伯市（オールマイティ）</strong>はどの地域の牌の代わりにも使えます。</li>
+                <li>他家の捨て牌で3枚組を作れる場合は<strong>「ポン」</strong>ができます（設定でON/OFF可能）。</li>
+                <li>あと1枚であがれる状態（テンパイ）で<strong>「リーチ」</strong>を宣言してあがるとボーナス＋50点！</li>
+              </ul>
+            </div>
+            <div class="guide-section">
+              <h3>操作のコツ</h3>
+              <ul class="guide-list">
+                <li>牌をタップすると浮き上がって選択されます。初期設定では<strong>「選択→もう一度タップ または 捨てるボタン」</strong>で打牌します（誤タップ防止）。</li>
+                <li>設定画面で「1タップ即打牌」にも切り替えできます。</li>
+                <li>テンパイ中は手牌の上部に<strong>待ち牌</strong>が自動表示されます。</li>
+              </ul>
+            </div>
+            <div class="guide-section">
+              <a class="manual-link-btn" href="manual/index.html?v=20261227-222656" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
+            </div>
+          </div>
+
+          <div id="tab-yaku" class="tab-panel hidden">
+            <div id="stats-summary" class="stats-summary"></div>
+            <div id="yaku-list-container" class="yaku-list"></div>
+          </div>
+
+          <div id="tab-regions" class="tab-panel hidden">
+            <p class="guide-note">全9地域×各9枚（81枚）＋オールマイティ牌（1〜3枚）で構成されています。</p>
+            <div id="regions-grid" class="regions-grid"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn primary" type="button" data-close="modal-help">閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 設定モーダル ===== -->
+    <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-title">設定</h2>
+          <button class="modal-close" type="button" data-close="modal-settings" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body scrollable-area">
+          <div class="setting-row">
+            <label for="opt-wild-count">オールマイティ枚数</label>
+            <select id="opt-wild-count">
+              <option value="1">1枚（計82枚）</option>
+              <option value="2">2枚（計83枚・標準）</option>
+              <option value="3">3枚（計84枚）</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="opt-allow-pon">ポンを許可する</label>
+            <input id="opt-allow-pon" type="checkbox">
+          </div>
+          <div class="setting-row">
+            <label for="opt-discard-mode">打牌操作方式</label>
+            <select id="opt-discard-mode">
+              <option value="confirm">確認2タップ（誤操作防止）</option>
+              <option value="instant">1タップ即打牌</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="opt-cpu-speed">CPU思考スピード</label>
+            <select id="opt-cpu-speed">
+              <option value="fast">速い（約180ms）</option>
+              <option value="normal">標準（約400ms）</option>
+              <option value="slow">ゆっくり（約700ms）</option>
+            </select>
+          </div>
+          <div class="setting-note">※「オールマイティ枚数」の変更は次の局から反映されます。</div>
+          <hr class="setting-sep">
+          <div class="setting-actions">
+            <button id="btn-purge-cache" class="modal-btn secondary" type="button">キャッシュ削除して再読込</button>
+            <button id="btn-reset-stats" class="modal-btn danger" type="button">戦績・図鑑を初期化</button>
+          </div>
+          <div class="version-info">ビルド版: <span id="app-version-label">20261227-222656</span></div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn primary" type="button" data-close="modal-settings">完了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== iOS 全画面ガイドモーダル ===== -->
+    <div id="modal-ios-guide" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-guide-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="ios-guide-title">iPad / iPhone 全画面表示の手順</h2>
+          <button class="modal-close" type="button" data-close="modal-ios-guide" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body scrollable-area">
+          <p class="guide-note">Safari ではブラウザの仕様上、ホーム画面に追加するとアドレスバーなしの全画面アプリとして遊べます。</p>
+          <ol class="guide-list ordered">
+            <li>Safari のツールバーにある<strong>共有ボタン（□↑）</strong>をタップします。</li>
+            <li>メニューをスクロールして<strong>「ホーム画面に追加」</strong>をタップします。</li>
+            <li>右上の<strong>「追加」</strong>をタップします。</li>
+            <li>ホーム画面に作成された<strong>「さいきどんじゃら」</strong>アイコンから起動すると全画面で楽しめます。</li>
+          </ol>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn primary" type="button" data-close="modal-ios-guide">わかりました</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 著作権・ライセンスモーダル（ⓘボタン） ===== -->
+    <div id="modal-license" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="license-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="license-title">著作権・ライセンス情報</h2>
+          <button class="modal-close" type="button" data-close="modal-license" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body scrollable-area">
+          <div class="guide-section">
+            <h3>さいきどんじゃら（佐伯9地域ドンジャラ）</h3>
+            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261227-222656</code></p>
+            <p class="guide-note">外部ライブラリ・外部フレームワークを使用しない、純粋な HTML5 / CSS3 / Vanilla JavaScript（Web Audio API・インラインSVG）構成です。</p>
+          </div>
+          <div class="guide-section">
+            <h3>MIT License</h3>
+            <pre class="license-text">Copyright (c) 2026 Saiki Donjara Project
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+          </div>
+          <div class="guide-section">
+            <h3>使用部品・第三者ライセンス</h3>
+            <p class="guide-note">現在、第三者ライセンスの外部ライブラリ・フォント・画像素材は使用していません。すべての牌イラストはオリジナルSVG、効果音はWeb Audio APIで合成しています。</p>
+            <p class="guide-note">※カスタム牌画像（<code>assets/tiles/</code>）を後から追加された場合は、その画像の権利表記をこちらに追記してください。</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn primary" type="button" data-close="modal-license">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="assets/tiles/custom-tiles.js?v=20261227-222656"></script>
+  <script defer src="src/tiles.js?v=20261227-222656"></script>
+  <script defer src="src/yaku.js?v=20261227-222656"></script>
+  <script defer src="src/ai.js?v=20261227-222656"></script>
+  <script defer src="src/audio.js?v=20261227-222656"></script>
+  <script defer src="src/main.js?v=20261227-222656"></script>
+</body>
+</html>

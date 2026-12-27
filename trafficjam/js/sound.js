@@ -184,6 +184,19 @@
     bombExplode() {
       playTone({ type: 'sawtooth', freq: 180, endFreq: 42, duration: 0.42, volume: 0.11 });
       playTone({ type: 'square', freq: 125, endFreq: 38, duration: 0.36, delay: 0.03, volume: 0.06 });
+    },
+
+    startGame() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, i) => {
+        playTone({
+          type: i === 3 ? 'sine' : 'triangle',
+          freq: f,
+          duration: i === 3 ? 0.24 : 0.09,
+          delay: i * 0.065,
+          volume: 0.085
+        });
+      });
     }
   };
 
