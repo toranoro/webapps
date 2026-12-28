@@ -4,7 +4,7 @@
   var NS = (global.SaikiDonjara = global.SaikiDonjara || {});
   var Yaku = NS.Yaku;
   var Tiles = NS.Tiles;
-  var REGION_IDS = Tiles.REGION_IDS;
+  var NORMAL_IDS = Tiles.NORMAL_IDS;
 
   var SEA_SET = { kamiura: true, tsurumi: true, yonouzu: true, kamae: true };
   var MOUNTAIN_SET = { yayoi: true, honjo: true, naokawa: true, ume: true };
@@ -24,8 +24,8 @@
     return matched * 210 - excess * 45;
   }
 
-  function evaluateHandPotential(hand8, melds) {
-    var waits = Yaku.getWaitingTiles(hand8, melds);
+  function evaluateHandPotential(hand8, melds, poolOpts) {
+    var waits = Yaku.getWaitingTiles(hand8, melds, poolOpts);
     if (waits.length > 0) {
       var maxScore = 0;
       for (var w = 0; w < waits.length; w++) {
@@ -38,27 +38,35 @@
     var counts = parsed.counts;
     var wilds = parsed.wilds;
 
-    var uniqueRegions = 0;
+    var uniqueRegionTiles = 0;
     var completedSets = melds.length;
     var pairs = 0;
     var singles = 0;
     var maxSame = 0;
     var seaRegions = 0;
     var mtnRegions = 0;
+    var meibutsuCount = 0;
+    var meishoCount = 0;
     var nonZeroCounts = [];
     var meldUsed = {};
+
     for (var m = 0; m < melds.length; m++) {
-      meldUsed[melds[m].tileId] = true;
-      if (SEA_SET[melds[m].tileId]) seaRegions++;
-      if (MOUNTAIN_SET[melds[m].tileId]) mtnRegions++;
+      var mid = melds[m].tileId;
+      meldUsed[mid] = true;
+      if (SEA_SET[mid]) seaRegions++;
+      if (MOUNTAIN_SET[mid]) mtnRegions++;
+      if (Tiles.isMeibutsuTile(mid)) meibutsuCount += 3;
+      if (Tiles.isMeishoTile(mid)) meishoCount += 3;
     }
 
     var distinctOverlapWithMeld = false;
-    for (var i = 0; i < REGION_IDS.length; i++) {
-      var rid = REGION_IDS[i];
+    for (var i = 0; i < NORMAL_IDS.length; i++) {
+      var rid = NORMAL_IDS[i];
       var c = counts[rid];
       if (c > 0) {
-        uniqueRegions++;
+        if (Tiles.isRegionTile(rid)) uniqueRegionTiles++;
+        if (Tiles.isMeibutsuTile(rid)) meibutsuCount += c;
+        if (Tiles.isMeishoTile(rid)) meishoCount += c;
         nonZeroCounts.push(c);
         if (meldUsed[rid]) distinctOverlapWithMeld = true;
         if (SEA_SET[rid]) seaRegions++;
@@ -79,7 +87,7 @@
 
     var best = score333;
 
-    // 2. 4-3-2 potential (at most 1 meld, no duplicate region with meld)
+    // 2. 4-3-2 potential
     if (melds.length <= 1 && !distinctOverlapWithMeld) {
       var slots432 = melds.length === 1 ? [4, 2] : [4, 3, 2];
       var score432 = wilds * 350 + melds.length * 520 + matchSlotsScore(nonZeroCounts, slots432) + 80;
@@ -87,7 +95,7 @@
       if (score432 > best) best = score432;
     }
 
-    // 3. 3-2-2-2 potential (at most 1 meld, no duplicate region with meld)
+    // 3. 3-2-2-2 potential
     if (melds.length <= 1 && !distinctOverlapWithMeld) {
       var slots3222 = melds.length === 1 ? [2, 2, 2] : [3, 2, 2, 2];
       var score3222 = wilds * 350 + melds.length * 520 + matchSlotsScore(nonZeroCounts, slots3222) + 110;
@@ -96,17 +104,21 @@
       if (score3222 > best) best = score3222;
     }
 
-    // 4. Nine Regions potential (no melds & 7+ unique)
-    if (melds.length === 0 && uniqueRegions + wilds >= 7) {
-      var nineScore = (uniqueRegions + wilds) * 290;
-      if (uniqueRegions + wilds >= 8) nineScore += 500;
+    // 4. Nine Regions potential (strictly 9 region tiles)
+    if (melds.length === 0 && uniqueRegionTiles + wilds >= 7) {
+      var nineScore = (uniqueRegionTiles + wilds) * 290;
+      if (uniqueRegionTiles + wilds >= 8) nineScore += 500;
       if (nineScore > best) best = nineScore;
     }
+
+    // Category cohesion bonus (encourages collecting 名物 / 名所 sets)
+    if (meibutsuCount >= 6) best += (meibutsuCount - 5) * 35;
+    if (meishoCount >= 6) best += (meishoCount - 5) * 35;
 
     return best;
   }
 
-  function chooseDiscard(concealed9, melds) {
+  function chooseDiscard(concealed9, melds, poolOpts) {
     var meldList = Array.isArray(melds) ? melds : [];
     var bestIdx = 0;
     var bestScore = -Infinity;
@@ -114,14 +126,12 @@
     for (var i = 0; i < concealed9.length; i++) {
       var tile = concealed9[i];
       var rest = concealed9.slice(0, i).concat(concealed9.slice(i + 1));
-      var val = evaluateHandPotential(rest, meldList);
+      var val = evaluateHandPotential(rest, meldList, poolOpts);
 
-      // オールマイティは極力捨てない
       if (Tiles.isWildTile(tile)) {
         val -= 5000;
       }
 
-      // 同点時の微妙な揺らぎ（CPUが機械的になりすぎないため）
       val += Math.random() * 6;
 
       if (val > bestScore) {
@@ -133,7 +143,7 @@
     return bestIdx;
   }
 
-  function shouldPon(concealed8, melds, discardedId) {
+  function shouldPon(concealed8, melds, discardedId, poolOpts) {
     if (Tiles.isWildTile(discardedId)) return false;
     var meldList = Array.isArray(melds) ? melds : [];
     if (meldList.length >= 2) return false;
@@ -144,38 +154,37 @@
     }
     if (sameIndices.length < 2) return false;
 
-    // 九地域制覇間近ならポンしない
     var parsed = Yaku.countTiles(concealed8);
-    var unique = 0;
-    for (var r = 0; r < REGION_IDS.length; r++) {
-      if (parsed.counts[REGION_IDS[r]] > 0) unique++;
+    var uniqueRegions = 0;
+    for (var r = 0; r < NORMAL_IDS.length; r++) {
+      if (parsed.counts[NORMAL_IDS[r]] > 0 && Tiles.isRegionTile(NORMAL_IDS[r])) {
+        uniqueRegions++;
+      }
     }
-    if (meldList.length === 0 && unique + parsed.wilds >= 7) {
+    if (meldList.length === 0 && uniqueRegions + parsed.wilds >= 7) {
       return false;
     }
 
-    // ポン後の残り7枚から1枚捨てて評価
     var rem = concealed8.slice();
     rem.splice(sameIndices[1], 1);
     rem.splice(sameIndices[0], 1);
     var newMelds = meldList.concat([{ tileId: discardedId, tiles: [discardedId, discardedId, discardedId] }]);
 
-    // ポンで既にテンパイに届く、または潜在値が大きく上がるならポン
     var bestAfter = -Infinity;
     for (var d = 0; d < rem.length; d++) {
       var afterDiscard = rem.slice(0, d).concat(rem.slice(d + 1));
-      var v = evaluateHandPotential(afterDiscard, newMelds);
+      var v = evaluateHandPotential(afterDiscard, newMelds, poolOpts);
       if (v > bestAfter) bestAfter = v;
     }
 
-    var before = evaluateHandPotential(concealed8, meldList);
+    var before = evaluateHandPotential(concealed8, meldList, poolOpts);
     if (bestAfter >= 10000) return true;
     return bestAfter > before + 220;
   }
 
-  function shouldRiichi(concealed9, melds, wallRemaining) {
+  function shouldRiichi(concealed9, melds, wallRemaining, poolOpts) {
     if (wallRemaining < 8) return -1;
-    var indices = Yaku.getRiichiDiscardIndices(concealed9, melds);
+    var indices = Yaku.getRiichiDiscardIndices(concealed9, melds, poolOpts);
     if (indices.length === 0) return -1;
 
     var bestIdx = -1;
@@ -184,7 +193,7 @@
       var idx = indices[i];
       if (Tiles.isWildTile(concealed9[idx])) continue;
       var rest = concealed9.slice(0, idx).concat(concealed9.slice(idx + 1));
-      var waits = Yaku.getWaitingTiles(rest, melds);
+      var waits = Yaku.getWaitingTiles(rest, melds, poolOpts);
       var s = waits.length * 100;
       for (var w = 0; w < waits.length; w++) {
         if (waits[w].baseScore > s) s += waits[w].baseScore * 0.2;

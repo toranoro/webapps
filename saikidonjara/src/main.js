@@ -7,14 +7,17 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261227-230145';
+  var APP_VERSION = '20261228-235004';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
 
   var DEFAULT_SETTINGS = {
     playerCount: 4,         // 4 | 2
-    wildCount: 3,           // 3種すべて（豊後水道・祖母傾大崩・番匠川）
+    deckPreset: 'balanced', // 'balanced' | 'full' | 'classic' | 'custom'
+    customTileIds: Tiles.DECK_PRESETS.balanced.tileIds.slice(),
+    copies: 5,              // 4 | 5 | 6 | 9
+    wildCount: 2,           // 0 | 1 | 2 | 3
     allowPon: true,
     discardMode: 'confirm', // 'confirm' | 'instant'
     cpuSpeed: 'normal'      // 'fast' | 'normal' | 'slow'
@@ -55,8 +58,64 @@
     pendingReaction: null, // { canRon, canPon, tileId, fromSeat, ronResult }
     timerId: null,
     roundToken: 0,
-    wildCountInRound: 3
+    wildCountInRound: 2,
+    activeTileIds: Tiles.DECK_PRESETS.balanced.tileIds.slice(),
+    copiesInRound: 5
   };
+
+  var tempCustomSelection = [];
+
+  function getActiveDeckConfig() {
+    var presetKey = settings.deckPreset || 'balanced';
+    if (presetKey !== 'custom' && Tiles.DECK_PRESETS[presetKey]) {
+      var p = Tiles.DECK_PRESETS[presetKey];
+      return {
+        preset: presetKey,
+        tileIds: p.tileIds.slice(),
+        copies: Number(settings.copies) || p.copies,
+        wildCount: Number.isFinite(Number(settings.wildCount)) ? Number(settings.wildCount) : p.wildCount
+      };
+    }
+    var customIds = Array.isArray(settings.customTileIds)
+      ? settings.customTileIds.filter(function (id) { return Tiles.NORMAL_IDS.indexOf(id) >= 0; })
+      : [];
+    if (customIds.length < 9) {
+      customIds = Tiles.DECK_PRESETS.balanced.tileIds.slice();
+    }
+    return {
+      preset: 'custom',
+      tileIds: customIds,
+      copies: Number(settings.copies) || 5,
+      wildCount: Number.isFinite(Number(settings.wildCount)) ? Number(settings.wildCount) : 2
+    };
+  }
+
+  function getPoolOpts() {
+    return {
+      tileIds: state.activeTileIds,
+      includeWild: state.wildCountInRound > 0
+    };
+  }
+
+  function applyDeckPreset(presetKey, startImmediately) {
+    if (presetKey === 'custom') {
+      openDeckPickerModal();
+      return;
+    }
+    var p = Tiles.DECK_PRESETS[presetKey] || Tiles.DECK_PRESETS.balanced;
+    settings.deckPreset = p.id;
+    settings.customTileIds = p.tileIds.slice();
+    settings.copies = p.copies;
+    settings.wildCount = p.wildCount;
+    saveJSON(STORAGE_SETTINGS_KEY, settings);
+    syncSettingsUI();
+    renderTitleScreen();
+    if (startImmediately && state.phase !== 'TITLE') {
+      startNewRound(0);
+    } else {
+      showToast(p.name + ' に変更しました（次の局から反映）', 1800);
+    }
+  }
 
   var deferredInstallPrompt = null;
   var toastTimer = null;
@@ -125,8 +184,13 @@
   function renderTitleScreen() {
     var strip = el('title-tile-strip');
     if (strip && strip.children.length === 0) {
-      Tiles.ALL_TILES.forEach(function (t) {
-        strip.appendChild(Tiles.createTileNode(t.id, {}));
+      // 実写写真牌＋地域牌の代表12種を並べて華やかに紹介
+      var showcase = [
+        'saiki', 'kamiura', 'yayoi', 'm_gomadashi', 'm_kujaku', 'm_yukinko',
+        'm_inbiocha', 's_fujigochi', 's_ajisai', 's_joyara', 's_ooiri', 'wild_banjo'
+      ];
+      showcase.forEach(function (id) {
+        strip.appendChild(Tiles.createTileNode(id, {}));
       });
     }
 
@@ -142,6 +206,17 @@
       b2.setAttribute('aria-pressed', is2p ? 'true' : 'false');
     }
 
+    var presetKey = settings.deckPreset || 'balanced';
+    document.querySelectorAll('.title-deck-pill').forEach(function (pill) {
+      var active = pill.getAttribute('data-deck-preset') === presetKey;
+      pill.classList.toggle('is-selected', active);
+    });
+    var customBtn = el('btn-title-custom-deck');
+    if (customBtn) {
+      var cnt = Array.isArray(settings.customTileIds) ? settings.customTileIds.length : 18;
+      customBtn.textContent = presetKey === 'custom' ? 'カスタム(' + cnt + ')' : 'カスタム';
+    }
+
     var statsEl = el('title-stats');
     if (statsEl) {
       var achievedKinds = Object.keys(stats.achievedYaku).length;
@@ -149,7 +224,7 @@
         statsEl.textContent =
           'これまでの戦績：対局 ' + stats.plays + '回 ／ 勝利 ' + stats.wins + '回 ／ 最高 ' + stats.bestScore + '点 ／ 達成役 ' + achievedKinds + '/' + Yaku.YAKU_LIST.length;
       } else {
-        statsEl.textContent = '佐伯の旧9地域を揃えて「いいじゃん」を目指そう！';
+        statsEl.textContent = '佐伯の9地域・名物・名所を揃えて「いいじゃん」を目指そう！';
       }
     }
   }
@@ -438,8 +513,11 @@
       state.dealer = 0;
     }
 
-    state.wildCountInRound = Number(settings.wildCount) || 3;
-    state.deck = Tiles.buildDeck(state.wildCountInRound);
+    var deckCfg = getActiveDeckConfig();
+    state.activeTileIds = deckCfg.tileIds.slice();
+    state.copiesInRound = deckCfg.copies;
+    state.wildCountInRound = deckCfg.wildCount;
+    state.deck = Tiles.buildDeck(deckCfg);
     state.hands = [[], [], [], []];
     state.melds = [[], [], [], []];
     state.discards = [[], [], [], []];
@@ -491,7 +569,10 @@
 
     if (seat === 0) {
       state.phase = 'PLAYER_TURN';
-      var winRes = Yaku.evaluateWin(state.hands[0], state.melds[0], { isRiichi: state.riichi[0] });
+      var winRes = Yaku.evaluateWin(state.hands[0], state.melds[0], {
+        isRiichi: state.riichi[0],
+        poolIds: state.activeTileIds
+      });
       renderAll();
 
       if (winRes.isWin) {
@@ -521,7 +602,7 @@
     var melds = state.melds[seat];
 
     // ツモあがり判定
-    var winRes = Yaku.evaluateWin(hand, melds, { isRiichi: state.riichi[seat] });
+    var winRes = Yaku.evaluateWin(hand, melds, { isRiichi: state.riichi[seat], poolIds: state.activeTileIds });
     if (winRes.isWin) {
       handleWin(seat, 'ツモ', winRes, null);
       return;
@@ -534,7 +615,7 @@
     }
 
     // リーチ判定
-    var riichiIdx = AI.shouldRiichi(hand, melds, state.deck.length);
+    var riichiIdx = AI.shouldRiichi(hand, melds, state.deck.length, getPoolOpts());
     if (riichiIdx >= 0) {
       state.riichi[seat] = true;
       AudioFX.playRiichi();
@@ -544,7 +625,7 @@
       return;
     }
 
-    var discardIdx = AI.chooseDiscard(hand, melds);
+    var discardIdx = AI.chooseDiscard(hand, melds, getPoolOpts());
     executeDiscard(seat, discardIdx);
   }
 
@@ -572,7 +653,7 @@
       var res = Yaku.evaluateWin(
         state.hands[checker].concat([tileId]),
         state.melds[checker],
-        { isRiichi: state.riichi[checker] }
+        { isRiichi: state.riichi[checker], poolIds: state.activeTileIds }
       );
       if (res.isWin) {
         if (checker === 0) {
@@ -626,7 +707,7 @@
       for (var oi = 0; oi < others.length; oi++) {
         var checker = others[oi];
         if (checker === 0 || state.riichi[checker]) continue;
-        if (AI.shouldPon(state.hands[checker], state.melds[checker], tileId)) {
+        if (AI.shouldPon(state.hands[checker], state.melds[checker], tileId, getPoolOpts())) {
           performPon(checker, fromSeat, tileId);
           return;
         }
@@ -681,7 +762,7 @@
       renderAll();
       setStatus(SEAT_SHORT[seat] + 'がポン！牌を選んでいます…');
       schedule(function () {
-        var idx = AI.chooseDiscard(state.hands[seat], state.melds[seat]);
+        var idx = AI.chooseDiscard(state.hands[seat], state.melds[seat], getPoolOpts());
         executeDiscard(seat, idx);
       }, getCpuDelay());
     }
@@ -930,7 +1011,7 @@
       return;
     }
 
-    var waits = Yaku.getWaitingTiles(hand, state.melds[0]);
+    var waits = Yaku.getWaitingTiles(hand, state.melds[0], getPoolOpts());
     if (waits.length === 0) {
       bar.classList.add('hidden');
       return;
@@ -969,12 +1050,12 @@
       var hand = state.hands[0];
       var total = hand.length + state.melds[0].length * 3;
       if (total === 9) {
-        var winRes = Yaku.evaluateWin(hand, state.melds[0], { isRiichi: state.riichi[0] });
+        var winRes = Yaku.evaluateWin(hand, state.melds[0], { isRiichi: state.riichi[0], poolIds: state.activeTileIds });
         if (winRes.isWin) {
           btnTsumo.classList.remove('hidden');
         }
         if (!state.riichi[0] && state.deck.length >= 2) {
-          var rCandidates = Yaku.getRiichiDiscardIndices(hand, state.melds[0]);
+          var rCandidates = Yaku.getRiichiDiscardIndices(hand, state.melds[0], getPoolOpts());
           if (rCandidates.length > 0) {
             btnRiichi.textContent = state.riichiMode ? 'リーチ取消' : 'リーチ';
             btnRiichi.classList.remove('hidden');
@@ -995,7 +1076,7 @@
     if (idx < 0 || idx >= hand.length) return;
 
     if (state.riichiMode) {
-      var candidates = Yaku.getRiichiDiscardIndices(hand, state.melds[0]);
+      var candidates = Yaku.getRiichiDiscardIndices(hand, state.melds[0], getPoolOpts());
       if (candidates.indexOf(idx) < 0) {
         showToast('「立直」マークの付いた牌を選ぶとリーチできます');
         return;
@@ -1073,27 +1154,100 @@
       yakuBox.appendChild(item);
     });
 
-    // 9地域＋オールマイティ牌プレビュー
+    // カテゴリ別全牌プレビュー
     var regionsBox = el('regions-grid');
     regionsBox.innerHTML = '';
-    Tiles.ALL_TILES.forEach(function (t) {
-      var card = document.createElement('div');
-      card.className = 'region-card';
-      card.appendChild(Tiles.createTileNode(t.id, { size: 'preview' }));
-      var info = document.createElement('div');
-      info.className = 'region-info';
-      info.innerHTML =
-        '<h4>' + t.name + ' <small>(' + t.reading + ')</small></h4>' +
-        '<div class="region-motif">' + t.motif + '</div>' +
-        '<p class="region-desc">' + t.desc + '</p>';
-      card.appendChild(info);
-      regionsBox.appendChild(card);
+    var groups = [
+      { title: '旧9地域（9種・地名覚えのコア）', list: Tiles.REGIONS },
+      { title: '名物・グルメ（9種）', list: Tiles.MEIBUTSU_TILES },
+      { title: '名所・スポット・島（11種）', list: Tiles.MEISHO_TILES },
+      { title: 'オールマイティ（3種）', list: Tiles.WILD_TILES }
+    ];
+    groups.forEach(function (grp) {
+      var heading = document.createElement('h3');
+      heading.className = 'catalog-group-title';
+      heading.textContent = grp.title;
+      regionsBox.appendChild(heading);
+
+      var grid = document.createElement('div');
+      grid.className = 'regions-grid';
+      grp.list.forEach(function (t) {
+        var card = document.createElement('div');
+        card.className = 'region-card';
+        card.appendChild(Tiles.createTileNode(t.id, { size: 'preview' }));
+        var info = document.createElement('div');
+        info.className = 'region-info';
+        info.innerHTML =
+          '<h4>' + t.name + ' <small>(' + t.reading + ')</small></h4>' +
+          '<div class="region-motif">' + t.motif + '</div>' +
+          '<p class="region-desc">' + t.desc + '</p>' +
+          (t.sourceName ? '<div class="region-credit">' + t.sourceName + '</div>' : '');
+        card.appendChild(info);
+        grid.appendChild(card);
+      });
+      regionsBox.appendChild(grid);
     });
   }
 
+  function openDeckPickerModal() {
+    var cfg = getActiveDeckConfig();
+    tempCustomSelection = cfg.tileIds.slice();
+    renderDeckPicker();
+    openModal('modal-deck');
+  }
+
+  function renderDeckPicker() {
+    var container = el('deck-picker-container');
+    if (!container) return;
+    container.innerHTML = '';
+
+    var groups = [
+      { title: '旧9地域（9種）', list: Tiles.REGIONS },
+      { title: '名物・グルメ（9種）', list: Tiles.MEIBUTSU_TILES },
+      { title: '名所・スポット・島（11種）', list: Tiles.MEISHO_TILES }
+    ];
+
+    groups.forEach(function (grp) {
+      var heading = document.createElement('h3');
+      heading.className = 'catalog-group-title';
+      heading.textContent = grp.title;
+      container.appendChild(heading);
+
+      var grid = document.createElement('div');
+      grid.className = 'deck-picker-grid';
+      grp.list.forEach(function (t) {
+        var checked = tempCustomSelection.indexOf(t.id) >= 0;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'deck-tile-option' + (checked ? ' is-checked' : '');
+        btn.appendChild(Tiles.createTileNode(t.id, {}));
+        var lbl = document.createElement('span');
+        lbl.textContent = (checked ? '✓ ' : '') + (t.tileLabel || t.name);
+        btn.appendChild(lbl);
+        btn.addEventListener('click', function () {
+          var pos = tempCustomSelection.indexOf(t.id);
+          if (pos >= 0) tempCustomSelection.splice(pos, 1);
+          else tempCustomSelection.push(t.id);
+          renderDeckPicker();
+        });
+        grid.appendChild(btn);
+      });
+      container.appendChild(grid);
+    });
+
+    var statusEl = el('deck-picker-status');
+    if (statusEl) {
+      statusEl.textContent = '選択中: ' + tempCustomSelection.length + '種';
+    }
+  }
+
   function syncSettingsUI() {
+    var deckCfg = getActiveDeckConfig();
     el('opt-player-count').value = String(Number(settings.playerCount) === 2 ? 2 : 4);
-    el('opt-wild-count').value = String(settings.wildCount);
+    el('opt-deck-preset').value = deckCfg.preset;
+    el('selected-deck-count').textContent = String(deckCfg.tileIds.length);
+    el('opt-copies').value = String(deckCfg.copies);
+    el('opt-wild-count').value = String(deckCfg.wildCount);
     el('opt-allow-pon').checked = !!settings.allowPon;
     el('opt-discard-mode').value = settings.discardMode;
     el('opt-cpu-speed').value = settings.cpuSpeed;
@@ -1120,6 +1274,41 @@
     el('btn-title-settings').addEventListener('click', function () { openModal('modal-settings'); });
     el('btn-to-title-result').addEventListener('click', showTitleScreen);
     el('btn-to-title-settings').addEventListener('click', showTitleScreen);
+
+    document.querySelectorAll('.title-deck-pill').forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        AudioFX.unlock();
+        AudioFX.playSelect();
+        applyDeckPreset(pill.getAttribute('data-deck-preset'), false);
+      });
+    });
+
+    el('btn-open-deck-modal').addEventListener('click', openDeckPickerModal);
+    el('btn-deck-all').addEventListener('click', function () {
+      tempCustomSelection = Tiles.NORMAL_IDS.slice();
+      renderDeckPicker();
+    });
+    el('btn-deck-balanced').addEventListener('click', function () {
+      tempCustomSelection = Tiles.DECK_PRESETS.balanced.tileIds.slice();
+      renderDeckPicker();
+    });
+    el('btn-deck-regions').addEventListener('click', function () {
+      tempCustomSelection = Tiles.REGION_IDS.slice();
+      renderDeckPicker();
+    });
+    el('btn-deck-apply').addEventListener('click', function () {
+      if (tempCustomSelection.length < 9) {
+        showToast('最低9種類以上の牌を選んでください');
+        return;
+      }
+      settings.deckPreset = 'custom';
+      settings.customTileIds = tempCustomSelection.slice();
+      saveJSON(STORAGE_SETTINGS_KEY, settings);
+      closeModal('modal-deck');
+      syncSettingsUI();
+      renderTitleScreen();
+      showToast('カスタム牌セット（' + settings.customTileIds.length + '種）を適用しました');
+    });
 
     el('btn-mode').addEventListener('click', function () {
       AudioFX.unlock();
@@ -1178,7 +1367,7 @@
 
     el('btn-tsumo').addEventListener('click', function () {
       if (state.phase !== 'PLAYER_TURN') return;
-      var res = Yaku.evaluateWin(state.hands[0], state.melds[0], { isRiichi: state.riichi[0] });
+      var res = Yaku.evaluateWin(state.hands[0], state.melds[0], { isRiichi: state.riichi[0], poolIds: state.activeTileIds });
       if (res.isWin) {
         handleWin(0, 'ツモ', res, null);
       }
@@ -1246,8 +1435,19 @@
       setPlayerCount(Number(e.target.value));
     });
 
+    el('opt-deck-preset').addEventListener('change', function (e) {
+      applyDeckPreset(e.target.value, false);
+    });
+
+    el('opt-copies').addEventListener('change', function (e) {
+      settings.copies = Number(e.target.value) || 5;
+      saveJSON(STORAGE_SETTINGS_KEY, settings);
+      showToast('次の局から各牌' + settings.copies + '枚になります');
+    });
+
     el('opt-wild-count').addEventListener('change', function (e) {
-      settings.wildCount = Number(e.target.value) || 3;
+      var v = Number(e.target.value);
+      settings.wildCount = Number.isFinite(v) ? v : 2;
       saveJSON(STORAGE_SETTINGS_KEY, settings);
       showToast('次の局からオールマイティ' + settings.wildCount + '枚になります');
     });

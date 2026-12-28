@@ -15,11 +15,11 @@
   <meta name="description" content="大分県佐伯市の旧9地域を牌にしたご当地テーブルゲーム「さいきいいじゃん」">
   <title>さいきいいじゃん — 佐伯9地域ご当地ゲーム</title>
 
-  <link rel="manifest" href="manifest.webmanifest?v=20261227-230145">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261227-230145">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261227-230145">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261227-230145">
-  <link rel="stylesheet" href="style.css?v=20261227-230145">
+  <link rel="manifest" href="manifest.webmanifest?v=20261228-235004">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261228-235004">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261228-235004">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261228-235004">
+  <link rel="stylesheet" href="style.css?v=20261228-235004">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -163,10 +163,10 @@
             <div class="title-emblem" aria-hidden="true">佐</div>
             <div>
               <h2 class="title-heading">さいきいいじゃん</h2>
-              <p class="title-sub">旧9地域をあつめていいじゃん！</p>
+              <p class="title-sub">9地域・名物・名所をあつめていいじゃん！</p>
             </div>
           </div>
-          <div id="title-tile-strip" class="title-tile-strip" aria-label="佐伯9地域と3種のオールマイティ牌"></div>
+          <div id="title-tile-strip" class="title-tile-strip" aria-label="佐伯の牌ギャラリー"></div>
         </div>
 
         <div class="title-action-col">
@@ -181,12 +181,19 @@
             </button>
           </div>
 
+          <div class="title-deck-group" role="group" aria-label="牌セット選択">
+            <button class="title-deck-pill is-selected" type="button" data-deck-preset="balanced">18種おすすめ</button>
+            <button class="title-deck-pill" type="button" data-deck-preset="full">全29種</button>
+            <button class="title-deck-pill" type="button" data-deck-preset="classic">9地域のみ</button>
+            <button id="btn-title-custom-deck" class="title-deck-pill" type="button" data-deck-preset="custom">カスタム</button>
+          </div>
+
           <button id="btn-title-start" class="title-start-btn" type="button">対局スタート</button>
 
           <div class="title-utility-row">
             <button id="btn-title-help" class="title-util-btn" type="button">？ 役・図鑑</button>
             <button id="btn-title-settings" class="title-util-btn" type="button">⚙ 設定</button>
-            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20261227-230145" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
+            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20261228-235004" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
             <button id="btn-title-fullscreen" class="title-util-btn" type="button">⛶ 全画面</button>
             <button id="btn-title-install" class="title-util-btn title-util-accent hidden" type="button">⬇ 導入</button>
           </div>
@@ -243,7 +250,7 @@
         <div class="tab-bar" role="tablist">
           <button class="tab-btn is-active" type="button" data-tab="rules" role="tab" aria-selected="true">ルール・操作</button>
           <button class="tab-btn" type="button" data-tab="yaku" role="tab" aria-selected="false">役一覧・図鑑</button>
-          <button class="tab-btn" type="button" data-tab="regions" role="tab" aria-selected="false">9地域牌一覧</button>
+          <button class="tab-btn" type="button" data-tab="regions" role="tab" aria-selected="false">全牌一覧</button>
         </div>
         <div class="modal-body scrollable-area">
           <div id="tab-rules" class="tab-panel">
@@ -271,7 +278,7 @@
               </ul>
             </div>
             <div class="guide-section">
-              <a class="manual-link-btn" href="manual/index.html?v=20261227-230145" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
+              <a class="manual-link-btn" href="manual/index.html?v=20261228-235004" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
             </div>
           </div>
 
@@ -281,8 +288,8 @@
           </div>
 
           <div id="tab-regions" class="tab-panel hidden">
-            <p class="guide-note">全9地域×各9枚（81枚）＋オールマイティ牌3種（豊後水道・祖母傾大崩ユネスコエコパーク・番匠川、設定で1〜3枚）で構成されています。</p>
-            <div id="regions-grid" class="regions-grid"></div>
+            <p class="guide-note">旧9地域（9種）・名物（9種）・名所／島（11種）・オールマイティ（3種）の全32種から選んで遊べます。</p>
+            <div id="regions-grid"></div>
           </div>
         </div>
         <div class="modal-footer">
@@ -307,11 +314,34 @@
             </select>
           </div>
           <div class="setting-row">
+            <label for="opt-deck-preset">使用する牌セット</label>
+            <select id="opt-deck-preset">
+              <option value="balanced">バランス（18種・各5枚・おすすめ）</option>
+              <option value="full">もりだくさん（全29種・各4枚）</option>
+              <option value="classic">9地域クラシック（9種・各9枚）</option>
+              <option value="custom">カスタム選択…</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label>カスタム牌セレクション</label>
+            <button id="btn-open-deck-modal" class="modal-btn secondary btn-compact" type="button">牌を選ぶ (<span id="selected-deck-count">18</span>種)</button>
+          </div>
+          <div class="setting-row">
+            <label for="opt-copies">各牌の枚数</label>
+            <select id="opt-copies">
+              <option value="4">4枚（いちばんバラバラ）</option>
+              <option value="5">5枚（バランス・おすすめ）</option>
+              <option value="6">6枚（やや揃えやすい）</option>
+              <option value="9">9枚（クラシック・揃いやすい）</option>
+            </select>
+          </div>
+          <div class="setting-row">
             <label for="opt-wild-count">オールマイティ枚数</label>
             <select id="opt-wild-count">
-              <option value="1">1枚（計82枚・3種からランダム）</option>
-              <option value="2">2枚（計83枚・3種からランダム）</option>
-              <option value="3">3枚（計84枚・標準：全3種各1枚）</option>
+              <option value="0">0枚（なし・本格チャレンジ）</option>
+              <option value="1">1枚（3種からランダム）</option>
+              <option value="2">2枚（標準・3種からランダム）</option>
+              <option value="3">3枚（全3種各1枚）</option>
             </select>
           </div>
           <div class="setting-row">
@@ -333,14 +363,14 @@
               <option value="slow">ゆっくり（約700ms）</option>
             </select>
           </div>
-          <div class="setting-note">※「オールマイティ枚数」の変更は次の局から反映されます。</div>
+          <div class="setting-note">※牌セット・各牌枚数・オールマイティ枚数の変更は次の局から反映されます。</div>
           <hr class="setting-sep">
           <div class="setting-actions">
             <button id="btn-to-title-settings" class="modal-btn secondary" type="button">タイトル画面へ戻る</button>
             <button id="btn-purge-cache" class="modal-btn secondary" type="button">キャッシュ削除して再読込</button>
             <button id="btn-reset-stats" class="modal-btn danger" type="button">戦績・図鑑を初期化</button>
           </div>
-          <div class="version-info">ビルド版: <span id="app-version-label">20261227-230145</span></div>
+          <div class="version-info">ビルド版: <span id="app-version-label">20261228-235004</span></div>
         </div>
         <div class="modal-footer">
           <button class="modal-btn primary" type="button" data-close="modal-settings">完了</button>
@@ -370,6 +400,29 @@
       </div>
     </div>
 
+    <!-- ===== カスタム牌セレクターモーダル ===== -->
+    <div id="modal-deck" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deck-modal-title">
+      <div class="modal-card modal-wide-card">
+        <div class="modal-header">
+          <h2 id="deck-modal-title">使用する牌を選ぶ（最低9種）</h2>
+          <button class="modal-close" type="button" data-close="modal-deck" aria-label="閉じる">✕</button>
+        </div>
+        <div class="deck-toolbar">
+          <button id="btn-deck-all" class="act-btn act-sort" type="button">全29種</button>
+          <button id="btn-deck-balanced" class="act-btn act-sort" type="button">おすすめ18種</button>
+          <button id="btn-deck-regions" class="act-btn act-sort" type="button">9地域のみ</button>
+          <span id="deck-picker-status" class="deck-picker-status">選択中: 18種</span>
+        </div>
+        <div class="modal-body scrollable-area">
+          <div id="deck-picker-container"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn secondary" type="button" data-close="modal-deck">キャンセル</button>
+          <button id="btn-deck-apply" class="modal-btn primary" type="button">この構成を適用</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== 著作権・ライセンスモーダル（ⓘボタン） ===== -->
     <div id="modal-license" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="license-title">
       <div class="modal-card">
@@ -380,7 +433,7 @@
         <div class="modal-body scrollable-area">
           <div class="guide-section">
             <h3>さいきいいじゃん（佐伯9地域ご当地ゲーム）</h3>
-            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261227-230145</code></p>
+            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261228-235004</code></p>
             <p class="guide-note">外部ライブラリ・外部フレームワークを使用しない、純粋な HTML5 / CSS3 / Vanilla JavaScript（Web Audio API・インラインSVG）構成です。</p>
           </div>
           <div class="guide-section">
@@ -406,9 +459,26 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
           </div>
           <div class="guide-section">
-            <h3>使用部品・第三者ライセンス</h3>
-            <p class="guide-note">現在、第三者ライセンスの外部ライブラリ・フォント・画像素材は使用していません。すべての牌イラストはオリジナルSVG、効果音はWeb Audio APIで合成しています。</p>
-            <p class="guide-note">※カスタム牌画像（<code>assets/tiles/</code>）を後から追加された場合は、その画像の権利表記をこちらに追記してください。</p>
+            <h3>図柄作成の参考資料・出典</h3>
+            <p class="guide-note">全32種類の牌は、すべて統一デザインの<strong>オリジナル・インラインSVGイラスト</strong>です。以下の写真・地図をモチーフの参考資料として参照しています。</p>
+            <ul class="guide-list credit-list">
+              <li>
+                <strong>佐伯市観光ナビ</strong><br>
+                <a class="credit-link" href="https://www.visit-saiki.jp/" target="_blank" rel="noopener noreferrer">https://www.visit-saiki.jp/</a><br>
+                参考対象：伊勢海老料理（活き造り）／くじゃく／雪ん子寿司／藤河内渓谷／元猿海岸／波当津海岸／空の公園のあじさい／直川カブトムシモニュメント／間越海岸／岩屋の千本桜／五丁の市とジョーヤラ船
+              </li>
+              <li>
+                <strong>佐伯市立本匠中学校 ホームページ</strong><br>
+                <a class="credit-link" href="https://tyu.oita-ed.jp/saiki/honjyou/" target="_blank" rel="noopener noreferrer">https://tyu.oita-ed.jp/saiki/honjyou/</a><br>
+                参考対象：因尾茶（釜炒り茶）
+              </li>
+              <li>
+                <strong>国土地理院 地理院地図</strong><br>
+                <a class="credit-link" href="https://maps.gsi.go.jp/#13/33.003985/131.947346/&amp;base=std&amp;ls=std&amp;disp=1&amp;vs=c1g1j0h0k0l0u0t0z0r0s0m0f1" target="_blank" rel="noopener noreferrer">https://maps.gsi.go.jp/（大入島）</a><br>
+                参考対象：大入島
+              </li>
+            </ul>
+            <p class="guide-note">※効果音はWeb Audio API合成、外部JSライブラリ・外部画像ファイルは不使用です。</p>
           </div>
         </div>
         <div class="modal-footer">
@@ -418,11 +488,11 @@ SOFTWARE.</pre>
     </div>
   </div>
 
-  <script defer src="assets/tiles/custom-tiles.js?v=20261227-230145"></script>
-  <script defer src="src/tiles.js?v=20261227-230145"></script>
-  <script defer src="src/yaku.js?v=20261227-230145"></script>
-  <script defer src="src/ai.js?v=20261227-230145"></script>
-  <script defer src="src/audio.js?v=20261227-230145"></script>
-  <script defer src="src/main.js?v=20261227-230145"></script>
+  <script defer src="assets/tiles/custom-tiles.js?v=20261228-235004"></script>
+  <script defer src="src/tiles.js?v=20261228-235004"></script>
+  <script defer src="src/yaku.js?v=20261228-235004"></script>
+  <script defer src="src/ai.js?v=20261228-235004"></script>
+  <script defer src="src/audio.js?v=20261228-235004"></script>
+  <script defer src="src/main.js?v=20261228-235004"></script>
 </body>
 </html>

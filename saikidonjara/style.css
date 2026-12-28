@@ -607,6 +607,236 @@ button.tile {
   background: #fff;
 }
 
+/* ========== 写真牌フレーム（SVG牌と統一デザイン） ========== */
+.tile.is-photo-card {
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  gap: 2px;
+  background: var(--tile-bg, #fff);
+  border: 2.5px solid var(--tile-accent, #186049);
+  overflow: hidden;
+}
+
+.tile-card-head {
+  flex: 0 0 auto;
+  width: 100%;
+  background: var(--tile-accent, #186049);
+  color: #ffffff;
+  border-radius: 3px;
+  font-size: clamp(7px, 1.3cqw, 10px);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+  padding: 1px 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-card-head.is-long {
+  font-size: 7.2px;
+  letter-spacing: -0.04em;
+}
+
+.tile-card-media {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #e9ecef;
+}
+
+.tile-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.tile-card-foot {
+  flex: 0 0 auto;
+  width: 100%;
+  text-align: center;
+  font-size: 6.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--tile-dark, #1b4332);
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 2px;
+  padding: 1px 0;
+}
+
+.tile-discard.is-photo-card,
+.tile-mini.is-photo-card,
+.tile-meld.is-photo-card {
+  padding: 1.5px;
+  border-width: 1.8px;
+  gap: 1px;
+}
+
+.tile-discard.is-photo-card .tile-card-head,
+.tile-mini.is-photo-card .tile-card-head,
+.tile-meld.is-photo-card .tile-card-head {
+  font-size: 5.5px;
+  padding: 0.5px 0;
+}
+
+.tile-discard.is-photo-card .tile-card-foot,
+.tile-mini.is-photo-card .tile-card-foot,
+.tile-meld.is-photo-card .tile-card-foot {
+  display: none;
+}
+
+.tile-preview.is-photo-card .tile-card-head {
+  font-size: 9.5px;
+  padding: 2px 1px;
+}
+
+.tile-preview.is-photo-card .tile-card-head.is-long {
+  font-size: 8.2px;
+}
+
+.tile-preview.is-photo-card .tile-card-foot {
+  font-size: 8px;
+}
+
+.tile-result.is-photo-card .tile-card-head {
+  font-size: 7.5px;
+}
+
+.tile-result.is-photo-card .tile-card-foot {
+  font-size: 6.5px;
+}
+
+.title-tile-strip .tile.is-photo-card {
+  padding: 2px;
+  border-width: 2px;
+  gap: 1px;
+}
+
+.title-tile-strip .tile.is-photo-card .tile-card-head {
+  font-size: 6.5px;
+  padding: 0.5px 0;
+}
+
+.title-tile-strip .tile.is-photo-card .tile-card-foot {
+  display: none;
+}
+
+/* ========== タイトル画面 牌セット切替ピル ========== */
+.title-deck-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.title-deck-pill {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2eee8;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.title-deck-pill.is-selected {
+  background: rgba(43, 138, 62, 0.45);
+  border-color: #8ce99a;
+  color: #ffffff;
+}
+
+/* ========== 牌一覧カテゴリ見出し & カスタム選択 ========== */
+.catalog-group-title {
+  margin: 14px 0 8px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #ffe066;
+  border-left: 3px solid #e6be4c;
+  padding-left: 8px;
+}
+
+.catalog-group-title:first-child {
+  margin-top: 2px;
+}
+
+.region-credit {
+  margin-top: 3px;
+  font-size: 10px;
+  color: #a9d5c5;
+}
+
+.btn-compact {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.deck-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.deck-picker-status {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffe066;
+}
+
+.deck-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 7px;
+}
+
+.deck-tile-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.26);
+  color: #eaf4ef;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.deck-tile-option.is-checked {
+  border-color: #8ce99a;
+  background: rgba(43, 138, 62, 0.28);
+}
+
+.deck-tile-option .tile {
+  width: 48px;
+}
+
+.credit-list li {
+  margin-bottom: 8px;
+}
+
+.credit-link {
+  color: #74c0fc;
+  word-break: break-all;
+}
+
 .tile-cpu {
   width: var(--cpu-tile-w);
   border-radius: 4px;
