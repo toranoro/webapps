@@ -2,8 +2,8 @@
  * PWA・全画面表示・キャッシュ完全削除＆更新チェックモジュール
  */
 
-export const BUILD_VERSION = "20261228-193354";
-export const APP_VERSION = "1.0.0+20261228-193354";
+export const BUILD_VERSION = "20261228-194138";
+export const APP_VERSION = "1.0.1+20261228-194138";
 
 let deferredInstallPrompt = null;
 

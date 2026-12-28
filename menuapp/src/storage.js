@@ -2,7 +2,7 @@
  * localStorage 管理モジュール
  * お気に入り・起動回数・最終プレイ日時・テーマ・ミュート・ベースURL・カスタムURL・ソート・オープン方式を保存
  */
-import { DEFAULT_BASE_URL } from "./games.js?v=20261228-193354";
+import { DEFAULT_BASE_URL } from "./games.js?v=20261228-194138";
 
 const STORAGE_KEY = "toranoro_arcade_portal_v1";
 
