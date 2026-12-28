@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>オンラインマニュアル | とらのろ・クラシックゲームセンター</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/favicon.svg?v=20261228-193157">
+  <style>
+    :root {
+      --bg: #070b16;
+      --card: #0f1629;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
+      --sub: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --pink: #f472b6;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f1f5f9;
+        --card: #ffffff;
+        --border: rgba(15, 23, 42, 0.12);
+        --text: #0f172a;
+        --sub: #475569;
+        --accent: #0284c7;
+        --gold: #b45309;
+        --pink: #be185d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      line-height: 1.7;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      color: var(--accent);
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      color: var(--gold);
+    }
+    h3 {
+      margin: 16px 0 8px;
+      font-size: 0.96rem;
+      color: var(--accent);
+    }
+    p, li {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .muted {
+      color: var(--sub);
+      font-size: 0.84rem;
+    }
+    ul, ol {
+      padding-left: 1.3em;
+      margin: 8px 0;
+    }
+    li { margin-bottom: 6px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: var(--accent);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 6px;
+    }
+    code { padding: 1px 6px; font-size: 0.88em; }
+    pre { padding: 12px; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; }
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--sub);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>📖 とらのろ・クラシックゲームセンター マニュアル</h1>
+        <div class="muted">Version 1.0.0+20261228-193157 ｜ MIT License © 2026 toranoro</div>
+      </div>
+      <a href="../index.html?v=20261228-193157" class="back-btn">🏠 メニューに戻る</a>
+    </header>
+
+    <section>
+      <h2>1. はじめに</h2>
+      <p>
+        「とらのろ・クラシックゲームセンター」は、toranoroが制作したWebゲーム＆ツール（現在 <strong>ゲーム17作品＋ツール2作品＝計19作品</strong>）を、
+        1つのアーケード風トップ画面から手軽に選んで起動できる総合ポータルアプリです。
+      </p>
+      <p class="muted">対応環境：PC Chrome ／ Android Chrome ／ iPad Safari ／ iPhone Safari（縦向き・横向き両対応）</p>
+    </section>
+
+    <section>
+      <h2>2. 基本の使い方</h2>
+      <ul>
+        <li><strong>フロアタブで絞り込み</strong>：「すべて」「お気に入り」「テーブル＆ボード」「ソリティア＆牌パズル」「頭脳＆落ち物パズル」「3D＆アクション」「ツール＆開発」から目的のジャンルを選べます。</li>
+        <li><strong>検索バー</strong>：タイトル・キーワード（例：<code>佐伯</code>、<code>100</code>、<code>麻雀</code>、<code>3D</code>、<code>BASIC</code>）で即座に絞り込めます。</li>
+        <li><strong>並び替え</strong>：「おすすめ順」「よく遊ぶ順」「最近遊んだ順」「名前順」を切り替えられます。</li>
+        <li><strong>あそぶ／ひらくボタン</strong>：選んだアプリを起動します。カードの右にある <strong>📖ボタン</strong> を押すと、そのアプリのオンラインマニュアルを別タブで直接開けます（用意されているアプリのみ）。</li>
+        <li><strong>★ お気に入り登録</strong>：カード右上の星ボタンを押すとピン留めされ、「お気に入り」タブからすぐ探せます。</li>
+        <li><strong>⚡ クイック再開</strong>：一度起動したタイトルは、画面上部に最大3件まで自動表示され、続きをすぐ開けます。</li>
+        <li><strong>🎲 今日の1本</strong>：迷ったときにルーレット演出でおすすめのゲームをランダムに1本選び、そのまま起動できます。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. 収録タイトル一覧（全19作品）</h2>
+      <table>
+        <thead>
+          <tr><th>フロア</th><th>タイトル</th><th>特徴</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>テーブル＆ボード</td><td>さいきいいじゃん</td><td>佐伯市の旧9地域牌で遊ぶご当地ドンジャラ</td></tr>
+          <tr><td>テーブル＆ボード</td><td>ChessDojo</td><td>合法手ガイド・3段階CPU付きの初心者向けチェス</td></tr>
+          <tr><td>テーブル＆ボード</td><td>雅 3D麻雀</td><td>初心者アシスト・オートリーチ付の3D麻雀</td></tr>
+          <tr><td>テーブル＆ボード</td><td>中村将棋倶楽部</td><td>木盤で遊べる本格ブラウザ将棋</td></tr>
+          <tr><td>テーブル＆ボード</td><td>九路盤・囲碁道場</td><td>サクッと遊べる九路盤Web囲碁</td></tr>
+          <tr><td>テーブル＆ボード</td><td>バックギャモン道場</td><td>AI対戦・2人対戦対応バックギャモン</td></tr>
+          <tr><td>ソリティア＆牌</td><td>上海・四川省</td><td>立体積層の上海と二角取り四川省を統合</td></tr>
+          <tr><td>ソリティア＆牌</td><td>8種総合トランプソリティア</td><td>クロンダイク・スパイダーなど定番8種収録</td></tr>
+          <tr><td>ソリティア＆牌</td><td>Domino Solitaire</td><td>ダブルシックス28枚で遊ぶ6種収録</td></tr>
+          <tr><td>頭脳＆落ち物</td><td>さいきプッシュ！</td><td>佐伯名産品を出荷する100レベル倉庫番風パズル</td></tr>
+          <tr><td>頭脳＆落ち物</td><td>Traffic Jam</td><td>乗客ピックアップ付き100レベル渋滞脱出パズル</td></tr>
+          <tr><td>頭脳＆落ち物</td><td>BeautyBlock</td><td>クリスタル・テトリス系落ち物パズル</td></tr>
+          <tr><td>頭脳＆落ち物</td><td>Beauty 3-Block</td><td>宝石コラムス系落ち物パズル</td></tr>
+          <tr><td>頭脳＆落ち物</td><td>くっつけ！ぷにスクイーズ</td><td>癒やし系マージ物理パズル</td></tr>
+          <tr><td>3D＆アクション</td><td>ANIMAL BUDOKAI '96</td><td>動物ローポリ3D格闘ゲーム</td></tr>
+          <tr><td>3D＆アクション</td><td>3D KART GRAND PRIX</td><td>高速3Dカートレース</td></tr>
+          <tr><td>3D＆アクション</td><td>あかはなのサンタびん</td><td>雪の街を飛ぶ3Dクリスマス配達ゲーム</td></tr>
+          <tr><td>ツール＆開発</td><td>どこでもBASIC 2.2.3</td><td>フルスクリーンBASIC &amp; グラフィックス環境</td></tr>
+          <tr><td>ツール＆開発</td><td>QuakePlot</td><td>リアルタイム地震情報モニター</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>4. 全画面表示・ホーム画面への追加（アプリ化）</h2>
+      <h3>PC / Android の Chrome</h3>
+      <ul>
+        <li>ヘッダーの <strong>全画面ボタン</strong> でブラウザ枠を隠して広く表示できます。</li>
+        <li>アドレスバーのインストールアイコン、またはメニュー内のインストールボタン（表示時）からホーム画面／デスクトップへアプリ追加すると、フルスクリーン起動できます。</li>
+      </ul>
+      <h3>iPad / iPhone の Safari</h3>
+      <ol>
+        <li>Safariの下部（または上部）にある <strong>共有ボタン（□↑）</strong> をタップします。</li>
+        <li><strong>「ホーム画面に追加」</strong> を選びます。</li>
+        <li>追加された「とらのろGC」アイコンから起動すると、アドレスバーなしのスッキリした全画面モードで利用できます。</li>
+      </ol>
+      <p class="muted">※ ピンチイン・ピンチアウト、ダブルタップズーム、画面外バウンスによるレイアウト崩れを防ぐガードが組み込まれています。</p>
+    </section>
+
+    <section>
+      <h2>5. キャッシュ更新・URL設定</h2>
+      <ul>
+        <li>本アプリは <code>no-store</code> ポリシーおよびバージョン付きクエリパラメータにより、常に最新のファイルを取得するよう設計されています。</li>
+        <li>万が一更新が反映されない場合は、フッターまたは設定画面の <strong>「🔄 キャッシュ削除・最新化」</strong> を押してください。ブラウザのキャッシュとService Workerを削除して最新状態で再読込します。</li>
+        <li>設定画面（⚙）では、「新しいタブで開く」「ベースURL（既定値 <code>../</code>）」「個別アプリのURL上書き」「ツール表示ON/OFF」をいつでも変更できます。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>6. 新しいゲームを追加する方法（管理者向け）</h2>
+      <p>作業フォルダの <code>src/games.js</code> 内にある <code>APPS</code> 配列へ1項目追加し、PowerShell配信スクリプトを実行するだけでメニューへ反映されます。</p>
+      <pre>powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-and-deploy.ps1</pre>
+      <p class="muted">スクリプトが自動的にビルド番号（キャッシュバスト用クエリ）を更新し、<code>dist/</code> の作成と <code>C:\git\webapps\menuapp</code> への配信を行います。</p>
+    </section>
+
+    <section>
+      <h2>7. ライセンス・著作権</h2>
+      <p>
+        本ソフトウェアは <strong>MIT License</strong> のもとで公開されています（Copyright (c) 2026 toranoro）。<br>
+        外部フレームワークやNode.jsビルド依存は一切ありません（HTML5 / CSS3 / Vanilla JavaScript 構成）。<br>
+        メイン画面右上の <strong>ⓘボタン</strong> またはフッターからもいつでもライセンス情報を確認できます。
+      </p>
+    </section>
+
+    <footer>
+      とらのろ・クラシックゲームセンター — Copyright (c) 2026 toranoro
+    </footer>
+  </div>
+</body>
+</html>

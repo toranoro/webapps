@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="toranoroが制作したWebゲーム＆ツール全19作品をまとめて楽しめるアーケード風ポータルメニュー。">
+
+  <!-- PWA / Chrome Fullscreen -->
+  <link rel="manifest" href="./manifest.webmanifest?v=20261228-193157">
+  <meta name="theme-color" content="#0e1630">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- iOS Safari Fullscreen -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="とらのろGC">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=20261228-193157">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg?v=20261228-193157">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20261228-193157">
+
+  <title>とらのろ・クラシックゲームセンター</title>
+  <link rel="stylesheet" href="./style.css?v=20261228-193157">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- 外側固定シェル：ピンチ・バウンス・ダブルタップズームで崩れない構造 -->
+  <div id="app-shell">
+    <!-- ヘッダー -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <img class="brand-icon" src="./icons/favicon.svg?v=20261228-193157" alt="" width="40" height="40">
+          <div class="brand-text">
+            <h1 class="brand-title">とらのろ・クラシックゲームセンター</h1>
+            <p class="brand-sub" id="brand-summary">17 GAMES &amp; 2 TOOLS</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" id="btn-install" class="icon-btn icon-btn--accent is-hidden" title="アプリとしてインストール" aria-label="アプリをインストール"></button>
+          <button type="button" id="btn-random-header" class="pill-btn pill-btn--gacha" title="今日の1本をランダム選出">
+            <span class="btn-icon" id="icon-gacha"></span>
+            <span class="pill-label">今日の1本</span>
+          </button>
+          <button type="button" id="btn-sound" class="icon-btn" title="効果音 ON/OFF" aria-label="効果音切替"></button>
+          <button type="button" id="btn-theme" class="icon-btn" title="ダーク/ライト切替" aria-label="テーマ切替"></button>
+          <button type="button" id="btn-fullscreen" class="icon-btn" title="全画面表示切替" aria-label="全画面表示切替"></button>
+          <button type="button" id="btn-settings" class="icon-btn" title="設定・URL編集・キャッシュ更新" aria-label="設定"></button>
+          <button type="button" id="btn-info" class="icon-btn icon-btn--subtle" title="著作権・ライセンス情報" aria-label="著作権・ライセンス情報"></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインスクロール領域（ここだけスムーズに縦スクロール） -->
+    <main id="portal-scroll" class="portal-scroll" tabindex="-1">
+      <div class="portal-container">
+        <!-- 更新通知バナー -->
+        <div id="update-banner" class="update-banner is-hidden" role="status" aria-live="polite">
+          <span>新しいバージョンのメニューが公開されています。</span>
+          <button type="button" id="btn-update-reload" class="banner-btn">最新版に更新</button>
+        </div>
+
+        <!-- クイック再開（最近遊んだ最大3件） -->
+        <section id="recent-section" class="recent-section is-hidden" aria-label="クイック再開">
+          <div class="section-head">
+            <h2 class="section-title">⚡ クイック再開</h2>
+            <span class="section-note">最近遊んだタイトル</span>
+          </div>
+          <div id="recent-list" class="recent-grid"></div>
+        </section>
+
+        <!-- コントロールバー：検索・ソート -->
+        <section class="controls-section" aria-label="検索と絞り込み">
+          <div class="search-row">
+            <div class="search-box">
+              <span class="search-icon" id="icon-search"></span>
+              <input
+                type="search"
+                id="search-input"
+                placeholder="タイトル・キーワード検索（例：佐伯、100、麻雀、3D）"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="search"
+              >
+              <button type="button" id="btn-search-clear" class="search-clear is-hidden" aria-label="検索クリア">×</button>
+            </div>
+            <label class="sort-box" aria-label="並び替え">
+              <span class="sort-label">並替</span>
+              <select id="sort-select">
+                <option value="default">おすすめ順</option>
+                <option value="popular">よく遊ぶ順</option>
+                <option value="recent">最近遊んだ順</option>
+                <option value="name">名前順</option>
+              </select>
+            </label>
+          </div>
+
+          <!-- フロアタブ -->
+          <nav id="floor-tabs" class="floor-tabs" aria-label="フロア切り替え"></nav>
+        </section>
+
+        <!-- ステータス表示 -->
+        <div class="catalog-meta">
+          <p id="catalog-count" class="catalog-count"></p>
+          <p id="floor-desc" class="floor-desc"></p>
+        </div>
+
+        <!-- ゲーム筐体カード一覧 -->
+        <section id="cards-grid" class="cards-grid" aria-label="アプリ一覧"></section>
+
+        <!-- 0件時メッセージ -->
+        <div id="empty-state" class="empty-state is-hidden">
+          <div class="empty-emoji">🕹️</div>
+          <p id="empty-title" class="empty-title">該当するタイトルが見つかりませんでした</p>
+          <p class="empty-sub">キーワードを変えるか、フロアを「すべて」に戻してみてください。</p>
+          <button type="button" id="btn-reset-filter" class="pill-btn">フィルタをリセット</button>
+        </div>
+
+        <!-- フッター -->
+        <footer class="site-footer">
+          <div class="footer-links">
+            <a href="./manual/index.html?v=20261228-193157" class="footer-link" target="_blank" rel="noopener">📖 オンラインマニュアル</a>
+            <button type="button" id="btn-footer-cache" class="footer-link-btn">🔄 キャッシュ削除・最新化</button>
+            <button type="button" id="btn-footer-info" class="footer-link-btn footer-info-mark" aria-label="著作権・MITライセンス">
+              <span class="circled-i">i</span> MIT License / toranoro
+            </button>
+          </div>
+          <p class="footer-note">表示・操作が重い場合や更新が反映されない場合は「キャッシュ削除・最新化」を押してください。</p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- 今日の1本（ガチャ選出）モーダル -->
+  <div id="modal-gacha" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="gacha-title">
+    <div class="modal-card modal-gacha-card">
+      <div class="modal-head">
+        <h2 id="gacha-title">🎲 今日の1本セレクター</h2>
+        <button type="button" class="icon-btn modal-close" data-close="modal-gacha" aria-label="閉じる"></button>
+      </div>
+      <div class="gacha-body">
+        <p class="gacha-status" id="gacha-status">ルーレット回転中…</p>
+        <div id="gacha-display" class="gacha-display"></div>
+      </div>
+      <div class="modal-foot gacha-foot">
+        <button type="button" id="btn-gacha-retry" class="btn-secondary">もう1回まわす</button>
+        <button type="button" id="btn-gacha-play" class="btn-primary">▶ このゲームで遊ぶ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定＆URL編集モーダル -->
+  <div id="modal-settings" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h2 id="settings-title">⚙ 設定・URL管理・アプリ化</h2>
+        <button type="button" class="icon-btn modal-close" data-close="modal-settings" aria-label="閉じる"></button>
+      </div>
+      <div class="modal-body">
+        <!-- アプリ化・全画面案内 -->
+        <div class="settings-group">
+          <h3 class="settings-heading">📱 ホーム画面に追加 / 全画面表示</h3>
+          <p class="settings-hint">
+            Chrome（PC / Android）ではアドレスバー右端または下部のインストールボタンからアプリとして追加できます。<br>
+            iPad / iPhone の Safari では「共有（□↑）」→「ホーム画面に追加」で全画面アプリとして起動できます。
+          </p>
+          <div class="settings-btn-row">
+            <button type="button" id="btn-settings-install" class="btn-secondary">アプリをインストール</button>
+            <button type="button" id="btn-settings-fullscreen" class="btn-secondary">全画面表示を切替</button>
+          </div>
+          <p id="install-feedback" class="settings-feedback"></p>
+        </div>
+
+        <!-- 表示・起動オプション -->
+        <div class="settings-group">
+          <h3 class="settings-heading">🎮 表示・起動設定</h3>
+          <label class="toggle-row">
+            <span>ゲームを新しいタブで開く</span>
+            <input type="checkbox" id="opt-new-tab">
+          </label>
+          <label class="toggle-row">
+            <span>「すべて」にツール（BASIC / QuakePlot）も表示する</span>
+            <input type="checkbox" id="opt-show-tools">
+          </label>
+          <label class="field-row">
+            <span class="field-label">ベースURL（デフォルト: <code>../</code>）</span>
+            <input type="text" id="opt-base-url" placeholder="../" spellcheck="false" autocomplete="off">
+            <small class="field-help">GitHub Pages上では <code>../</code> のままでOK。ローカル確認で本番へ繋ぎたい場合は <code>https://toranoro.github.io/webapps/</code> を指定できます。</small>
+          </label>
+        </div>
+
+        <!-- 個別URL上書き -->
+        <div class="settings-group">
+          <details id="url-override-details" class="override-details">
+            <summary>🔗 個別アプリのURL上書き設定（任意）</summary>
+            <p class="settings-hint">空欄のタイトルは「ベースURL + フォルダ名/index.html」を自動使用します。</p>
+            <div id="url-override-list" class="override-list"></div>
+          </details>
+        </div>
+
+        <!-- キャッシュ・データ管理 -->
+        <div class="settings-group">
+          <h3 class="settings-heading">🧹 キャッシュ＆データ管理</h3>
+          <div class="settings-btn-row">
+            <button type="button" id="btn-force-refresh" class="btn-secondary">🔄 キャッシュ削除して最新化</button>
+            <button type="button" id="btn-clear-stats" class="btn-secondary">プレイ履歴をクリア</button>
+            <button type="button" id="btn-reset-all" class="btn-danger">全設定を初期化</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" data-close="modal-settings">キャンセル</button>
+        <button type="button" id="btn-save-settings" class="btn-primary">設定を保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 著作権・ライセンス情報モーダル（ⓘ） -->
+  <div id="modal-info" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="info-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="info-title">ⓘ アプリ情報・著作権表示</h2>
+        <button type="button" class="icon-btn modal-close" data-close="modal-info" aria-label="閉じる"></button>
+      </div>
+      <div class="modal-body info-body">
+        <div class="info-hero">
+          <img src="./icons/icon-192.png?v=20261228-193157" alt="" width="56" height="56" class="info-icon">
+          <div>
+            <div class="info-app-name">とらのろ・クラシックゲームセンター</div>
+            <div class="info-version" id="info-version">Version 1.0.0+20261228-193157</div>
+          </div>
+        </div>
+
+        <div class="info-section">
+          <h3>著作権・ライセンス</h3>
+          <p>Copyright (c) 2026 <strong>toranoro</strong></p>
+          <p>本ソフトウェアは <strong>MIT License</strong> のもとで公開されています。</p>
+          <pre class="license-box">MIT License
+
+Copyright (c) 2026 toranoro
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        </div>
+
+        <div class="info-section">
+          <h3>使用技術・サードパーティ部品</h3>
+          <p>外部ライブラリ・外部フレームワークは一切使用していません（HTML5 / CSS3 / Vanilla JavaScript 構成）。<br>
+          Web標準API（Web Audio API、localStorage、Fullscreen API、Service Worker API）のみで動作します。</p>
+          <p class="info-sub-note">※ 各ゲームカードに表示されるアイコンは、同一リポジトリ内（<code>../</code>）の各Webアプリの公式アイコンを参照しています。</p>
+        </div>
+
+        <div class="info-section">
+          <a href="./manual/index.html?v=20261228-193157" class="btn-secondary info-manual-link" target="_blank" rel="noopener">📖 オンラインマニュアルを開く</a>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" data-close="modal-info">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 簡易トースト通知 -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js?v=20261228-193157"></script>
+</body>
+</html>
