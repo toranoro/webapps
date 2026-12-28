@@ -1,7 +1,7 @@
 /**
  * とらのろ・クラシックゲームセンター — メインUIコントローラ
  */
-import { APPS, FLOORS, DEFAULT_BASE_URL, resolveAppUrl, resolveIconUrl, resolveManualUrl, normalizeBaseUrl } from "./games.js?v=20261228-193157";
+import { APPS, FLOORS, DEFAULT_BASE_URL, resolveAppUrl, resolveIconUrl, resolveManualUrl, normalizeBaseUrl } from "./games.js?v=20261228-193354";
 import {
   loadState,
   saveState,
@@ -13,9 +13,9 @@ import {
   clearStatsOnly,
   resetAllStorage,
   formatRelativeTime,
-} from "./storage.js?v=20261228-193157";
-import { arcadeAudio } from "./audio.js?v=20261228-193157";
-import { getGameSvg, UI_ICONS } from "./icons.js?v=20261228-193157";
+} from "./storage.js?v=20261228-193354";
+import { arcadeAudio } from "./audio.js?v=20261228-193354";
+import { getGameSvg, UI_ICONS } from "./icons.js?v=20261228-193354";
 import {
   APP_VERSION,
   isIos,
@@ -27,7 +27,7 @@ import {
   promptInstall,
   forceRefreshNoCache,
   checkForUpdate,
-} from "./pwa.js?v=20261228-193157";
+} from "./pwa.js?v=20261228-193354";
 
 const state = loadState();
 arcadeAudio.setMuted(state.settings.muted);

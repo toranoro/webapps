@@ -719,16 +719,16 @@ html[data-theme="light"] .game-card:hover {
   z-index: 1;
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
 .card-icon {
   position: relative;
-  width: 58px;
-  height: 58px;
-  flex: 0 0 58px;
-  border-radius: 14px;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  border-radius: 13px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -790,9 +790,9 @@ html[data-theme="light"] .badge {
 
 .card-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.94rem;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.28;
   color: var(--text-main);
 }
 

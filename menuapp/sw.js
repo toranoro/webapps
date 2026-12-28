@@ -1,7 +1,7 @@
 /* とらのろ・クラシックゲームセンター Service Worker
  * 目的：PWAインストール要件を満たしつつ、古いキャッシュを厳格に無効化・削除する。
  */
-const SW_VERSION = "20261228-193157";
+const SW_VERSION = "20261228-193354";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

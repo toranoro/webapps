@@ -134,8 +134,8 @@ export const APPS = [
   {
     id: "trumpsolitaire",
     folder: "trumpsolitaire",
-    title: "8種総合トランプソリティア",
-    subtitle: "定番から通好みまで",
+    title: "トランプソリティア8",
+    subtitle: "8種総合トランプ集",
     floor: "solitaire",
     isGame: true,
     accent: "#f43f5e",
