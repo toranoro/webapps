@@ -94,7 +94,7 @@
       name: '佐伯満喫セット',
       score: 3500,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
-      condition: '佐伯 ＋ 佐伯代表名物（ごまだし・佐伯寿司・ラーメン等）を含む'
+      condition: 'いずれかの地域牌 ＋ 佐伯代表名物（ごまだし・佐伯寿司・ラーメン等）を含む'
     },
     {
       id: 'sea_capes',
@@ -181,6 +181,7 @@
     var mtnCount = 0;
     var allMeibutsu = uniqueList.length >= 3;
     var allMeisho = uniqueList.length >= 3;
+    var hasRegion = false;
     var hasSaikiSig = false;
 
     for (var k = 0; k < uniqueList.length; k++) {
@@ -188,6 +189,7 @@
       if (SEA_SET[uid]) seaCount++;
       if (SEA_ALL_SET[uid]) seaAllCount++;
       if (MOUNTAIN_SET[uid]) mtnCount++;
+      if (Tiles.isRegionTile(uid)) hasRegion = true;
       if (!Tiles.isMeibutsuTile(uid)) allMeibutsu = false;
       if (!Tiles.isMeishoTile(uid)) allMeisho = false;
       if (SAIKI_SIGNATURE_MEIBUTSU[uid]) hasSaikiSig = true;
@@ -200,7 +202,7 @@
     if (unique.s_ooiri && seaAllCount >= 2) return YAKU_MAP.ooiri_voyage;
     if (unique.yayoi && unique.ume && unique.yonouzu) return YAKU_MAP.hanami_scenery;
     if (unique.saiki && unique.kamae) return YAKU_MAP.gourmet;
-    if (unique.saiki && hasSaikiSig) return YAKU_MAP.saiki_combo;
+    if (hasRegion && hasSaikiSig) return YAKU_MAP.saiki_combo;
     if (seaCount >= 3) return YAKU_MAP.sea_capes;
     if (mtnCount >= 3) return YAKU_MAP.mountain_flowers;
     if (unique.saiki && unique.honjo && unique.yonouzu) return YAKU_MAP.tour_de_saiki;
