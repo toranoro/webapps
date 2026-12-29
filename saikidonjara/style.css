@@ -257,7 +257,8 @@ button, select, input {
   align-items: flex-start;
 }
 
-.player-hand-row .tile.is-drawn {
+.player-hand-row .tile.is-drawn,
+.player-hand-row .tile-draw-guide {
   margin-left: 10px;
 }
 
@@ -543,6 +544,53 @@ button.tile {
 
 .tile.is-drawn:not(.is-selected) {
   box-shadow: 0 0 0 2px #ffe066, 0 3px 0 #b8aa8a, 0 6px 12px rgba(255, 224, 102, 0.35);
+}
+
+/* 自分の引き番に表示する白点線の牌枠ガイド */
+.tile.tile-draw-guide {
+  border: 2.5px dashed rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.96);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  animation: draw-guide-pulse 1.05s ease-in-out infinite alternate;
+}
+
+.tile.tile-draw-guide:active {
+  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.24);
+}
+
+@media (hover: hover) {
+  button.tile.tile-draw-guide:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #ffffff;
+  }
+}
+
+@keyframes draw-guide-pulse {
+  from {
+    border-color: rgba(255, 255, 255, 0.52);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  to {
+    border-color: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.16);
+  }
+}
+
+.draw-guide-label {
+  font-size: clamp(9.5px, 1.45vw, 13px);
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
 }
 
 .tile.is-back {
@@ -1295,7 +1343,10 @@ button.tile {
   .seat-cpu { padding: 0 2px 0 36px; }
   .seat-player { padding: 13px 2px 1px; gap: 6px; }
   .hand-row { gap: 4px; }
-  .player-hand-row .tile.is-drawn { margin-left: 7px; }
+  .player-hand-row .tile.is-drawn,
+  .player-hand-row .tile-draw-guide { margin-left: 7px; }
+  .tile.tile-draw-guide { border-width: 2px; }
+  .draw-guide-label { font-size: 9.5px; line-height: 1.2; }
   .center-bar { padding: 2px 8px; gap: 8px; border-radius: 8px; }
   .score-stack { gap: 1px; }
   .score-pill { padding: 0 7px; }
@@ -1401,7 +1452,8 @@ button.tile {
     flex-wrap: wrap;
     gap: 12px 4px;
   }
-  .player-hand-row .tile.is-drawn { margin-left: 4px; }
+  .player-hand-row .tile.is-drawn,
+  .player-hand-row .tile-draw-guide { margin-left: 4px; }
   .inline-action-slot { flex-direction: row; width: 100%; }
   .inline-cta { padding: 8px 18px; font-size: 13.5px; }
 

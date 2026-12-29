@@ -15,11 +15,11 @@
   <meta name="description" content="大分県佐伯市の旧9地域・名物・名所を牌にした2人対戦ご当地ゲーム「さいきいいじゃん」">
   <title>さいきいいじゃん — 佐伯9地域ご当地ゲーム</title>
 
-  <link rel="manifest" href="manifest.webmanifest?v=20261229-103605">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261229-103605">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261229-103605">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261229-103605">
-  <link rel="stylesheet" href="style.css?v=20261229-103605">
+  <link rel="manifest" href="manifest.webmanifest?v=20261229-105236">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261229-105236">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261229-105236">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261229-105236">
+  <link rel="stylesheet" href="style.css?v=20261229-105236">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -42,7 +42,7 @@
           <button id="btn-fullscreen" class="drawer-item" type="button">⛶ 全画面表示</button>
           <button id="btn-sound" class="drawer-item" type="button"><span id="sound-icon">🔊</span> <span id="sound-label">効果音：オン</span></button>
           <button id="btn-help" class="drawer-item" type="button">？ 役・全牌ガイド＆図鑑</button>
-          <a class="drawer-item" href="manual/index.html?v=20261229-103605" target="_blank" rel="noopener noreferrer">📖 オンラインマニュアル ↗</a>
+          <a class="drawer-item" href="manual/index.html?v=20261229-105236" target="_blank" rel="noopener noreferrer">📖 オンラインマニュアル ↗</a>
           <button id="btn-settings" class="drawer-item" type="button">⚙ 設定・牌セット変更</button>
           <hr class="drawer-sep">
           <button id="btn-drawer-new" class="drawer-item" type="button">↻ 新しい試合（10,000点〜）</button>
@@ -81,7 +81,7 @@
           </div>
 
           <div id="hint-corner" class="hint-corner" aria-live="polite">
-            <span id="hint-text" class="hint-text">Enterかタップで牌を引いてなー</span>
+            <span id="hint-text" class="hint-text">さいきいいじゃん</span>
             <div id="wait-tiles" class="wait-tiles hidden"></div>
           </div>
         </section>
@@ -133,7 +133,7 @@
           <div class="title-utility-row">
             <button id="btn-title-help" class="title-util-btn" type="button">？ 役・図鑑</button>
             <button id="btn-title-settings" class="title-util-btn" type="button">⚙ 設定</button>
-            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20261229-103605" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
+            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20261229-105236" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
             <button id="btn-title-fullscreen" class="title-util-btn" type="button">⛶ 全画面</button>
             <button id="btn-title-install" class="title-util-btn title-util-accent hidden" type="button">⬇ 導入</button>
           </div>
@@ -209,7 +209,7 @@
               <h3>基本ルール（2人対戦・10,000点奪い合い）</h3>
               <ul class="guide-list">
                 <li><strong>あなた vs CPU</strong> の2人対戦で、お互い <strong>10,000点</strong> からスタートします。勝つと相手の点数を奪え、どちらかが <strong>0点</strong> になったら勝負あり！</li>
-                <li>自分の番では <strong>Enterキー</strong> または <strong>空白部分タップ</strong> で山から1枚引き、不要な1枚を捨てます。</li>
+                <li>自分の番では、手牌右端の白点線枠<strong>「タップしてな」</strong>をタップするか、<strong>Enterキー</strong>／<strong>空白部分タップ</strong> で山から1枚引き、不要な1枚を捨てます。</li>
                 <li>捨てた後は自動で綺麗に並び直されます（引いた牌は右端に少し離れて表示）。</li>
                 <li><strong>4つの完成形</strong>のいずれかを揃えるとあがりです（複数成立時は最高得点を自動採用）：
                   <ul>
@@ -235,7 +235,7 @@
               </ul>
             </div>
             <div class="guide-section">
-              <a class="manual-link-btn" href="manual/index.html?v=20261229-103605" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
+              <a class="manual-link-btn" href="manual/index.html?v=20261229-105236" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
             </div>
           </div>
 
@@ -320,7 +320,7 @@
             <button id="btn-purge-cache" class="modal-btn secondary" type="button">キャッシュ削除再読込</button>
             <button id="btn-reset-stats" class="modal-btn danger" type="button">戦績・図鑑を初期化</button>
           </div>
-          <div class="version-info">ビルド版: <span id="app-version-label">20261229-103605</span></div>
+          <div class="version-info">ビルド版: <span id="app-version-label">20261229-105236</span></div>
         </div>
         <div class="modal-footer">
           <button class="modal-btn primary" type="button" data-close="modal-settings">完了</button>
@@ -383,7 +383,7 @@
         <div class="modal-body scrollable-area">
           <div class="guide-section">
             <h3>さいきいいじゃん（佐伯9地域ご当地ゲーム）</h3>
-            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261229-103605</code></p>
+            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261229-105236</code></p>
             <p class="guide-note">外部ライブラリ・外部フレームワーク不使用の HTML5 / CSS3 / Vanilla JavaScript（Web Audio API・インラインSVG）構成です。</p>
           </div>
           <div class="guide-section">
@@ -438,11 +438,11 @@ SOFTWARE.</pre>
     </div>
   </div>
 
-  <script defer src="assets/tiles/custom-tiles.js?v=20261229-103605"></script>
-  <script defer src="src/tiles.js?v=20261229-103605"></script>
-  <script defer src="src/yaku.js?v=20261229-103605"></script>
-  <script defer src="src/ai.js?v=20261229-103605"></script>
-  <script defer src="src/audio.js?v=20261229-103605"></script>
-  <script defer src="src/main.js?v=20261229-103605"></script>
+  <script defer src="assets/tiles/custom-tiles.js?v=20261229-105236"></script>
+  <script defer src="src/tiles.js?v=20261229-105236"></script>
+  <script defer src="src/yaku.js?v=20261229-105236"></script>
+  <script defer src="src/ai.js?v=20261229-105236"></script>
+  <script defer src="src/audio.js?v=20261229-105236"></script>
+  <script defer src="src/main.js?v=20261229-105236"></script>
 </body>
 </html>

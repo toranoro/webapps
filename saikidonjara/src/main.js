@@ -7,7 +7,7 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261229-103605';
+  var APP_VERSION = '20261229-105236';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
@@ -1018,6 +1018,20 @@
       });
       container.appendChild(btn);
     });
+
+    // 自分の引き番は右端に白点線のガイド枠「タップしてな」を表示（引いた牌と完全同位置）
+    if (state.phase === 'PLAYER_DRAW') {
+      var guide = document.createElement('button');
+      guide.type = 'button';
+      guide.className = 'tile tile-draw-guide';
+      guide.setAttribute('aria-label', 'タップして牌を引く');
+      guide.innerHTML = '<span class="draw-guide-label">タップ<br>してな</span>';
+      guide.addEventListener('click', function (e) {
+        e.stopPropagation();
+        playerDrawFromDeck();
+      });
+      container.appendChild(guide);
+    }
   }
 
   function renderHintAndInlineActions() {
@@ -1043,7 +1057,7 @@
         hintText.textContent = 'チャンスやで！（Space / 光った牌） 引くとパスやー';
         btnChance.classList.remove('hidden');
       } else {
-        hintText.textContent = 'Enterかタップで牌を引いてなー';
+        hintText.textContent = '自分の番やで';
       }
       return;
     }
@@ -1086,8 +1100,8 @@
   function onPlayerTileClick(idx) {
     AudioFX.unlock();
     if (state.phase === 'PLAYER_DRAW') {
-      // 自分の手牌をタップしても引きやすくはせず、空白か引くボタンで引く
-      showToast('Enterキー か 空白タップで牌を引いてね', 1400);
+      // 自分の手牌をタップしても引きやすくはせず、点線枠・空白・Enterで引く
+      showToast('「タップしてな」の枠か Enter で引いてな', 1400);
       return;
     }
     if (state.phase !== 'PLAYER_TURN') return;
