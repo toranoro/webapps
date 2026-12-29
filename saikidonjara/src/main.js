@@ -7,7 +7,7 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261229-102620';
+  var APP_VERSION = '20261229-103605';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';

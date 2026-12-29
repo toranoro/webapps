@@ -211,13 +211,13 @@ button, select, input {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 2px solid rgba(230, 190, 76, 0.34);
   box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.34);
-  padding: 6px 10px 6px;
+  padding: 2px 8px 4px;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 6px;
+  grid-template-rows: auto 1fr auto 1fr auto; /* CPU手牌 | CPU捨(右→左) | 点数+ヒント | 自分捨(左→右) | 自分手牌 */
+  gap: 4px;
   position: relative;
 }
 
@@ -231,16 +231,17 @@ button, select, input {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .seat-cpu {
-  padding: 2px 6px 2px 46px; /* 左上の「佐」ボタンを避ける */
+  padding: 0 4px 0 42px; /* 画面上部ギリギリに配置（左上の「佐」だけ避ける） */
+  align-items: flex-start;
 }
 
 .seat-player {
-  padding: 16px 6px 4px; /* 赤 ▼ カーソル用の余白 */
+  padding: 15px 4px 2px; /* 赤 ▼ カーソル用の余白 */
   position: relative;
 }
 
@@ -253,7 +254,7 @@ button, select, input {
 }
 
 .cpu-hand-row {
-  align-items: center;
+  align-items: flex-start;
 }
 
 .player-hand-row .tile.is-drawn {
@@ -276,56 +277,65 @@ button, select, input {
   border: 1px solid rgba(255, 224, 102, 0.5);
 }
 
-/* ========== 中央スコア帯（10,000点クルクル回転カウンター） ========== */
-.score-strip {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+/* ========== 中央バー（左：CPU／あなたの2行スコア、右：ヒントメッセージ） ========== */
+.center-bar {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
+  gap: 10px;
+  padding: 3px 10px;
   background: rgba(4, 19, 14, 0.72);
   border: 1px solid rgba(230, 190, 76, 0.38);
-  border-radius: 12px;
-  min-height: 36px;
+  border-radius: 10px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.score-stack {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .score-pill {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
-  padding: 2px 9px;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.38);
-  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   white-space: nowrap;
 }
 
 .score-pill.is-turn {
   border-color: #ffe066;
-  box-shadow: 0 0 10px rgba(255, 224, 102, 0.35);
+  box-shadow: 0 0 8px rgba(255, 224, 102, 0.35);
 }
 
 .score-pill.is-gain {
   border-color: #69db7c;
   background: rgba(43, 138, 62, 0.32);
-  box-shadow: 0 0 14px rgba(105, 219, 124, 0.55);
+  box-shadow: 0 0 12px rgba(105, 219, 124, 0.55);
 }
 
 .score-pill.is-loss {
   border-color: #ff6b6b;
   background: rgba(201, 42, 42, 0.35);
-  box-shadow: 0 0 14px rgba(255, 107, 107, 0.55);
+  box-shadow: 0 0 12px rgba(255, 107, 107, 0.55);
 }
 
 .sp-name {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
   color: #cfe3db;
+  min-width: 34px;
 }
 
 .sp-unit {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: var(--gold);
 }
@@ -335,9 +345,9 @@ button, select, input {
   display: inline-flex;
   align-items: center;
   font-variant-numeric: tabular-nums;
-  font-size: clamp(14px, 2vw, 19px);
+  font-size: clamp(13px, 1.8vw, 17px);
   font-weight: 900;
-  line-height: 1.25em;
+  line-height: 1.2em;
   color: #fff3bf;
   letter-spacing: 0.01em;
 }
@@ -346,7 +356,7 @@ button, select, input {
   display: inline-block;
   height: 1.25em;
   overflow: hidden;
-  width: 0.68em;
+  width: 0.66em;
   text-align: center;
 }
 
@@ -376,18 +386,19 @@ button, select, input {
   font-size: 0.85em;
 }
 
-/* ========== 佐伯弁ヒントコーナー ========== */
+/* ========== 佐伯弁ヒントコーナー（中央バー右側） ========== */
 .hint-corner {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  justify-content: flex-start;
+  gap: 8px;
   min-width: 0;
   overflow: hidden;
 }
 
 .hint-text {
-  font-size: clamp(11px, 1.5vw, 13.5px);
+  font-size: clamp(11.5px, 1.8vw, 15px);
   font-weight: 800;
   color: #eef8f4;
   white-space: nowrap;
@@ -414,7 +425,7 @@ button, select, input {
 
 @keyframes pulse-chance {
   from { opacity: 0.65; transform: scale(0.98); }
-  to { opacity: 1; transform: scale(1.04); }
+  to { opacity: 1; transform: scale(1.03); }
 }
 
 .wait-tiles {
@@ -424,23 +435,14 @@ button, select, input {
   flex-shrink: 0;
 }
 
-/* ========== 捨て牌エリア（UMPCでも超広く確保！） ========== */
-.discards-zone {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
+/* ========== 捨て牌エリア（CPU: 右→左、あなた: 左→右） ========== */
 .discard-pane {
-  background: rgba(4, 18, 13, 0.44);
-  border: 1.5px solid rgba(255, 255, 255, 0.14);
-  border-radius: 12px;
-  padding: 5px 8px;
+  background: rgba(4, 18, 13, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 3px 6px;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -451,29 +453,38 @@ button, select, input {
   border-color: rgba(140, 233, 154, 0.35);
 }
 
-.discard-label {
-  flex: 0 0 auto;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: var(--text-dim);
-  letter-spacing: 0.05em;
-}
-
 .discard-river {
-  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
   min-height: 0;
   display: flex;
   flex-wrap: wrap;
-  align-content: flex-start;
-  row-gap: 6px;
+  align-items: center;
+  align-content: center;
+  row-gap: 4px;
   column-gap: 0;
-  padding: 5px 8px 6px 2px;
+  padding: 2px 4px;
   overflow: hidden;
 }
 
-/* 捨て牌を約1/3ずつ重ねて、その分大きく見やすく表示 */
-.discard-river .tile-discard:not(:last-child) {
+/* あなた側：左から右へ並ぶ（1/3重ね） */
+.discard-river-player {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.discard-river-player .tile-discard:not(:last-child) {
   margin-right: calc(var(--discard-tile-w) * -0.33);
+}
+
+/* CPU側：右から左へ並ぶ（1/3重ね） */
+.discard-river-cpu {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+.discard-river-cpu .tile-discard:not(:last-child) {
+  margin-left: calc(var(--discard-tile-w) * -0.33);
 }
 
 /* ========== 牌デザイン ========== */
@@ -560,11 +571,11 @@ button.tile {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65), 0 3px 8px rgba(0, 0, 0, 0.45);
 }
 
-/* チャンス時：相手の最新捨て牌は重ねずに離して強調表示！ */
+/* チャンス時：CPUの最新捨て牌（右から左の先端）は重ねずに離して強調発光！ */
 .tile-discard.is-chance-target {
   cursor: pointer;
-  margin-left: calc(var(--discard-tile-w) * 0.42) !important;
-  margin-right: 0 !important;
+  margin-right: calc(var(--discard-tile-w) * 0.42) !important;
+  margin-left: 0 !important;
   box-shadow: 0 0 0 3px #ffe066, 0 0 18px rgba(255, 224, 102, 0.92);
   animation: chance-glow 0.68s ease-in-out infinite alternate;
   z-index: 40 !important;
@@ -1268,61 +1279,81 @@ button.tile {
 /* 1. UMPC・低解像度横画面（高さ <= 560px かつ横向き） */
 @media (max-height: 560px) and (orientation: landscape) {
   :root {
-    --tile-w: clamp(40px, 11.4vh, 62px);
-    --discard-tile-w: clamp(44px, 12.2vh, 62px);
-    --meld-tile-w: clamp(28px, 7.6vh, 38px);
+    --tile-w: clamp(38px, 11.8vh, 62px);
+    --discard-tile-w: clamp(42px, 13.5vh, 62px);
+    --meld-tile-w: clamp(26px, 7.6vh, 38px);
   }
   .drawer-fab {
-    width: 32px;
-    height: 32px;
-    font-size: 17px;
-    left: max(6px, env(safe-area-inset-left));
-    top: max(6px, env(safe-area-inset-top));
+    width: 30px;
+    height: 30px;
+    font-size: 16px;
+    left: max(5px, env(safe-area-inset-left));
+    top: max(4px, env(safe-area-inset-top));
   }
-  .table-area { padding: 4px; }
-  .table-felt { padding: 5px 8px 4px; gap: 4px; border-radius: 12px; }
-  .seat-cpu { padding: 1px 4px 1px 40px; }
-  .seat-player { padding: 14px 4px 2px; gap: 6px; }
+  .table-area { padding: 3px; }
+  .table-felt { padding: 2px 6px 3px; gap: 3px; border-radius: 10px; }
+  .seat-cpu { padding: 0 2px 0 36px; }
+  .seat-player { padding: 13px 2px 1px; gap: 6px; }
   .hand-row { gap: 4px; }
-  .player-hand-row .tile.is-drawn { margin-left: 8px; }
-  .score-strip { padding: 3px 8px; min-height: 32px; }
-  .odometer { font-size: 15px; }
+  .player-hand-row .tile.is-drawn { margin-left: 7px; }
+  .center-bar { padding: 2px 8px; gap: 8px; border-radius: 8px; }
+  .score-stack { gap: 1px; }
+  .score-pill { padding: 0 7px; }
+  .sp-name { font-size: 9.5px; min-width: 28px; }
+  .sp-unit { font-size: 9px; }
+  .odometer { font-size: 12.5px; }
   .hint-text { font-size: 11.5px; }
-  .discards-zone { gap: 6px; }
-  .discard-pane { padding: 4px 6px; gap: 2px; }
-  .discard-label { font-size: 9.5px; }
-  .discard-river { row-gap: 4px; padding: 4px 8px 4px 2px; }
-  .tile.is-selected::before { top: -14px; font-size: 12px; }
-  .inline-cta { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+  .discard-pane { padding: 2px 5px; border-radius: 8px; }
+  .discard-river { row-gap: 3px; padding: 1px 3px; }
+  .tile.is-selected::before { top: -13px; font-size: 11.5px; }
+  .inline-cta { padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
 
   /* タイトル画面（横向き2カラム） */
   .title-card {
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
     align-items: center;
-    gap: 14px;
-    padding: 12px 16px;
-    border-radius: 16px;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
   }
-  .title-brand-col, .title-action-col { gap: 8px; }
-  .title-emblem { width: 42px; height: 42px; font-size: 25px; border-radius: 11px; }
-  .title-heading { font-size: 21px; }
-  .title-sub { font-size: 10.5px; }
-  .title-tile-strip { grid-template-columns: repeat(6, auto); gap: 4px; padding: 6px 8px; }
-  .title-tile-strip .tile { width: 34px; }
-  .title-deck-pill { height: 28px; padding: 0 9px; font-size: 11px; }
-  .title-start-btn { height: 42px; font-size: 16px; }
-  .title-key-hint { font-size: 9.5px; }
-  .title-util-btn { height: 28px; padding: 0 8px; font-size: 10.5px; }
-  .title-stats { font-size: 10.5px; }
+  .title-brand-col, .title-action-col { gap: 7px; }
+  .title-emblem { width: 38px; height: 38px; font-size: 23px; border-radius: 10px; }
+  .title-heading { font-size: 20px; }
+  .title-sub { font-size: 10px; }
+  .title-tile-strip { grid-template-columns: repeat(6, auto); gap: 3px; padding: 5px 6px; }
+  .title-tile-strip .tile { width: 30px; }
+  .title-deck-pill { height: 26px; padding: 0 8px; font-size: 10.5px; }
+  .title-start-btn { height: 38px; font-size: 15px; }
+  .title-key-hint { font-size: 9px; }
+  .title-util-btn { height: 26px; padding: 0 7px; font-size: 10px; }
+  .title-stats { font-size: 10px; }
 }
 
-/* 2. タブレット・PC縦長 / スマホ縦向き（< 760px） */
-@media (max-width: 759px) {
+/* 1b. 超ショートUMPC（高さ <= 360px かつ横向き：例 580x310 / 640x320 CSSpx） */
+@media (max-height: 360px) and (orientation: landscape) {
+  :root {
+    --tile-w: 39px;
+    --discard-tile-w: 44px;
+    --meld-tile-w: 25px;
+  }
+  .table-area { padding: 2px; }
+  .table-felt { padding: 1px 5px 2px; gap: 2px; }
+  .seat-player { padding-top: 11px; }
+  .tile.is-selected { transform: translateY(-5px) !important; }
+  .tile.is-selected::before { top: -11px; font-size: 10px; }
+  .center-bar { padding: 1px 7px; }
+  .score-pill { line-height: 1.1; }
+  .odometer { font-size: 11.5px; }
+  .hint-text { font-size: 10.5px; }
+}
+
+/* 2. タブレット・スマホ縦向き（必ず orientation: portrait に限定！UMPC誤爆防止！） */
+@media (max-width: 759px) and (orientation: portrait) {
   .title-tile-strip { grid-template-columns: repeat(6, auto); }
 }
 
-@media (max-width: 599px) {
+@media (max-width: 599px) and (orientation: portrait) {
   :root {
     --tile-w: clamp(46px, 14.5vw, 60px);
     --discard-tile-w: clamp(42px, 13vw, 54px);
@@ -1330,40 +1361,36 @@ button.tile {
   }
   .drawer-fab { width: 32px; height: 32px; font-size: 17px; }
   .table-area { padding: 4px; }
-  .table-felt { padding: 5px 6px 6px; gap: 5px; border-radius: 14px; }
+  .table-felt { padding: 2px 6px 6px; gap: 5px; border-radius: 14px; }
 
   .seat-cpu {
     flex-direction: column;
-    padding: 36px 2px 2px;
+    align-items: center;
+    padding: 0 2px 2px 36px;
     gap: 4px;
   }
-  /* スマホ縦幅ではCPUの同サイズ手牌を2段（5+4）にして切れ防止 */
   .cpu-hand-row {
     flex-wrap: wrap;
+    justify-content: center;
     gap: 4px;
   }
 
-  .score-strip {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
-    padding: 5px 8px;
-    gap: 4px 6px;
+  .center-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 4px 8px;
+    gap: 3px;
   }
-  .score-cpu { justify-self: start; }
-  .score-player { justify-self: end; }
+  .score-stack {
+    flex-direction: row;
+    justify-content: space-between;
+  }
   .hint-corner {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    justify-content: center;
     padding-top: 2px;
     border-top: 1px dashed rgba(255, 255, 255, 0.14);
   }
-  .odometer { font-size: 15px; }
-
-  .discards-zone {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 5px;
-  }
+  .odometer { font-size: 13.5px; }
 
   .seat-player {
     flex-direction: column;
@@ -1388,12 +1415,11 @@ button.tile {
   .stats-summary { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* 極小スマホ（幅<600px かつ 高さ<=700px） */
-@media (max-width: 599px) and (max-height: 700px) {
+/* 極小スマホ縦向き */
+@media (max-width: 599px) and (max-height: 700px) and (orientation: portrait) {
   :root {
     --tile-w: clamp(38px, 11.5vw, 46px);
     --discard-tile-w: 38px;
   }
-  .seat-cpu { padding-top: 32px; }
   .player-hand-row { gap: 10px 3px; }
 }

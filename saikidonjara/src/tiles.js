@@ -1056,9 +1056,9 @@
     return (
       '<svg class="tile-svg tile-back-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 104" aria-hidden="true">' +
         '<rect x="1.5" y="1.5" width="77" height="101" rx="9" fill="#186049" stroke="#e2c060" stroke-width="3"/>' +
-        '<rect x="8" y="8" width="64" height="88" rx="6" fill="#0f4736" stroke="#c9a959" stroke-width="1.5" opacity="0.9"/>' +
-        '<circle cx="40" cy="52" r="18" fill="none" stroke="#e2c060" stroke-width="2" opacity="0.75"/>' +
-        '<text x="40" y="58" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="800" fill="#f3d982">佐</text>' +
+        '<rect x="7" y="7" width="66" height="90" rx="6" fill="#0f4736" stroke="#c9a959" stroke-width="1.5" opacity="0.95"/>' +
+        '<rect x="10" y="37" width="60" height="30" rx="15" fill="none" stroke="#e2c060" stroke-width="1.8" opacity="0.8"/>' +
+        '<text x="40" y="57.5" text-anchor="middle" font-family="sans-serif" font-size="16.5" font-weight="900" fill="#f7e08a" letter-spacing="1">さいき</text>' +
       '</svg>'
     );
   }

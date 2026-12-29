@@ -4,7 +4,7 @@
  * Cache Storage には一切レスポンスを保存しません。
  * 常に最新ファイルをネットワークから cache: 'no-store' で取得します。
  */
-const APP_VERSION = '20261229-102620';
+const APP_VERSION = '20261229-103605';
 
 self.addEventListener('install', function (event) {
   self.skipWaiting();
