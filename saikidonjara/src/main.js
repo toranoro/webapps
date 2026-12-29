@@ -7,17 +7,20 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261228-235004';
+  var APP_VERSION = '20261229-101907';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
 
+  var START_SCORE = 10000;
+  var CPU_SEAT = 2;
+  var ACTIVE_SEATS = [0, CPU_SEAT];
+
   var DEFAULT_SETTINGS = {
-    playerCount: 4,         // 4 | 2
     deckPreset: 'balanced', // 'balanced' | 'full' | 'classic' | 'custom'
     customTileIds: Tiles.DECK_PRESETS.balanced.tileIds.slice(),
-    copies: 5,              // 4 | 5 | 6 | 9
-    wildCount: 2,           // 0 | 1 | 2 | 3
+    copies: 5,
+    wildCount: 2,
     allowPon: true,
     discardMode: 'confirm', // 'confirm' | 'instant'
     cpuSpeed: 'normal'      // 'fast' | 'normal' | 'slow'
@@ -30,9 +33,6 @@
     achievedYaku: {}
   };
 
-  var SEAT_NAMES = ['あなた', '西（つるみ）', '北（うめ）', '東（かまえ）'];
-  var SEAT_SHORT = ['あなた', '西', '北', '東'];
-
   var settings = loadJSON(STORAGE_SETTINGS_KEY, DEFAULT_SETTINGS);
   var stats = loadJSON(STORAGE_STATS_KEY, DEFAULT_STATS);
   if (!stats.achievedYaku || typeof stats.achievedYaku !== 'object') {
@@ -42,20 +42,18 @@
   var state = {
     round: 1,
     dealer: 0,
-    activeSeats: [0, 1, 2, 3],
-    scores: [0, 0, 0, 0],
+    scores: [START_SCORE, 0, START_SCORE, 0],
     deck: [],
     hands: [[], [], [], []],
     melds: [[], [], [], []],
     discards: [[], [], [], []],
-    riichi: [false, false, false, false],
     turn: 0,
-    phase: 'TITLE', // TITLE | INIT | PLAYER_TURN | PLAYER_REACT | CPU_TURN | RESULT
+    // TITLE | INIT | PLAYER_DRAW | PLAYER_TURN | CPU_TURN | RESULT | MATCH_END
+    phase: 'TITLE',
     selectedIndex: -1,
     drawnIndex: -1,
-    riichiMode: false,
     lastDiscard: null, // { seat, tileId }
-    pendingReaction: null, // { canRon, canPon, tileId, fromSeat, ronResult }
+    chanceInfo: null,  // { canRon, canPon, tileId, fromSeat, ronResult }
     timerId: null,
     roundToken: 0,
     wildCountInRound: 2,
@@ -63,7 +61,38 @@
     copiesInRound: 5
   };
 
+  var odometerValue = {
+    'odometer-0': START_SCORE,
+    'odometer-2': START_SCORE,
+    'res-odometer-0': START_SCORE,
+    'res-odometer-2': START_SCORE
+  };
+
   var tempCustomSelection = [];
+  var deferredInstallPrompt = null;
+  var toastTimer = null;
+  var calloutTimer = null;
+  var tickTimers = [];
+
+  function loadJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return Object.assign({}, fallback);
+      return Object.assign({}, fallback, JSON.parse(raw));
+    } catch (e) {
+      return Object.assign({}, fallback);
+    }
+  }
+
+  function saveJSON(key, obj) {
+    try {
+      localStorage.setItem(key, JSON.stringify(obj));
+    } catch (e) {}
+  }
+
+  function el(id) {
+    return document.getElementById(id);
+  }
 
   function getActiveDeckConfig() {
     var presetKey = settings.deckPreset || 'balanced';
@@ -97,166 +126,10 @@
     };
   }
 
-  function applyDeckPreset(presetKey, startImmediately) {
-    if (presetKey === 'custom') {
-      openDeckPickerModal();
-      return;
-    }
-    var p = Tiles.DECK_PRESETS[presetKey] || Tiles.DECK_PRESETS.balanced;
-    settings.deckPreset = p.id;
-    settings.customTileIds = p.tileIds.slice();
-    settings.copies = p.copies;
-    settings.wildCount = p.wildCount;
-    saveJSON(STORAGE_SETTINGS_KEY, settings);
-    syncSettingsUI();
-    renderTitleScreen();
-    if (startImmediately && state.phase !== 'TITLE') {
-      startNewRound(0);
-    } else {
-      showToast(p.name + ' に変更しました（次の局から反映）', 1800);
-    }
-  }
-
-  var deferredInstallPrompt = null;
-  var toastTimer = null;
-  var calloutTimer = null;
-
-  function loadJSON(key, fallback) {
-    try {
-      var raw = localStorage.getItem(key);
-      if (!raw) return Object.assign({}, fallback);
-      return Object.assign({}, fallback, JSON.parse(raw));
-    } catch (e) {
-      return Object.assign({}, fallback);
-    }
-  }
-
-  function saveJSON(key, obj) {
-    try {
-      localStorage.setItem(key, JSON.stringify(obj));
-    } catch (e) {}
-  }
-
-  function getActiveSeatsForSetting() {
-    return Number(settings.playerCount) === 2 ? [0, 2] : [0, 1, 2, 3];
-  }
-
-  function getNextSeat(seat) {
-    var list = state.activeSeats;
-    var idx = list.indexOf(seat);
-    if (idx < 0) return list[0];
-    return list[(idx + 1) % list.length];
-  }
-
-  function getOtherSeatsInOrder(fromSeat) {
-    var list = state.activeSeats;
-    var idx = list.indexOf(fromSeat);
-    if (idx < 0) return list.slice();
-    var out = [];
-    for (var i = 1; i < list.length; i++) {
-      out.push(list[(idx + i) % list.length]);
-    }
-    return out;
-  }
-
-  function setPlayerCount(count) {
-    var normalized = Number(count) === 2 ? 2 : 4;
-    if (state.phase === 'TITLE') {
-      settings.playerCount = normalized;
-      saveJSON(STORAGE_SETTINGS_KEY, settings);
-      syncSettingsUI();
-      renderTitleScreen();
-      return;
-    }
-    if (Number(settings.playerCount) === normalized && state.activeSeats.length === normalized) {
-      return;
-    }
-    settings.playerCount = normalized;
-    saveJSON(STORAGE_SETTINGS_KEY, settings);
-    state.round = 1;
-    state.scores = [0, 0, 0, 0];
-    syncSettingsUI();
-    renderTitleScreen();
-    startNewRound(0);
-    showToast(normalized === 2 ? '2人対戦モード（あなた vs 北）に切り替えました' : '4人対戦モードに切り替えました');
-  }
-
-  function renderTitleScreen() {
-    var strip = el('title-tile-strip');
-    if (strip && strip.children.length === 0) {
-      // 実写写真牌＋地域牌の代表12種を並べて華やかに紹介
-      var showcase = [
-        'saiki', 'kamiura', 'yayoi', 'm_gomadashi', 'm_kujaku', 'm_yukinko',
-        'm_inbiocha', 's_fujigochi', 's_ajisai', 's_joyara', 's_ooiri', 'wild_banjo'
-      ];
-      showcase.forEach(function (id) {
-        strip.appendChild(Tiles.createTileNode(id, {}));
-      });
-    }
-
-    var is2p = Number(settings.playerCount) === 2;
-    var b4 = el('btn-title-mode-4');
-    var b2 = el('btn-title-mode-2');
-    if (b4) {
-      b4.classList.toggle('is-selected', !is2p);
-      b4.setAttribute('aria-pressed', !is2p ? 'true' : 'false');
-    }
-    if (b2) {
-      b2.classList.toggle('is-selected', is2p);
-      b2.setAttribute('aria-pressed', is2p ? 'true' : 'false');
-    }
-
-    var presetKey = settings.deckPreset || 'balanced';
-    document.querySelectorAll('.title-deck-pill').forEach(function (pill) {
-      var active = pill.getAttribute('data-deck-preset') === presetKey;
-      pill.classList.toggle('is-selected', active);
-    });
-    var customBtn = el('btn-title-custom-deck');
-    if (customBtn) {
-      var cnt = Array.isArray(settings.customTileIds) ? settings.customTileIds.length : 18;
-      customBtn.textContent = presetKey === 'custom' ? 'カスタム(' + cnt + ')' : 'カスタム';
-    }
-
-    var statsEl = el('title-stats');
-    if (statsEl) {
-      var achievedKinds = Object.keys(stats.achievedYaku).length;
-      if (stats.plays > 0) {
-        statsEl.textContent =
-          'これまでの戦績：対局 ' + stats.plays + '回 ／ 勝利 ' + stats.wins + '回 ／ 最高 ' + stats.bestScore + '点 ／ 達成役 ' + achievedKinds + '/' + Yaku.YAKU_LIST.length;
-      } else {
-        statsEl.textContent = '佐伯の9地域・名物・名所を揃えて「いいじゃん」を目指そう！';
-      }
-    }
-  }
-
-  function showTitleScreen() {
-    clearScheduled();
-    state.roundToken++;
-    state.phase = 'TITLE';
-    closeAllModals();
-    renderTitleScreen();
-    var ts = el('title-screen');
-    if (ts) ts.classList.remove('hidden');
-  }
-
-  function startMatchFromTitle() {
-    AudioFX.unlock();
-    AudioFX.playSelect();
-    var ts = el('title-screen');
-    if (ts) ts.classList.add('hidden');
-    state.round = 1;
-    state.scores = [0, 0, 0, 0];
-    startNewRound(0);
-  }
-
   function getCpuDelay() {
-    if (settings.cpuSpeed === 'fast') return 180;
-    if (settings.cpuSpeed === 'slow') return 700;
-    return 400;
-  }
-
-  function el(id) {
-    return document.getElementById(id);
+    if (settings.cpuSpeed === 'fast') return 220;
+    if (settings.cpuSpeed === 'slow') return 750;
+    return 450;
   }
 
   function showToast(msg, ms) {
@@ -276,7 +149,6 @@
     if (!overlay || !label) return;
     label.textContent = text;
     overlay.classList.remove('hidden');
-    // アニメーション再トリガ
     label.style.animation = 'none';
     void label.offsetWidth;
     label.style.animation = '';
@@ -284,11 +156,6 @@
     calloutTimer = setTimeout(function () {
       overlay.classList.add('hidden');
     }, 950);
-  }
-
-  function setStatus(msg) {
-    var node = el('status-message');
-    if (node) node.textContent = msg;
   }
 
   function clearScheduled() {
@@ -306,6 +173,109 @@
       if (token !== state.roundToken) return;
       fn();
     }, delay);
+  }
+
+  /* ========== 1桁目からクルクル回るオドメーター ========== */
+  function ensureOdometerDOM(id) {
+    var container = el(id);
+    if (!container) return null;
+    if (container.dataset.ready === '1') return container;
+
+    container.innerHTML = '';
+    // 5桁（10000の位〜1の位）、間にカンマ
+    for (var pos = 4; pos >= 0; pos--) {
+      var col = document.createElement('span');
+      col.className = 'odo-col';
+      col.dataset.pos = String(pos);
+      var strip = document.createElement('span');
+      strip.className = 'odo-strip';
+      for (var d = 0; d <= 9; d++) {
+        var digit = document.createElement('span');
+        digit.className = 'odo-digit';
+        digit.textContent = String(d);
+        strip.appendChild(digit);
+      }
+      col.appendChild(strip);
+      container.appendChild(col);
+      if (pos === 3) {
+        var sep = document.createElement('span');
+        sep.className = 'odo-sep';
+        sep.textContent = ',';
+        container.appendChild(sep);
+      }
+    }
+    container.dataset.ready = '1';
+    return container;
+  }
+
+  function clearTickTimers() {
+    while (tickTimers.length > 0) {
+      clearTimeout(tickTimers.pop());
+    }
+  }
+
+  function setOdometer(id, targetVal, animate, boxId, diffClass) {
+    var container = ensureOdometerDOM(id);
+    if (!container) return;
+
+    var clamped = Math.max(0, Math.min(99999, Math.round(targetVal)));
+    var str = String(clamped).padStart(5, '0');
+    var firstNonZero = str.search(/[1-9]/);
+    if (firstNonZero < 0) firstNonZero = 4; // 0のときは1の位だけ明るく
+
+    var cols = container.querySelectorAll('.odo-col');
+    var sep = container.querySelector('.odo-sep');
+    if (sep) sep.style.visibility = clamped >= 1000 ? 'visible' : 'hidden';
+
+    var prevVal = odometerValue[id];
+    odometerValue[id] = clamped;
+
+    var box = boxId ? el(boxId) : null;
+    if (box && animate && diffClass) {
+      box.classList.remove('is-gain', 'is-loss');
+      void box.offsetWidth;
+      box.classList.add(diffClass);
+      setTimeout(function () {
+        box.classList.remove(diffClass);
+      }, 1150);
+    }
+
+    cols.forEach(function (col) {
+      var pos = Number(col.dataset.pos); // 4..0
+      var digitIndex = 4 - pos; // 0..4
+      var digit = Number(str.charAt(digitIndex));
+      var strip = col.firstElementChild;
+
+      col.classList.toggle('is-lead-zero', digitIndex < firstNonZero);
+
+      if (!animate || prevVal === clamped) {
+        strip.style.transition = 'none';
+        strip.style.transform = 'translateY(' + (-digit * 1.25) + 'em)';
+        return;
+      }
+
+      // 1の位(pos=0)から順にクルクル回転開始！
+      var delay = pos * 95;
+      strip.style.transition = 'none';
+      // 少し戻してからターゲットへ回すことで回転感を演出
+      var prevStr = String(Math.max(0, Math.min(99999, prevVal))).padStart(5, '0');
+      var oldDigit = Number(prevStr.charAt(digitIndex));
+      strip.style.transform = 'translateY(' + (-oldDigit * 1.25) + 'em)';
+      void strip.offsetHeight;
+
+      strip.style.transition = 'transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) ' + delay + 'ms';
+      strip.style.transform = 'translateY(' + (-digit * 1.25) + 'em)';
+
+      if (oldDigit !== digit) {
+        tickTimers.push(setTimeout(function () {
+          AudioFX.playTick();
+        }, delay + 140));
+      }
+    });
+  }
+
+  function formatPts(n) {
+    return Number(n || 0).toLocaleString('ja-JP');
   }
 
   /* ========== 厳格キャッシュ制御 & Service Worker ========== */
@@ -337,9 +307,7 @@
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('sw.js?v=' + encodeURIComponent(APP_VERSION), { updateViaCache: 'none' })
-        .then(function (reg) {
-          reg.update().catch(function () {});
-        })
+        .then(function (reg) { reg.update().catch(function () {}); })
         .catch(function () {});
     }
 
@@ -351,55 +319,36 @@
 
   /* ========== 誤操作・ジェスチャ完全防止 ========== */
   function bindGestureProtection() {
-    // iOS Safari ピンチズーム防止
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evName) {
-      document.addEventListener(evName, function (e) {
-        e.preventDefault();
-      }, { passive: false });
+      document.addEventListener(evName, function (e) { e.preventDefault(); }, { passive: false });
     });
 
-    // マルチタッチピンチ防止
     document.addEventListener('touchstart', function (e) {
       AudioFX.unlock();
-      if (e.touches && e.touches.length > 1) {
-        e.preventDefault();
-      }
+      if (e.touches && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
 
-    // モーダル内のスクロール領域以外のスクロール/バウンス防止
     document.addEventListener('touchmove', function (e) {
       if (e.touches && e.touches.length > 1) {
         e.preventDefault();
         return;
       }
-      var target = e.target;
-      if (target && target.closest && target.closest('.scrollable-area')) {
-        return;
-      }
+      if (e.target && e.target.closest && e.target.closest('.scrollable-area')) return;
       e.preventDefault();
     }, { passive: false });
 
-    // ダブルタップ・右クリック・ドラッグ崩れ防止
-    document.addEventListener('dblclick', function (e) {
-      e.preventDefault();
-    }, { passive: false });
-
-    document.addEventListener('dragstart', function (e) {
-      e.preventDefault();
-    });
-
+    document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+    document.addEventListener('dragstart', function (e) { e.preventDefault(); });
     document.addEventListener('contextmenu', function (e) {
       if (!e.target || !e.target.closest || !e.target.closest('.scrollable-area')) {
         e.preventDefault();
       }
     });
 
-    // 音声ロック解除（PC/Android含む）
     document.addEventListener('pointerdown', function () {
       AudioFX.unlock();
     }, { once: true });
 
-    // 画面回転・仮想ビューポート変化に追従
     if (global.visualViewport) {
       global.visualViewport.addEventListener('resize', function () {
         document.documentElement.style.height = global.visualViewport.height + 'px';
@@ -416,8 +365,7 @@
   /* ========== PWAインストール & 全画面表示 ========== */
   function isIosSafari() {
     var ua = navigator.userAgent || '';
-    var iOS = /iP(ad|hone|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    return iOS;
+    return /iP(ad|hone|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
   function isStandalone() {
@@ -451,6 +399,7 @@
     }
 
     function triggerFullscreen() {
+      closeDrawer();
       if (isStandalone()) {
         showToast('すでに全画面モードで実行中です');
         return;
@@ -466,11 +415,7 @@
           else showToast('このブラウザでは全画面表示を利用できません');
         });
       } else if (docEl.webkitRequestFullscreen) {
-        try {
-          docEl.webkitRequestFullscreen();
-        } catch (e) {
-          openModal('modal-ios-guide');
-        }
+        try { docEl.webkitRequestFullscreen(); } catch (e) { openModal('modal-ios-guide'); }
       } else if (isIosSafari()) {
         openModal('modal-ios-guide');
       } else {
@@ -487,7 +432,7 @@
     global.addEventListener('appinstalled', function () {
       deferredInstallPrompt = null;
       setInstallButtonsVisible(false);
-      showToast('アプリをインストールしました！');
+      showToast('アプリを導入しました！');
     });
 
     if (btnInstall) btnInstall.addEventListener('click', triggerInstall);
@@ -495,22 +440,134 @@
     if (btnFs) btnFs.addEventListener('click', triggerFullscreen);
     if (btnTitleFs) btnTitleFs.addEventListener('click', triggerFullscreen);
 
-    if (isIosSafari() && !isStandalone()) {
-      setInstallButtonsVisible(true);
+    if (isIosSafari() && !isStandalone()) setInstallButtonsVisible(true);
+  }
+
+  /* ========== ドロワー & モーダル管理 ========== */
+  function isAnyOverlayOpen() {
+    var drawerOpen = !el('drawer-backdrop').classList.contains('hidden');
+    if (drawerOpen) return true;
+    var modals = document.querySelectorAll('.modal-backdrop');
+    for (var i = 0; i < modals.length; i++) {
+      if (!modals[i].classList.contains('hidden')) return true;
+    }
+    return false;
+  }
+
+  function openDrawer() {
+    el('drawer-backdrop').classList.remove('hidden');
+    el('btn-drawer').setAttribute('aria-expanded', 'true');
+  }
+
+  function closeDrawer() {
+    el('drawer-backdrop').classList.add('hidden');
+    el('btn-drawer').setAttribute('aria-expanded', 'false');
+  }
+
+  function openModal(id) {
+    closeDrawer();
+    var node = el(id);
+    if (!node) return;
+    node.classList.remove('hidden');
+    if (id === 'modal-help') renderHelpContent();
+    else if (id === 'modal-settings') syncSettingsUI();
+  }
+
+  function closeModal(id) {
+    var node = el(id);
+    if (node) node.classList.add('hidden');
+  }
+
+  function closeAllModals() {
+    closeDrawer();
+    document.querySelectorAll('.modal-backdrop').forEach(function (m) {
+      m.classList.add('hidden');
+    });
+  }
+
+  /* ========== タイトル画面 & 牌セット選択 ========== */
+  function applyDeckPreset(presetKey) {
+    if (presetKey === 'custom') {
+      openDeckPickerModal();
+      return;
+    }
+    var p = Tiles.DECK_PRESETS[presetKey] || Tiles.DECK_PRESETS.balanced;
+    settings.deckPreset = p.id;
+    settings.customTileIds = p.tileIds.slice();
+    settings.copies = p.copies;
+    settings.wildCount = p.wildCount;
+    saveJSON(STORAGE_SETTINGS_KEY, settings);
+    syncSettingsUI();
+    renderTitleScreen();
+    showToast(p.name + ' に設定しました', 1700);
+  }
+
+  function renderTitleScreen() {
+    var strip = el('title-tile-strip');
+    if (strip && strip.children.length === 0) {
+      var showcase = [
+        'saiki', 'kamiura', 'yayoi', 'm_gomadashi', 'm_iseebi', 'm_kujaku',
+        'm_yukinko', 's_fujigochi', 's_ajisai', 's_joyara', 's_ooiri', 'wild_banjo'
+      ];
+      showcase.forEach(function (id) {
+        strip.appendChild(Tiles.createTileNode(id, {}));
+      });
+    }
+
+    var presetKey = settings.deckPreset || 'balanced';
+    document.querySelectorAll('.title-deck-pill').forEach(function (pill) {
+      pill.classList.toggle('is-selected', pill.getAttribute('data-deck-preset') === presetKey);
+    });
+    var customBtn = el('btn-title-custom-deck');
+    if (customBtn) {
+      var cnt = Array.isArray(settings.customTileIds) ? settings.customTileIds.length : 18;
+      customBtn.textContent = presetKey === 'custom' ? 'カスタム(' + cnt + ')' : 'カスタム';
+    }
+
+    var statsEl = el('title-stats');
+    if (statsEl) {
+      var achievedKinds = Object.keys(stats.achievedYaku).length;
+      if (stats.plays > 0) {
+        statsEl.textContent =
+          '戦績：勝負 ' + stats.plays + '回 ／ 勝ち ' + stats.wins + '回 ／ 最高役 ' + formatPts(stats.bestScore) + '点 ／ 達成役 ' + achievedKinds + '/' + Yaku.YAKU_LIST.length;
+      } else {
+        statsEl.textContent = 'お互い10,000点持ち。佐伯の牌を揃えて「できたで！」「もろうた！」';
+      }
     }
   }
 
-  /* ========== ゲーム進行ロジック ========== */
+  function showTitleScreen() {
+    clearScheduled();
+    clearTickTimers();
+    state.roundToken++;
+    state.phase = 'TITLE';
+    closeAllModals();
+    renderTitleScreen();
+    el('title-screen').classList.remove('hidden');
+  }
+
+  function startNewMatch() {
+    AudioFX.unlock();
+    AudioFX.playSelect();
+    el('title-screen').classList.add('hidden');
+    state.round = 1;
+    state.scores = [START_SCORE, 0, START_SCORE, 0];
+    setOdometer('odometer-0', START_SCORE, false);
+    setOdometer('odometer-2', START_SCORE, false);
+    setOdometer('res-odometer-0', START_SCORE, false);
+    setOdometer('res-odometer-2', START_SCORE, false);
+    startNewRound(0);
+  }
+
+  /* ========== ゲーム進行ロジック（2人打ち・手動ツモ・気づき制） ========== */
   function startNewRound(nextDealer) {
     clearScheduled();
+    clearTickTimers();
     state.roundToken++;
     closeAllModals();
 
-    state.activeSeats = getActiveSeatsForSetting();
-    if (typeof nextDealer === 'number' && state.activeSeats.indexOf(nextDealer) >= 0) {
+    if (nextDealer === 0 || nextDealer === CPU_SEAT) {
       state.dealer = nextDealer;
-    } else if (state.activeSeats.indexOf(state.dealer) < 0) {
-      state.dealer = 0;
     }
 
     var deckCfg = getActiveDeckConfig();
@@ -518,44 +575,51 @@
     state.copiesInRound = deckCfg.copies;
     state.wildCountInRound = deckCfg.wildCount;
     state.deck = Tiles.buildDeck(deckCfg);
+
     state.hands = [[], [], [], []];
     state.melds = [[], [], [], []];
     state.discards = [[], [], [], []];
-    state.riichi = [false, false, false, false];
     state.selectedIndex = -1;
     state.drawnIndex = -1;
-    state.riichiMode = false;
     state.lastDiscard = null;
-    state.pendingReaction = null;
+    state.chanceInfo = null;
 
-    // 参加各家に初期8枚を配牌
+    // お互い8枚ずつ配牌＆自動整列
     for (var i = 0; i < 8; i++) {
-      for (var k = 0; k < state.activeSeats.length; k++) {
-        var s = state.activeSeats[k];
-        state.hands[s].push(state.deck.pop());
-      }
+      state.hands[0].push(state.deck.pop());
+      state.hands[CPU_SEAT].push(state.deck.pop());
     }
-    for (var pk = 0; pk < state.activeSeats.length; pk++) {
-      var p = state.activeSeats[pk];
-      state.hands[p] = Tiles.sortHand(state.hands[p]);
-    }
+    state.hands[0] = Tiles.sortHand(state.hands[0]);
+    state.hands[CPU_SEAT] = Tiles.sortHand(state.hands[CPU_SEAT]);
 
     state.turn = state.dealer;
     state.phase = 'INIT';
     renderAll();
-    var modeLabel = state.activeSeats.length === 2 ? '【2人戦】' : '';
-    setStatus(modeLabel + '第' + state.round + '局スタート！' + SEAT_SHORT[state.dealer] + 'から開始します');
 
     schedule(function () {
-      beginTurn(state.turn);
-    }, 320);
+      if (state.dealer === 0) {
+        enterPlayerDrawPhase(null);
+      } else {
+        beginCpuTurn();
+      }
+    }, 260);
   }
 
-  function beginTurn(seat) {
-    state.turn = seat;
+  function enterPlayerDrawPhase(chance) {
+    state.turn = 0;
+    state.phase = 'PLAYER_DRAW';
     state.selectedIndex = -1;
-    state.riichiMode = false;
-    state.pendingReaction = null;
+    state.drawnIndex = -1;
+    state.chanceInfo = chance || null;
+    renderAll();
+  }
+
+  function playerDrawFromDeck() {
+    if (state.phase !== 'PLAYER_DRAW') return;
+    AudioFX.unlock();
+
+    // チャンスを見逃して引いた場合はそのままパス
+    state.chanceInfo = null;
 
     if (state.deck.length === 0) {
       handleDrawGame();
@@ -563,70 +627,64 @@
     }
 
     var drawn = state.deck.pop();
-    state.hands[seat].push(drawn);
-    state.drawnIndex = state.hands[seat].length - 1;
+    state.hands[0].push(drawn);
+    state.drawnIndex = state.hands[0].length - 1;
+    state.selectedIndex = state.drawnIndex; // キーボード派に便利：引いた牌に赤▼
+    state.phase = 'PLAYER_TURN';
     AudioFX.playDraw();
+    renderAll();
+  }
 
-    if (seat === 0) {
-      state.phase = 'PLAYER_TURN';
-      var winRes = Yaku.evaluateWin(state.hands[0], state.melds[0], {
-        isRiichi: state.riichi[0],
-        poolIds: state.activeTileIds
-      });
-      renderAll();
+  function claimChanceWithSpaceOrTap() {
+    if (state.phase !== 'PLAYER_DRAW' || !state.chanceInfo) return;
+    AudioFX.unlock();
+    var ch = state.chanceInfo;
+    state.chanceInfo = null;
 
-      if (winRes.isWin) {
-        setStatus('ツモあがり可能！「ツモ！」ボタンを押してください');
-      } else if (state.riichi[0]) {
-        setStatus('リーチ中…自動ツモ切りします');
-        schedule(function () {
-          executeDiscard(0, state.hands[0].length - 1);
-        }, Math.max(300, getCpuDelay()));
-      } else {
-        setStatus(settings.discardMode === 'instant'
-          ? 'あなたの番：捨てる牌をタップしてください'
-          : 'あなたの番：牌を選んで捨ててください');
-      }
-    } else {
-      state.phase = 'CPU_TURN';
-      renderAll();
-      setStatus(SEAT_SHORT[seat] + 'が考えています…');
-      schedule(function () {
-        runCpuTurn(seat);
-      }, getCpuDelay());
+    // 上がれる場合は「もろうた！」を優先、そうでなければ「くーださい」
+    if (ch.canRon && ch.ronResult) {
+      handleWin(0, 'もろうた！', ch.ronResult, { fromSeat: ch.fromSeat, tileId: ch.tileId });
+      return;
+    }
+    if (ch.canPon) {
+      performPon(0, ch.fromSeat, ch.tileId);
     }
   }
 
-  function runCpuTurn(seat) {
-    var hand = state.hands[seat];
-    var melds = state.melds[seat];
+  function playerTryTsumo() {
+    if (state.phase !== 'PLAYER_TURN') return;
+    var res = Yaku.evaluateWin(state.hands[0], state.melds[0], { poolIds: state.activeTileIds });
+    if (res.isWin) {
+      handleWin(0, 'できたで！', res, null);
+    }
+  }
 
-    // ツモあがり判定
-    var winRes = Yaku.evaluateWin(hand, melds, { isRiichi: state.riichi[seat], poolIds: state.activeTileIds });
-    if (winRes.isWin) {
-      handleWin(seat, 'ツモ', winRes, null);
+  function beginCpuTurn() {
+    state.turn = CPU_SEAT;
+    state.phase = 'CPU_TURN';
+    state.chanceInfo = null;
+
+    if (state.deck.length === 0) {
+      handleDrawGame();
       return;
     }
 
-    // リーチ中はツモ切り
-    if (state.riichi[seat]) {
-      executeDiscard(seat, hand.length - 1);
-      return;
-    }
+    var drawn = state.deck.pop();
+    state.hands[CPU_SEAT].push(drawn);
+    AudioFX.playDraw();
+    renderAll();
 
-    // リーチ判定
-    var riichiIdx = AI.shouldRiichi(hand, melds, state.deck.length, getPoolOpts());
-    if (riichiIdx >= 0) {
-      state.riichi[seat] = true;
-      AudioFX.playRiichi();
-      showCallout('リーチ！');
-      showToast(SEAT_SHORT[seat] + 'がリーチ！');
-      executeDiscard(seat, riichiIdx);
-      return;
-    }
-
-    var discardIdx = AI.chooseDiscard(hand, melds, getPoolOpts());
-    executeDiscard(seat, discardIdx);
+    schedule(function () {
+      var hand = state.hands[CPU_SEAT];
+      var melds = state.melds[CPU_SEAT];
+      var winRes = Yaku.evaluateWin(hand, melds, { poolIds: state.activeTileIds });
+      if (winRes.isWin) {
+        handleWin(CPU_SEAT, 'できたで！', winRes, null);
+        return;
+      }
+      var discardIdx = AI.chooseDiscard(hand, melds, getPoolOpts());
+      executeDiscard(CPU_SEAT, discardIdx);
+    }, getCpuDelay());
   }
 
   function executeDiscard(seat, handIndex) {
@@ -634,106 +692,77 @@
     if (handIndex < 0 || handIndex >= hand.length) return;
 
     var tileId = hand.splice(handIndex, 1)[0];
+    // 捨てた後に必ず自動で綺麗に並べ直す！
     state.hands[seat] = Tiles.sortHand(hand);
     state.discards[seat].push(tileId);
     state.lastDiscard = { seat: seat, tileId: tileId };
     state.selectedIndex = -1;
     state.drawnIndex = -1;
-    state.riichiMode = false;
 
     AudioFX.playDiscard();
     renderAll();
 
-    // ロン判定（ツモ番の次の席から優先チェック）
-    var others = getOtherSeatsInOrder(seat);
-    var playerCanRon = false;
-    var playerRonRes = null;
-    for (var oi = 0; oi < others.length; oi++) {
-      var checker = others[oi];
-      var res = Yaku.evaluateWin(
-        state.hands[checker].concat([tileId]),
-        state.melds[checker],
-        { isRiichi: state.riichi[checker], poolIds: state.activeTileIds }
+    if (seat === 0) {
+      // CPU側の「もろうた！」「くーださい」判定
+      var cpuRonRes = Yaku.evaluateWin(
+        state.hands[CPU_SEAT].concat([tileId]),
+        state.melds[CPU_SEAT],
+        { poolIds: state.activeTileIds }
       );
-      if (res.isWin) {
-        if (checker === 0) {
-          playerCanRon = true;
-          playerRonRes = res;
-        } else {
-          // プレイヤーもロン可能な場合はプレイヤーへの提示を優先
-          if (!playerCanRon) {
-            handleWin(checker, 'ロン', res, { fromSeat: seat, tileId: tileId });
-            return;
-          }
-        }
+      if (cpuRonRes.isWin) {
+        schedule(function () {
+          handleWin(CPU_SEAT, 'もろうた！', cpuRonRes, { fromSeat: 0, tileId: tileId });
+        }, Math.min(360, getCpuDelay()));
+        return;
       }
-    }
 
-    // プレイヤーへの反応確認（ロン / ポン）
-    var playerCanPon = false;
-    if (seat !== 0 && settings.allowPon && !state.riichi[0] && !Tiles.isWildTile(tileId) && state.melds[0].length < 2) {
-      var matchCount = 0;
-      for (var i = 0; i < state.hands[0].length; i++) {
-        if (state.hands[0][i] === tileId) matchCount++;
+      if (settings.allowPon && !Tiles.isWildTile(tileId) && AI.shouldPon(state.hands[CPU_SEAT], state.melds[CPU_SEAT], tileId, getPoolOpts())) {
+        schedule(function () {
+          performPon(CPU_SEAT, 0, tileId);
+        }, Math.min(360, getCpuDelay()));
+        return;
       }
-      if (matchCount >= 2) playerCanPon = true;
-    }
 
-    if (playerCanRon || playerCanPon) {
-      state.phase = 'PLAYER_REACT';
-      state.pendingReaction = {
-        canRon: playerCanRon,
-        canPon: playerCanPon,
-        tileId: tileId,
-        fromSeat: seat,
-        ronResult: playerRonRes
-      };
+      if (state.deck.length === 0) {
+        handleDrawGame();
+        return;
+      }
+
+      state.phase = 'CPU_TURN';
       renderAll();
-      if (playerCanRon) {
-        setStatus('ロン可能！「ロン！」で ' + Tiles.getTileInfo(tileId).name + ' であがれます');
-      } else {
-        setStatus('「' + Tiles.getTileInfo(tileId).name + '」をポンできます');
-      }
-      return;
-    }
-
-    proceedAfterNoPlayerReaction(seat, tileId);
-  }
-
-  function proceedAfterNoPlayerReaction(fromSeat, tileId) {
-    // CPUのポン確認
-    if (settings.allowPon && !Tiles.isWildTile(tileId)) {
-      var others = getOtherSeatsInOrder(fromSeat);
-      for (var oi = 0; oi < others.length; oi++) {
-        var checker = others[oi];
-        if (checker === 0 || state.riichi[checker]) continue;
-        if (AI.shouldPon(state.hands[checker], state.melds[checker], tileId, getPoolOpts())) {
-          performPon(checker, fromSeat, tileId);
-          return;
+      schedule(beginCpuTurn, Math.min(340, getCpuDelay()));
+    } else {
+      // プレイヤー側への「気づき制チャンス」チェック（自動判別なし！）
+      var playerRonRes = Yaku.evaluateWin(
+        state.hands[0].concat([tileId]),
+        state.melds[0],
+        { poolIds: state.activeTileIds }
+      );
+      var canRon = !!playerRonRes.isWin;
+      var canPon = false;
+      if (settings.allowPon && !Tiles.isWildTile(tileId) && state.melds[0].length < 2) {
+        var matchCount = 0;
+        for (var i = 0; i < state.hands[0].length; i++) {
+          if (state.hands[0][i] === tileId) matchCount++;
         }
+        if (matchCount >= 2) canPon = true;
       }
-    }
 
-    // 次の人のツモへ
-    var nextSeat = getNextSeat(fromSeat);
-    if (state.deck.length === 0) {
-      handleDrawGame();
-      return;
+      var chance = (canRon || canPon)
+        ? { canRon: canRon, canPon: canPon, tileId: tileId, fromSeat: CPU_SEAT, ronResult: playerRonRes }
+        : null;
+
+      enterPlayerDrawPhase(chance);
     }
-    schedule(function () {
-      beginTurn(nextSeat);
-    }, nextSeat === 0 ? 180 : Math.min(260, getCpuDelay()));
   }
 
   function performPon(seat, fromSeat, tileId) {
-    // 捨て牌から最後の1枚を取り除く
     var river = state.discards[fromSeat];
     if (river.length > 0 && river[river.length - 1] === tileId) {
       river.pop();
     }
     state.lastDiscard = null;
 
-    // 手牌から同種2枚を削除
     var removed = 0;
     var nextHand = [];
     for (var i = 0; i < state.hands[seat].length; i++) {
@@ -743,51 +772,57 @@
         nextHand.push(state.hands[seat][i]);
       }
     }
-    state.hands[seat] = nextHand;
+    state.hands[seat] = Tiles.sortHand(nextHand);
     state.melds[seat].push({ tileId: tileId, tiles: [tileId, tileId, tileId] });
 
     AudioFX.playPon();
-    showCallout('ポン！');
+    showCallout('くーださい！');
     state.turn = seat;
-    state.pendingReaction = null;
-    state.selectedIndex = -1;
+    state.chanceInfo = null;
     state.drawnIndex = -1;
 
     if (seat === 0) {
       state.phase = 'PLAYER_TURN';
+      state.selectedIndex = Math.max(0, state.hands[0].length - 1);
       renderAll();
-      setStatus('ポンしました！不要な1枚を捨ててください');
     } else {
       state.phase = 'CPU_TURN';
+      state.selectedIndex = -1;
       renderAll();
-      setStatus(SEAT_SHORT[seat] + 'がポン！牌を選んでいます…');
       schedule(function () {
-        var idx = AI.chooseDiscard(state.hands[seat], state.melds[seat], getPoolOpts());
-        executeDiscard(seat, idx);
+        var idx = AI.chooseDiscard(state.hands[CPU_SEAT], state.melds[CPU_SEAT], getPoolOpts());
+        executeDiscard(CPU_SEAT, idx);
       }, getCpuDelay());
     }
   }
 
-  function handleWin(winner, method, winRes, ronInfo) {
+  function handleWin(winner, callLabel, winRes, ronInfo) {
     clearScheduled();
-    state.phase = 'RESULT';
-    state.pendingReaction = null;
+    state.chanceInfo = null;
 
     if (ronInfo && ronInfo.tileId) {
       state.hands[winner].push(ronInfo.tileId);
     }
 
-    var pts = winRes.totalScore;
-    state.scores[winner] += pts;
+    var loser = winner === 0 ? CPU_SEAT : 0;
+    var rawPts = winRes.totalScore;
+    var transferPts = Math.min(rawPts, state.scores[loser]);
+
+    var prevPlayer = state.scores[0];
+    var prevCpu = state.scores[CPU_SEAT];
+    state.scores[winner] += transferPts;
+    state.scores[loser] -= transferPts;
+
+    var isMatchEnd = state.scores[0] <= 0 || state.scores[CPU_SEAT] <= 0;
+    state.phase = isMatchEnd ? 'MATCH_END' : 'RESULT';
 
     AudioFX.playWin();
-    showCallout(winner === 0 ? 'いいじゃん！' : method + '！');
+    showCallout(callLabel);
 
-    // 記録保存（プレイヤーの戦績）
     stats.plays += 1;
     if (winner === 0) {
       stats.wins += 1;
-      if (pts > stats.bestScore) stats.bestScore = pts;
+      if (rawPts > stats.bestScore) stats.bestScore = rawPts;
       var yid = winRes.yaku.id;
       stats.achievedYaku[yid] = (stats.achievedYaku[yid] || 0) + 1;
     }
@@ -795,25 +830,29 @@
 
     renderAll();
 
-    // 少し余韻を残してからリザルトモーダル表示
+    // 盤面のオドメーターを1の位からクルクル回転！
+    setOdometer('odometer-0', state.scores[0], true, 'score-box-player',
+      state.scores[0] > prevPlayer ? 'is-gain' : state.scores[0] < prevPlayer ? 'is-loss' : '');
+    setOdometer('odometer-2', state.scores[CPU_SEAT], true, 'score-box-cpu',
+      state.scores[CPU_SEAT] > prevCpu ? 'is-gain' : state.scores[CPU_SEAT] < prevCpu ? 'is-loss' : '');
+
     schedule(function () {
-      openResultModal(winner, method, winRes, ronInfo);
-    }, 520);
+      openResultModal(winner, callLabel, winRes, ronInfo, transferPts, prevPlayer, prevCpu, isMatchEnd);
+    }, 950);
   }
 
   function handleDrawGame() {
     clearScheduled();
     state.phase = 'RESULT';
-    state.pendingReaction = null;
+    state.chanceInfo = null;
     AudioFX.playDrawGame();
     stats.plays += 1;
     saveJSON(STORAGE_STATS_KEY, stats);
-
     renderAll();
-    openResultModal(-1, '流局', null, null);
+    openResultModal(-1, 'おしまい', null, null, 0, state.scores[0], state.scores[CPU_SEAT], false);
   }
 
-  function openResultModal(winner, method, winRes, ronInfo) {
+  function openResultModal(winner, callLabel, winRes, ronInfo, transferPts, prevPlayer, prevCpu, isMatchEnd) {
     var titleEl = el('result-title');
     var winnerEl = el('result-winner');
     var yakuBox = el('result-yaku-box');
@@ -821,32 +860,33 @@
     var yakuName = el('result-yaku-name');
     var breakdown = el('result-score-breakdown');
     var handBox = el('result-hand');
-    var scoresTable = el('result-scores-table');
+    var btnNext = el('btn-next-round');
 
     handBox.innerHTML = '';
-    scoresTable.innerHTML = '';
 
     if (winner < 0) {
-      titleEl.textContent = '流局（引き分け）';
-      winnerEl.textContent = '山牌がなくなりました';
+      titleEl.textContent = 'おしまい（引き分け）';
+      winnerEl.textContent = '山の牌がなくなりました';
       yakuBox.classList.add('hidden');
       if (shapeBadge) shapeBadge.classList.add('hidden');
+      btnNext.textContent = 'つぎへ (Enter)';
     } else {
-      titleEl.textContent = winner === 0 ? 'いいじゃん！（あなたの勝ち）' : SEAT_NAMES[winner] + ' の' + method;
-      winnerEl.textContent = (winner === 0 ? 'おめでとうございます！ ' : '') + SEAT_SHORT[winner] + ' が ' + method + ' あがり';
+      var who = winner === 0 ? 'あなた' : 'CPU';
+      titleEl.textContent = isMatchEnd
+        ? (winner === 0 ? '勝負あり！あなたの完全勝利！' : '勝負あり！CPUの勝ち')
+        : who + ' の「' + callLabel + '」';
+      winnerEl.textContent = (winner === 0 ? 'おめでとう！ ' : '') + who + ' が ' + formatPts(transferPts) + '点 うばったで！';
       yakuBox.classList.remove('hidden');
       if (shapeBadge) {
         var shapeKey = winRes.shape || (winRes.isNineRegions ? 'nine_regions' : '3-3-3');
-        var shapeText = winRes.shapeLabel || (Yaku.SHAPE_LABELS && Yaku.SHAPE_LABELS[shapeKey]) || shapeKey;
-        shapeBadge.textContent = 'あがり形: ' + shapeText;
+        shapeBadge.textContent = '完成形: ' + (winRes.shapeLabel || shapeKey);
         shapeBadge.className = 'result-shape-badge shape-' + shapeKey;
       }
-      yakuName.textContent = winRes.yaku.name + '  ＋' + winRes.totalScore + '点';
-      breakdown.textContent = winRes.riichiBonus > 0
-        ? '役点 ' + winRes.baseScore + '点 ＋ リーチボーナス ' + winRes.riichiBonus + '点'
+      yakuName.textContent = winRes.yaku.name + '  ' + formatPts(winRes.totalScore) + '点';
+      breakdown.textContent = transferPts < winRes.totalScore
+        ? '相手の持ち点ぜんぶ（' + formatPts(transferPts) + '点）獲得！'
         : winRes.yaku.condition;
 
-      // 副露を表示
       state.melds[winner].forEach(function (m) {
         var grp = document.createElement('div');
         grp.className = 'meld-group';
@@ -856,108 +896,92 @@
         handBox.appendChild(grp);
       });
 
-      // 手牌を表示
-      var sortedConcealed = Tiles.sortHand(state.hands[winner]);
-      sortedConcealed.forEach(function (tid) {
-        var isWinTile = ronInfo && ronInfo.tileId === tid;
-        var node = Tiles.createTileNode(tid, { size: 'result', drawn: isWinTile });
-        if (isWinTile) ronInfo = null; // 1枚だけ強調
-        handBox.appendChild(node);
+      var sorted = Tiles.sortHand(state.hands[winner]);
+      var marked = false;
+      sorted.forEach(function (tid) {
+        var isWinTile = !marked && ronInfo && ronInfo.tileId === tid;
+        if (isWinTile) marked = true;
+        handBox.appendChild(Tiles.createTileNode(tid, { size: 'result', drawn: isWinTile }));
       });
+
+      btnNext.textContent = isMatchEnd ? 'もう一回！ (Enter)' : 'つぎへ (Enter)';
     }
 
-    for (var k = 0; k < state.activeSeats.length; k++) {
-      var s = state.activeSeats[k];
-      var card = document.createElement('div');
-      card.className = 'score-card' + (s === winner ? ' is-winner' : '');
-      card.innerHTML = '<span>' + SEAT_NAMES[s] + '</span><strong>' + state.scores[s] + '点</strong>';
-      scoresTable.appendChild(card);
-    }
+    // リザルト内オドメーターも直前値からクルクル回転！
+    odometerValue['res-odometer-0'] = prevPlayer;
+    odometerValue['res-odometer-2'] = prevCpu;
+    setOdometer('res-odometer-0', prevPlayer, false);
+    setOdometer('res-odometer-2', prevCpu, false);
 
     openModal('modal-result');
+
+    if (winner >= 0) {
+      setTimeout(function () {
+        setOdometer('res-odometer-0', state.scores[0], true, 'res-box-player',
+          winner === 0 ? 'is-gain' : 'is-loss');
+        setOdometer('res-odometer-2', state.scores[CPU_SEAT], true, 'res-box-cpu',
+          winner === CPU_SEAT ? 'is-gain' : 'is-loss');
+      }, 120);
+    }
   }
 
-  /* ========== 描画関数 ========== */
+  /* ========== 盤面描画 ========== */
   function renderAll() {
-    var is2p = state.activeSeats.length === 2;
-    var felt = document.querySelector('.table-felt');
-    if (felt) felt.classList.toggle('is-2p', is2p);
+    el('round-label').textContent = '第' + state.round + '戦';
 
-    var modeBtn = el('btn-mode');
-    var modeText = el('mode-btn-text');
-    if (modeBtn) modeBtn.classList.toggle('is-2p', is2p);
-    if (modeText) modeText.textContent = is2p ? '2人戦' : '4人戦';
-
-    el('round-label').textContent = (is2p ? '2人戦・' : '') + '第' + state.round + '局';
-    el('player-score-top').textContent = state.scores[0] + '点';
-    el('wall-count').textContent = String(state.deck.length);
-    el('wild-badge').textContent = '万能' + state.wildCountInRound + '枚';
-
-    var turnPill = el('turn-pill');
-    if (state.phase === 'PLAYER_REACT') {
-      turnPill.textContent = 'チャンス！';
-    } else if (state.phase === 'RESULT') {
-      turnPill.textContent = '決着';
-    } else {
-      turnPill.textContent = SEAT_SHORT[state.turn] + 'の番';
+    // スコア（通常再描画は即座反映、勝負決着時は handleWin が回転アニメを実行）
+    if (state.phase !== 'RESULT' && state.phase !== 'MATCH_END') {
+      setOdometer('odometer-0', state.scores[0], false);
+      setOdometer('odometer-2', state.scores[CPU_SEAT], false);
     }
 
-    // 参加各席のスコア・バッジ・アクティブ枠
-    for (var sk = 0; sk < state.activeSeats.length; sk++) {
-      var s = state.activeSeats[sk];
-      el('score-' + s).textContent = state.scores[s] + '点';
-      var seatEl = el(s === 0 ? 'seat-south' : s === 1 ? 'seat-west' : s === 2 ? 'seat-north' : 'seat-east');
-      seatEl.classList.toggle('is-active', state.turn === s && state.phase !== 'RESULT');
+    el('score-box-player').classList.toggle('is-turn', state.phase === 'PLAYER_DRAW' || state.phase === 'PLAYER_TURN');
+    el('score-box-cpu').classList.toggle('is-turn', state.phase === 'CPU_TURN');
+    el('table-felt').classList.toggle('is-draw-wait', state.phase === 'PLAYER_DRAW');
 
-      var badge = el('badge-' + s);
-      if (state.riichi[s]) {
-        badge.textContent = 'リーチ';
-        badge.className = 'seat-badge';
-      } else if (s !== 0 && state.turn === s && state.phase === 'CPU_TURN') {
-        badge.textContent = '思考中';
-        badge.className = 'seat-badge is-thinking';
-      } else {
-        badge.className = 'seat-badge hidden';
-      }
+    // CPU 手牌（あなたと同サイズ・終了時は公開）
+    var cpuHand = el('hand-2');
+    cpuHand.innerHTML = '';
+    var revealCpu = state.phase === 'RESULT' || state.phase === 'MATCH_END';
+    var cpuTiles = revealCpu ? Tiles.sortHand(state.hands[CPU_SEAT]) : state.hands[CPU_SEAT];
+    for (var i = 0; i < cpuTiles.length; i++) {
+      cpuHand.appendChild(Tiles.createTileNode(cpuTiles[i], { back: !revealCpu }));
     }
+    renderMelds(el('melds-2'), state.melds[CPU_SEAT]);
 
-    // CPU手牌・副露（参加席のみ）
-    for (var ck = 0; ck < state.activeSeats.length; ck++) {
-      var c = state.activeSeats[ck];
-      if (c === 0) continue;
-      var cpuHand = el('hand-' + c);
-      cpuHand.innerHTML = '';
-      var reveal = state.phase === 'RESULT';
-      var tilesToDraw = reveal ? Tiles.sortHand(state.hands[c]) : state.hands[c];
-      for (var i = 0; i < tilesToDraw.length; i++) {
-        cpuHand.appendChild(Tiles.createTileNode(tilesToDraw[i], {
-          size: 'cpu',
-          back: !reveal
-        }));
-      }
-      renderMelds(el('melds-' + c), state.melds[c]);
-    }
+    // 捨て牌（CPU / あなた）
+    renderRiver(CPU_SEAT);
+    renderRiver(0);
 
-    // 捨て牌（参加席のみ）
-    for (var dk = 0; dk < state.activeSeats.length; dk++) {
-      var d = state.activeSeats[dk];
-      var river = el('river-' + d);
-      river.innerHTML = '';
-      var list = state.discards[d];
-      for (var r = 0; r < list.length; r++) {
-        var node = Tiles.createTileNode(list[r], { size: 'discard' });
-        if (state.lastDiscard && state.lastDiscard.seat === d && r === list.length - 1) {
-          node.classList.add('is-last-discard');
-        }
-        river.appendChild(node);
-      }
-    }
-
-    // プレイヤー手牌・副露・待ち牌
+    // 自分の手牌 & 副露 & 横アクション
     renderMelds(el('melds-0'), state.melds[0]);
     renderPlayerHand();
-    renderWaitBar();
-    renderActionBar();
+    renderHintAndInlineActions();
+  }
+
+  function renderRiver(seat) {
+    var river = el('river-' + seat);
+    river.innerHTML = '';
+    var list = state.discards[seat];
+    var isCpuChance = seat === CPU_SEAT && state.phase === 'PLAYER_DRAW' && !!state.chanceInfo;
+
+    for (var r = 0; r < list.length; r++) {
+      var isLast = state.lastDiscard && state.lastDiscard.seat === seat && r === list.length - 1;
+      var node = Tiles.createTileNode(list[r], {
+        size: 'discard',
+        asButton: isLast && isCpuChance
+      });
+      if (isLast) node.classList.add('is-last-discard');
+      if (isLast && isCpuChance) {
+        node.classList.add('is-chance-target');
+        node.setAttribute('aria-label', 'チャンス！タップして取る');
+        node.addEventListener('click', function (e) {
+          e.stopPropagation();
+          claimChanceWithSpaceOrTap();
+        });
+      }
+      river.appendChild(node);
+    }
   }
 
   function renderMelds(container, melds) {
@@ -976,117 +1000,102 @@
     var container = el('player-hand');
     container.innerHTML = '';
     var hand = state.hands[0];
-    var riichiCandidates = [];
-    if (state.riichiMode && state.phase === 'PLAYER_TURN') {
-      riichiCandidates = Yaku.getRiichiDiscardIndices(hand, state.melds[0]);
-    }
+    var total = hand.length + state.melds[0].length * 3;
 
     hand.forEach(function (tileId, idx) {
-      var isSel = state.selectedIndex === idx;
-      var isDrawn = state.drawnIndex === idx && hand.length + state.melds[0].length * 3 === 9;
+      var isSel = state.selectedIndex === idx && state.phase === 'PLAYER_TURN';
+      var isDrawn = state.drawnIndex === idx && total === 9 && state.phase === 'PLAYER_TURN';
       var btn = Tiles.createTileNode(tileId, {
         asButton: true,
         selected: isSel,
         drawn: isDrawn
       });
-      if (state.riichiMode && riichiCandidates.indexOf(idx) >= 0) {
-        btn.classList.add('is-riichi-candidate');
-      }
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
         onPlayerTileClick(idx);
       });
       container.appendChild(btn);
     });
   }
 
-  function renderWaitBar() {
-    var bar = el('wait-bar');
-    var box = el('wait-tiles');
-    box.innerHTML = '';
+  function renderHintAndInlineActions() {
+    var hintCorner = el('hint-corner');
+    var hintText = el('hint-text');
+    var waitBox = el('wait-tiles');
+    var btnWin = el('btn-win-inline');
+    var btnChance = el('btn-chance-inline');
+    var btnDraw = el('btn-draw-inline');
+
+    hintCorner.className = 'hint-corner';
+    waitBox.innerHTML = '';
+    waitBox.classList.add('hidden');
+    btnWin.classList.add('hidden');
+    btnChance.classList.add('hidden');
+    btnDraw.classList.add('hidden');
 
     var hand = state.hands[0];
     var total = hand.length + state.melds[0].length * 3;
-    if (total !== 8) {
-      bar.classList.add('hidden');
+
+    if (state.phase === 'PLAYER_DRAW') {
+      hintCorner.classList.add('is-draw');
+      if (state.chanceInfo) {
+        hintCorner.classList.add('is-chance');
+        hintText.textContent = 'チャンス！（Space / 光った牌） 捨てる→引く';
+        btnChance.classList.remove('hidden');
+        btnDraw.classList.remove('hidden');
+      } else {
+        hintText.textContent = 'Enter / タップで牌を引くで！';
+        btnDraw.classList.remove('hidden');
+      }
       return;
     }
-
-    var waits = Yaku.getWaitingTiles(hand, state.melds[0], getPoolOpts());
-    if (waits.length === 0) {
-      bar.classList.add('hidden');
-      return;
-    }
-
-    bar.classList.remove('hidden');
-    waits.forEach(function (w) {
-      box.appendChild(Tiles.createTileNode(w.tileId, { size: 'mini' }));
-    });
-  }
-
-  function renderActionBar() {
-    var btnRon = el('btn-ron');
-    var btnTsumo = el('btn-tsumo');
-    var btnPon = el('btn-pon');
-    var btnRiichi = el('btn-riichi');
-    var btnDiscard = el('btn-discard');
-    var btnPass = el('btn-pass');
-    var btnSort = el('btn-sort');
-
-    [btnRon, btnTsumo, btnPon, btnRiichi, btnDiscard, btnPass].forEach(function (b) {
-      b.classList.add('hidden');
-    });
-
-    if (state.phase === 'PLAYER_REACT' && state.pendingReaction) {
-      if (state.pendingReaction.canRon) btnRon.classList.remove('hidden');
-      if (state.pendingReaction.canPon) btnPon.classList.remove('hidden');
-      btnPass.classList.remove('hidden');
-      btnSort.disabled = true;
-      return;
-    }
-
-    btnSort.disabled = false;
 
     if (state.phase === 'PLAYER_TURN') {
-      var hand = state.hands[0];
-      var total = hand.length + state.melds[0].length * 3;
       if (total === 9) {
-        var winRes = Yaku.evaluateWin(hand, state.melds[0], { isRiichi: state.riichi[0], poolIds: state.activeTileIds });
+        var winRes = Yaku.evaluateWin(hand, state.melds[0], { poolIds: state.activeTileIds });
         if (winRes.isWin) {
-          btnTsumo.classList.remove('hidden');
-        }
-        if (!state.riichi[0] && state.deck.length >= 2) {
-          var rCandidates = Yaku.getRiichiDiscardIndices(hand, state.melds[0], getPoolOpts());
-          if (rCandidates.length > 0) {
-            btnRiichi.textContent = state.riichiMode ? 'リーチ取消' : 'リーチ';
-            btnRiichi.classList.remove('hidden');
-          }
+          hintCorner.classList.add('is-tenpai');
+          hintText.textContent = 'そろったで！「できたで！」(Space)';
+          btnWin.classList.remove('hidden');
+          return;
         }
       }
-      if (state.selectedIndex >= 0 && !state.riichi[0]) {
-        btnDiscard.classList.remove('hidden');
-      }
+      hintText.textContent = '←→で選んで Enter で捨てるで！';
+      return;
     }
+
+    if (state.phase === 'CPU_TURN') {
+      // 待ち牌があれば佐伯弁ヒント「あと1枚でできるで！」
+      if (total === 8) {
+        var waits = Yaku.getWaitingTiles(hand, state.melds[0], getPoolOpts());
+        if (waits.length > 0) {
+          hintCorner.classList.add('is-tenpai');
+          hintText.textContent = 'あと1枚でできるで！';
+          waitBox.classList.remove('hidden');
+          waits.slice(0, 5).forEach(function (w) {
+            waitBox.appendChild(Tiles.createTileNode(w.tileId, { size: 'mini' }));
+          });
+          return;
+        }
+      }
+      hintText.textContent = 'CPUが考えとるよ…';
+      return;
+    }
+
+    hintText.textContent = 'さいきいいじゃん';
   }
 
   function onPlayerTileClick(idx) {
     AudioFX.unlock();
-    if (state.phase !== 'PLAYER_TURN' || state.riichi[0]) return;
+    if (state.phase === 'PLAYER_DRAW') {
+      // 自分の手牌をタップしても引きやすくはせず、空白か引くボタンで引く
+      showToast('Enterキー か 空白タップで牌を引いてね', 1400);
+      return;
+    }
+    if (state.phase !== 'PLAYER_TURN') return;
 
     var hand = state.hands[0];
     if (idx < 0 || idx >= hand.length) return;
-
-    if (state.riichiMode) {
-      var candidates = Yaku.getRiichiDiscardIndices(hand, state.melds[0], getPoolOpts());
-      if (candidates.indexOf(idx) < 0) {
-        showToast('「立直」マークの付いた牌を選ぶとリーチできます');
-        return;
-      }
-      state.riichi[0] = true;
-      AudioFX.playRiichi();
-      showCallout('リーチ！');
-      executeDiscard(0, idx);
-      return;
-    }
 
     if (settings.discardMode === 'instant') {
       executeDiscard(0, idx);
@@ -1099,43 +1108,93 @@
       state.selectedIndex = idx;
       AudioFX.playSelect();
       renderPlayerHand();
-      renderActionBar();
     }
   }
 
-  /* ========== モーダル・図鑑・地域一覧 ========== */
-  function openModal(id) {
-    var node = el(id);
-    if (!node) return;
-    node.classList.remove('hidden');
-    if (id === 'modal-help') {
-      renderHelpContent();
-    } else if (id === 'modal-settings') {
-      syncSettingsUI();
+  /* ========== キーボード操作（UMPC・PC神快適） ========== */
+  function handleKeyDown(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === 'Escape') {
+      if (isAnyOverlayOpen()) {
+        // リザルト画面以外を閉じる
+        if (el('modal-result').classList.contains('hidden')) {
+          closeAllModals();
+        }
+      }
+      return;
+    }
+
+    // ドロワー・モーダル表示中はリザルト Enter のみ許可
+    if (isAnyOverlayOpen()) {
+      if (!el('modal-result').classList.contains('hidden') && e.key === 'Enter') {
+        e.preventDefault();
+        el('btn-next-round').click();
+      }
+      return;
+    }
+
+    if (state.phase === 'TITLE') {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        startNewMatch();
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (state.phase !== 'PLAYER_TURN') return;
+      var len = state.hands[0].length;
+      if (len === 0) return;
+      if (state.selectedIndex < 0) {
+        state.selectedIndex = e.key === 'ArrowLeft' ? len - 1 : 0;
+      } else {
+        var delta = e.key === 'ArrowLeft' ? -1 : 1;
+        state.selectedIndex = (state.selectedIndex + delta + len) % len;
+      }
+      AudioFX.unlock();
+      AudioFX.playSelect();
+      renderPlayerHand();
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      AudioFX.unlock();
+      if (state.phase === 'PLAYER_DRAW') {
+        playerDrawFromDeck();
+      } else if (state.phase === 'PLAYER_TURN') {
+        if (state.selectedIndex < 0) {
+          state.selectedIndex = Math.max(0, state.hands[0].length - 1);
+          renderPlayerHand();
+        } else {
+          executeDiscard(0, state.selectedIndex);
+        }
+      }
+      return;
+    }
+
+    if (e.key === ' ' || e.code === 'Space') {
+      e.preventDefault();
+      AudioFX.unlock();
+      if (state.phase === 'PLAYER_DRAW' && state.chanceInfo) {
+        claimChanceWithSpaceOrTap();
+      } else if (state.phase === 'PLAYER_TURN') {
+        playerTryTsumo();
+      }
     }
   }
 
-  function closeModal(id) {
-    var node = el(id);
-    if (node) node.classList.add('hidden');
-  }
-
-  function closeAllModals() {
-    document.querySelectorAll('.modal-backdrop').forEach(function (m) {
-      m.classList.add('hidden');
-    });
-  }
-
+  /* ========== 役・全牌ガイド & カスタム選択 ========== */
   function renderHelpContent() {
-    // 戦績サマリー
     var achievedKinds = Object.keys(stats.achievedYaku).length;
     el('stats-summary').innerHTML =
-      '<div class="stat-chip"><span class="val">' + stats.plays + '</span><span class="lbl">対局数</span></div>' +
-      '<div class="stat-chip"><span class="val">' + stats.wins + '</span><span class="lbl">勝利数</span></div>' +
-      '<div class="stat-chip"><span class="val">' + stats.bestScore + '</span><span class="lbl">最高得点</span></div>' +
+      '<div class="stat-chip"><span class="val">' + stats.plays + '</span><span class="lbl">勝負数</span></div>' +
+      '<div class="stat-chip"><span class="val">' + stats.wins + '</span><span class="lbl">勝ち数</span></div>' +
+      '<div class="stat-chip"><span class="val">' + formatPts(stats.bestScore) + '</span><span class="lbl">最高役</span></div>' +
       '<div class="stat-chip"><span class="val">' + achievedKinds + '/' + Yaku.YAKU_LIST.length + '</span><span class="lbl">達成役</span></div>';
 
-    // 役一覧＋図鑑
     var yakuBox = el('yaku-list-container');
     yakuBox.innerHTML = '';
     Yaku.YAKU_LIST.forEach(function (y) {
@@ -1148,13 +1207,12 @@
           '<div class="yaku-item-cond">' + y.condition + '</div>' +
         '</div>' +
         '<div class="yaku-item-score">' +
-          '<span class="yaku-pts">' + y.score + '点</span>' +
+          '<span class="yaku-pts">' + formatPts(y.score) + '点</span>' +
           '<span class="yaku-count">' + (cnt > 0 ? '達成 ' + cnt + '回' : '未達成') + '</span>' +
         '</div>';
       yakuBox.appendChild(item);
     });
 
-    // カテゴリ別全牌プレビュー
     var regionsBox = el('regions-grid');
     regionsBox.innerHTML = '';
     var groups = [
@@ -1201,13 +1259,11 @@
     if (!container) return;
     container.innerHTML = '';
 
-    var groups = [
+    [
       { title: '旧9地域（9種）', list: Tiles.REGIONS },
       { title: '名物・グルメ（9種）', list: Tiles.MEIBUTSU_TILES },
       { title: '名所・スポット・島（11種）', list: Tiles.MEISHO_TILES }
-    ];
-
-    groups.forEach(function (grp) {
+    ].forEach(function (grp) {
       var heading = document.createElement('h3');
       heading.className = 'catalog-group-title';
       heading.textContent = grp.title;
@@ -1235,15 +1291,11 @@
       container.appendChild(grid);
     });
 
-    var statusEl = el('deck-picker-status');
-    if (statusEl) {
-      statusEl.textContent = '選択中: ' + tempCustomSelection.length + '種';
-    }
+    el('deck-picker-status').textContent = '選択中: ' + tempCustomSelection.length + '種';
   }
 
   function syncSettingsUI() {
     var deckCfg = getActiveDeckConfig();
-    el('opt-player-count').value = String(Number(settings.playerCount) === 2 ? 2 : 4);
     el('opt-deck-preset').value = deckCfg.preset;
     el('selected-deck-count').textContent = String(deckCfg.tileIds.length);
     el('opt-copies').value = String(deckCfg.copies);
@@ -1253,23 +1305,28 @@
     el('opt-cpu-speed').value = settings.cpuSpeed;
   }
 
-  function updateSoundIcon() {
-    el('sound-icon').textContent = AudioFX.isMuted() ? '🔇' : '🔊';
+  function updateSoundUI() {
+    var muted = AudioFX.isMuted();
+    el('sound-icon').textContent = muted ? '🔇' : '🔊';
+    el('sound-label').textContent = muted ? '効果音：オフ' : '効果音：オン';
   }
 
   /* ========== イベントバインド ========== */
   function bindEvents() {
-    el('btn-title-mode-4').addEventListener('click', function () {
-      AudioFX.unlock();
-      AudioFX.playSelect();
-      setPlayerCount(4);
+    // ドロワー
+    el('btn-drawer').addEventListener('click', openDrawer);
+    el('btn-drawer-close').addEventListener('click', closeDrawer);
+    el('drawer-backdrop').addEventListener('click', function (e) {
+      if (e.target === el('drawer-backdrop')) closeDrawer();
     });
-    el('btn-title-mode-2').addEventListener('click', function () {
-      AudioFX.unlock();
-      AudioFX.playSelect();
-      setPlayerCount(2);
+    el('btn-drawer-new').addEventListener('click', function () {
+      closeDrawer();
+      startNewMatch();
     });
-    el('btn-title-start').addEventListener('click', startMatchFromTitle);
+    el('btn-drawer-title').addEventListener('click', showTitleScreen);
+
+    // タイトル画面
+    el('btn-title-start').addEventListener('click', startNewMatch);
     el('btn-title-help').addEventListener('click', function () { openModal('modal-help'); });
     el('btn-title-settings').addEventListener('click', function () { openModal('modal-settings'); });
     el('btn-to-title-result').addEventListener('click', showTitleScreen);
@@ -1279,10 +1336,11 @@
       pill.addEventListener('click', function () {
         AudioFX.unlock();
         AudioFX.playSelect();
-        applyDeckPreset(pill.getAttribute('data-deck-preset'), false);
+        applyDeckPreset(pill.getAttribute('data-deck-preset'));
       });
     });
 
+    // カスタム牌モーダル
     el('btn-open-deck-modal').addEventListener('click', openDeckPickerModal);
     el('btn-deck-all').addEventListener('click', function () {
       tempCustomSelection = Tiles.NORMAL_IDS.slice();
@@ -1310,20 +1368,39 @@
       showToast('カスタム牌セット（' + settings.customTileIds.length + '種）を適用しました');
     });
 
-    el('btn-mode').addEventListener('click', function () {
-      AudioFX.unlock();
-      AudioFX.playSelect();
-      setPlayerCount(Number(settings.playerCount) === 2 ? 4 : 2);
+    // 空白部分タップで牌を引く！
+    el('table-felt').addEventListener('click', function (e) {
+      if (state.phase !== 'PLAYER_DRAW') return;
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      playerDrawFromDeck();
+    });
+    el('hint-corner').addEventListener('click', function () {
+      if (state.phase === 'PLAYER_DRAW') playerDrawFromDeck();
     });
 
+    // 横出現インラインボタン
+    el('btn-win-inline').addEventListener('click', function (e) {
+      e.stopPropagation();
+      playerTryTsumo();
+    });
+    el('btn-chance-inline').addEventListener('click', function (e) {
+      e.stopPropagation();
+      claimChanceWithSpaceOrTap();
+    });
+    el('btn-draw-inline').addEventListener('click', function (e) {
+      e.stopPropagation();
+      playerDrawFromDeck();
+    });
+
+    // 音・ガイド・設定・ライセンス
     el('btn-sound').addEventListener('click', function () {
       AudioFX.setMuted(!AudioFX.isMuted());
-      updateSoundIcon();
+      updateSoundUI();
       if (!AudioFX.isMuted()) {
         AudioFX.unlock();
         AudioFX.playSelect();
       }
-      showToast(AudioFX.isMuted() ? '効果音をオフにしました' : '効果音をオンにしました', 1500);
+      showToast(AudioFX.isMuted() ? '効果音をオフにしました' : '効果音をオンにしました', 1400);
     });
 
     el('btn-help').addEventListener('click', function () { openModal('modal-help'); });
@@ -1331,9 +1408,7 @@
     el('btn-license').addEventListener('click', function () { openModal('modal-license'); });
 
     document.querySelectorAll('[data-close]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        closeModal(btn.getAttribute('data-close'));
-      });
+      btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close')); });
     });
 
     document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
@@ -1358,115 +1433,44 @@
       });
     });
 
-    // アクションバー
-    el('btn-ron').addEventListener('click', function () {
-      if (state.phase !== 'PLAYER_REACT' || !state.pendingReaction || !state.pendingReaction.canRon) return;
-      var pr = state.pendingReaction;
-      handleWin(0, 'ロン', pr.ronResult, { fromSeat: pr.fromSeat, tileId: pr.tileId });
-    });
-
-    el('btn-tsumo').addEventListener('click', function () {
-      if (state.phase !== 'PLAYER_TURN') return;
-      var res = Yaku.evaluateWin(state.hands[0], state.melds[0], { isRiichi: state.riichi[0], poolIds: state.activeTileIds });
-      if (res.isWin) {
-        handleWin(0, 'ツモ', res, null);
+    // リザルト
+    el('btn-next-round').addEventListener('click', function () {
+      if (state.phase === 'MATCH_END') {
+        startNewMatch();
+      } else {
+        state.round += 1;
+        startNewRound(state.dealer === 0 ? CPU_SEAT : 0);
       }
     });
-
-    el('btn-pon').addEventListener('click', function () {
-      if (state.phase !== 'PLAYER_REACT' || !state.pendingReaction || !state.pendingReaction.canPon) return;
-      var pr = state.pendingReaction;
-      performPon(0, pr.fromSeat, pr.tileId);
-    });
-
-    el('btn-pass').addEventListener('click', function () {
-      if (state.phase !== 'PLAYER_REACT' || !state.pendingReaction) return;
-      var pr = state.pendingReaction;
-      state.pendingReaction = null;
-      state.phase = 'CPU_TURN';
-      renderActionBar();
-      proceedAfterNoPlayerReaction(pr.fromSeat, pr.tileId);
-    });
-
-    el('btn-riichi').addEventListener('click', function () {
-      if (state.phase !== 'PLAYER_TURN' || state.riichi[0]) return;
-      state.riichiMode = !state.riichiMode;
-      state.selectedIndex = -1;
-      AudioFX.playSelect();
-      setStatus(state.riichiMode
-        ? 'リーチする捨て牌（「立直」マーク）をタップしてください'
-        : 'あなたの番：牌を選んで捨ててください');
-      renderPlayerHand();
-      renderActionBar();
-    });
-
-    el('btn-discard').addEventListener('click', function () {
-      if (state.phase !== 'PLAYER_TURN' || state.selectedIndex < 0) return;
-      executeDiscard(0, state.selectedIndex);
-    });
-
-    el('btn-sort').addEventListener('click', function () {
-      state.hands[0] = Tiles.sortHand(state.hands[0]);
-      state.selectedIndex = -1;
-      state.drawnIndex = -1;
-      AudioFX.playSelect();
-      renderPlayerHand();
-      renderActionBar();
-    });
-
-    el('btn-restart-inline').addEventListener('click', function () {
-      startNewRound(0);
-    });
-
-    // リザルトボタン
-    el('btn-next-round').addEventListener('click', function () {
-      state.round += 1;
-      startNewRound(getNextSeat(state.dealer));
-    });
-
-    el('btn-reset-match').addEventListener('click', function () {
-      state.round = 1;
-      state.scores = [0, 0, 0, 0];
-      startNewRound(0);
-    });
+    el('btn-reset-match').addEventListener('click', startNewMatch);
 
     // 設定変更
-    el('opt-player-count').addEventListener('change', function (e) {
-      setPlayerCount(Number(e.target.value));
-    });
-
     el('opt-deck-preset').addEventListener('change', function (e) {
-      applyDeckPreset(e.target.value, false);
+      applyDeckPreset(e.target.value);
     });
-
     el('opt-copies').addEventListener('change', function (e) {
       settings.copies = Number(e.target.value) || 5;
       saveJSON(STORAGE_SETTINGS_KEY, settings);
-      showToast('次の局から各牌' + settings.copies + '枚になります');
+      showToast('次の勝負から各牌' + settings.copies + '枚になります');
     });
-
     el('opt-wild-count').addEventListener('change', function (e) {
       var v = Number(e.target.value);
       settings.wildCount = Number.isFinite(v) ? v : 2;
       saveJSON(STORAGE_SETTINGS_KEY, settings);
-      showToast('次の局からオールマイティ' + settings.wildCount + '枚になります');
+      showToast('次の勝負から万能牌' + settings.wildCount + '枚になります');
     });
-
     el('opt-allow-pon').addEventListener('change', function (e) {
       settings.allowPon = !!e.target.checked;
       saveJSON(STORAGE_SETTINGS_KEY, settings);
     });
-
     el('opt-discard-mode').addEventListener('change', function (e) {
       settings.discardMode = e.target.value === 'instant' ? 'instant' : 'confirm';
       saveJSON(STORAGE_SETTINGS_KEY, settings);
     });
-
     el('opt-cpu-speed').addEventListener('change', function (e) {
       settings.cpuSpeed = e.target.value;
       saveJSON(STORAGE_SETTINGS_KEY, settings);
     });
-
     el('btn-purge-cache').addEventListener('click', function () {
       showToast('キャッシュを削除しています…', 1500);
       purgeAllCaches().then(function () {
@@ -1474,28 +1478,31 @@
         location.replace(base + '?t=' + Date.now());
       });
     });
-
     el('btn-reset-stats').addEventListener('click', function () {
       stats = { plays: 0, wins: 0, bestScore: 0, achievedYaku: {} };
       saveJSON(STORAGE_STATS_KEY, stats);
       renderTitleScreen();
       showToast('戦績と図鑑を初期化しました');
     });
+
+    document.addEventListener('keydown', handleKeyDown);
   }
 
   function init() {
     initServiceWorkerAndCachePolicy();
     bindGestureProtection();
     initInstallAndFullscreen();
-    updateSoundIcon();
+    updateSoundUI();
     bindEvents();
+    setOdometer('odometer-0', START_SCORE, false);
+    setOdometer('odometer-2', START_SCORE, false);
     showTitleScreen();
   }
 
   NS.Main = {
     init: init,
     showTitleScreen: showTitleScreen,
-    startNewRound: startNewRound,
+    startNewMatch: startNewMatch,
     getState: function () { return state; }
   };
 

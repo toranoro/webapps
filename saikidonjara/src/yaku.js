@@ -13,27 +13,28 @@
     'nine_regions': '九地域制覇'
   };
 
+  // 10,000点スタートの奪い合い用スコア配分（旧配分の10倍）
   var YAKU_LIST = [
     {
       id: 'all_saiki',
       name: 'オール佐伯（一色）',
-      score: 1000,
+      score: 10000,
       shapeHint: '3-3-3',
-      condition: '同じ種類1つだけで9枚すべて揃える（オールマイティ代用可）',
+      condition: '同じ種類1つだけで9枚すべて揃える（万能代用可）',
       isSpecial: true
     },
     {
       id: 'nine_regions',
       name: '九地域制覇',
-      score: 800,
+      score: 8000,
       shapeHint: '九地域制覇',
-      condition: 'ポンなしで旧9地域牌すべてを1枚ずつ揃える（オールマイティ代用可）',
+      condition: 'くーださいなしで旧9地域牌すべてを1枚ずつ揃える（万能代用可）',
       isSpecial: true
     },
     {
       id: 'sea_capes_quartet',
       name: '海と岬カルテット',
-      score: 500,
+      score: 5000,
       shapeHint: '3-2-2-2',
       condition: '3-2-2-2形で 上浦 ＋ 鶴見 ＋ 米水津 ＋ 蒲江 の4地域すべてを含む',
       required: ['kamiura', 'tsurumi', 'yonouzu', 'kamae'],
@@ -42,7 +43,7 @@
     {
       id: 'mountain_flowers_quartet',
       name: '山と花の恵みカルテット',
-      score: 500,
+      score: 5000,
       shapeHint: '3-2-2-2',
       condition: '3-2-2-2形で 弥生 ＋ 本匠 ＋ 直川 ＋ 宇目 の4地域すべてを含む',
       required: ['yayoi', 'honjo', 'naokawa', 'ume'],
@@ -51,23 +52,23 @@
     {
       id: 'meibutsu_all',
       name: '佐伯グルメ三昧',
-      score: 450,
+      score: 4500,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
-      condition: '異なる3種類以上の「名物」牌だけであがり形を完成させる',
+      condition: '異なる3種類以上の「名物」牌だけで完成させる',
       isSpecial: true
     },
     {
       id: 'meisho_all',
       name: '絶景・名所めぐり',
-      score: 450,
+      score: 4500,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
-      condition: '異なる3種類以上の「名所・島」牌だけであがり形を完成させる',
+      condition: '異なる3種類以上の「名所・島」牌だけで完成させる',
       isSpecial: true
     },
     {
       id: 'ooiri_voyage',
       name: '大入島クルーズ',
-      score: 400,
+      score: 4000,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
       condition: '大入島 ＋ 海の地域・名所牌を2種類以上含む',
       isSpecial: true
@@ -75,7 +76,7 @@
     {
       id: 'hanami_scenery',
       name: 'お花見と絶景セット',
-      score: 350,
+      score: 3500,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
       condition: '弥生 ＋ 宇目 ＋ 米水津 を含む',
       required: ['yayoi', 'ume', 'yonouzu']
@@ -83,7 +84,7 @@
     {
       id: 'gourmet',
       name: 'グルメ・特産セット',
-      score: 350,
+      score: 3500,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
       condition: '佐伯 ＋ 蒲江 ＋ 任意牌を含む',
       required: ['saiki', 'kamae']
@@ -91,14 +92,14 @@
     {
       id: 'saiki_combo',
       name: '佐伯満喫セット',
-      score: 350,
+      score: 3500,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
       condition: '佐伯 ＋ 佐伯代表名物（ごまだし・佐伯寿司・ラーメン等）を含む'
     },
     {
       id: 'sea_capes',
       name: '海と岬セット',
-      score: 300,
+      score: 3000,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
       condition: '上浦・鶴見・米水津・蒲江 のうち異なる3地域以上',
       group: ['kamiura', 'tsurumi', 'yonouzu', 'kamae']
@@ -106,7 +107,7 @@
     {
       id: 'mountain_flowers',
       name: '山と花の恵みセット',
-      score: 300,
+      score: 3000,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
       condition: '弥生・本匠・直川・宇目 のうち異なる3地域以上',
       group: ['yayoi', 'honjo', 'naokawa', 'ume']
@@ -114,7 +115,7 @@
     {
       id: 'tour_de_saiki',
       name: 'ツール・ド・佐伯賞',
-      score: 250,
+      score: 2500,
       shapeHint: '3-3-3 / 4-3-2 / 3-2-2-2',
       condition: '佐伯 ＋ 本匠 ＋ 米水津 を含む',
       required: ['saiki', 'honjo', 'yonouzu']
@@ -122,21 +123,21 @@
     {
       id: 'quartet_basic',
       name: '四地域カルテット',
-      score: 200,
+      score: 2000,
       shapeHint: '3-2-2-2',
       condition: '同じ牌3枚 ＋ 別の牌2枚×3種（計9枚）で成立'
     },
     {
       id: 'oshi_basic',
       name: '推し地域セット',
-      score: 150,
+      score: 1500,
       shapeHint: '4-3-2',
       condition: '同じ牌4枚 ＋ 別の牌3枚 ＋ 別の牌2枚（計9枚）で成立'
     },
     {
       id: 'basic',
       name: '王道セット',
-      score: 100,
+      score: 1000,
       shapeHint: '3-3-3',
       condition: 'どの3種でも3枚1組×3組（計9枚）を揃えれば成立'
     }
@@ -192,46 +193,20 @@
       if (SAIKI_SIGNATURE_MEIBUTSU[uid]) hasSaikiSig = true;
     }
 
-    if (seaCount === 4) {
-      return YAKU_MAP.sea_capes_quartet;
-    }
-    if (mtnCount === 4) {
-      return YAKU_MAP.mountain_flowers_quartet;
-    }
-    if (allMeibutsu) {
-      return YAKU_MAP.meibutsu_all;
-    }
-    if (allMeisho) {
-      return YAKU_MAP.meisho_all;
-    }
-    if (unique.s_ooiri && seaAllCount >= 2) {
-      return YAKU_MAP.ooiri_voyage;
-    }
-    if (unique.yayoi && unique.ume && unique.yonouzu) {
-      return YAKU_MAP.hanami_scenery;
-    }
-    if (unique.saiki && unique.kamae) {
-      return YAKU_MAP.gourmet;
-    }
-    if (unique.saiki && hasSaikiSig) {
-      return YAKU_MAP.saiki_combo;
-    }
-    if (seaCount >= 3) {
-      return YAKU_MAP.sea_capes;
-    }
-    if (mtnCount >= 3) {
-      return YAKU_MAP.mountain_flowers;
-    }
-    if (unique.saiki && unique.honjo && unique.yonouzu) {
-      return YAKU_MAP.tour_de_saiki;
-    }
+    if (seaCount === 4) return YAKU_MAP.sea_capes_quartet;
+    if (mtnCount === 4) return YAKU_MAP.mountain_flowers_quartet;
+    if (allMeibutsu) return YAKU_MAP.meibutsu_all;
+    if (allMeisho) return YAKU_MAP.meisho_all;
+    if (unique.s_ooiri && seaAllCount >= 2) return YAKU_MAP.ooiri_voyage;
+    if (unique.yayoi && unique.ume && unique.yonouzu) return YAKU_MAP.hanami_scenery;
+    if (unique.saiki && unique.kamae) return YAKU_MAP.gourmet;
+    if (unique.saiki && hasSaikiSig) return YAKU_MAP.saiki_combo;
+    if (seaCount >= 3) return YAKU_MAP.sea_capes;
+    if (mtnCount >= 3) return YAKU_MAP.mountain_flowers;
+    if (unique.saiki && unique.honjo && unique.yonouzu) return YAKU_MAP.tour_de_saiki;
 
-    if (shape === '3-2-2-2') {
-      return YAKU_MAP.quartet_basic;
-    }
-    if (shape === '4-3-2') {
-      return YAKU_MAP.oshi_basic;
-    }
+    if (shape === '3-2-2-2') return YAKU_MAP.quartet_basic;
+    if (shape === '4-3-2') return YAKU_MAP.oshi_basic;
     return YAKU_MAP.basic;
   }
 
@@ -457,7 +432,6 @@
     var wilds = parsed.wilds;
 
     var best = null;
-
     best = consider(best, checkNineRegions(concealed, meldList));
     best = consider(best, checkClassic333(counts, wilds, meldList, poolIds));
     best = consider(best, checkDistinctShape('4-3-2', [4, 3, 2], counts, wilds, meldList, poolIds));
@@ -465,15 +439,13 @@
 
     if (!best) return { isWin: false };
 
-    var riichiBonus = options.isRiichi ? 50 : 0;
     return {
       isWin: true,
       yaku: best.yaku,
       shape: best.shape,
       shapeLabel: SHAPE_LABELS[best.shape] || best.shape,
       baseScore: best.yaku.score,
-      riichiBonus: riichiBonus,
-      totalScore: best.yaku.score + riichiBonus,
+      totalScore: best.yaku.score,
       sets: best.sets,
       isNineRegions: best.isNineRegions
     };
@@ -518,18 +490,6 @@
     return waits;
   }
 
-  function getRiichiDiscardIndices(concealed9, melds, poolOpts) {
-    var meldList = Array.isArray(melds) ? melds : [];
-    var indices = [];
-    for (var i = 0; i < concealed9.length; i++) {
-      var sub = concealed9.slice(0, i).concat(concealed9.slice(i + 1));
-      if (getWaitingTiles(sub, meldList, poolOpts).length > 0) {
-        indices.push(i);
-      }
-    }
-    return indices;
-  }
-
   function getTileNamesText(ids) {
     return ids.map(function (id) { return Tiles.getTileInfo(id).name; }).join('・');
   }
@@ -540,7 +500,6 @@
     SHAPE_LABELS: SHAPE_LABELS,
     evaluateWin: evaluateWin,
     getWaitingTiles: getWaitingTiles,
-    getRiichiDiscardIndices: getRiichiDiscardIndices,
     countTiles: countTiles,
     getTileNamesText: getTileNamesText
   };

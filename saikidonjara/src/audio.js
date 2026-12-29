@@ -133,6 +133,10 @@
     playTone(261.63, 0.42, 'sine', 0.10, 0.38);
   }
 
+  function playTick() {
+    playTone(1240, 0.025, 'square', 0.035, 0, 880);
+  }
+
   function setMuted(flag) {
     muted = !!flag;
     try {
@@ -153,6 +157,7 @@
     playRiichi: playRiichi,
     playWin: playWin,
     playDrawGame: playDrawGame,
+    playTick: playTick,
     setMuted: setMuted,
     isMuted: isMuted
   };

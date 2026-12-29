@@ -12,175 +12,115 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="さいきいいじゃん">
   <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="大分県佐伯市の旧9地域を牌にしたご当地テーブルゲーム「さいきいいじゃん」">
+  <meta name="description" content="大分県佐伯市の旧9地域・名物・名所を牌にした2人対戦ご当地ゲーム「さいきいいじゃん」">
   <title>さいきいいじゃん — 佐伯9地域ご当地ゲーム</title>
 
-  <link rel="manifest" href="manifest.webmanifest?v=20261228-235004">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261228-235004">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261228-235004">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261228-235004">
-  <link rel="stylesheet" href="style.css?v=20261228-235004">
+  <link rel="manifest" href="manifest.webmanifest?v=20261229-101907">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20261229-101907">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20261229-101907">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20261229-101907">
+  <link rel="stylesheet" href="style.css?v=20261229-101907">
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- ヘッダーバー -->
-    <header class="topbar">
-      <div class="brand-group">
-        <div class="brand-mark" aria-hidden="true">佐</div>
-        <div class="brand-text">
-          <h1 class="brand-title">さいきいいじゃん</h1>
-          <div class="round-meta">
-            <span id="round-label">第1局</span>
-            <span class="meta-sep">・</span>
-            <span id="player-score-top">0点</span>
+    <!-- 左上の「佐」ドロワーボタン（ヘッダー全集約） -->
+    <button id="btn-drawer" class="drawer-fab" type="button" title="メニューを開く" aria-label="メニューを開く" aria-expanded="false">佐</button>
+
+    <!-- スライドドロワーメニュー -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden" aria-hidden="true">
+      <nav id="app-drawer" class="app-drawer" aria-label="アプリメニュー">
+        <div class="drawer-head">
+          <div class="brand-mark" aria-hidden="true">佐</div>
+          <div>
+            <div class="drawer-title">さいきいいじゃん</div>
+            <div id="round-label" class="drawer-sub">第1戦</div>
           </div>
+          <button id="btn-drawer-close" class="modal-close" type="button" aria-label="メニューを閉じる">✕</button>
         </div>
-      </div>
-      <div class="topbar-actions">
-        <button id="btn-install" class="icon-btn accent-btn hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">
-          <span class="btn-icon" aria-hidden="true">⬇</span><span class="btn-label">導入</span>
-        </button>
-        <button id="btn-mode" class="icon-btn mode-btn" type="button" title="対戦人数切替（4人対戦 / 2人対戦）" aria-label="対戦人数切替">
-          <span id="mode-btn-text">4人戦</span>
-        </button>
-        <button id="btn-fullscreen" class="icon-btn" type="button" title="全画面表示" aria-label="全画面表示">
-          <span class="btn-icon" aria-hidden="true">⛶</span><span class="btn-label">全画面</span>
-        </button>
-        <button id="btn-sound" class="icon-btn" type="button" title="音声切替" aria-label="音声切替">
-          <span id="sound-icon" class="btn-icon" aria-hidden="true">🔊</span>
-        </button>
-        <button id="btn-help" class="icon-btn" type="button" title="役・地域ガイド・ルール" aria-label="役・地域ガイド・ルール">
-          <span class="btn-icon" aria-hidden="true">？</span>
-        </button>
-        <button id="btn-settings" class="icon-btn" type="button" title="設定" aria-label="設定">
-          <span class="btn-icon" aria-hidden="true">⚙</span>
-        </button>
-      </div>
-    </header>
+        <div class="drawer-body scrollable-area">
+          <button id="btn-install" class="drawer-item accent hidden" type="button">⬇ アプリを導入する</button>
+          <button id="btn-fullscreen" class="drawer-item" type="button">⛶ 全画面表示</button>
+          <button id="btn-sound" class="drawer-item" type="button"><span id="sound-icon">🔊</span> <span id="sound-label">効果音：オン</span></button>
+          <button id="btn-help" class="drawer-item" type="button">？ 役・全牌ガイド＆図鑑</button>
+          <a class="drawer-item" href="manual/index.html?v=20261229-101907" target="_blank" rel="noopener noreferrer">📖 オンラインマニュアル ↗</a>
+          <button id="btn-settings" class="drawer-item" type="button">⚙ 設定・牌セット変更</button>
+          <hr class="drawer-sep">
+          <button id="btn-drawer-new" class="drawer-item" type="button">↻ 新しい試合（10,000点〜）</button>
+          <button id="btn-drawer-title" class="drawer-item" type="button">⌂ タイトル画面へ</button>
+        </div>
+      </nav>
+    </div>
 
-    <!-- 対戦卓エリア -->
-    <main class="table-area" aria-label="対戦卓">
-      <div class="table-felt">
-        <!-- CPU 席（西・北・東） -->
-        <section id="seat-west" class="seat seat-west" aria-label="西 CPU1">
-          <div class="seat-header">
-            <span class="seat-name" id="name-1">西（つるみ）</span>
-            <span class="seat-score" id="score-1">0</span>
-            <span class="seat-badge hidden" id="badge-1"></span>
-          </div>
-          <div class="cpu-hand" id="hand-1" aria-label="西の手牌"></div>
-          <div class="melds" id="melds-1"></div>
+    <!-- 2人打ち専用 対戦卓（UMPC最適化） -->
+    <main id="table-area" class="table-area" aria-label="対戦卓">
+      <div id="table-felt" class="table-felt">
+        <!-- 上段：CPU（自分と同じ牌サイズ） -->
+        <section id="seat-cpu" class="seat seat-cpu" aria-label="CPUの手牌">
+          <div id="hand-2" class="hand-row cpu-hand-row"></div>
+          <div id="melds-2" class="melds"></div>
         </section>
 
-        <section id="seat-north" class="seat seat-north" aria-label="北 CPU2">
-          <div class="seat-header">
-            <span class="seat-name" id="name-2">北（うめ）</span>
-            <span class="seat-score" id="score-2">0</span>
-            <span class="seat-badge hidden" id="badge-2"></span>
-          </div>
-          <div class="cpu-hand" id="hand-2" aria-label="北の手牌"></div>
-          <div class="melds" id="melds-2"></div>
-        </section>
-
-        <section id="seat-east" class="seat seat-east" aria-label="東 CPU3">
-          <div class="seat-header">
-            <span class="seat-name" id="name-3">東（かまえ）</span>
-            <span class="seat-score" id="score-3">0</span>
-            <span class="seat-badge hidden" id="badge-3"></span>
-          </div>
-          <div class="cpu-hand" id="hand-3" aria-label="東の手牌"></div>
-          <div class="melds" id="melds-3"></div>
-        </section>
-
-        <!-- 中央エリア（ステータス + 捨て牌） -->
-        <section class="center-zone" aria-label="場の情報と捨て牌">
-          <div class="status-hub">
-            <div class="hub-top">
-              <span class="wall-counter">山 <strong id="wall-count">0</strong> 枚</span>
-              <span class="turn-pill" id="turn-pill">準備中</span>
-              <span class="wild-counter" id="wild-badge">万能3枚</span>
-            </div>
-            <p class="status-message" id="status-message">配牌しています…</p>
+        <!-- 中央帯：両者の10,000点カウンター & 佐伯弁ヒントコーナー -->
+        <section class="score-strip" aria-label="点数とヒント">
+          <div id="score-box-cpu" class="score-pill score-cpu">
+            <span class="sp-name">CPU</span>
+            <span id="odometer-2" class="odometer" aria-live="polite"></span>
+            <span class="sp-unit">点</span>
           </div>
 
-          <div class="discards-grid">
-            <div class="discard-box discard-west">
-              <span class="discard-label">西</span>
-              <div class="discard-river" id="river-1"></div>
-            </div>
-            <div class="discard-box discard-north">
-              <span class="discard-label">北</span>
-              <div class="discard-river" id="river-2"></div>
-            </div>
-            <div class="discard-box discard-east">
-              <span class="discard-label">東</span>
-              <div class="discard-river" id="river-3"></div>
-            </div>
-            <div class="discard-box discard-south">
-              <span class="discard-label">あなた</span>
-              <div class="discard-river" id="river-0"></div>
-            </div>
+          <div id="hint-corner" class="hint-corner" aria-live="polite">
+            <span id="hint-text" class="hint-text">Enter / タップで引く</span>
+            <div id="wait-tiles" class="wait-tiles hidden"></div>
+          </div>
+
+          <div id="score-box-player" class="score-pill score-player">
+            <span class="sp-name">あなた</span>
+            <span id="odometer-0" class="odometer" aria-live="polite"></span>
+            <span class="sp-unit">点</span>
           </div>
         </section>
 
-        <!-- プレイヤーエリア -->
-        <section id="seat-south" class="seat-south" aria-label="あなたの手牌と操作">
-          <div class="player-meta-row">
-            <div class="player-id-group">
-              <span class="seat-name" id="name-0">あなた</span>
-              <span class="seat-score" id="score-0">0</span>
-              <span class="seat-badge hidden" id="badge-0"></span>
-            </div>
-            <div id="wait-bar" class="wait-bar hidden" aria-live="polite">
-              <span class="wait-title">待ち</span>
-              <div id="wait-tiles" class="wait-tiles"></div>
-            </div>
-            <div id="melds-0" class="melds player-melds"></div>
+        <!-- 捨て牌エリア（超広く確保・余白タップで牌を引く） -->
+        <section id="discards-zone" class="discards-zone" aria-label="捨て牌エリア">
+          <div class="discard-pane discard-cpu" data-draw-tap="1">
+            <span class="discard-label">CPU</span>
+            <div id="river-2" class="discard-river" data-draw-tap="1"></div>
           </div>
+          <div class="discard-pane discard-player" data-draw-tap="1">
+            <span class="discard-label">あなた</span>
+            <div id="river-0" class="discard-river" data-draw-tap="1"></div>
+          </div>
+        </section>
 
-          <div id="player-hand" class="player-hand" aria-label="自分の手牌"></div>
-
-          <div id="action-bar" class="action-bar" role="toolbar" aria-label="対戦操作">
-            <button id="btn-ron" class="act-btn act-win hidden" type="button">ロン！</button>
-            <button id="btn-tsumo" class="act-btn act-win hidden" type="button">ツモ！</button>
-            <button id="btn-pon" class="act-btn act-pon hidden" type="button">ポン</button>
-            <button id="btn-riichi" class="act-btn act-riichi hidden" type="button">リーチ</button>
-            <button id="btn-discard" class="act-btn act-discard hidden" type="button">この牌を捨てる</button>
-            <button id="btn-pass" class="act-btn act-pass hidden" type="button">スルー</button>
-            <button id="btn-sort" class="act-btn act-sort" type="button">理牌</button>
-            <button id="btn-restart-inline" class="act-btn act-sub" type="button">新局</button>
+        <!-- 下段：あなたの手牌（同じ牌サイズ＋赤▼＋横にアクション出現） -->
+        <section id="seat-player" class="seat seat-player" aria-label="あなたの手牌">
+          <div id="melds-0" class="melds player-melds"></div>
+          <div id="player-hand" class="hand-row player-hand-row"></div>
+          <div class="inline-action-slot">
+            <button id="btn-win-inline" class="inline-cta cta-win hidden" type="button">できたで！</button>
+            <button id="btn-chance-inline" class="inline-cta cta-chance hidden" type="button">チャンス！</button>
+            <button id="btn-draw-inline" class="inline-cta cta-draw hidden" type="button">引く</button>
           </div>
         </section>
       </div>
     </main>
 
-    <!-- タイトル画面 -->
+    <!-- タイトル画面（2人打ち専用） -->
     <section id="title-screen" class="title-screen" aria-label="タイトル画面">
       <div class="title-card">
         <div class="title-brand-col">
-          <div class="title-eyebrow">大分県佐伯市 ご当地テーブルゲーム</div>
+          <div class="title-eyebrow">大分県佐伯市 2人対戦ご当地ゲーム</div>
           <div class="title-logo-row">
             <div class="title-emblem" aria-hidden="true">佐</div>
             <div>
-              <h2 class="title-heading">さいきいいじゃん</h2>
-              <p class="title-sub">9地域・名物・名所をあつめていいじゃん！</p>
+              <h1 class="title-heading">さいきいいじゃん</h1>
+              <p class="title-sub">10,000点持ち・あなた vs CPU の真剣勝負！</p>
             </div>
           </div>
           <div id="title-tile-strip" class="title-tile-strip" aria-label="佐伯の牌ギャラリー"></div>
         </div>
 
         <div class="title-action-col">
-          <div class="title-mode-group" role="radiogroup" aria-label="対戦人数選択">
-            <button id="btn-title-mode-4" class="title-mode-card is-selected" type="button" data-count="4" aria-pressed="true">
-              <span class="tm-title">4人対戦</span>
-              <span class="tm-desc">あなた＋CPU 3名</span>
-            </button>
-            <button id="btn-title-mode-2" class="title-mode-card" type="button" data-count="2" aria-pressed="false">
-              <span class="tm-title">2人対戦</span>
-              <span class="tm-desc">あなた vs CPU 1名</span>
-            </button>
-          </div>
-
           <div class="title-deck-group" role="group" aria-label="牌セット選択">
             <button class="title-deck-pill is-selected" type="button" data-deck-preset="balanced">18種おすすめ</button>
             <button class="title-deck-pill" type="button" data-deck-preset="full">全29種</button>
@@ -190,10 +130,12 @@
 
           <button id="btn-title-start" class="title-start-btn" type="button">対局スタート</button>
 
+          <div class="title-key-hint">操作：←→ 選ぶ ／ Enter 引く・捨てる ／ Space できたで・くーださい・もろうた</div>
+
           <div class="title-utility-row">
             <button id="btn-title-help" class="title-util-btn" type="button">？ 役・図鑑</button>
             <button id="btn-title-settings" class="title-util-btn" type="button">⚙ 設定</button>
-            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20261228-235004" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
+            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20261229-101907" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
             <button id="btn-title-fullscreen" class="title-util-btn" type="button">⛶ 全画面</button>
             <button id="btn-title-install" class="title-util-btn title-util-accent hidden" type="button">⬇ 導入</button>
           </div>
@@ -206,7 +148,7 @@
     <!-- 目立たぬ右下の著作権ボタン ⓘ -->
     <button id="btn-license" class="license-fab" type="button" title="著作権・ライセンス表示" aria-label="著作権・ライセンス表示">i</button>
 
-    <!-- 演出コールオーバーレイ（いいじゃん！・ロン！・ポン！・リーチ！） -->
+    <!-- 演出コールオーバーレイ（できたで！・もろうた！・くーださい！） -->
     <div id="callout-overlay" class="callout-overlay hidden" aria-hidden="true">
       <div id="callout-text" class="callout-text"></div>
     </div>
@@ -230,55 +172,72 @@
             <div id="result-score-breakdown" class="result-score-breakdown"></div>
           </div>
           <div id="result-hand" class="result-hand"></div>
-          <div id="result-scores-table" class="result-scores-table"></div>
+          <div class="result-odometers">
+            <div id="res-box-cpu" class="score-pill score-cpu">
+              <span class="sp-name">CPU</span>
+              <span id="res-odometer-2" class="odometer"></span>
+              <span class="sp-unit">点</span>
+            </div>
+            <div id="res-box-player" class="score-pill score-player">
+              <span class="sp-name">あなた</span>
+              <span id="res-odometer-0" class="odometer"></span>
+              <span class="sp-unit">点</span>
+            </div>
+          </div>
         </div>
         <div class="modal-footer">
           <button id="btn-to-title-result" class="modal-btn secondary" type="button">タイトルへ</button>
-          <button id="btn-reset-match" class="modal-btn secondary" type="button">得点リセット</button>
-          <button id="btn-next-round" class="modal-btn primary" type="button">次の局へ</button>
+          <button id="btn-reset-match" class="modal-btn secondary" type="button">10,000点から</button>
+          <button id="btn-next-round" class="modal-btn primary" type="button">つぎへ (Enter)</button>
         </div>
       </div>
     </div>
 
-    <!-- ===== 役・地域ガイド & 図鑑モーダル ===== -->
+    <!-- ===== 役・全牌ガイド & 図鑑モーダル ===== -->
     <div id="modal-help" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
       <div class="modal-card modal-wide-card">
         <div class="modal-header">
-          <h2 id="help-title">役・地域ガイド &amp; 図鑑</h2>
+          <h2 id="help-title">役・全牌ガイド &amp; 図鑑</h2>
           <button class="modal-close" type="button" data-close="modal-help" aria-label="閉じる">✕</button>
         </div>
         <div class="tab-bar" role="tablist">
-          <button class="tab-btn is-active" type="button" data-tab="rules" role="tab" aria-selected="true">ルール・操作</button>
+          <button class="tab-btn is-active" type="button" data-tab="rules" role="tab" aria-selected="true">あそびかた</button>
           <button class="tab-btn" type="button" data-tab="yaku" role="tab" aria-selected="false">役一覧・図鑑</button>
           <button class="tab-btn" type="button" data-tab="regions" role="tab" aria-selected="false">全牌一覧</button>
         </div>
         <div class="modal-body scrollable-area">
           <div id="tab-rules" class="tab-panel">
             <div class="guide-section">
-              <h3>基本ルール（9枚手牌・4つのあがり形）</h3>
+              <h3>基本ルール（2人対戦・10,000点奪い合い）</h3>
               <ul class="guide-list">
-                <li>手牌は8枚からスタートし、自分の番で1枚引いて9枚にし、不要な1枚を捨てます。</li>
-                <li>ヘッダーの切替ボタンまたは設定画面から<strong>4人対戦</strong>と<strong>2人対戦（あなた vs CPU 1名）</strong>をいつでも切り替えられます。</li>
-                <li>以下の<strong>4つのあがり形</strong>のいずれかを揃えると<strong>「いいじゃん（ツモ／ロン）」</strong>であがれます（複数成立時は最高得点を自動採用）。</li>
-                <li><strong>3-3-3（王道セット・100点）：</strong>同じ地域3枚組 × 3組（計9枚）</li>
-                <li><strong>4-3-2（推し地域セット・150点）：</strong>同じ地域4枚 ＋ 別地域3枚 ＋ 別地域2枚（計9枚）</li>
-                <li><strong>3-2-2-2（四地域カルテット・200点）：</strong>同じ地域3枚 ＋ 別地域2枚 × 3地域（計9枚）</li>
-                <li><strong>九地域制覇（800点）：</strong>ポンなしで9枚すべて異なる9地域（オールマイティ代用可）</li>
-                <li><strong>オールマイティ牌（3種：豊後水道・祖母傾大崩ユネスコエコパーク・番匠川）</strong>はどの地域の牌の代わりにも使えます。</li>
-                <li>他家の捨て牌で3枚組を作れる場合は<strong>「ポン」</strong>ができます（設定でON/OFF可能）。</li>
-                <li>あと1枚であがれる状態（テンパイ）で<strong>「リーチ」</strong>を宣言してあがるとボーナス＋50点！</li>
+                <li><strong>あなた vs CPU</strong> の2人対戦で、お互い <strong>10,000点</strong> からスタートします。勝つと相手の点数を奪え、どちらかが <strong>0点</strong> になったら勝負あり！</li>
+                <li>自分の番では <strong>Enterキー</strong> または <strong>空白部分タップ</strong> で山から1枚引き、不要な1枚を捨てます。</li>
+                <li>捨てた後は自動で綺麗に並び直されます（引いた牌は右端に少し離れて表示）。</li>
+                <li><strong>4つの完成形</strong>のいずれかを揃えるとあがりです（複数成立時は最高得点を自動採用）：
+                  <ul>
+                    <li><strong>3-3-3（王道セット・1,000点）：</strong>同じ牌3枚 × 3組</li>
+                    <li><strong>4-3-2（推し地域セット・1,500点）：</strong>同じ牌4枚 ＋ 別牌3枚 ＋ 別牌2枚</li>
+                    <li><strong>3-2-2-2（四地域カルテット・2,000点）：</strong>同じ牌3枚 ＋ 別牌2枚 × 3種</li>
+                    <li><strong>九地域制覇（8,000点）：</strong>くーださいなしで旧9地域牌すべてを1枚ずつ</li>
+                  </ul>
+                </li>
+                <li><strong>くーださい：</strong>相手の捨て牌と同じ牌を2枚持っていれば取れます（最大2組まで）。</li>
+                <li><strong>もろうた！：</strong>相手の捨て牌で9枚が完成したら勝ち！</li>
+                <li><strong>できたで！：</strong>自分で引いた牌で9枚が完成したら勝ち！</li>
+                <li>※「くーださい」「もろうた！」は自動判別しません。チャンスの時は光ってお知らせするので、<strong>自分で気づいて Spaceキー または相手の光った牌をタップ</strong>して取りましょう！（そのまま引くとパスになります）</li>
+                <li>あと1枚で完成する時は、ヒント欄に<strong>「あと1枚でできるで！」</strong>と待ち牌が出ます。</li>
               </ul>
             </div>
             <div class="guide-section">
-              <h3>操作のコツ</h3>
+              <h3>キーボード操作（UMPC・PC対応）</h3>
               <ul class="guide-list">
-                <li>牌をタップすると浮き上がって選択されます。初期設定では<strong>「選択→もう一度タップ または 捨てるボタン」</strong>で打牌します（誤タップ防止）。</li>
-                <li>設定画面で「1タップ即打牌」にも切り替えできます。</li>
-                <li>テンパイ中は手牌の上部に<strong>待ち牌</strong>が自動表示されます。</li>
+                <li><strong>← / → キー：</strong>牌を選択（選ばれた牌の上に赤い <strong>▼</strong> が出ます）</li>
+                <li><strong>Enter キー：</strong>牌を引く ／ 選んだ牌を捨てる ／ 次の勝負へ進む</li>
+                <li><strong>Space キー：</strong>「できたで！」／ チャンス時に「もろうた！」「くーださい！」</li>
               </ul>
             </div>
             <div class="guide-section">
-              <a class="manual-link-btn" href="manual/index.html?v=20261228-235004" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
+              <a class="manual-link-btn" href="manual/index.html?v=20261229-101907" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
             </div>
           </div>
 
@@ -306,13 +265,6 @@
           <button class="modal-close" type="button" data-close="modal-settings" aria-label="閉じる">✕</button>
         </div>
         <div class="modal-body scrollable-area">
-          <div class="setting-row">
-            <label for="opt-player-count">対戦人数</label>
-            <select id="opt-player-count">
-              <option value="4">4人対戦（あなた＋CPU 3名）</option>
-              <option value="2">2人対戦（あなた vs CPU 1名）</option>
-            </select>
-          </div>
           <div class="setting-row">
             <label for="opt-deck-preset">使用する牌セット</label>
             <select id="opt-deck-preset">
@@ -345,11 +297,11 @@
             </select>
           </div>
           <div class="setting-row">
-            <label for="opt-allow-pon">ポンを許可する</label>
+            <label for="opt-allow-pon">「くーださい」を許可</label>
             <input id="opt-allow-pon" type="checkbox">
           </div>
           <div class="setting-row">
-            <label for="opt-discard-mode">打牌操作方式</label>
+            <label for="opt-discard-mode">タップ打牌方式</label>
             <select id="opt-discard-mode">
               <option value="confirm">確認2タップ（誤操作防止）</option>
               <option value="instant">1タップ即打牌</option>
@@ -358,44 +310,22 @@
           <div class="setting-row">
             <label for="opt-cpu-speed">CPU思考スピード</label>
             <select id="opt-cpu-speed">
-              <option value="fast">速い（約180ms）</option>
-              <option value="normal">標準（約400ms）</option>
-              <option value="slow">ゆっくり（約700ms）</option>
+              <option value="fast">速い（約220ms）</option>
+              <option value="normal">標準（約450ms）</option>
+              <option value="slow">ゆっくり（約750ms）</option>
             </select>
           </div>
-          <div class="setting-note">※牌セット・各牌枚数・オールマイティ枚数の変更は次の局から反映されます。</div>
+          <div class="setting-note">※牌セット・各牌枚数・万能枚数の変更は次の勝負から反映されます。</div>
           <hr class="setting-sep">
           <div class="setting-actions">
-            <button id="btn-to-title-settings" class="modal-btn secondary" type="button">タイトル画面へ戻る</button>
-            <button id="btn-purge-cache" class="modal-btn secondary" type="button">キャッシュ削除して再読込</button>
+            <button id="btn-to-title-settings" class="modal-btn secondary" type="button">タイトル画面へ</button>
+            <button id="btn-purge-cache" class="modal-btn secondary" type="button">キャッシュ削除再読込</button>
             <button id="btn-reset-stats" class="modal-btn danger" type="button">戦績・図鑑を初期化</button>
           </div>
-          <div class="version-info">ビルド版: <span id="app-version-label">20261228-235004</span></div>
+          <div class="version-info">ビルド版: <span id="app-version-label">20261229-101907</span></div>
         </div>
         <div class="modal-footer">
           <button class="modal-btn primary" type="button" data-close="modal-settings">完了</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== iOS 全画面ガイドモーダル ===== -->
-    <div id="modal-ios-guide" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-guide-title">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h2 id="ios-guide-title">iPad / iPhone 全画面表示の手順</h2>
-          <button class="modal-close" type="button" data-close="modal-ios-guide" aria-label="閉じる">✕</button>
-        </div>
-        <div class="modal-body scrollable-area">
-          <p class="guide-note">Safari ではブラウザの仕様上、ホーム画面に追加するとアドレスバーなしの全画面アプリとして遊べます。</p>
-          <ol class="guide-list ordered">
-            <li>Safari のツールバーにある<strong>共有ボタン（□↑）</strong>をタップします。</li>
-            <li>メニューをスクロールして<strong>「ホーム画面に追加」</strong>をタップします。</li>
-            <li>右上の<strong>「追加」</strong>をタップします。</li>
-            <li>ホーム画面に作成された<strong>「さいきいいじゃん」</strong>アイコンから起動すると全画面で楽しめます。</li>
-          </ol>
-        </div>
-        <div class="modal-footer">
-          <button class="modal-btn primary" type="button" data-close="modal-ios-guide">わかりました</button>
         </div>
       </div>
     </div>
@@ -408,9 +338,9 @@
           <button class="modal-close" type="button" data-close="modal-deck" aria-label="閉じる">✕</button>
         </div>
         <div class="deck-toolbar">
-          <button id="btn-deck-all" class="act-btn act-sort" type="button">全29種</button>
-          <button id="btn-deck-balanced" class="act-btn act-sort" type="button">おすすめ18種</button>
-          <button id="btn-deck-regions" class="act-btn act-sort" type="button">9地域のみ</button>
+          <button id="btn-deck-all" class="modal-btn secondary btn-compact" type="button">全29種</button>
+          <button id="btn-deck-balanced" class="modal-btn secondary btn-compact" type="button">おすすめ18種</button>
+          <button id="btn-deck-regions" class="modal-btn secondary btn-compact" type="button">9地域のみ</button>
           <span id="deck-picker-status" class="deck-picker-status">選択中: 18種</span>
         </div>
         <div class="modal-body scrollable-area">
@@ -419,6 +349,28 @@
         <div class="modal-footer">
           <button class="modal-btn secondary" type="button" data-close="modal-deck">キャンセル</button>
           <button id="btn-deck-apply" class="modal-btn primary" type="button">この構成を適用</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== iOS 全画面ガイドモーダル ===== -->
+    <div id="modal-ios-guide" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-guide-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="ios-guide-title">iPad / iPhone 全画面表示の手順</h2>
+          <button class="modal-close" type="button" data-close="modal-ios-guide" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body scrollable-area">
+          <p class="guide-note">Safari ではホーム画面に追加すると、アドレスバーなしの全画面アプリとして遊べます。</p>
+          <ol class="guide-list ordered">
+            <li>Safari のツールバーにある<strong>共有ボタン（□↑）</strong>をタップします。</li>
+            <li><strong>「ホーム画面に追加」</strong>をタップします。</li>
+            <li>右上の<strong>「追加」</strong>をタップします。</li>
+            <li>ホーム画面の<strong>「さいきいいじゃん」</strong>から起動すると全画面で楽しめます。</li>
+          </ol>
+        </div>
+        <div class="modal-footer">
+          <button class="modal-btn primary" type="button" data-close="modal-ios-guide">わかりました</button>
         </div>
       </div>
     </div>
@@ -433,8 +385,8 @@
         <div class="modal-body scrollable-area">
           <div class="guide-section">
             <h3>さいきいいじゃん（佐伯9地域ご当地ゲーム）</h3>
-            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261228-235004</code></p>
-            <p class="guide-note">外部ライブラリ・外部フレームワークを使用しない、純粋な HTML5 / CSS3 / Vanilla JavaScript（Web Audio API・インラインSVG）構成です。</p>
+            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20261229-101907</code></p>
+            <p class="guide-note">外部ライブラリ・外部フレームワーク不使用の HTML5 / CSS3 / Vanilla JavaScript（Web Audio API・インラインSVG）構成です。</p>
           </div>
           <div class="guide-section">
             <h3>MIT License</h3>
@@ -488,11 +440,11 @@ SOFTWARE.</pre>
     </div>
   </div>
 
-  <script defer src="assets/tiles/custom-tiles.js?v=20261228-235004"></script>
-  <script defer src="src/tiles.js?v=20261228-235004"></script>
-  <script defer src="src/yaku.js?v=20261228-235004"></script>
-  <script defer src="src/ai.js?v=20261228-235004"></script>
-  <script defer src="src/audio.js?v=20261228-235004"></script>
-  <script defer src="src/main.js?v=20261228-235004"></script>
+  <script defer src="assets/tiles/custom-tiles.js?v=20261229-101907"></script>
+  <script defer src="src/tiles.js?v=20261229-101907"></script>
+  <script defer src="src/yaku.js?v=20261229-101907"></script>
+  <script defer src="src/ai.js?v=20261229-101907"></script>
+  <script defer src="src/audio.js?v=20261229-101907"></script>
+  <script defer src="src/main.js?v=20261229-101907"></script>
 </body>
 </html>

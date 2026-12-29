@@ -7,8 +7,8 @@
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>オンラインマニュアル — さいきいいじゃん</title>
-  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=20261228-235004">
-  <link rel="stylesheet" href="manual.css?v=20261228-235004">
+  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=20261229-101907">
+  <link rel="stylesheet" href="manual.css?v=20261229-101907">
 </head>
 <body>
   <header class="hero">
@@ -17,7 +17,7 @@
         <h1>さいきいいじゃん オンラインマニュアル</h1>
         <p>大分県佐伯市の旧9地域を牌にした、ご当地テーブルゲーム Webアプリの遊び方ガイド</p>
       </div>
-      <a class="back-btn" href="../index.html?v=20261228-235004">← ゲームに戻る</a>
+      <a class="back-btn" href="../index.html?v=20261229-101907">← ゲームに戻る</a>
     </div>
   </header>
 
@@ -40,13 +40,15 @@
     <section id="overview">
       <h2>1. アプリ概要</h2>
       <p>
-        「さいきいいじゃん」は、大分県佐伯市の旧9地域（<strong>佐伯・上浦・弥生・本匠・直川・宇目・鶴見・米水津・蒲江</strong>）を
-        9種類の牌にしたご当地テーブルゲームです。<strong>4人対戦（あなた＋CPU 3名）</strong>と<strong>2人対戦（あなた vs CPU 1名）</strong>をいつでも切り替えられます。
+        「さいきいいじゃん」は、大分県佐伯市の旧9地域・名物・名所を全32種類のオリジナルSVG牌にした、
+        <strong>あなた vs CPU の2人対戦専用</strong>ご当地テーブルゲームです。お互い <strong>10,000点</strong> からスタートし、
+        相手の持ち点を <strong>0点</strong> にしたら完全勝利です！
       </p>
       <ul>
-        <li><strong>外部依存ゼロ:</strong> HTML5 / CSS3 / Vanilla JS のみで動作し、外部画像なしでもインラインSVGで即遊べます。</li>
-        <li><strong>マルチデバイス対応:</strong> PC Chrome、iPad Safari（縦横）、Android Chrome、スマホ・iPhone（縦横）に対応しています。</li>
-        <li><strong>記録・図鑑機能:</strong> 対局数、勝利数、最高得点、達成した役の図鑑をブラウザ（<code>localStorage</code>）に保存します。</li>
+        <li><strong>外部依存ゼロ:</strong> HTML5 / CSS3 / Vanilla JS のみ（全32種インラインSVG）。</li>
+        <li><strong>UMPC・低解像度＆キーボード対応:</strong> <code>← →</code> 選択（赤 <strong>▼</strong>）／<code>Enter</code> 引く・捨てる／<code>Space</code> できたで・くーださい・もろうた。</li>
+        <li><strong>マルチデバイス対応:</strong> UMPC、PC Chrome、iPad Safari、Android Chrome、スマホ・iPhone（縦横）。</li>
+        <li><strong>記録・図鑑機能:</strong> 勝負数・勝ち数・最高役点・達成役図鑑をブラウザ（<code>localStorage</code>）に保存します。</li>
       </ul>
     </section>
 
@@ -69,23 +71,30 @@
     <section id="rules">
       <h2>3. 基本ルールと進行</h2>
       <ol>
-        <li><strong>タイトル画面:</strong> 起動すると全12種（9地域＋3種のオールマイティ）の牌が並ぶタイトル画面が表示されます。「4人対戦」または「2人対戦」を選んで<strong>「対局スタート」</strong>を押してください。</li>
-        <li><strong>配牌:</strong> 参加人数（4人または2人）に応じて各プレイヤーへ8枚ずつ配られます。牌構成はどちらのモードでも全9地域×9枚＋オールマイティ1〜3枚（標準3枚：豊後水道・祖母傾大崩ユネスコエコパーク・番匠川）で共通です。</li>
-        <li><strong>ツモと打牌:</strong> 自分の番で1枚引いて9枚にし、不要な1枚を選んで捨てます。</li>
-        <li><strong>あがり形（4種類）:</strong> 以下のいずれかを揃えると「いいじゃん（ツモ／ロン）」であがれます（複数成立時は最高得点を自動採用）。
+        <li><strong>タイトル画面:</strong> 牌セット（18種おすすめ／全29種／9地域のみ／カスタム）を選んで<strong>「対局スタート」</strong>を押してください。</li>
+        <li><strong>持ち点:</strong> あなた・CPU とも <strong>10,000点</strong> から始まります。勝つと相手の点数が1の位からクルクル回りながら減り、自分の点が増えます。どちらかが <strong>0点</strong> で決着！</li>
+        <li><strong>配牌:</strong> お互いに8枚ずつ配られ、自動で綺麗に並びます。</li>
+        <li><strong>手動で引く・捨てる:</strong> 自分の番は <strong>Enterキー</strong> または <strong>卓の空白部分タップ</strong> で山から1枚引き、不要な1枚を捨てます（捨てた後は自動で並び直されます）。</li>
+        <li><strong>完成形（4種類）:</strong> 以下のいずれかを揃えるとあがりです（複数成立時は最高得点を自動採用・カンはありませんが `4-3-2` の4枚構成はアリ）。
           <ul>
-            <li><strong>3-3-3（王道セット・100点）:</strong> 同じ地域3枚組 × 3組（計9枚）</li>
-            <li><strong>4-3-2（推し地域セット・150点）:</strong> 同じ地域4枚 ＋ 別地域3枚 ＋ 別地域2枚（計9枚）</li>
-            <li><strong>3-2-2-2（四地域カルテット・200点）:</strong> 同じ地域3枚 ＋ 別地域2枚 × 3地域（計9枚）</li>
-            <li><strong>九地域制覇（800点）:</strong> ポンなしで9枚すべて異なる9地域（オールマイティ代用可）</li>
+            <li><strong>3-3-3（王道セット・1,000点）:</strong> 同じ牌3枚 × 3組</li>
+            <li><strong>4-3-2（推し地域セット・1,500点）:</strong> 同じ牌4枚 ＋ 別牌3枚 ＋ 別牌2枚</li>
+            <li><strong>3-2-2-2（四地域カルテット・2,000点）:</strong> 同じ牌3枚 ＋ 別牌2枚 × 3種</li>
+            <li><strong>九地域制覇（8,000点）:</strong> くーださいなしで旧9地域牌すべてを1枚ずつ</li>
           </ul>
         </li>
-        <li><strong>ポン（任意）:</strong> 他家の捨て牌で3枚組が作れる場合、「ポン」ボタンが表示されます。設定からON/OFF可能です。</li>
-        <li><strong>リーチ:</strong> あと1枚であがれる状態（テンパイ）のときに「リーチ」を宣言し、そのままあがると<strong>ボーナス＋50点</strong>が加算されます。</li>
-        <li><strong>流局:</strong> 山牌がすべてなくなると引き分け（流局）となり、次の局へ進みます。</li>
+        <li><strong>くーださい・もろうた！・できたで！:</strong>
+          <ul>
+            <li><strong>くーださい：</strong>相手の捨て牌と同じ牌を2枚持っていれば取れます（最大2組）。</li>
+            <li><strong>もろうた！：</strong>相手の捨て牌で9枚が完成したら勝ち！</li>
+            <li><strong>できたで！：</strong>自分で引いた牌で9枚が完成したら勝ち！</li>
+          </ul>
+          ※「くーださい」「もろうた！」は自動判別しません。チャンス時は相手の最新捨て牌が光ってお知らせするので、<strong>自分で気づいて Spaceキー または光った牌をタップ</strong>して取りましょう！（気づかずに引くとパスになります）
+        </li>
+        <li><strong>おしまい（引き分け）:</strong> 山の牌がなくなると引き分けで次の勝負へ進みます。</li>
       </ol>
       <div class="callout">
-        <strong>ヒント:</strong> テンパイ中は自分の手牌の左上に「待ち」バーが自動で表示され、どの牌が来ればあがれるかひと目で分かります。
+        <strong>ヒントコーナー:</strong> あと1枚で完成する時は、中央のヒント欄に佐伯弁で<strong>「あと1枚でできるで！」</strong>と待ち牌が表示されます。
       </div>
     </section>
 
@@ -98,37 +107,40 @@
             <tr><th>役名</th><th>点数</th><th>対応形</th><th>成立条件</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>オール佐伯（一色）</strong></td><td>1,000点</td><td>3-3-3</td><td>同じ地域1種類だけで9枚すべて揃える（オールマイティ代用可）</td></tr>
-            <tr><td><strong>九地域制覇</strong></td><td>800点</td><td>九地域制覇</td><td>ポンなしで手牌9枚すべて異なる9地域（オールマイティ代用可）</td></tr>
-            <tr><td><strong>海と岬カルテット</strong></td><td>500点</td><td>3-2-2-2</td><td>上浦 ＋ 鶴見 ＋ 米水津 ＋ 蒲江 の4地域すべてを含む</td></tr>
-            <tr><td><strong>山と花の恵みカルテット</strong></td><td>500点</td><td>3-2-2-2</td><td>弥生 ＋ 本匠 ＋ 直川 ＋ 宇目 の4地域すべてを含む</td></tr>
-            <tr><td><strong>佐伯グルメ三昧</strong></td><td>450点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>異なる3種類以上の「名物」牌だけであがり形を完成</td></tr>
-            <tr><td><strong>絶景・名所めぐり</strong></td><td>450点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>異なる3種類以上の「名所・島」牌だけであがり形を完成</td></tr>
-            <tr><td><strong>大入島クルーズ</strong></td><td>400点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>大入島 ＋ 海の地域・名所牌を2種類以上含む</td></tr>
-            <tr><td><strong>お花見と絶景セット</strong></td><td>350点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>弥生 ＋ 宇目 ＋ 米水津 を含む</td></tr>
-            <tr><td><strong>グルメ・特産セット</strong></td><td>350点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>佐伯 ＋ 蒲江 ＋ 任意牌を含む</td></tr>
-            <tr><td><strong>佐伯満喫セット</strong></td><td>350点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>佐伯 ＋ 佐伯代表名物（ごまだし・佐伯寿司・ラーメン等）を含む</td></tr>
-            <tr><td><strong>海と岬セット</strong></td><td>300点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>上浦・鶴見・米水津・蒲江 のうち異なる3地域以上</td></tr>
-            <tr><td><strong>山と花の恵みセット</strong></td><td>300点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>弥生・本匠・直川・宇目 のうち異なる3地域以上</td></tr>
-            <tr><td><strong>ツール・ド・佐伯賞</strong></td><td>250点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>佐伯 ＋ 本匠 ＋ 米水津 を含む</td></tr>
-            <tr><td><strong>四地域カルテット</strong></td><td>200点</td><td>3-2-2-2</td><td>同じ地域3枚 ＋ 別地域2枚×3地域（計9枚）</td></tr>
-            <tr><td><strong>推し地域セット</strong></td><td>150点</td><td>4-3-2</td><td>同じ地域4枚 ＋ 別地域3枚 ＋ 別地域2枚（計9枚）</td></tr>
-            <tr><td><strong>王道セット</strong></td><td>100点</td><td>3-3-3</td><td>どの3地域でも3枚1組 × 3組を揃えれば成立</td></tr>
+            <tr><td><strong>オール佐伯（一色）</strong></td><td>10,000点</td><td>3-3-3</td><td>同じ地域1種類だけで9枚すべて揃える（万能代用可）</td></tr>
+            <tr><td><strong>九地域制覇</strong></td><td>8,000点</td><td>九地域制覇</td><td>くーださいなしで旧9地域牌すべてを1枚ずつ揃える（万能代用可）</td></tr>
+            <tr><td><strong>海と岬カルテット</strong></td><td>5,000点</td><td>3-2-2-2</td><td>上浦 ＋ 鶴見 ＋ 米水津 ＋ 蒲江 の4地域すべてを含む</td></tr>
+            <tr><td><strong>山と花の恵みカルテット</strong></td><td>5,000点</td><td>3-2-2-2</td><td>弥生 ＋ 本匠 ＋ 直川 ＋ 宇目 の4地域すべてを含む</td></tr>
+            <tr><td><strong>佐伯グルメ三昧</strong></td><td>4,500点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>異なる3種類以上の「名物」牌だけで完成</td></tr>
+            <tr><td><strong>絶景・名所めぐり</strong></td><td>4,500点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>異なる3種類以上の「名所・島」牌だけで完成</td></tr>
+            <tr><td><strong>大入島クルーズ</strong></td><td>4,000点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>大入島 ＋ 海の地域・名所牌を2種類以上含む</td></tr>
+            <tr><td><strong>お花見と絶景セット</strong></td><td>3,500点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>弥生 ＋ 宇目 ＋ 米水津 を含む</td></tr>
+            <tr><td><strong>グルメ・特産セット</strong></td><td>3,500点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>佐伯 ＋ 蒲江 ＋ 任意牌を含む</td></tr>
+            <tr><td><strong>佐伯満喫セット</strong></td><td>3,500点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>佐伯 ＋ 佐伯代表名物（ごまだし・佐伯寿司・ラーメン等）を含む</td></tr>
+            <tr><td><strong>海と岬セット</strong></td><td>3,000点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>上浦・鶴見・米水津・蒲江 のうち異なる3地域以上</td></tr>
+            <tr><td><strong>山と花の恵みセット</strong></td><td>3,000点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>弥生・本匠・直川・宇目 のうち異なる3地域以上</td></tr>
+            <tr><td><strong>ツール・ド・佐伯賞</strong></td><td>2,500点</td><td>3-3-3 / 4-3-2 / 3-2-2-2</td><td>佐伯 ＋ 本匠 ＋ 米水津 を含む</td></tr>
+            <tr><td><strong>四地域カルテット</strong></td><td>2,000点</td><td>3-2-2-2</td><td>同じ牌3枚 ＋ 別の牌2枚×3種（計9枚）</td></tr>
+            <tr><td><strong>推し地域セット</strong></td><td>1,500点</td><td>4-3-2</td><td>同じ牌4枚 ＋ 別の牌3枚 ＋ 別の牌2枚（計9枚）</td></tr>
+            <tr><td><strong>王道セット</strong></td><td>1,000点</td><td>3-3-3</td><td>どの3種でも3枚1組 × 3組を揃えれば成立</td></tr>
           </tbody>
         </table>
       </div>
     </section>
 
     <section id="controls">
-      <h2>5. 操作方法（PC / iPad / スマホ）</h2>
+      <h2>5. 操作方法（UMPC・キーボード / タッチ）</h2>
       <ul>
-        <li><strong>対戦人数切替（4人戦 / 2人戦）:</strong> タイトル画面、画面上部の<strong>「4人戦 / 2人戦」</strong>ボタン、または「⚙ 設定」→「対戦人数」から切り替えられます。2人対戦ではあなた（下）とCPU（上・対面）のシンプルなレイアウトになり、サクサク役作りを楽しめます。</li>
-        <li><strong>タイトル画面へ戻る:</strong> リザルト画面の「タイトルへ」または「⚙ 設定」→「タイトル画面へ戻る」からいつでも戻れます。</li>
-        <li><strong>打牌（初期設定・確認2タップ）:</strong> 1回目のタップで牌が浮き上がって選択されます。同じ牌をもう一度タップするか、「この牌を捨てる」ボタンを押すと捨てられます。</li>
-        <li><strong>打牌（1タップ即打牌）:</strong> 右上「⚙ 設定」から「1タップ即打牌」に切り替えることもできます。</li>
-        <li><strong>理牌:</strong> 手牌を地域順（オールマイティは右端）に並べ替えます。</li>
-        <li><strong>誤操作防止:</strong> 卓上でのダブルタップ拡大、ピンチズーム、意図しないスクロール・バウンスを抑止しています。</li>
-        <li><strong>縦向き・横向き対応:</strong> PC・iPad・Android・iPhoneの縦横どちらでもプレイできます。スマホ縦向きでは手牌が<strong>5枚＋4枚の2段</strong>に配置され、大きくタップしやすくなっています。</li>
+        <li><strong>「佐」メニューボタン（左上）:</strong> タイトル・全画面・効果音・役/全牌ガイド・マニュアル・設定・新しい試合・タイトルへ戻る をすべて1つにまとめています。</li>
+        <li><strong>キーボード操作:</strong>
+          <ul>
+            <li><strong><code>←</code> / <code>→</code> キー：</strong>牌を選択（選ばれた牌の上に赤い <strong>▼</strong> が出ます）</li>
+            <li><strong><code>Enter</code> キー：</strong>牌を引く ／ 選んだ牌を捨てる ／ 次の勝負へ進む</li>
+            <li><strong><code>Space</code> キー：</strong>「できたで！」／ チャンス時に「もろうた！」「くーださい！」</li>
+          </ul>
+        </li>
+        <li><strong>タップ操作:</strong> 空白部分タップで牌を引く、牌をタップ→再タップで捨てる（設定で1タップ即打牌も可）、チャンス時は相手の光っている捨て牌をタップして取得。</li>
+        <li><strong>自動並び直し:</strong> 捨てた後は毎回自動で綺麗に整列します。</li>
       </ul>
     </section>
 
@@ -183,7 +195,7 @@
         <li><strong>佐伯市立本匠中学校 ホームページ</strong>（<a href="https://tyu.oita-ed.jp/saiki/honjyou/" target="_blank" rel="noopener noreferrer">https://tyu.oita-ed.jp/saiki/honjyou/</a>）：因尾茶（釜炒り茶）</li>
         <li><strong>国土地理院 地理院地図</strong>（<a href="https://maps.gsi.go.jp/#13/33.003985/131.947346/&amp;base=std&amp;ls=std&amp;disp=1&amp;vs=c1g1j0h0k0l0u0t0z0r0s0m0f1" target="_blank" rel="noopener noreferrer">https://maps.gsi.go.jp/</a>）：大入島</li>
       </ul>
-      <p class="callout">ビルドバージョン: <code>20261228-235004</code></p>
+      <p class="callout">ビルドバージョン: <code>20261229-101907</code></p>
     </section>
   </main>
 
@@ -192,8 +204,8 @@
   </footer>
 
   <script>window.SAIKI_ASSET_PREFIX = '../';</script>
-  <script defer src="../assets/tiles/custom-tiles.js?v=20261228-235004"></script>
-  <script defer src="../src/tiles.js?v=20261228-235004"></script>
+  <script defer src="../assets/tiles/custom-tiles.js?v=20261229-101907"></script>
+  <script defer src="../src/tiles.js?v=20261229-101907"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
       var container = document.getElementById('manual-tile-gallery');

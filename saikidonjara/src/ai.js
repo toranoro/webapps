@@ -129,7 +129,7 @@
       var val = evaluateHandPotential(rest, meldList, poolOpts);
 
       if (Tiles.isWildTile(tile)) {
-        val -= 5000;
+        val -= 50000;
       }
 
       val += Math.random() * 6;
@@ -182,33 +182,8 @@
     return bestAfter > before + 220;
   }
 
-  function shouldRiichi(concealed9, melds, wallRemaining, poolOpts) {
-    if (wallRemaining < 8) return -1;
-    var indices = Yaku.getRiichiDiscardIndices(concealed9, melds, poolOpts);
-    if (indices.length === 0) return -1;
-
-    var bestIdx = -1;
-    var bestWaitScore = -Infinity;
-    for (var i = 0; i < indices.length; i++) {
-      var idx = indices[i];
-      if (Tiles.isWildTile(concealed9[idx])) continue;
-      var rest = concealed9.slice(0, idx).concat(concealed9.slice(idx + 1));
-      var waits = Yaku.getWaitingTiles(rest, melds, poolOpts);
-      var s = waits.length * 100;
-      for (var w = 0; w < waits.length; w++) {
-        if (waits[w].baseScore > s) s += waits[w].baseScore * 0.2;
-      }
-      if (s > bestWaitScore) {
-        bestWaitScore = s;
-        bestIdx = idx;
-      }
-    }
-    return bestIdx;
-  }
-
   NS.AI = {
     chooseDiscard: chooseDiscard,
-    shouldPon: shouldPon,
-    shouldRiichi: shouldRiichi
+    shouldPon: shouldPon
   };
 })(window);
