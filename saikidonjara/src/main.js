@@ -7,7 +7,7 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261229-101907';
+  var APP_VERSION = '20261229-102620';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
@@ -979,6 +979,8 @@
           e.stopPropagation();
           claimChanceWithSpaceOrTap();
         });
+      } else {
+        node.style.zIndex = String(r + 1);
       }
       river.appendChild(node);
     }
@@ -1024,14 +1026,12 @@
     var waitBox = el('wait-tiles');
     var btnWin = el('btn-win-inline');
     var btnChance = el('btn-chance-inline');
-    var btnDraw = el('btn-draw-inline');
 
     hintCorner.className = 'hint-corner';
     waitBox.innerHTML = '';
     waitBox.classList.add('hidden');
     btnWin.classList.add('hidden');
     btnChance.classList.add('hidden');
-    btnDraw.classList.add('hidden');
 
     var hand = state.hands[0];
     var total = hand.length + state.melds[0].length * 3;
@@ -1040,12 +1040,10 @@
       hintCorner.classList.add('is-draw');
       if (state.chanceInfo) {
         hintCorner.classList.add('is-chance');
-        hintText.textContent = 'チャンス！（Space / 光った牌） 捨てる→引く';
+        hintText.textContent = 'チャンスやで！（Space / 光った牌） 引くとパスやー';
         btnChance.classList.remove('hidden');
-        btnDraw.classList.remove('hidden');
       } else {
-        hintText.textContent = 'Enter / タップで牌を引くで！';
-        btnDraw.classList.remove('hidden');
+        hintText.textContent = 'Enterかタップで牌を引いてなー';
       }
       return;
     }
@@ -1060,12 +1058,12 @@
           return;
         }
       }
-      hintText.textContent = '←→で選んで Enter で捨てるで！';
+      hintText.textContent = '←→で選んで Enter で捨ててなー';
       return;
     }
 
     if (state.phase === 'CPU_TURN') {
-      // 待ち牌があれば佐伯弁ヒント「あと1枚でできるで！」
+      // 待ち牌があれば北部佐伯弁ヒント「あと1枚でできるで！」
       if (total === 8) {
         var waits = Yaku.getWaitingTiles(hand, state.melds[0], getPoolOpts());
         if (waits.length > 0) {
@@ -1078,7 +1076,7 @@
           return;
         }
       }
-      hintText.textContent = 'CPUが考えとるよ…';
+      hintText.textContent = 'CPUがしんけん考えよるわぁ';
       return;
     }
 
@@ -1386,10 +1384,6 @@
     el('btn-chance-inline').addEventListener('click', function (e) {
       e.stopPropagation();
       claimChanceWithSpaceOrTap();
-    });
-    el('btn-draw-inline').addEventListener('click', function (e) {
-      e.stopPropagation();
-      playerDrawFromDeck();
     });
 
     // 音・ガイド・設定・ライセンス

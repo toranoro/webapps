@@ -15,8 +15,8 @@
 
   /* あなた・CPU 共通の牌サイズ（画面幅/高さに応じて最適化） */
   --tile-w: clamp(46px, 6.8vw, 76px);
-  --discard-tile-w: clamp(34px, 4.4vw, 52px);
-  --meld-tile-w: clamp(30px, 3.8vw, 46px);
+  --discard-tile-w: clamp(48px, 6.2vw, 72px);
+  --meld-tile-w: clamp(32px, 4vw, 48px);
 }
 
 *, *::before, *::after {
@@ -465,8 +465,15 @@ button, select, input {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 4px;
+  row-gap: 6px;
+  column-gap: 0;
+  padding: 5px 8px 6px 2px;
   overflow: hidden;
+}
+
+/* 捨て牌を約1/3ずつ重ねて、その分大きく見やすく表示 */
+.discard-river .tile-discard:not(:last-child) {
+  margin-right: calc(var(--discard-tile-w) * -0.33);
 }
 
 /* ========== 牌デザイン ========== */
@@ -553,12 +560,14 @@ button.tile {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.65), 0 3px 8px rgba(0, 0, 0, 0.45);
 }
 
-/* チャンス時：相手の最新捨て牌を強調表示してタップ取得可能に */
+/* チャンス時：相手の最新捨て牌は重ねずに離して強調表示！ */
 .tile-discard.is-chance-target {
   cursor: pointer;
+  margin-left: calc(var(--discard-tile-w) * 0.42) !important;
+  margin-right: 0 !important;
   box-shadow: 0 0 0 3px #ffe066, 0 0 18px rgba(255, 224, 102, 0.92);
   animation: chance-glow 0.68s ease-in-out infinite alternate;
-  z-index: 4;
+  z-index: 40 !important;
 }
 
 @keyframes chance-glow {
@@ -622,13 +631,6 @@ button.tile {
   background: linear-gradient(135deg, #74c0fc, #1c7ed6);
   border-color: #d0ebff;
   color: #ffffff;
-}
-
-.cta-draw {
-  background: linear-gradient(135deg, #69db7c, #2b8a3e);
-  border-color: #d3f9d8;
-  color: #0b2e13;
-  animation: none;
 }
 
 @keyframes pulse-cta {
@@ -1267,7 +1269,7 @@ button.tile {
 @media (max-height: 560px) and (orientation: landscape) {
   :root {
     --tile-w: clamp(40px, 11.4vh, 62px);
-    --discard-tile-w: clamp(32px, 9vh, 46px);
+    --discard-tile-w: clamp(44px, 12.2vh, 62px);
     --meld-tile-w: clamp(28px, 7.6vh, 38px);
   }
   .drawer-fab {
@@ -1289,7 +1291,7 @@ button.tile {
   .discards-zone { gap: 6px; }
   .discard-pane { padding: 4px 6px; gap: 2px; }
   .discard-label { font-size: 9.5px; }
-  .discard-river { gap: 3px; }
+  .discard-river { row-gap: 4px; padding: 4px 8px 4px 2px; }
   .tile.is-selected::before { top: -14px; font-size: 12px; }
   .inline-cta { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
 
@@ -1323,7 +1325,7 @@ button.tile {
 @media (max-width: 599px) {
   :root {
     --tile-w: clamp(46px, 14.5vw, 60px);
-    --discard-tile-w: clamp(30px, 8.8vw, 38px);
+    --discard-tile-w: clamp(42px, 13vw, 54px);
     --meld-tile-w: clamp(26px, 7.2vw, 32px);
   }
   .drawer-fab { width: 32px; height: 32px; font-size: 17px; }
@@ -1390,7 +1392,7 @@ button.tile {
 @media (max-width: 599px) and (max-height: 700px) {
   :root {
     --tile-w: clamp(38px, 11.5vw, 46px);
-    --discard-tile-w: 28px;
+    --discard-tile-w: 38px;
   }
   .seat-cpu { padding-top: 32px; }
   .player-hand-row { gap: 10px 3px; }
