@@ -122,14 +122,14 @@
     },
     {
       id: 'quartet_basic',
-      name: '四地域カルテット',
+      name: '四種カルテット',
       score: 2000,
       shapeHint: '3-2-2-2',
       condition: '同じ牌3枚 ＋ 別の牌2枚×3種（計9枚）で成立'
     },
     {
       id: 'oshi_basic',
-      name: '推し地域セット',
+      name: 'イチ推しセット',
       score: 1500,
       shapeHint: '4-3-2',
       condition: '同じ牌4枚 ＋ 別の牌3枚 ＋ 別の牌2枚（計9枚）で成立'

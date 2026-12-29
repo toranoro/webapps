@@ -7,7 +7,7 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261229-105236';
+  var APP_VERSION = '20261229-142728';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
@@ -866,6 +866,7 @@
 
     if (winner < 0) {
       titleEl.textContent = 'おしまい（引き分け）';
+      winnerEl.classList.remove('hidden');
       winnerEl.textContent = '山の牌がなくなりました';
       yakuBox.classList.add('hidden');
       if (shapeBadge) shapeBadge.classList.add('hidden');
@@ -875,7 +876,8 @@
       titleEl.textContent = isMatchEnd
         ? (winner === 0 ? '勝負あり！あなたの完全勝利！' : '勝負あり！CPUの勝ち')
         : who + ' の「' + callLabel + '」';
-      winnerEl.textContent = (winner === 0 ? 'おめでとう！ ' : '') + who + ' が ' + formatPts(transferPts) + '点 うばったで！';
+      winnerEl.classList.add('hidden');
+      winnerEl.textContent = '';
       yakuBox.classList.remove('hidden');
       if (shapeBadge) {
         var shapeKey = winRes.shape || (winRes.isNineRegions ? 'nine_regions' : '3-3-3');
