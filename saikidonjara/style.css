@@ -784,19 +784,96 @@ button.tile {
 }
 
 .title-tile-strip {
-  display: grid;
-  grid-template-columns: repeat(12, auto);
-  justify-content: center;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 5px;
-  padding: 9px 10px;
+  padding: 8px 10px;
   background: rgba(4, 18, 13, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.title-tile-row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
 }
 
 .title-tile-strip .tile {
-  width: 47px;
-  box-shadow: 0 2px 0 #a99b7b, 0 4px 8px rgba(0, 0, 0, 0.35);
+  width: 46px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 0 #a99b7b, 0 3px 6px rgba(0, 0, 0, 0.36);
+}
+
+.title-tile-strip.is-single .title-tile-row .tile + .tile {
+  margin-left: 5px;
+}
+
+.title-tile-strip.is-medium .title-tile-row .tile + .tile {
+  margin-left: 3px;
+}
+
+.title-tile-strip.is-dense .title-tile-row .tile + .tile {
+  margin-left: -17px;
+}
+
+.title-tile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -4px;
+}
+
+.title-tile-caption {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cfe3db;
+}
+
+.title-all-tiles-btn {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 102, 0.6);
+  background: rgba(230, 190, 76, 0.18);
+  color: #ffe066;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.active-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+}
+
+.active-tile-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.25);
+  color: #eaf4ef;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.active-tile-chip .tile {
+  width: 48px;
 }
 
 .title-deck-group {
@@ -1372,8 +1449,13 @@ button.tile {
   .title-emblem { width: 38px; height: 38px; font-size: 23px; border-radius: 10px; }
   .title-heading { font-size: 20px; }
   .title-sub { font-size: 10px; }
-  .title-tile-strip { grid-template-columns: repeat(6, auto); gap: 3px; padding: 5px 6px; }
-  .title-tile-strip .tile { width: 30px; }
+  .title-tile-strip { gap: 3px; padding: 5px 6px; }
+  .title-tile-strip .tile { width: 32px; }
+  .title-tile-strip.is-single .title-tile-row .tile + .tile { margin-left: 2px; }
+  .title-tile-strip.is-medium .title-tile-row .tile + .tile { margin-left: -4px; }
+  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -14px; }
+  .title-tile-caption { font-size: 9.5px; }
+  .title-all-tiles-btn { height: 22px; font-size: 9.5px; padding: 0 8px; }
   .title-deck-pill { height: 26px; padding: 0 8px; font-size: 10.5px; }
   .title-start-btn { height: 38px; font-size: 15px; }
   .title-key-hint { font-size: 9px; }
@@ -1388,6 +1470,10 @@ button.tile {
     --discard-tile-w: 44px;
     --meld-tile-w: 25px;
   }
+  .title-tile-strip .tile { width: 27px; }
+  .title-tile-strip.is-single .title-tile-row .tile + .tile { margin-left: 2px; }
+  .title-tile-strip.is-medium .title-tile-row .tile + .tile { margin-left: -4px; }
+  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -12px; }
   .table-area { padding: 2px; }
   .table-felt { padding: 1px 5px 2px; gap: 2px; }
   .seat-player { padding-top: 11px; }
@@ -1401,7 +1487,9 @@ button.tile {
 
 /* 2. タブレット・スマホ縦向き（必ず orientation: portrait に限定！UMPC誤爆防止！） */
 @media (max-width: 759px) and (orientation: portrait) {
-  .title-tile-strip { grid-template-columns: repeat(6, auto); }
+  .title-tile-strip .tile { width: 42px; }
+  .title-tile-strip.is-medium .title-tile-row .tile + .tile { margin-left: -8px; }
+  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -18px; }
 }
 
 @media (max-width: 599px) and (orientation: portrait) {
@@ -1460,8 +1548,11 @@ button.tile {
   .title-card { padding: 16px 12px 14px; gap: 11px; border-radius: 18px; }
   .title-emblem { width: 46px; height: 46px; font-size: 27px; border-radius: 12px; }
   .title-heading { font-size: 23px; }
-  .title-tile-strip { grid-template-columns: repeat(6, auto); gap: 4px; padding: 7px 8px; }
-  .title-tile-strip .tile { width: clamp(40px, 12.2vw, 48px); }
+  .title-tile-strip { gap: 4px; padding: 6px 6px; }
+  .title-tile-strip .tile { width: clamp(32px, 8.6vw, 38px); }
+  .title-tile-strip.is-single .title-tile-row .tile + .tile { margin-left: 2px; }
+  .title-tile-strip.is-medium .title-tile-row .tile + .tile { margin-left: -3px; }
+  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -15px; }
   .title-start-btn { height: 46px; font-size: 17px; }
   .title-key-hint { font-size: 10px; }
   .stats-summary { grid-template-columns: repeat(2, 1fr); }

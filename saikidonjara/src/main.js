@@ -7,7 +7,7 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20261229-142728';
+  var APP_VERSION = '20261229-144221';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
@@ -17,8 +17,8 @@
   var ACTIVE_SEATS = [0, CPU_SEAT];
 
   var DEFAULT_SETTINGS = {
-    deckPreset: 'balanced', // 'balanced' | 'full' | 'classic' | 'custom'
-    customTileIds: Tiles.DECK_PRESETS.balanced.tileIds.slice(),
+    deckPreset: 'random18', // 'random18' | 'full' | 'classic' | 'custom'
+    customTileIds: Tiles.pickRandomTileIds(18),
     copies: 5,
     wildCount: 2,
     allowPon: true,
@@ -34,6 +34,13 @@
   };
 
   var settings = loadJSON(STORAGE_SETTINGS_KEY, DEFAULT_SETTINGS);
+  // 旧 'balanced' 設定を 'random18' へ移行＆起動時は新しくランダム抽選
+  if (settings.deckPreset === 'balanced' || !settings.deckPreset) {
+    settings.deckPreset = 'random18';
+    settings.customTileIds = Tiles.pickRandomTileIds(18);
+  } else if (settings.deckPreset === 'random18') {
+    settings.customTileIds = Tiles.pickRandomTileIds(18);
+  }
   var stats = loadJSON(STORAGE_STATS_KEY, DEFAULT_STATS);
   if (!stats.achievedYaku || typeof stats.achievedYaku !== 'object') {
     stats.achievedYaku = {};
@@ -57,7 +64,7 @@
     timerId: null,
     roundToken: 0,
     wildCountInRound: 2,
-    activeTileIds: Tiles.DECK_PRESETS.balanced.tileIds.slice(),
+    activeTileIds: Tiles.DECK_PRESETS.random18.tileIds.slice(),
     copiesInRound: 5
   };
 
@@ -95,12 +102,28 @@
   }
 
   function getActiveDeckConfig() {
-    var presetKey = settings.deckPreset || 'balanced';
+    var presetKey = settings.deckPreset || 'random18';
+    if (presetKey === 'balanced') presetKey = 'random18';
+    if (presetKey === 'random18') {
+      var rIds = Array.isArray(settings.customTileIds)
+        ? settings.customTileIds.filter(function (id) { return Tiles.NORMAL_IDS.indexOf(id) >= 0; })
+        : [];
+      if (rIds.length !== 18) {
+        rIds = Tiles.pickRandomTileIds(18);
+        settings.customTileIds = rIds.slice();
+      }
+      return {
+        preset: 'random18',
+        tileIds: Tiles.sortHand(rIds),
+        copies: Number(settings.copies) || 5,
+        wildCount: Number.isFinite(Number(settings.wildCount)) ? Number(settings.wildCount) : 2
+      };
+    }
     if (presetKey !== 'custom' && Tiles.DECK_PRESETS[presetKey]) {
       var p = Tiles.DECK_PRESETS[presetKey];
       return {
         preset: presetKey,
-        tileIds: p.tileIds.slice(),
+        tileIds: Tiles.sortHand(p.tileIds.slice()),
         copies: Number(settings.copies) || p.copies,
         wildCount: Number.isFinite(Number(settings.wildCount)) ? Number(settings.wildCount) : p.wildCount
       };
@@ -109,11 +132,11 @@
       ? settings.customTileIds.filter(function (id) { return Tiles.NORMAL_IDS.indexOf(id) >= 0; })
       : [];
     if (customIds.length < 9) {
-      customIds = Tiles.DECK_PRESETS.balanced.tileIds.slice();
+      customIds = Tiles.pickRandomTileIds(18);
     }
     return {
       preset: 'custom',
-      tileIds: customIds,
+      tileIds: Tiles.sortHand(customIds),
       copies: Number(settings.copies) || 5,
       wildCount: Number.isFinite(Number(settings.wildCount)) ? Number(settings.wildCount) : 2
     };
@@ -471,6 +494,7 @@
     node.classList.remove('hidden');
     if (id === 'modal-help') renderHelpContent();
     else if (id === 'modal-settings') syncSettingsUI();
+    else if (id === 'modal-active-tiles') renderActiveTilesModal();
   }
 
   function closeModal(id) {
@@ -491,37 +515,147 @@
       openDeckPickerModal();
       return;
     }
-    var p = Tiles.DECK_PRESETS[presetKey] || Tiles.DECK_PRESETS.balanced;
+    if (presetKey === 'balanced') presetKey = 'random18';
+    var p = Tiles.DECK_PRESETS[presetKey] || Tiles.DECK_PRESETS.random18;
+    var wasSame = settings.deckPreset === p.id;
     settings.deckPreset = p.id;
-    settings.customTileIds = p.tileIds.slice();
+    settings.customTileIds = p.isRandom ? Tiles.pickRandomTileIds(p.randomCount || 18) : p.tileIds.slice();
     settings.copies = p.copies;
     settings.wildCount = p.wildCount;
     saveJSON(STORAGE_SETTINGS_KEY, settings);
     syncSettingsUI();
     renderTitleScreen();
-    showToast(p.name + ' に設定しました', 1700);
+    if (p.isRandom && wasSame) {
+      showToast('18種をランダムに選び直しました！', 1600);
+    } else if (p.isRandom) {
+      showToast('全29種からランダム18種を選びました！', 1700);
+    } else {
+      showToast(p.name + ' に設定しました', 1700);
+    }
+  }
+
+  function renderActiveTilesModal() {
+    var cfg = getActiveDeckConfig();
+    var titleEl = el('active-tiles-title');
+    var summaryEl = el('active-tiles-summary');
+    var gridRoot = el('active-tiles-grid');
+    if (!gridRoot) return;
+
+    if (titleEl) titleEl.textContent = 'この試合で出てくる牌（全' + cfg.tileIds.length + '種）';
+    if (summaryEl) {
+      summaryEl.textContent =
+        '通常牌 ' + cfg.tileIds.length + '種 × 各' + cfg.copies + '枚' +
+        (cfg.wildCount > 0 ? ' ＋ 万能牌 ' + cfg.wildCount + '枚（豊後水道・祖母傾大崩・番匠川から選出）' : '（万能牌なし）') +
+        ' ＝ 計 ' + (cfg.tileIds.length * cfg.copies + cfg.wildCount) + '枚';
+    }
+
+    gridRoot.innerHTML = '';
+    var idSet = {};
+    cfg.tileIds.forEach(function (id) { idSet[id] = true; });
+
+    var groups = [
+      { title: '旧9地域', list: Tiles.REGIONS.filter(function (t) { return idSet[t.id]; }) },
+      { title: '名物・グルメ', list: Tiles.MEIBUTSU_TILES.filter(function (t) { return idSet[t.id]; }) },
+      { title: '名所・スポット・島', list: Tiles.MEISHO_TILES.filter(function (t) { return idSet[t.id]; }) }
+    ];
+    if (cfg.wildCount > 0) {
+      groups.push({ title: 'オールマイティ候補（3種から' + cfg.wildCount + '枚）', list: Tiles.WILD_TILES });
+    }
+
+    groups.forEach(function (grp) {
+      if (grp.list.length === 0) return;
+      var heading = document.createElement('h3');
+      heading.className = 'catalog-group-title';
+      heading.textContent = grp.title + '（' + grp.list.length + '種）';
+      gridRoot.appendChild(heading);
+
+      var grid = document.createElement('div');
+      grid.className = 'active-tiles-grid';
+      grp.list.forEach(function (t) {
+        var card = document.createElement('div');
+        card.className = 'active-tile-chip';
+        card.appendChild(Tiles.createTileNode(t.id, {}));
+        var lbl = document.createElement('span');
+        lbl.textContent = t.tileLabel || t.name;
+        card.appendChild(lbl);
+        grid.appendChild(card);
+      });
+      gridRoot.appendChild(grid);
+    });
   }
 
   function renderTitleScreen() {
+    var cfg = getActiveDeckConfig();
+    var ids = cfg.tileIds;
     var strip = el('title-tile-strip');
-    if (strip && strip.children.length === 0) {
-      var showcase = [
-        'saiki', 'kamiura', 'yayoi', 'm_gomadashi', 'm_iseebi', 'm_kujaku',
-        'm_yukinko', 's_fujigochi', 's_ajisai', 's_joyara', 's_ooiri', 'wild_banjo'
-      ];
-      showcase.forEach(function (id) {
-        strip.appendChild(Tiles.createTileNode(id, {}));
+    var caption = el('title-tile-caption');
+    var allBtn = el('btn-title-all-tiles');
+
+    if (strip) {
+      strip.innerHTML = '';
+      var isSingle = ids.length <= 10;
+      var isDense = ids.length > 18;
+      var isMedium = ids.length > 10 && ids.length <= 18;
+      strip.className = 'title-tile-strip' + (isSingle ? ' is-single' : isDense ? ' is-dense' : isMedium ? ' is-medium' : '');
+
+      var rows = [];
+      if (isSingle) {
+        rows.push(ids);
+      } else {
+        var half = Math.ceil(ids.length / 2);
+        rows.push(ids.slice(0, half));
+        rows.push(ids.slice(half));
+      }
+
+      rows.forEach(function (rowIds) {
+        var rowEl = document.createElement('div');
+        rowEl.className = 'title-tile-row';
+        rowIds.forEach(function (id, idx) {
+          var node = Tiles.createTileNode(id, {});
+          node.style.zIndex = String(idx + 1);
+          rowEl.appendChild(node);
+        });
+        strip.appendChild(rowEl);
       });
+
+      // 実際に2列から溢れそうか／29種など多い場合は「全部の種類を見る」ボタンを表示
+      if (allBtn) {
+        var shouldShowBtn = ids.length > 18;
+        allBtn.textContent = '全部の種類を見る（' + ids.length + '種）';
+        allBtn.classList.toggle('hidden', !shouldShowBtn);
+        setTimeout(function () {
+          if (!strip || !allBtn) return;
+          if (ids.length > 18) return;
+          var overflows = strip.scrollWidth > strip.clientWidth + 2;
+          var rowEls = strip.querySelectorAll('.title-tile-row');
+          for (var i = 0; i < rowEls.length; i++) {
+            if (rowEls[i].scrollWidth > rowEls[i].clientWidth + 2) overflows = true;
+          }
+          if (overflows) allBtn.classList.remove('hidden');
+        }, 0);
+      }
     }
 
-    var presetKey = settings.deckPreset || 'balanced';
+    if (caption) {
+      var labelPrefix = cfg.preset === 'random18'
+        ? 'ランダム18種'
+        : cfg.preset === 'full'
+          ? '全29種'
+          : cfg.preset === 'classic'
+            ? '旧9地域'
+            : 'カスタム' + ids.length + '種';
+      caption.textContent =
+        labelPrefix + ' × ' + cfg.copies + '枚' + (cfg.wildCount > 0 ? ' ＋ 万能' + cfg.wildCount + '枚' : '') +
+        (cfg.preset === 'random18' ? '（再タップで引き直し）' : '');
+    }
+
+    var presetKey = cfg.preset;
     document.querySelectorAll('.title-deck-pill').forEach(function (pill) {
       pill.classList.toggle('is-selected', pill.getAttribute('data-deck-preset') === presetKey);
     });
     var customBtn = el('btn-title-custom-deck');
     if (customBtn) {
-      var cnt = Array.isArray(settings.customTileIds) ? settings.customTileIds.length : 18;
-      customBtn.textContent = presetKey === 'custom' ? 'カスタム(' + cnt + ')' : 'カスタム';
+      customBtn.textContent = presetKey === 'custom' ? 'カスタム(' + ids.length + ')' : 'カスタム';
     }
 
     var statsEl = el('title-stats');
@@ -1341,6 +1475,14 @@
 
     // タイトル画面
     el('btn-title-start').addEventListener('click', startNewMatch);
+    el('btn-title-all-tiles').addEventListener('click', function () { openModal('modal-active-tiles'); });
+    el('title-tile-strip').addEventListener('click', function () { openModal('modal-active-tiles'); });
+    el('title-tile-strip').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openModal('modal-active-tiles');
+      }
+    });
     el('btn-title-help').addEventListener('click', function () { openModal('modal-help'); });
     el('btn-title-settings').addEventListener('click', function () { openModal('modal-settings'); });
     el('btn-to-title-result').addEventListener('click', showTitleScreen);
@@ -1361,7 +1503,7 @@
       renderDeckPicker();
     });
     el('btn-deck-balanced').addEventListener('click', function () {
-      tempCustomSelection = Tiles.DECK_PRESETS.balanced.tileIds.slice();
+      tempCustomSelection = Tiles.pickRandomTileIds(18);
       renderDeckPicker();
     });
     el('btn-deck-regions').addEventListener('click', function () {

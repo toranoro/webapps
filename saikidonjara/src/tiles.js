@@ -218,14 +218,24 @@
     SORT_ORDER[t.id] = idx;
   });
 
+  function pickRandomTileIds(count) {
+    var n = Number(count) || 18;
+    if (n < 9) n = 9;
+    if (n > NORMAL_IDS.length) n = NORMAL_IDS.length;
+    var picked = shuffle(NORMAL_IDS).slice(0, n);
+    return sortHand(picked);
+  }
+
   var DECK_PRESETS = {
-    balanced: {
-      id: 'balanced',
-      name: 'バランス（18種・おすすめ）',
-      shortName: '18種',
-      desc: '旧9地域＋名物6種＋名所3種（各5枚・万能2枚＝計92枚）',
+    random18: {
+      id: 'random18',
+      name: 'ランダム18種',
+      shortName: '18種ランダム',
+      desc: '全29種から毎回ランダムに18種を選出（各5枚・万能2枚＝計92枚）',
       copies: 5,
       wildCount: 2,
+      isRandom: true,
+      randomCount: 18,
       tileIds: REGION_IDS.concat([
         'm_gomadashi', 'm_sushi', 'm_iseebi', 'm_kujaku', 'm_yukinko', 'm_inbiocha',
         's_fujigochi', 's_joyara', 's_ooiri'
@@ -1152,7 +1162,7 @@
     if (config && typeof config === 'object') {
       tileIds = Array.isArray(config.tileIds) && config.tileIds.length >= 9
         ? config.tileIds.slice()
-        : DECK_PRESETS.balanced.tileIds.slice();
+        : DECK_PRESETS.random18.tileIds.slice();
       copies = Number(config.copies);
       if (!Number.isFinite(copies) || copies < 4) copies = 5;
       if (copies > 9) copies = 9;
@@ -1212,6 +1222,7 @@
     getTileSvg: getTileSvg,
     getTileBackSvg: getTileBackSvg,
     createTileNode: createTileNode,
+    pickRandomTileIds: pickRandomTileIds,
     buildDeck: buildDeck,
     sortHand: sortHand
   };
