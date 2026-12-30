@@ -7,7 +7,7 @@ NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
   version: '0.11.0',
-  buildId: '20261230-223526',
+  buildId: '20261230-223843',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
