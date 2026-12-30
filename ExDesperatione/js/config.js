@@ -20,7 +20,7 @@
   const BEAM_DURATION = 2.35;
   const BEAM_WIDTH = 104;
   const BOMB_DURATION = 1.4;
-  const RESULT_COOLDOWN_SEC = 0.9;
+  const RESULT_COOLDOWN_SEC = 0.8;
 
   const ITEM_TYPES = {
     WIDE:    { id: "wide",    label: "W", name: "WIDE",    color: "#38e8ff", bg: "#083a52" },

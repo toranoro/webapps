@@ -482,10 +482,18 @@ html, body {
   font-weight: 800;
   color: var(--accent-gold);
   animation: blink 0.9s infinite;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 224, 102, 0.14);
+  border: 1px solid rgba(255, 224, 102, 0.55);
 }
 .blink-prompt.cooldown {
   opacity: 0.35;
   animation: none;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+#resultOverlay.ready {
+  cursor: pointer;
 }
 
 /* MIT License Modal (scrollable inside body only!) */

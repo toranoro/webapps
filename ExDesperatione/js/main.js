@@ -153,6 +153,25 @@
       this.dom.btnRetryTitle.addEventListener("click", unlockAnd(() => this._setState("title")));
       this.dom.btnEndingTitle.addEventListener("click", unlockAnd(() => this._setState("title")));
 
+      // Direct tap / click handler on Stage Clear Result overlay
+      // (previously swallowed by .overlay-interactive skipping canvas touch listeners!)
+      const advanceFromResult = (e) => {
+        if (this.state !== "result") return;
+        if (this.resultCooldown > 0) return;
+        if (e && e.target && e.target.closest(".modal-card")) return;
+        if (e) e.preventDefault();
+        window.EXD_SOUND && window.EXD_SOUND.unlock();
+        this.input.enableGamepad();
+        this.input.consumeConfirm();
+        this.startStage(this.stageIndex + 1, true);
+      };
+      this.dom.resultOverlay.addEventListener("click", advanceFromResult);
+      this.dom.resultOverlay.addEventListener("pointerdown", (e) => {
+        if (this.state === "result" && this.resultCooldown <= 0) {
+          advanceFromResult(e);
+        }
+      });
+
       this.dom.btnPauseHud.addEventListener("click", (e) => {
         e.stopPropagation();
         this.input.triggerPauseButton();
@@ -800,7 +819,9 @@
         this.bg.update(dt, this.stageIndex, 0.4);
         this.resultTimer += dt;
         this.resultCooldown = Math.max(0, this.resultCooldown - dt);
-        this.dom.resPrompt.classList.toggle("cooldown", this.resultCooldown > 0);
+        const ready = this.resultCooldown <= 0;
+        this.dom.resPrompt.classList.toggle("cooldown", !ready);
+        this.dom.resultOverlay.classList.toggle("ready", ready);
 
         // Smooth count-up animation
         const prog = Math.min(1, this.resultTimer / 0.85);
@@ -814,6 +835,7 @@
         }
 
         if (this.resultCooldown <= 0 && inp.confirmJustPressed) {
+          this.input.consumeConfirm();
           this.startStage(this.stageIndex + 1, true);
         }
         return;

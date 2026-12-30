@@ -1,5 +1,5 @@
 // sw.js - Strict no-cache / network-only Service Worker for PWA installability without stale caches
-const SW_VERSION = "20261230201228";
+const SW_VERSION = "20261230202115";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.4.1',
-  buildId: '20261230-201517',
+  version: '0.5.0',
+  buildId: '20261230-201921',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -98,6 +98,20 @@ NYGP.CONFIG = {
       emoji: '🪭',
       description: '福笑いを3回以上完成させた笑いの達人の証！',
       unlockHint: '福笑いを累計3回完成させる'
+    },
+    {
+      id: 'gold_kizuchi',
+      name: '黄金の木槌',
+      emoji: '🔨',
+      description: 'だるま落としで800点以上を達成した精密打撃の証！',
+      unlockHint: 'だるま落としで800点以上を獲得する'
+    },
+    {
+      id: 'gold_daruma',
+      name: '不屈の金だるま',
+      emoji: '✨',
+      description: 'だるま落としの「挑戦 8段」をクリアした証！',
+      unlockHint: 'だるま落とし「挑戦 8段」をクリアする'
     }
   ],
 
@@ -146,7 +160,7 @@ NYGP.CONFIG = {
       genre: 'タイミング',
       players: '1人',
       difficulty: 3,
-      status: 'soon',
+      status: 'ready',
       accent: '#dc2626',
       description: 'タイミングよく木槌を振り、崩さずに下の段だけを吹き飛ばそう！'
     },

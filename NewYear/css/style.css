@@ -2800,6 +2800,122 @@ html, body {
   .fuku-choice-btn { font-size: 0.78rem; padding: 7px 4px; }
 }
 
+/* =========================================================
+ * Game #4: だるま落とし (Daruma Otoshi Canvas)
+ * ========================================================= */
+.daruma-view {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.daruma-ready-view {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 16px calc(var(--sar) + 16px) calc(var(--sab) + 56px) calc(var(--sal) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.daruma-card {
+  border-color: #dc2626;
+}
+
+.skin-toggle-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--crimson-dark);
+}
+.skin-toggle-bar .link-btn.is-selected {
+  background: var(--crimson);
+  color: #fffdf7;
+  border-color: var(--crimson-dark);
+}
+
+.daruma-play-view {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);
+}
+
+.daruma-hud {
+  grid-template-columns: repeat(3, 1fr) auto;
+}
+
+.daruma-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: pointer;
+}
+
+#daruma-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 360 / 420;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  border: 3px solid var(--crimson);
+  box-shadow: var(--shadow-md);
+  background: #fffaf0;
+}
+
+.daruma-btn-wrap {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+  padding-right: 42px; /* keep floating circled-i unobstructed */
+}
+
+.daruma-strike-btn {
+  width: 100%;
+  min-height: 58px;
+  font-size: clamp(1rem, 3.8vw, 1.2rem);
+  box-shadow: 0 5px 0 #7f1d1d, 0 10px 20px rgba(127, 29, 29, 0.28);
+  touch-action: none;
+}
+
+.daruma-strike-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #7f1d1d;
+}
+
+@media (max-width: 420px) {
+  .daruma-btn-wrap {
+    padding-right: 0;
+    padding-bottom: 38px;
+  }
+  .daruma-strike-btn {
+    min-height: 54px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .daruma-play-view { padding: 6px calc(var(--sar) + 10px) calc(var(--sab) + 8px) calc(var(--sal) + 10px); gap: 5px; }
+  .daruma-strike-btn { min-height: 44px; padding: 8px 16px; }
+}
+
 /* Toast Notification */
 .nygp-toast {
   position: fixed;

@@ -606,6 +606,49 @@ NYGP.Audio = (function () {
         playTone(622.25, 0.22, { type: 'triangle', delay: 0.42, volume: 0.13 });
         playTone(466.16, 0.38, { type: 'triangle', delay: 0.56, volume: 0.13 });
       }
+    },
+
+    // ---------- Daruma Otoshi SE ----------
+    darumaSwing() {
+      playNoiseBurst(0.06, 0, 720, 0.08);
+    },
+
+    darumaSkoon(isPerfect) {
+      // Crisp wooden "SKOON!" whack + hollow clack
+      playTone(isPerfect ? 640 : 480, 0.085, { type: 'triangle', endFreq: isPerfect ? 1040 : 720, volume: 0.19 });
+      playTone(210, 0.09, { type: 'sine', endFreq: 85, volume: 0.22 });
+      playNoiseBurst(0.065, 0.01, isPerfect ? 1850 : 1400, 0.13);
+      if (isPerfect) {
+        playTone(1174.66, 0.18, { type: 'sine', delay: 0.05, volume: 0.11 });
+        playTone(1567.98, 0.24, { type: 'sine', delay: 0.1, volume: 0.09 });
+      }
+    },
+
+    darumaLand() {
+      // Soft wooden block landing thud
+      playTone(165, 0.07, { type: 'sine', endFreq: 75, volume: 0.14 });
+    },
+
+    darumaWobble() {
+      playTone(300, 0.12, { type: 'sawtooth', endFreq: 210, volume: 0.08 });
+      playTone(240, 0.16, { type: 'triangle', delay: 0.08, endFreq: 170, volume: 0.09 });
+    },
+
+    darumaCrash() {
+      duckBgm(0.3, 1200);
+      // Tumble crash "GASHAAN!"
+      playNoiseBurst(0.18, 0.0, 620, 0.2);
+      playTone(180, 0.14, { type: 'square', endFreq: 60, volume: 0.14 });
+      playTone(140, 0.2, { type: 'triangle', delay: 0.09, endFreq: 52, volume: 0.18 });
+      playNoiseBurst(0.14, 0.15, 1100, 0.13);
+      playTone(110, 0.28, { type: 'sine', delay: 0.22, endFreq: 48, volume: 0.16 });
+    },
+
+    darumaClear() {
+      duckBgm(0.3, 1600);
+      [587.33, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
+        playTone(f, 0.42, { type: 'triangle', delay: i * 0.08, volume: 0.14 });
+      });
     }
   };
 })();
