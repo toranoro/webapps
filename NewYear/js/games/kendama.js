@@ -1003,10 +1003,10 @@ NYGP.Games.kendama = (function () {
         activateMotionSensor(() => {
           playGyro.classList.toggle('is-selected', motionEnabled);
           playGyro.textContent = motionEnabled ? '📱ON' : '📱振';
-          if (motionStatus === 'unsupported') NYGP.Modal.toast('この端末はセンサー非対応です（↺/180°/↻ とドラッグで遊べます）');
-          else if (motionStatus === 'insecure') NYGP.Modal.toast('センサーは HTTPS または localhost で動作します');
-          else if (motionStatus === 'denied') NYGP.Modal.toast('モーション許可がオフです');
-          else if (motionEnabled) NYGP.Modal.toast('📱 スマホ自体がけん玉！ひっくり返すと玉が下に落ちます');
+          if (motionStatus === 'unsupported') NYGP.Modal.showToast('この端末はセンサー非対応です（↺/180°/↻ とドラッグで遊べます）');
+          else if (motionStatus === 'insecure') NYGP.Modal.showToast('センサーは HTTPS または localhost で動作します');
+          else if (motionStatus === 'denied') NYGP.Modal.showToast('モーション許可がオフです');
+          else if (motionEnabled) NYGP.Modal.showToast('📱 スマホ自体がけん玉！ひっくり返すと玉が下に落ちます');
         });
       }
     });

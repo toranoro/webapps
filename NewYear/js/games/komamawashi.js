@@ -864,10 +864,10 @@ NYGP.Games.komamawashi = (function () {
           activateMotionSensor(() => {
             battleGyroBtn.classList.toggle('is-selected', motionEnabled);
             battleGyroBtn.textContent = motionEnabled ? '📱ON' : '📱振';
-            if (motionStatus === 'unsupported') NYGP.Modal.toast('この端末は加速度センサー非対応です');
-            else if (motionStatus === 'insecure') NYGP.Modal.toast('センサーは HTTPS または localhost で使えます');
-            else if (motionStatus === 'denied') NYGP.Modal.toast('モーション許可がオフです');
-            else if (motionEnabled) NYGP.Modal.toast('📱 相手の方へスマホを振るとジャイロ突撃！');
+            if (motionStatus === 'unsupported') NYGP.Modal.showToast('この端末は加速度センサー非対応です');
+            else if (motionStatus === 'insecure') NYGP.Modal.showToast('センサーは HTTPS または localhost で使えます');
+            else if (motionStatus === 'denied') NYGP.Modal.showToast('モーション許可がオフです');
+            else if (motionEnabled) NYGP.Modal.showToast('📱 相手の方へスマホを振るとジャイロ突撃！');
           });
         }
       });
