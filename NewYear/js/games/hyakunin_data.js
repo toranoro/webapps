@@ -1,5 +1,4 @@
-/* New Year Game Pack - Hyakunin Isshu Data (20 iconic classic poems)
- * Structured cleanly so expanding to all 100 poems later is drop-in!
+/* New Year Game Pack - Full 100 Ogura Hyakunin Isshu Poems
  * Fields: num (1..100), kami (上の句), shimo (下の句), kimari (決まり字),
  *         author (歌人), type ('tono'|'hime'|'bozu'|'semimaru')
  */
@@ -8,165 +7,117 @@
 window.NYGP = window.NYGP || {};
 NYGP.DATA = NYGP.DATA || {};
 
+// Iconic 10 poems curated for beginners (厳選10首)
+NYGP.DATA.hyakuninFamousNums = [1, 2, 4, 9, 10, 17, 22, 35, 40, 56];
+
 NYGP.DATA.hyakunin = [
-  {
-    num: 1,
-    kami: 'あきのたの かりほのいほの とまをあらみ',
-    shimo: 'わがころもでは つゆにぬれつつ',
-    kimari: 'あきの',
-    author: '天智天皇',
-    type: 'tono'
-  },
-  {
-    num: 2,
-    kami: 'はるすぎて なつきにけらし しろたへの',
-    shimo: 'ころもほすてふ あまのかぐやま',
-    kimari: 'はるす',
-    author: '持統天皇',
-    type: 'hime'
-  },
-  {
-    num: 3,
-    kami: 'あしびきの やまどりのをの しだりをの',
-    shimo: 'ながながしよを ひとりかもねむ',
-    kimari: 'あし',
-    author: '柿本人麻呂',
-    type: 'tono'
-  },
-  {
-    num: 4,
-    kami: 'たごのうらに うちいでてみれば しろたへの',
-    shimo: 'ふじのたかねに ゆきはふりつつ',
-    kimari: 'たご',
-    author: '山部赤人',
-    type: 'tono'
-  },
-  {
-    num: 5,
-    kami: 'おくやまに もみぢふみわけ なくしかの',
-    shimo: 'こゑきくときぞ あきはかなしき',
-    kimari: 'おく',
-    author: '猿丸大夫',
-    type: 'tono'
-  },
-  {
-    num: 8,
-    kami: 'わがいほは みやこのたつみ しかぞすむ',
-    shimo: 'よをうぢやまと ひとはいふなり',
-    kimari: 'わがい',
-    author: '喜撰法師',
-    type: 'bozu'
-  },
-  {
-    num: 9,
-    kami: 'はなのいろは うつりにけりな いたづらに',
-    shimo: 'わがみよにふる ながめせしまに',
-    kimari: 'はなの',
-    author: '小野小町',
-    type: 'hime'
-  },
-  {
-    num: 10,
-    kami: 'これやこの ゆくもかへるも わかれては',
-    shimo: 'しるもしらぬも あふさかのせき',
-    kimari: 'これ',
-    author: '蝉丸',
-    type: 'semimaru'
-  },
-  {
-    num: 12,
-    kami: 'あまつかぜ くものかよひぢ ふきとぢよ',
-    shimo: 'をとめのすがた しばしとどめむ',
-    kimari: 'あまつ',
-    author: '僧正遍昭',
-    type: 'bozu'
-  },
-  {
-    num: 15,
-    kami: 'きみがため はるののにいでて わかなつむ',
-    shimo: 'わがころもでに ゆきはふりつつ',
-    kimari: 'きみがためは',
-    author: '光孝天皇',
-    type: 'tono'
-  },
-  {
-    num: 16,
-    kami: 'たちわかれ いなばのやまの みねにおふる',
-    shimo: 'まつとしきかば いまかへりこむ',
-    kimari: 'たち',
-    author: '中納言行平',
-    type: 'tono'
-  },
-  {
-    num: 17,
-    kami: 'ちはやぶる かみよもきかず たつたがは',
-    shimo: 'からくれなゐに みづくくるとは',
-    kimari: 'ちは',
-    author: '在原業平朝臣',
-    type: 'tono'
-  },
-  {
-    num: 22,
-    kami: 'ふくからに あきのくさきの しをるれば',
-    shimo: 'むべやまかぜを あらしといふらむ',
-    kimari: 'ふ',
-    author: '文屋康秀',
-    type: 'tono'
-  },
-  {
-    num: 23,
-    kami: 'つきみれば ちぢにものこそ かなしけれ',
-    shimo: 'わがみひとつの あきにはあらねど',
-    kimari: 'つき',
-    author: '大江千里',
-    type: 'tono'
-  },
-  {
-    num: 24,
-    kami: 'このたびは ぬさもとりあえず たむけやま',
-    shimo: 'もみぢのにしき かみのまにまに',
-    kimari: 'この',
-    author: '菅家',
-    type: 'tono'
-  },
-  {
-    num: 35,
-    kami: 'ひとはいさ こころもしらず ふるさとは',
-    shimo: 'はなぞむかしの かににほひける',
-    kimari: 'ひと',
-    author: '紀貫之',
-    type: 'tono'
-  },
-  {
-    num: 40,
-    kami: 'しのぶれど いろにいでにけり わがこひは',
-    shimo: 'ものやおもふと ひとのとふまで',
-    kimari: 'しの',
-    author: '平兼盛',
-    type: 'tono'
-  },
-  {
-    num: 43,
-    kami: 'あひみての のちのこころに くらぶれば',
-    shimo: 'むかしはものを おもはざりけり',
-    kimari: 'あひ',
-    author: '権中納言敦忠',
-    type: 'tono'
-  },
-  {
-    num: 56,
-    kami: 'あらざらむ このよのほかの おもひでに',
-    shimo: 'いまひとたびの あふこともがな',
-    kimari: 'あらざ',
-    author: '和泉式部',
-    type: 'hime'
-  },
-  {
-    num: 69,
-    kami: 'あらしふく みむろのやまの もみぢばは',
-    shimo: 'たつたのかはの にしきなりけり',
-    kimari: 'あらし',
-    author: '能因法師',
-    type: 'bozu'
-  }
+  { num: 1, kami: 'あきのたの かりほのいほの とまをあらみ', shimo: 'わがころもでは つゆにぬれつつ', kimari: 'あきの', author: '天智天皇', type: 'tono' },
+  { num: 2, kami: 'はるすぎて なつきにけらし しろたへの', shimo: 'ころもほすてふ あまのかぐやま', kimari: 'はるす', author: '持統天皇', type: 'hime' },
+  { num: 3, kami: 'あしびきの やまどりのをの しだりをの', shimo: 'ながながしよを ひとりかもねむ', kimari: 'あし', author: '柿本人麻呂', type: 'tono' },
+  { num: 4, kami: 'たごのうらに うちいでてみれば しろたへの', shimo: 'ふじのたかねに ゆきはふりつつ', kimari: 'たご', author: '山部赤人', type: 'tono' },
+  { num: 5, kami: 'おくやまに もみぢふみわけ なくしかの', shimo: 'こゑきくときぞ あきはかなしき', kimari: 'おく', author: '猿丸大夫', type: 'tono' },
+  { num: 6, kami: 'かささぎの わたせるはしに おくしもの', shimo: 'しろきをみれば よぞふけにける', kimari: 'かさ', author: '中納言家持', type: 'tono' },
+  { num: 7, kami: 'あまのはら ふりさけみれば かすがなる', shimo: 'みかさのやまに いでしつきかも', kimari: 'あまの', author: '安倍仲麿', type: 'tono' },
+  { num: 8, kami: 'わがいほは みやこのたつみ しかぞすむ', shimo: 'よをうぢやまと ひとはいふなり', kimari: 'わがい', author: '喜撰法師', type: 'bozu' },
+  { num: 9, kami: 'はなのいろは うつりにけりな いたづらに', shimo: 'わがみよにふる ながめせしまに', kimari: 'はなの', author: '小野小町', type: 'hime' },
+  { num: 10, kami: 'これやこの ゆくもかへるも わかれては', shimo: 'しるもしらぬも あふさかのせき', kimari: 'これ', author: '蝉丸', type: 'semimaru' },
+
+  { num: 11, kami: 'わたのはら やそしまかけて こぎいでぬと', shimo: 'ひとにはつげよ あまのつりぶね', kimari: 'わたのはらや', author: '参議篁', type: 'tono' },
+  { num: 12, kami: 'あまつかぜ くものかよひぢ ふきとぢよ', shimo: 'をとめのすがた しばしとどめむ', kimari: 'あまつ', author: '僧正遍昭', type: 'bozu' },
+  { num: 13, kami: 'つくばねの みねよりおつる みなのがは', shimo: 'こひぞつもりて ふちとなりぬる', kimari: 'つく', author: '陽成院', type: 'tono' },
+  { num: 14, kami: 'みちのくの しのぶもぢずり たれゆゑに', shimo: 'みだれそめにし われならなくに', kimari: 'みち', author: '河原左大臣', type: 'tono' },
+  { num: 15, kami: 'きみがため はるののにいでて わかなつむ', shimo: 'わがころもでに ゆきはふりつつ', kimari: 'きみがためは', author: '光孝天皇', type: 'tono' },
+  { num: 16, kami: 'たちわかれ いなばのやまの みねにおふる', shimo: 'まつとしきかば いまかへりこむ', kimari: 'たち', author: '中納言行平', type: 'tono' },
+  { num: 17, kami: 'ちはやぶる かみよもきかず たつたがは', shimo: 'からくれなゐに みづくくるとは', kimari: 'ちは', author: '在原業平朝臣', type: 'tono' },
+  { num: 18, kami: 'すみのえの きしによるなみ よるさへや', shimo: 'ゆめのかよひぢ ひとめよくらむ', kimari: 'す', author: '藤原敏行朝臣', type: 'tono' },
+  { num: 19, kami: 'なにはがた みじかきあしの ふしのまも', shimo: 'あはでこのよを すぐしてよとや', kimari: 'なにはが', author: '伊勢', type: 'hime' },
+  { num: 20, kami: 'わびぬれば いまはたおなじ なにはなる', shimo: 'みをつくしても あはむとぞおもふ', kimari: 'わび', author: '元良親王', type: 'tono' },
+
+  { num: 21, kami: 'いまこむと いひしばかりに ながつきの', shimo: 'ありあけのつきを まちいでつるかな', kimari: 'いまこ', author: '素性法師', type: 'bozu' },
+  { num: 22, kami: 'ふくからに あきのくさきの しをるれば', shimo: 'むべやまかぜを あらしといふらむ', kimari: 'ふ', author: '文屋康秀', type: 'tono' },
+  { num: 23, kami: 'つきみれば ちぢにものこそ かなしけれ', shimo: 'わがみひとつの あきにはあらねど', kimari: 'つき', author: '大江千里', type: 'tono' },
+  { num: 24, kami: 'このたびは ぬさもとりあへず たむけやま', shimo: 'もみぢのにしき かみのまにまに', kimari: 'この', author: '菅家', type: 'tono' },
+  { num: 25, kami: 'なにしおはば あふさかやまの さねかづら', shimo: 'ひとにしられで くるよしもがな', kimari: 'なにし', author: '三条右大臣', type: 'tono' },
+  { num: 26, kami: 'をぐらやま みねのもみぢば こころあらば', shimo: 'いまひとたびの みゆきまたなむ', kimari: 'をぐ', author: '貞信公', type: 'tono' },
+  { num: 27, kami: 'みかのはら わきてながるる いづみがは', shimo: 'いつみきとてか こひしかるらむ', kimari: 'みかの', author: '中納言兼輔', type: 'tono' },
+  { num: 28, kami: 'やまざとは ふゆぞさびしさ まさりける', shimo: 'ひとめもくさも かれぬとおもへば', kimari: 'やまざ', author: '源宗于朝臣', type: 'tono' },
+  { num: 29, kami: 'こころあてに をらばやをらむ はつしもの', shimo: 'おきまどはせる しらぎくのはな', kimari: 'こころあ', author: '凡河内躬恒', type: 'tono' },
+  { num: 30, kami: 'ありあけの つれなくみえし わかれより', shimo: 'あかつきばかり うきものはなし', kimari: 'ありあ', author: '壬生忠岑', type: 'tono' },
+
+  { num: 31, kami: 'あさぼらけ ありあけのつきと みるまでに', shimo: 'よしののさとに ふれるしらゆき', kimari: 'あさぼらけあ', author: '坂上是則', type: 'tono' },
+  { num: 32, kami: 'やまがはに かぜのかけたる しがらみは', shimo: 'ながれもあへぬ もみぢなりけり', kimari: 'やまが', author: '春道列樹', type: 'tono' },
+  { num: 33, kami: 'ひさかたの ひかりのどけき はるのひに', shimo: 'しづこころなく はなのちるらむ', kimari: 'ひさ', author: '紀友則', type: 'tono' },
+  { num: 34, kami: 'たれをかも しるひとにせむ たかさごの', shimo: 'まつもむかしの ともならなくに', kimari: 'たれ', author: '藤原興風', type: 'tono' },
+  { num: 35, kami: 'ひとはいさ こころもしらず ふるさとは', shimo: 'はなぞむかしの かににほひける', kimari: 'ひと', author: '紀貫之', type: 'tono' },
+  { num: 36, kami: 'なつのよは まだよひながら あけぬるを', shimo: 'くものいづこに つきやどるらむ', kimari: 'なつ', author: '清原深養父', type: 'tono' },
+  { num: 37, kami: 'しらつゆに かぜのふきしく あきののは', shimo: 'つらぬきとめぬ たまぞちりける', kimari: 'しら', author: '文屋朝康', type: 'tono' },
+  { num: 38, kami: 'わすらるる みをばおもはず ちかひてし', shimo: 'ひとのいのちの をしくもあるかな', kimari: 'わすら', author: '右近', type: 'hime' },
+  { num: 39, kami: 'あさぢふの をののしのはら しのぶれど', shimo: 'あまりてなどか ひとのこひしき', kimari: 'あさぢ', author: '参議等', type: 'tono' },
+  { num: 40, kami: 'しのぶれど いろにいでにけり わがこひは', shimo: 'ものやおもふと ひとのとふまで', kimari: 'しの', author: '平兼盛', type: 'tono' },
+
+  { num: 41, kami: 'こひすてふ わがなはまだき たちにけり', shimo: 'ひとしれずこそ おもひそめしか', kimari: 'こひ', author: '壬生忠見', type: 'tono' },
+  { num: 42, kami: 'ちぎりきな かたみにそでを しぼりつつ', shimo: 'すゑのまつやま なみこさじとは', kimari: 'ちぎりき', author: '清原元輔', type: 'tono' },
+  { num: 43, kami: 'あひみての のちのこころに くらぶれば', shimo: 'むかしはものを おもはざりけり', kimari: 'あひ', author: '権中納言敦忠', type: 'tono' },
+  { num: 44, kami: 'あふことの たえてしなくは なかなかに', shimo: 'ひとをもみをも うらみざらまし', kimari: 'あふこ', author: '中納言朝忠', type: 'tono' },
+  { num: 45, kami: 'あはれとも いふべきひとは おもほえで', shimo: 'みのいたづらに なりぬべきかな', kimari: 'あはれ', author: '謙徳公', type: 'tono' },
+  { num: 46, kami: 'ゆらのとを わたるふなびと かぢをたえ', shimo: 'ゆくへもしらぬ こひのみちかな', kimari: 'ゆら', author: '曾禰好忠', type: 'tono' },
+  { num: 47, kami: 'やへむぐら しげれるやどの さびしきに', shimo: 'ひとこそみえね あきはきにけり', kimari: 'やへ', author: '恵慶法師', type: 'bozu' },
+  { num: 48, kami: 'かぜをいたみ いはうつなみの おのれのみ', shimo: 'くだけてものを おもふころかな', kimari: 'かぜを', author: '源重之', type: 'tono' },
+  { num: 49, kami: 'みかきもり ゑじのたくひの よるはもえ', shimo: 'ひるはきえつつ ものをこそおもへ', kimari: 'みかき', author: '大中臣能宣朝臣', type: 'tono' },
+  { num: 50, kami: 'きみがため をしからざりし いのちさへ', shimo: 'ながくもがなと おもひけるかな', kimari: 'きみがためを', author: '藤原義孝', type: 'tono' },
+
+  { num: 51, kami: 'かくとだに えやはいぶきの さしもぐさ', shimo: 'さしもしらじな もゆるおもひを', kimari: 'かく', author: '藤原実方朝臣', type: 'tono' },
+  { num: 52, kami: 'あけぬれば くるるものとは しりながら', shimo: 'なほうらめしき あさぼらけかな', kimari: 'あけ', author: '藤原道信朝臣', type: 'tono' },
+  { num: 53, kami: 'なげきつつ ひとりぬるよの あくるまは', shimo: 'いかにひさしき ものとかはしる', kimari: 'なげき', author: '右大将道綱母', type: 'hime' },
+  { num: 54, kami: 'わすれじの ゆくすゑまでは かたければ', shimo: 'けふをかぎりの いのちともがな', kimari: 'わすれ', author: '儀同三司母', type: 'hime' },
+  { num: 55, kami: 'たきのおとは たえてひさしく なりぬれど', shimo: 'なこそながれて なほきこえけれ', kimari: 'たき', author: '大納言公任', type: 'tono' },
+  { num: 56, kami: 'あらざらむ このよのほかの おもひでに', shimo: 'いまひとたびの あふこともがな', kimari: 'あらざ', author: '和泉式部', type: 'hime' },
+  { num: 57, kami: 'めぐりあひて みしやそれとも わかぬまに', shimo: 'くもがくれにし よはのつきかな', kimari: 'め', author: '紫式部', type: 'hime' },
+  { num: 58, kami: 'ありまやま ゐなのささはら かぜふけば', shimo: 'いでそよひとを わすれやはする', kimari: 'ありま', author: '大弐三位', type: 'hime' },
+  { num: 59, kami: 'やすらはで ねなましものを さよふけて', shimo: 'かたぶくまでの つきをみしかな', kimari: 'やす', author: '赤染衛門', type: 'hime' },
+  { num: 60, kami: 'おほえやま いくののみちの とほければ', shimo: 'まだふみもみず あまのはしだて', kimari: 'おほえ', author: '小式部内侍', type: 'hime' },
+
+  { num: 61, kami: 'いにしへの ならのみやこの やへざくら', shimo: 'けふここのへに にほひぬるかな', kimari: 'いに', author: '伊勢大輔', type: 'hime' },
+  { num: 62, kami: 'よをこめて とりのそらねは はかるとも', shimo: 'よにあふさかの せきはゆるさじ', kimari: 'よを', author: '清少納言', type: 'hime' },
+  { num: 63, kami: 'いまはただ おもひたえなむ とばかりを', shimo: 'ひとづてならで いふよしもがな', kimari: 'いまは', author: '左京大夫道雅', type: 'tono' },
+  { num: 64, kami: 'あさぼらけ うぢのかはぎり たえだえに', shimo: 'あらはれわたる せぜのあじろぎ', kimari: 'あさぼらけう', author: '権中納言定頼', type: 'tono' },
+  { num: 65, kami: 'うらみわび ほさぬそでだに あるものを', shimo: 'こひにくちなむ なこそをしけれ', kimari: 'うら', author: '相模', type: 'hime' },
+  { num: 66, kami: 'もろともに あはれとおもへ やまざくら', shimo: 'はなよりほかに しるひともなし', kimari: 'もろ', author: '前大僧正行尊', type: 'bozu' },
+  { num: 67, kami: 'はるのよの ゆめばかりなる たまくらに', shimo: 'かひなくたたむ なこそをしけれ', kimari: 'はるの', author: '周防内侍', type: 'hime' },
+  { num: 68, kami: 'こころにも あらでうきよに ながらへば', shimo: 'こひしかるべき よはのつきかな', kimari: 'こころに', author: '三条院', type: 'tono' },
+  { num: 69, kami: 'あらしふく みむろのやまの もみぢばは', shimo: 'たつたのかはの にしきなりけり', kimari: 'あらし', author: '能因法師', type: 'bozu' },
+  { num: 70, kami: 'さびしさに やどをたちいでて ながむれば', shimo: 'いづこもおなじ あきのゆふぐれ', kimari: 'さ', author: '良暹法師', type: 'bozu' },
+
+  { num: 71, kami: 'ゆふされば かどたのいなば おとづれて', shimo: 'あしのまろやに あきかぜぞふく', kimari: 'ゆふ', author: '大納言経信', type: 'tono' },
+  { num: 72, kami: 'おとにきく たかしのはまの あだなみは', shimo: 'かけじやそでの ぬれもこそすれ', kimari: 'おと', author: '祐子内親王家紀伊', type: 'hime' },
+  { num: 73, kami: 'たかさごの をのへのさくら さきにけり', shimo: 'とやまのかすみ たたずもあらなむ', kimari: 'たか', author: '権中納言匡房', type: 'tono' },
+  { num: 74, kami: 'うかりける ひとをはつせの やまおろしよ', shimo: 'はげしかれとは いのらぬものを', kimari: 'うか', author: '源俊頼朝臣', type: 'tono' },
+  { num: 75, kami: 'ちぎりおきし させもがつゆを いのちにて', shimo: 'あはれことしの あきもいぬめり', kimari: 'ちぎりお', author: '藤原基俊', type: 'tono' },
+  { num: 76, kami: 'わたのはら こぎいでてみれば ひさかたの', shimo: 'くもゐにまがふ おきつしらなみ', kimari: 'わたのはらこ', author: '法性寺入道前関白太政大臣', type: 'bozu' },
+  { num: 77, kami: 'せをはやみ いはにせかるる たきがはの', shimo: 'われてもすゑに あはむとぞおもふ', kimari: 'せ', author: '崇徳院', type: 'tono' },
+  { num: 78, kami: 'あはぢしま かよふちどりの なくこゑに', shimo: 'いくよねざめぬ すまのせきもり', kimari: 'あはぢ', author: '源兼昌', type: 'tono' },
+  { num: 79, kami: 'あきかぜに たなびくくもの たえまより', shimo: 'もれいづるつきの かげのさやけさ', kimari: 'あきか', author: '左京大夫顕輔', type: 'tono' },
+  { num: 80, kami: 'ながからむ こころもしらず くろかみの', shimo: 'みだれてけさは ものをこそおもへ', kimari: 'ながか', author: '待賢門院堀河', type: 'hime' },
+
+  { num: 81, kami: 'ほととぎす なきつるかたを ながむれば', shimo: 'ただありあけの つきぞのこれる', kimari: 'ほ', author: '後徳大寺左大臣', type: 'tono' },
+  { num: 82, kami: 'おもひわび さてもいのちは あるものを', shimo: 'うきにたへぬは なみだなりけり', kimari: 'おも', author: '道因法師', type: 'bozu' },
+  { num: 83, kami: 'よのなかよ みちこそなけれ おもひいる', shimo: 'やまのおくにも しかぞなくなる', kimari: 'よのなかよ', author: '皇太后宮大夫俊成', type: 'tono' },
+  { num: 84, kami: 'ながらへば またこのごろや しのばれむ', shimo: 'うしとみしよぞ いまはこひしき', kimari: 'ながら', author: '藤原清輔朝臣', type: 'tono' },
+  { num: 85, kami: 'よもすがら ものおもふころは あけやらで', shimo: 'ねやのひまさへ つれなかりけり', kimari: 'よも', author: '俊恵法師', type: 'bozu' },
+  { num: 86, kami: 'なげけとて つきやはものを おもはする', shimo: 'かこちがほなる わがなみだかな', kimari: 'なげけ', author: '西行法師', type: 'bozu' },
+  { num: 87, kami: 'むらさめの つゆもまだひぬ まきのはに', shimo: 'きりたちのぼる あきのゆふぐれ', kimari: 'む', author: '寂蓮法師', type: 'bozu' },
+  { num: 88, kami: 'なにはえの あしのかりねの ひとよゆゑ', shimo: 'みをつくしてや こひわたるべき', kimari: 'なにはえ', author: '皇嘉門院別当', type: 'hime' },
+  { num: 89, kami: 'たまのをよ たえなばたえね ながらへば', shimo: 'しのぶることの よわりもぞする', kimari: 'たま', author: '式子内親王', type: 'hime' },
+  { num: 90, kami: 'みせばやな をじまのあまの そでだにも', shimo: 'ぬれにぞぬれし いろはかはらず', kimari: 'みせ', author: '殷富門院大輔', type: 'hime' },
+
+  { num: 91, kami: 'きりぎりす なくやしもよの さむしろに', shimo: 'ころもかたしき ひとりかもねむ', kimari: 'きり', author: '後京極摂政前太政大臣', type: 'tono' },
+  { num: 92, kami: 'わがそでは しほひにみえぬ おきのいしの', shimo: 'ひとこそしらね かはくまもなし', kimari: 'わがそ', author: '二条院讃岐', type: 'hime' },
+  { num: 93, kami: 'よのなかは つねにもがもな なぎさこぐ', shimo: 'あまのをぶねの つなでかなしも', kimari: 'よのなかは', author: '鎌倉右大臣', type: 'tono' },
+  { num: 94, kami: 'みよしのの やまのあきかぜ さよふけて', shimo: 'ふるさとさむく ころもうつなり', kimari: 'みよ', author: '参議雅経', type: 'tono' },
+  { num: 95, kami: 'おほけなく うきよのたみに おほふかな', shimo: 'わがたつそまに すみぞめのそで', kimari: 'おほけ', author: '前大僧正慈円', type: 'bozu' },
+  { num: 96, kami: 'はなさそふ あらしのにはの ゆきならで', shimo: 'ふりゆくものは わがみなりけり', kimari: 'はなさ', author: '入道前太政大臣', type: 'bozu' },
+  { num: 97, kami: 'こぬひとを まつほのうらの ゆふなぎに', shimo: 'やくやもしほの みもこがれつつ', kimari: 'こぬ', author: '権中納言定家', type: 'tono' },
+  { num: 98, kami: 'かぜそよぐ ならのをがはの ゆふぐれは', shimo: 'みそぎぞなつの しるしなりける', kimari: 'かぜそ', author: '従二位家隆', type: 'tono' },
+  { num: 99, kami: 'ひともをし ひともうらめし あぢきなく', shimo: 'よをおもふゆゑに ものおもふみは', kimari: 'ひとも', author: '後鳥羽院', type: 'tono' },
+  { num: 100, kami: 'ももしきや ふるきのきばの しのぶにも', shimo: 'なほあまりある むかしなりけり', kimari: 'もも', author: '順徳院', type: 'tono' }
 ];

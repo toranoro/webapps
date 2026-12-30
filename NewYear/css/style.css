@@ -3343,6 +3343,20 @@ html, body {
   color: #166534;
 }
 
+.yomi-shimo-assist {
+  margin-top: 6px;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: clamp(0.88rem, 2.8vw, 1.06rem);
+  font-weight: 800;
+  animation: modalPop 0.25s ease-out;
+}
+
 .karuta-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

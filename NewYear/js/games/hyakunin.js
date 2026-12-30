@@ -18,10 +18,11 @@ NYGP.Games.hyakunin = (function () {
   let mainMode = 'karuta'; // 'karuta' | 'bozu'
 
   // Karuta options & runtime
-  let karutaDeckSize = 10; // 10 or 20
+  let karutaDeckMode = 'famous10'; // 'famous10' | 'random10' | 'rand20' | 'rand50' | 'all100'
   let karutaOpponent = 'ai_normal'; // 'solo' | 'ai_normal' | 'ai_oni' | 'pvp'
   let karutaSpeech = true;
   let karutaHint = true;
+  let karutaShimoAssist = true;
   let karutaState = null;
 
   // Bozu Mekuri options & runtime
@@ -52,10 +53,16 @@ NYGP.Games.hyakunin = (function () {
     } catch (_err) {}
   }
 
-  function speakPoem(text) {
-    if (!karutaSpeech) return;
+  function speakPoem(text, onEnd) {
+    if (!karutaSpeech) {
+      if (onEnd) onEnd(false);
+      return;
+    }
     try {
-      if (!window.speechSynthesis) return;
+      if (!window.speechSynthesis) {
+        if (onEnd) onEnd(false);
+        return;
+      }
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP';
@@ -64,8 +71,20 @@ NYGP.Games.hyakunin = (function () {
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       const ja = voices.find((v) => v.lang && v.lang.startsWith('ja'));
       if (ja) u.voice = ja;
+      let called = false;
+      const done = () => {
+        if (called) return;
+        called = true;
+        if (onEnd) onEnd(true);
+      };
+      u.onend = done;
+      u.onerror = done;
       window.speechSynthesis.speak(u);
-    } catch (_err) {}
+      // Fallback in case browser doesn't fire onend reliably
+      addTimer(done, 5200);
+    } catch (_err) {
+      if (onEnd) onEnd(false);
+    }
   }
 
   function shuffle(arr) {
@@ -108,9 +127,12 @@ NYGP.Games.hyakunin = (function () {
           ${mainMode === 'karuta' ? `
             <div class="hyaku-opts">
               <div class="skin-toggle-bar">
-                <span>出題数：</span>
-                <button type="button" class="link-btn ${karutaDeckSize === 10 ? 'is-selected' : ''}" data-size="10">かんたん 10首</button>
-                <button type="button" class="link-btn ${karutaDeckSize === 20 ? 'is-selected' : ''}" data-size="${Math.min(20, totalPoems)}">じっくり ${Math.min(20, totalPoems)}首</button>
+                <span>出題：</span>
+                <button type="button" class="link-btn ${karutaDeckMode === 'famous10' ? 'is-selected' : ''}" data-deck="famous10">厳選10首</button>
+                <button type="button" class="link-btn ${karutaDeckMode === 'random10' ? 'is-selected' : ''}" data-deck="random10">ランダム10首</button>
+                <button type="button" class="link-btn ${karutaDeckMode === 'rand20' ? 'is-selected' : ''}" data-deck="rand20">20首</button>
+                <button type="button" class="link-btn ${karutaDeckMode === 'rand50' ? 'is-selected' : ''}" data-deck="rand50">50首</button>
+                <button type="button" class="link-btn ${karutaDeckMode === 'all100' ? 'is-selected' : ''}" data-deck="all100">全100首</button>
               </div>
               <div class="skin-toggle-bar">
                 <span>対戦：</span>
@@ -120,8 +142,9 @@ NYGP.Games.hyakunin = (function () {
                 <button type="button" class="link-btn ${karutaOpponent === 'pvp' ? 'is-selected' : ''}" data-opp="pvp">2P 上下早押し</button>
               </div>
               <div class="hyaku-checks">
-                <label><input type="checkbox" id="hyaku-speech-cb" ${karutaSpeech ? 'checked' : ''} /> 🔊 上の句を音声読み上げ（対応ブラウザ）</label>
-                <label><input type="checkbox" id="hyaku-hint-cb" ${karutaHint ? 'checked' : ''} /> 💡 決まり字ヒントを表示</label>
+                <label><input type="checkbox" id="hyaku-speech-cb" ${karutaSpeech ? 'checked' : ''} /> 🔊 音声読み上げ</label>
+                <label><input type="checkbox" id="hyaku-hint-cb" ${karutaHint ? 'checked' : ''} /> 💡 決まり字ヒント</label>
+                <label><input type="checkbox" id="hyaku-shimo-cb" ${karutaShimoAssist ? 'checked' : ''} /> 📖 下の句アシスト（2.5秒後に表示＆読上）</label>
               </div>
             </div>
             <button type="button" class="btn btn-primary mochi-start-btn" id="hyaku-start-btn">🃏 競技スタート！</button>
@@ -156,10 +179,10 @@ NYGP.Games.hyakunin = (function () {
         renderSetup();
       });
     });
-    containerEl.querySelectorAll('[data-size]').forEach((b) => {
+    containerEl.querySelectorAll('[data-deck]').forEach((b) => {
       b.addEventListener('click', () => {
         NYGP.Audio.unlock(); NYGP.Audio.tap();
-        karutaDeckSize = Number(b.dataset.size);
+        karutaDeckMode = b.dataset.deck;
         renderSetup();
       });
     });
@@ -189,6 +212,8 @@ NYGP.Games.hyakunin = (function () {
     if (spCb) spCb.addEventListener('change', () => { karutaSpeech = spCb.checked; });
     const hCb = containerEl.querySelector('#hyaku-hint-cb');
     if (hCb) hCb.addEventListener('change', () => { karutaHint = hCb.checked; });
+    const smCb = containerEl.querySelector('#hyaku-shimo-cb');
+    if (smCb) smCb.addEventListener('change', () => { karutaShimoAssist = smCb.checked; });
 
     containerEl.querySelector('#hyaku-start-btn').addEventListener('click', () => {
       NYGP.Audio.unlock();
@@ -201,11 +226,24 @@ NYGP.Games.hyakunin = (function () {
   // =========================================================
   // MODE 1: 百人一首（早押し）
   // =========================================================
+  function buildKarutaPool() {
+    const all = getDeckSource();
+    if (karutaDeckMode === 'famous10') {
+      const nums = Array.isArray(NYGP.DATA && NYGP.DATA.hyakuninFamousNums)
+        ? NYGP.DATA.hyakuninFamousNums
+        : [1, 2, 4, 9, 10, 17, 22, 35, 40, 56];
+      return shuffle(all.filter((p) => nums.includes(p.num)));
+    }
+    if (karutaDeckMode === 'random10') return shuffle(all).slice(0, 10);
+    if (karutaDeckMode === 'rand20') return shuffle(all).slice(0, 20);
+    if (karutaDeckMode === 'rand50') return shuffle(all).slice(0, 50);
+    return shuffle(all); // all100
+  }
+
   function startKaruta() {
     clearAllTimers();
     stopSpeech();
-    const all = getDeckSource();
-    const pool = shuffle(all).slice(0, Math.min(karutaDeckSize, all.length));
+    const pool = buildKarutaPool();
 
     karutaState = {
       pool,
@@ -232,6 +270,7 @@ NYGP.Games.hyakunin = (function () {
   }
 
   function loadKarutaRound() {
+    clearAllTimers();
     const st = karutaState;
     if (!st) return;
     if (st.roundIdx >= st.pool.length) {
@@ -245,17 +284,36 @@ NYGP.Games.hyakunin = (function () {
     st.choices = shuffle([target, ...distractors]);
     st.currentPoem = target;
     st.locked = false;
+    st.shimoRevealed = false;
     st.feedback = '';
     st.roundStartTs = performance.now();
 
     renderKarutaBoard();
-    speakPoem(`${target.kami}。`);
 
-    // Schedule AI attempt if playing vs AI
+    const triggerShimoAssist = () => {
+      if (!karutaState || karutaState.locked || karutaState.currentPoem.num !== target.num || karutaState.shimoRevealed) return;
+      karutaState.shimoRevealed = true;
+      const box = containerEl && containerEl.querySelector('#karuta-shimo-assist');
+      if (box) {
+        box.textContent = `下の句：${target.shimo}`;
+        box.classList.remove('hidden');
+      }
+      speakPoem(`${target.shimo}。`);
+    };
+
+    speakPoem(`${target.kami}。`, (usedSpeech) => {
+      if (!karutaShimoAssist) return;
+      if (!karutaState || karutaState.locked || karutaState.currentPoem.num !== target.num) return;
+      const waitMs = usedSpeech ? 2500 : 3200;
+      addTimer(triggerShimoAssist, waitMs);
+    });
+
+    // Schedule AI attempt if playing vs AI (slightly gentler when shimo assist is on!)
     if (karutaOpponent === 'ai_normal' || karutaOpponent === 'ai_oni') {
+      const assistPad = karutaShimoAssist ? 2600 : 0;
       const delay = karutaOpponent === 'ai_oni'
-        ? 1900 + Math.random() * 1400
-        : 3400 + Math.random() * 2200;
+        ? 2200 + Math.random() * 1400 + assistPad * 0.4
+        : 3600 + Math.random() * 2200 + assistPad;
       addTimer(() => {
         if (!karutaState || karutaState.locked || karutaState.currentPoem.num !== target.num) return;
         resolveKarutaPick('p2', target.num);
@@ -312,8 +370,9 @@ NYGP.Games.hyakunin = (function () {
 
         <!-- Yomi (Reader) Banner -->
         <div class="karuta-yomi-box">
-          <div class="yomi-tag">上の句（${karutaHint ? `決まり字：${p.kimari}` : '読み札'}）</div>
+          <div class="yomi-tag">第${p.num}番・上の句${karutaHint ? `（決まり字：${p.kimari}）` : ''}</div>
           <div class="yomi-text">${formatKamiWithHint(p)}</div>
+          <div class="yomi-shimo-assist ${st.shimoRevealed ? '' : 'hidden'}" id="karuta-shimo-assist">${st.shimoRevealed ? `下の句：${p.shimo}` : ''}</div>
           <div class="yomi-feedback" id="karuta-feedback">${st.feedback || `歌人：${p.author}`}</div>
         </div>
 
@@ -328,7 +387,11 @@ NYGP.Games.hyakunin = (function () {
 
     containerEl.querySelector('#karuta-reread').addEventListener('click', () => {
       NYGP.Audio.unlock();
-      speakPoem(`${p.kami}。`);
+      if (st.shimoRevealed) {
+        speakPoem(`${p.kami}。${p.shimo}。`);
+      } else {
+        speakPoem(`${p.kami}。`);
+      }
     });
     containerEl.querySelector('#karuta-quit-btn').addEventListener('click', () => {
       stopSpeech(); clearAllTimers();
