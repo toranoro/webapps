@@ -17,10 +17,19 @@ NYGP.Games.hanetsuki_side = (function () {
   const NET_X = CW / 2;
   const NET_TOP = GROUND_Y - 56;
   const NET_HALF_W = 5;
-  const GRAVITY = 880;
-  const JUMP_VEL = -345;
+  const GRAVITY = 860;
+  const JUMP_VEL_HIGH = -525; // Desktop / Landscape / iPad: sky-high "びょーん！"
+  const JUMP_VEL_PORTRAIT = -385; // Portrait smartphone: moderate jump
   const SHUTTLE_GRAVITY = 285;
   const SHUTTLE_DRAG = 0.28;
+
+  function isPortraitMobile() {
+    return window.innerHeight > window.innerWidth && window.innerWidth <= 540;
+  }
+
+  function getJumpVel() {
+    return isPortraitMobile() ? JUMP_VEL_PORTRAIT : JUMP_VEL_HIGH;
+  }
 
   const INK_MARKS = [
     { label: 'ほっぺに×' },
@@ -137,12 +146,29 @@ NYGP.Games.hanetsuki_side = (function () {
   function jumpAndAttack(who) {
     const pl = who === 'p1' ? p1 : p2;
     if (!pl) return;
-    pl.swing = 1.0;
-    pl.attackWindow = 0.28;
     if (pl.y >= GROUND_Y - 1) {
-      pl.vy = JUMP_VEL;
+      // Step 1: On ground -> SOARING "びょーん!" JUMP!
+      pl.vy = getJumpVel();
+      pl.swing = 0.35;
+      pl.attackWindow = 0;
+      pl.didAirAttack = false;
       NYGP.Audio.haneJump();
-      spawnParticles(pl.x, GROUND_Y, '#fef3c7', 6, 90);
+      spawnParticles(pl.x, GROUND_Y, '#fef3c7', 8, 110);
+      spawnFloat(pl.x, pl.y - 54, isPortraitMobile() ? 'ぴょん！' : 'びょーん！', '#0369a1', false);
+    } else if (pl.attackWindow <= 0) {
+      // Step 2: Mid-air tap -> ATTACK SWING! (can whiff if mistimed!)
+      pl.swing = 1.0;
+      pl.attackWindow = 0.23;
+      pl.didAirAttack = true;
+      pl.airHitSucceeded = false;
+      NYGP.Audio.haneWhiff();
+      // Check whiff shortly after swing window expires
+      setTimeout(() => {
+        if (pl && pl.didAirAttack && !pl.airHitSucceeded && phase === 'playing') {
+          spawnFloat(pl.x + pl.facing * 20, pl.y - 46, 'スカッ！', '#64748b', false);
+        }
+        if (pl) pl.didAirAttack = false;
+      }, 240);
     }
   }
 
@@ -192,21 +218,22 @@ NYGP.Games.hanetsuki_side = (function () {
     pl.swing = 1.0;
 
     const isAir = pl.y < GROUND_Y - 12;
-    const isAttack = (isAir && pl.attackWindow > 0) || (pl.attackWindow > 0 && shuttle.y < GROUND_Y - 65);
+    const isAttack = isAir && pl.attackWindow > 0;
     const speedBoost = 1 + Math.min(0.65, rally * 0.045);
 
     if (isAttack) {
+      pl.airHitSucceeded = true;
       // Dramatic downward Badminton JUMP SMASH!
       if (pl.side === 'p1') smashCount += 1;
-      shuttle.vx = pl.facing * (255 + Math.random() * 45) * speedBoost;
-      shuttle.vy = isAir ? -75 : -175;
+      shuttle.vx = pl.facing * (265 + Math.random() * 45) * speedBoost;
+      shuttle.vy = -65;
       shuttle.isFire = true;
-      hitStop = 0.05;
+      hitStop = 0.052;
       shakeTimer = 0.14;
       shakePower = 6;
       NYGP.Audio.haneSmash();
-      spawnParticles(shuttle.x, shuttle.y, '#fde047', 16, 200);
-      spawnFloat(shuttle.x, shuttle.y - 16, isAir ? 'ジャンプ強打！' : 'パーン！！', '#b45309', true);
+      spawnParticles(shuttle.x, shuttle.y, '#fde047', 18, 210);
+      spawnFloat(shuttle.x, shuttle.y - 16, 'ジャンプ強打！', '#b45309', true);
     } else {
       // High, buoyant parabolic "POON!" badminton arc over the net
       shuttle.vx = pl.facing * (155 + Math.random() * 42) * Math.min(1.4, speedBoost);
@@ -279,11 +306,15 @@ NYGP.Games.hanetsuki_side = (function () {
       const noise = Math.sin(performance.now() * 0.0035) * (isOni ? 8 : 26);
       targetX = Math.max(NET_X + 34, Math.min(CW - 32, shuttle.x + shuttle.vx * lead + noise));
 
-      // Jump & attack when shuttle is nicely overhead!
+      // Jump first when shuttle is overhead, then swing mid-air to attack!
       const dx = Math.abs(shuttle.x - p2.x);
-      const overhead = shuttle.y < GROUND_Y - 58 && shuttle.y > GROUND_Y - 135;
-      if (phase === 'playing' && overhead && dx < 46 && p2.y >= GROUND_Y - 1) {
-        if (Math.random() < (isOni ? 0.08 : 0.025)) {
+      const overhead = shuttle.y < GROUND_Y - 58 && shuttle.y > GROUND_Y - 190;
+      if (phase === 'playing' && overhead && dx < 54 && p2.y >= GROUND_Y - 1) {
+        if (Math.random() < (isOni ? 0.09 : 0.03)) {
+          jumpAndAttack('p2');
+        }
+      } else if (phase === 'playing' && p2.y < GROUND_Y - 24 && p2.attackWindow <= 0 && dx < 58 && Math.abs(shuttle.y - (p2.y - 42)) < 58) {
+        if (Math.random() < (isOni ? 0.25 : 0.12)) {
           jumpAndAttack('p2');
         }
       }
@@ -313,6 +344,11 @@ NYGP.Games.hanetsuki_side = (function () {
       if (pl.y < GROUND_Y || pl.vy < 0) {
         pl.vy += GRAVITY * dt;
         pl.y += pl.vy * dt;
+        // Soft ceiling keep so kimono head stays gracefully inside frame even on mega jump!
+        if (pl.y < 70) {
+          pl.y = 70;
+          if (pl.vy < 0) pl.vy = 0;
+        }
         if (pl.y >= GROUND_Y) {
           pl.y = GROUND_Y;
           pl.vy = 0;
@@ -378,13 +414,17 @@ NYGP.Games.hanetsuki_side = (function () {
       trail.push({ x: shuttle.x, y: shuttle.y, fire: shuttle.isFire });
       if (trail.length > 10) trail.shift();
 
-      // Player paddle hitboxes (generous so fun & responsive!)
+      // Player paddle hitboxes:
+      // - On ground: friendly auto-lob return ("ポーン！")
+      // - Mid-air: MUST tap to swing/attack! (allows authentic whiff "スカッ！")
       if (hitCooldown <= 0) {
         [p1, p2].forEach((pl) => {
+          const isAir = pl.y < GROUND_Y - 14;
+          if (isAir && pl.attackWindow <= 0) return;
           const hitX = pl.x + pl.facing * 14;
           const hitY = pl.y - 42;
-          const rangeX = pl.attackWindow > 0 ? 40 : 34;
-          const rangeY = pl.attackWindow > 0 ? 48 : 38;
+          const rangeX = isAir ? 46 : 34;
+          const rangeY = isAir ? 54 : 38;
           if (Math.abs(shuttle.x - hitX) <= rangeX && Math.abs(shuttle.y - hitY) <= rangeY) {
             hitShuttle(pl);
           }
@@ -852,10 +892,10 @@ NYGP.Games.hanetsuki_side = (function () {
         <div class="daruma-btn-wrap hane-btn-wrap">
           <div class="hane-side-controls">
             <button type="button" class="btn btn-primary hane-jump-btn" id="hs-jump-btn" data-allow-rapid-tap="true">
-              👘 ジャンプ＆アタック！（タップ / Space）
+              👘 びょーん ／ 空中アタック！（タップ / Space）
             </button>
           </div>
-          <p class="hane-side-hint">ドラッグで移動 ／ コートをタップでジャンプ強打！</p>
+          <p class="hane-side-hint">ドラッグ移動 ／ 1タップ目：びょーんジャンプ → 空中タップ：アタック（空振りあり！）</p>
         </div>
       </div>
     `;

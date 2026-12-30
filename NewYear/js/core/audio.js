@@ -711,7 +711,12 @@ NYGP.Audio = (function () {
     },
 
     haneJump() {
-      playTone(320, 0.09, { type: 'sine', endFreq: 640, volume: 0.1 });
+      playTone(280, 0.14, { type: 'sine', endFreq: 760, volume: 0.11 });
+    },
+
+    haneWhiff() {
+      playNoiseBurst(0.08, 0, 980, 0.08);
+      playTone(260, 0.09, { type: 'triangle', endFreq: 140, volume: 0.05 });
     },
 
     haneInk() {
