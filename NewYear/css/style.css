@@ -2545,6 +2545,40 @@ html, body {
 }
 .fuku-veil small { font-size: 0.82rem; font-family: inherit; }
 
+.fuku-veil-dark {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 2px,
+      transparent 2px,
+      transparent 16px
+    ),
+    linear-gradient(155deg, #110d0c 0%, #1c1614 50%, #090706 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 3px dashed rgba(253, 224, 71, 0.45);
+  color: rgba(254, 243, 199, 0.88);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  z-index: 4;
+}
+
+.fuku-board.is-blind-dark .fuku-base-svg {
+  visibility: hidden;
+}
+
+.fuku-dark-badge {
+  display: inline-block;
+  margin: 0 auto 4px;
+  background: linear-gradient(135deg, #1f1a17, #44332a);
+  color: #fde047;
+  border: 1.5px solid #f59e0b;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
 .fuku-parts-layer {
   position: absolute;
   inset: 0;

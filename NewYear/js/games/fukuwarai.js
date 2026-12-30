@@ -90,6 +90,7 @@ NYGP.Games.fukuwarai = (function () {
 
   let selectedFaceId = 'okame';
   let selectedModeId = 'blind';
+  let selectedBlindLevel = 'soft'; // 'soft' (ふつう) | 'dark' (ガチ・まっくら)
   let selectedPromptId = 'smile';
   let stagePhase = 'setup'; // setup | peek | play | reveal
   let selectedPartId = 'browL';
@@ -488,6 +489,22 @@ NYGP.Games.fukuwarai = (function () {
             <div class="fuku-mode-grid">${modeBtns}</div>
           </div>
 
+          ${selectedModeId === 'blind' ? `
+          <div class="fuku-option-group">
+            <h3>目隠しの濃さ</h3>
+            <div class="fuku-mode-grid">
+              <button type="button" class="mode-pill ${selectedBlindLevel === 'soft' ? 'active' : ''}" data-blind-level="soft">
+                <span class="mode-name">🌫️ ふつう（うっすら）</span>
+                <span class="mode-desc">輪郭がうっすら見えて、「？」ピンで位置を確認できる</span>
+              </button>
+              <button type="button" class="mode-pill ${selectedBlindLevel === 'dark' ? 'active' : ''}" data-blind-level="dark">
+                <span class="mode-name">🌑 ガチ（まっくら！）</span>
+                <span class="mode-desc">完全暗闇＆ピン非表示！コイン1.5倍ボーナス</span>
+              </button>
+            </div>
+          </div>
+          ` : ''}
+
           <div class="fuku-option-group">
             <h3>輪郭をえらぶ</h3>
             <div class="fuku-choice-row">${faceBtns}</div>
@@ -509,6 +526,13 @@ NYGP.Games.fukuwarai = (function () {
       b.addEventListener('click', () => {
         NYGP.Audio.unlock(); NYGP.Audio.tap();
         selectedModeId = b.dataset.mode;
+        renderSetup();
+      });
+    });
+    containerEl.querySelectorAll('[data-blind-level]').forEach((b) => {
+      b.addEventListener('click', () => {
+        NYGP.Audio.unlock(); NYGP.Audio.tap();
+        selectedBlindLevel = b.dataset.blindLevel;
         renderSetup();
       });
     });
@@ -583,6 +607,10 @@ NYGP.Games.fukuwarai = (function () {
       if (!pl || !pl.placed) return '';
       const isSelected = def.id === selectedPartId && stagePhase === 'play';
       if (isBlindHidden) {
+        if (selectedBlindLevel === 'dark') {
+          // Pure blindfold: hide placed markers completely for authentic comedy!
+          return '';
+        }
         return `
           <div
             class="fuku-blind-pin"
@@ -630,11 +658,14 @@ NYGP.Games.fukuwarai = (function () {
       `;
     }).join('');
 
+    const isDarkBlind = isBlind && selectedBlindLevel === 'dark';
     const statusText = isPeek
       ? `👀 お手本をよく覚えてね！（${getPrompt().label}）`
       : isPlay
         ? (isBlind
-            ? `🙈 目隠し中：パーツを配置 (${placedCount}/6)`
+            ? (isDarkBlind
+                ? `🌑 まっくら目隠し中：勘で置こう (${placedCount}/6)`
+                : `🙈 目隠し中：パーツを配置 (${placedCount}/6)`)
             : `🎨 自由にドラッグ＆回転してみよう (${placedCount}/6)`)
         : (lastScoreResult
             ? `${lastScoreResult.rank.emoji} ${lastScoreResult.total}点 — ${lastScoreResult.rank.name}`
@@ -650,9 +681,13 @@ NYGP.Games.fukuwarai = (function () {
         <div class="fuku-layout">
           <!-- Face Board -->
           <div class="fuku-board-col">
-            <div class="fuku-board ${isBlind && isPlay ? 'is-blindfolded' : ''}" id="fuku-board">
+            <div class="fuku-board ${isBlind && isPlay ? (isDarkBlind ? 'is-blindfolded is-blind-dark' : 'is-blindfolded') : ''}" id="fuku-board">
               ${getFaceBaseSvg(selectedFaceId)}
-              ${isBlind && isPlay ? '<div class="fuku-veil" aria-hidden="true"><span>目隠し中<br><small>ここに置こう</small></span></div>' : ''}
+              ${isBlind && isPlay
+                ? (isDarkBlind
+                    ? '<div class="fuku-veil fuku-veil-dark" aria-hidden="true"><span>🌑 まっくら目隠し中<br><small>勘と記憶を信じて置こう！</small></span></div>'
+                    : '<div class="fuku-veil" aria-hidden="true"><span>目隠し中<br><small>ここに置こう</small></span></div>')
+                : ''}
               <div class="fuku-parts-layer" id="fuku-parts-layer">${renderBoardPartsHtml()}</div>
             </div>
           </div>
@@ -692,6 +727,7 @@ NYGP.Games.fukuwarai = (function () {
             ${isReveal ? `
               <div class="fuku-panel fuku-result-panel">
                 ${lastScoreResult ? `
+                  ${lastScoreResult.isDark ? '<div class="fuku-dark-badge">🌑 まっくらチャレンジ達成！（コイン1.5倍）</div>' : ''}
                   <div class="fuku-score-head">
                     <span class="fuku-score-emoji">${lastScoreResult.rank.emoji}</span>
                     <div>
@@ -954,11 +990,14 @@ NYGP.Games.fukuwarai = (function () {
     stagePhase = 'reveal';
 
     if (selectedModeId === 'blind') {
+      const isDark = selectedBlindLevel === 'dark';
       const res = calculateScore();
+      res.isDark = isDark;
       lastScoreResult = res;
       NYGP.Store.setHighScore('fukuwarai', res.total);
       const playCount = NYGP.Store.incrementPlayCount('fukuwarai');
-      const coinGain = Math.max(8, Math.round(res.total / 3) + 5);
+      const baseCoin = Math.max(8, Math.round(res.total / 3) + 5);
+      const coinGain = isDark ? Math.round(baseCoin * 1.5) : baseCoin;
       NYGP.Store.addCoins(coinGain);
 
       const newly = [];
