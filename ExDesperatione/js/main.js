@@ -232,6 +232,25 @@
       window.addEventListener("orientationchange", () => {
         setTimeout(() => this.input.updateCanvasMetrics(), 120);
       });
+
+      // Stop BGM (and safely pause active gameplay) when app/tab goes to background
+      const onBackground = () => {
+        if (this.state === "playing") {
+          this._setState("paused");
+        }
+        window.EXD_SOUND && window.EXD_SOUND.suspendForBackground();
+      };
+      const onForeground = () => {
+        if (document.hidden) return;
+        const shouldResumeBgm = (this.state !== "paused");
+        window.EXD_SOUND && window.EXD_SOUND.resumeFromBackground(shouldResumeBgm);
+      };
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) onBackground();
+        else onForeground();
+      });
+      window.addEventListener("pagehide", onBackground);
+      window.addEventListener("pageshow", onForeground);
     }
 
     _updateMuteIcon() {

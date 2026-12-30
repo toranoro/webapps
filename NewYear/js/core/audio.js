@@ -14,7 +14,13 @@ NYGP.Audio = (function () {
   let duckFactor = 1.0;
   let duckTimer = null;
   let unlocked = false;
+  let isBackgrounded = false;
+  let pausedForBackground = false;
   let bgmStatus = 'idle'; // idle | playing | blocked | unsupported | error
+
+  function checkHidden() {
+    return Boolean(isBackgrounded || document.hidden || document.visibilityState === 'hidden');
+  }
 
   function getState() {
     return NYGP.Store ? NYGP.Store.getState() : { muted: false, bgmEnabled: true, bgmVolume: 0.45, seVolume: 0.85 };
@@ -91,6 +97,11 @@ NYGP.Audio = (function () {
   function fadeVolumeTo(target, durationMs, onDone) {
     const el = ensureBgmElement();
     stopFade();
+    if (checkHidden() && target > 0) {
+      el.volume = 0;
+      el.pause();
+      return;
+    }
     const clampedTarget = Math.min(1, Math.max(0, target));
     const start = el.volume;
     const diff = clampedTarget - start;
@@ -102,6 +113,12 @@ NYGP.Audio = (function () {
     const steps = Math.max(4, Math.floor(durationMs / 40));
     let step = 0;
     fadeTimer = setInterval(() => {
+      if (checkHidden() && target > 0) {
+        stopFade();
+        el.volume = 0;
+        el.pause();
+        return;
+      }
       step += 1;
       const ratio = step / steps;
       el.volume = Math.min(1, Math.max(0, start + diff * ratio));
@@ -125,10 +142,21 @@ NYGP.Audio = (function () {
 
     // Pause cleanly if muted or BGM disabled
     if (s.muted || !s.bgmEnabled) {
+      pausedForBackground = false;
       fadeVolumeTo(0, 180, () => {
         el.pause();
         bgmStatus = 'idle';
       });
+      return;
+    }
+
+    // Never start or resume audio while in the background
+    if (checkHidden()) {
+      pausedForBackground = true;
+      stopFade();
+      el.volume = 0;
+      el.pause();
+      bgmStatus = 'idle';
       return;
     }
 
@@ -154,6 +182,13 @@ NYGP.Audio = (function () {
         const p = el.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
+            if (checkHidden()) {
+              pausedForBackground = true;
+              el.volume = 0;
+              el.pause();
+              bgmStatus = 'idle';
+              return;
+            }
             bgmStatus = 'playing';
             fadeVolumeTo(getTargetBgmVolume(), 320);
           }).catch(() => {
@@ -167,6 +202,13 @@ NYGP.Audio = (function () {
     }
 
     const switchNow = () => {
+      if (checkHidden()) {
+        pausedForBackground = true;
+        el.volume = 0;
+        el.pause();
+        bgmStatus = 'idle';
+        return;
+      }
       activeTrackId = trackId;
       el.dataset.src = nextSrc;
       el.src = nextSrc;
@@ -178,6 +220,13 @@ NYGP.Audio = (function () {
       const p = el.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
+          if (checkHidden()) {
+            pausedForBackground = true;
+            el.volume = 0;
+            el.pause();
+            bgmStatus = 'idle';
+            return;
+          }
           bgmStatus = 'playing';
           fadeVolumeTo(getTargetBgmVolume(), 420);
         }).catch(() => {
@@ -203,6 +252,7 @@ NYGP.Audio = (function () {
   }
 
   function stopBgm() {
+    pausedForBackground = false;
     if (!bgmEl) return;
     fadeVolumeTo(0, 200, () => {
       bgmEl.pause();
@@ -276,10 +326,13 @@ NYGP.Audio = (function () {
   }
 
   function unlock() {
+    if (!document.hidden && document.visibilityState !== 'hidden') {
+      isBackgrounded = false;
+    }
     const wasUnlocked = unlocked;
     unlocked = true;
     ensureContext();
-    if (!wasUnlocked || (bgmEl && bgmEl.paused && bgmStatus === 'blocked')) {
+    if (!checkHidden() && (!wasUnlocked || (bgmEl && bgmEl.paused && bgmStatus === 'blocked'))) {
       if (desiredTrackId && !getState().muted && getState().bgmEnabled) {
         startBgmPlayback(desiredTrackId);
       }
@@ -343,15 +396,64 @@ NYGP.Audio = (function () {
     src.start(now);
   }
 
-  // Pause BGM cleanly when tab is backgrounded / hidden
-  document.addEventListener('visibilitychange', () => {
-    if (!bgmEl) return;
-    if (document.hidden) {
-      if (!bgmEl.paused) bgmEl.pause();
-    } else if (unlocked && !getState().muted && getState().bgmEnabled && desiredTrackId) {
+  function pauseForBackground() {
+    isBackgrounded = true;
+    stopFade();
+    if (duckTimer) {
+      clearTimeout(duckTimer);
+      duckTimer = null;
+    }
+    duckFactor = 1.0;
+
+    if (bgmEl) {
+      if (!bgmEl.paused) {
+        pausedForBackground = true;
+      }
+      bgmEl.volume = 0;
+      bgmEl.pause();
+      bgmStatus = 'idle';
+    }
+
+    if (ctx && ctx.state === 'running') {
+      ctx.suspend().catch(() => {});
+    }
+  }
+
+  function resumeFromBackground() {
+    if (document.hidden || document.visibilityState === 'hidden') {
+      return;
+    }
+    isBackgrounded = false;
+
+    const s = getState();
+    if (ctx && ctx.state === 'suspended' && !s.muted) {
+      ctx.resume().catch(() => {});
+    }
+
+    if (pausedForBackground && unlocked && !s.muted && s.bgmEnabled && desiredTrackId) {
+      pausedForBackground = false;
       startBgmPlayback(desiredTrackId);
     }
-  });
+  }
+
+  function handleVisibilityChange() {
+    if (document.hidden || document.visibilityState === 'hidden') {
+      pauseForBackground();
+    } else {
+      resumeFromBackground();
+    }
+  }
+
+  // Stop BGM & suspend Web Audio on tab switch, app switch, minimize, window blur, or navigation away
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  document.addEventListener('webkitvisibilitychange', handleVisibilityChange);
+  document.addEventListener('freeze', pauseForBackground);
+  document.addEventListener('resume', resumeFromBackground);
+  window.addEventListener('pagehide', pauseForBackground);
+  window.addEventListener('pageshow', resumeFromBackground);
+  window.addEventListener('beforeunload', pauseForBackground);
+  window.addEventListener('blur', pauseForBackground);
+  window.addEventListener('focus', resumeFromBackground);
 
   return {
     unlock,

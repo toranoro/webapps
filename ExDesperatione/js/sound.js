@@ -19,6 +19,7 @@
       this.synthTimer = null;
       this.synthStep = 0;
       this.noiseBuffer = null;
+      this._bgSuspended = false;
 
       this._lastShotTime = 0;
       this._lastHitEnemyTime = 0;
@@ -162,10 +163,37 @@
     }
 
     resumeBgm() {
+      if (this._bgSuspended) return;
+      if (this.ctx && this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
       if (this.currentAudioEl && this.bgmMode === "ogg") {
         this.currentAudioEl.play().catch(() => {});
       } else if (this.bgmMode === "synth" && this.currentBgmKey) {
         this._startSynthBgm(this.currentBgmKey);
+      }
+    }
+
+    suspendForBackground() {
+      this._bgSuspended = true;
+      this.pauseBgm();
+      if (this.ctx && this.ctx.state === "running") {
+        this.ctx.suspend().catch(() => {});
+      }
+    }
+
+    resumeFromBackground(shouldResumeBgm = true) {
+      if (!this._bgSuspended) return;
+      this._bgSuspended = false;
+      if (this.unlocked && this.ctx && this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+      if (shouldResumeBgm && this.unlocked && this.currentBgmKey) {
+        if (this.bgmMode !== "none") {
+          this.resumeBgm();
+        } else {
+          this.playBgm(this.currentBgmKey, true);
+        }
       }
     }
 
@@ -174,13 +202,13 @@
       this.currentBgmKey = key;
       this.stopBgm();
 
-      if (!this.unlocked) return;
+      if (!this.unlocked || this._bgSuspended || document.hidden) return;
 
       const token = key + ":" + Date.now();
       this._activeBgmToken = token;
 
       const url = await this._resolveBgmUrl(key);
-      if (this._activeBgmToken !== token) return; // superseded
+      if (this._activeBgmToken !== token || this._bgSuspended || document.hidden) return; // superseded or backgrounded
 
       if (url) {
         const audio = new Audio();
@@ -194,6 +222,9 @@
 
         try {
           await audio.play();
+          if (this._bgSuspended || document.hidden) {
+            audio.pause();
+          }
           return;
         } catch (_) {
           // Fallback to synth BGM if decoding/playback fails (e.g., iOS Safari Vorbis issue)
