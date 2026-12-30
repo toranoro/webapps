@@ -56,25 +56,17 @@ NYGP.Games.hyakunin = (function () {
     } catch (_err) {}
   }
 
-  // Convert the last kana of a phrase into a gentle elongated reading vowel
-  const VOWEL_MAP = {
-    あ: 'あ', か: 'あ', が: 'あ', さ: 'あ', ざ: 'あ', た: 'あ', だ: 'あ', な: 'あ', は: 'あ', ば: 'あ', ぱ: 'あ', ま: 'あ', や: 'あ', ら: 'あ', わ: 'あ', ゃ: 'あ',
-    い: 'い', き: 'い', ぎ: 'い', し: 'い', じ: 'い', ち: 'い', ぢ: 'い', に: 'い', ひ: 'い', び: 'い', ぴ: 'い', み: 'い', り: 'い', ゐ: 'い',
-    う: 'う', く: 'う', ぐ: 'う', す: 'う', ず: 'う', つ: 'う', づ: 'う', ぬ: 'う', ふ: 'う', ぶ: 'う', ぷ: 'う', む: 'う', ゆ: 'う', る: 'う', ゅ: 'う',
-    え: 'え', け: 'え', げ: 'え', せ: 'え', ぜ: 'え', て: 'え', で: 'え', ね: 'え', へ: 'え', べ: 'え', ぺ: 'え', め: 'え', れ: 'え', ゑ: 'え',
-    お: 'お', こ: 'お', ご: 'お', そ: 'お', ぞ: 'お', と: 'お', ど: 'お', の: 'お', ほ: 'お', ぼ: 'お', ぽ: 'お', も: 'お', よ: 'お', ろ: 'お', を: 'お', ょ: 'お',
-    ん: 'ん'
-  };
-
   function elongatePhrase(phrase) {
-    const p = phrase.trim();
+    let p = phrase.trim();
     if (!p) return p;
-    // Use long dash + comma so Japanese TTS holds a smoother, flatter (→) tone
-    // instead of dropping downward (↘) like a period or double-vowel bump.
+    // Historical kana particle "は" at the end of a phrase is read as "わ"
+    if (p.endsWith('は')) {
+      p = p.slice(0, -1) + 'わ';
+    }
     const last = p[p.length - 1];
     if (last === 'ー' || last === '〜') return p + '、';
-    if (last === 'ん') return p + 'ー、';
-    return p + 'ーー、';
+    // Single elongation dash + comma keeps a natural, flat (→) reciter cadence
+    return p + 'ー、';
   }
 
   function speakSingleUtterance(text, rate, pitch, onDone) {

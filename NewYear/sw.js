@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const BUILD_ID = '20261230-220511';
+const BUILD_ID = '20261230-221325';
 
 async function purgeAllCaches() {
   if (!self.caches) return 0;
