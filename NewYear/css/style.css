@@ -3365,12 +3365,12 @@ html, body {
 
 .karuta-card {
   appearance: none;
-  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif;
   background: linear-gradient(180deg, #fffdf5 0%, #f7eed6 100%);
   border: 5px solid #15803d;
   border-radius: 10px;
-  min-height: clamp(112px, 20vh, 162px);
-  padding: 10px 8px;
+  min-height: clamp(158px, 25vh, 210px);
+  padding: 12px 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3383,14 +3383,22 @@ html, body {
 
 .karuta-card:active { transform: scale(0.95); }
 
+/* Authentic vertical-rl Ogura Hyakunin Isshu calligraphy (right column -> left column) */
 .karuta-shimo {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: clamp(0.84rem, 2.5vw, 1.05rem);
+  writing-mode: vertical-rl;
+  -webkit-writing-mode: vertical-rl;
+  text-orientation: upright;
+  display: block;
+  font-size: clamp(0.86rem, 2.3vw, 1.06rem);
   font-weight: 900;
-  line-height: 1.25;
-  text-align: center;
+  line-height: 1.5;
+  letter-spacing: 0.05em;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.karuta-shimo span {
+  display: block;
 }
 
 .karuta-card.is-correct {
@@ -3568,13 +3576,18 @@ html, body {
 
 @media (max-width: 420px) {
   .karuta-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
   }
   .karuta-card {
-    min-height: 92px;
+    min-height: 158px;
     border-width: 4px;
-    padding: 8px 6px;
+    padding: 9px 4px;
+  }
+  .karuta-shimo {
+    font-size: 0.84rem;
+    line-height: 1.38;
+    letter-spacing: 0.02em;
   }
 }
 
