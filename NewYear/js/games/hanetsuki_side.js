@@ -780,39 +780,60 @@ NYGP.Games.hanetsuki_side = (function () {
   }
 
   function bindPointers() {
-    const clientToX = (cx) => {
+    const surface = containerEl.querySelector('.hane-play-view');
+    if (!surface) return;
+
+    const getScaleToCourt = () => {
       const rect = canvas.getBoundingClientRect();
-      return ((cx - rect.left) / rect.width) * CW;
+      return rect.width > 0 ? CW / rect.width : 1;
     };
 
-    canvas.addEventListener('pointerdown', (e) => {
+    const onDown = (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      // Ignore buttons, links, and floating info button
+      if (e.target && e.target.closest && e.target.closest('button, a, #floating-info-btn')) return;
       e.preventDefault();
       NYGP.Audio.unlock();
-      const x = clientToX(e.clientX);
-      const who = (opts.modeId === 'pvp' && x >= NET_X) ? 'p2' : 'p1';
-      ptrMap.set(e.pointerId, { who, startX: e.clientX, startY: e.clientY, moved: false });
-      try { canvas.setPointerCapture(e.pointerId); } catch (_err) {}
-    });
 
-    canvas.addEventListener('pointermove', (e) => {
+      const scale = getScaleToCourt();
+      let who = 'p1';
+      if (opts.modeId === 'pvp') {
+        const halfSplit = window.innerWidth / 2;
+        who = e.clientX >= halfSplit ? 'p2' : 'p1';
+      }
+      const pl = who === 'p1' ? p1 : p2;
+      ptrMap.set(e.pointerId, {
+        who,
+        startX: e.clientX,
+        startY: e.clientY,
+        startPlayerX: pl ? pl.x : 92,
+        scale,
+        moved: false
+      });
+      try { surface.setPointerCapture(e.pointerId); } catch (_err) {}
+    };
+
+    const onMove = (e) => {
       const st = ptrMap.get(e.pointerId);
       if (!st) return;
-      const dist = Math.hypot(e.clientX - st.startX, e.clientY - st.startY);
-      if (dist > 6) st.moved = true;
+      const dx = e.clientX - st.startX;
+      const dy = e.clientY - st.startY;
+      if (Math.hypot(dx, dy) > 7) st.moved = true;
       if (st.moved) {
         const pl = st.who === 'p1' ? p1 : p2;
-        const x = clientToX(e.clientX);
+        if (!pl) return;
+        // Relative trackpad-style drag so finger NEVER covers the player!
+        const nextX = st.startPlayerX + dx * st.scale * 1.15;
         pl.targetX = st.who === 'p1'
-          ? Math.max(28, Math.min(NET_X - 28, x))
-          : Math.max(NET_X + 28, Math.min(CW - 28, x));
+          ? Math.max(28, Math.min(NET_X - 28, nextX))
+          : Math.max(NET_X + 28, Math.min(CW - 28, nextX));
       }
-    });
+    };
 
-    const release = (e) => {
+    const onRelease = (e) => {
       const st = ptrMap.get(e.pointerId);
       if (!st) return;
-      // Short tap = JUMP & ATTACK!
+      // Short tap anywhere (outside buttons) = JUMP / MID-AIR ATTACK!
       if (!st.moved && (phase === 'playing' || phase === 'serve')) {
         jumpAndAttack(st.who);
       }
@@ -820,8 +841,11 @@ NYGP.Games.hanetsuki_side = (function () {
       if (pl) pl.targetX = null;
       ptrMap.delete(e.pointerId);
     };
-    canvas.addEventListener('pointerup', release);
-    canvas.addEventListener('pointercancel', release);
+
+    surface.addEventListener('pointerdown', onDown);
+    surface.addEventListener('pointermove', onMove);
+    surface.addEventListener('pointerup', onRelease);
+    surface.addEventListener('pointercancel', onRelease);
   }
 
   function onKeyDown(e) {
@@ -895,7 +919,7 @@ NYGP.Games.hanetsuki_side = (function () {
               👘 びょーん ／ 空中アタック！（タップ / Space）
             </button>
           </div>
-          <p class="hane-side-hint">ドラッグ移動 ／ 1タップ目：びょーんジャンプ → 空中タップ：アタック（空振りあり！）</p>
+          <p class="hane-side-hint">画面のどこでも（ボタン以外）ドラッグで移動・タップでジャンプ＆アタック！</p>
         </div>
       </div>
     `;
