@@ -30,9 +30,13 @@ NYGP.Games.ohajiki = (function () {
   ];
 
   const MODES = {
-    take: { id: 'take', label: '🎴 おはじき取り', desc: '線を引いて弾き取り！（AI戦 / 2P）' },
-    snipe: { id: 'snipe', label: '🎯 狙い撃ち（全100）', desc: '引いて当てろ！100レベル挑戦' },
-    gap: { id: 'gap', label: '〰️ 間通し（全100）', desc: '2個の間を綺麗に通過！100レベル' }
+    take:    { id: 'take',    label: '🎴 おはじき取り', desc: '線を引いて弾き取り！（12〜40個）' },
+    snipe:   { id: 'snipe',   label: '🎯 狙い撃ち（全100）', desc: '引いて当てろ！100レベル挑戦' },
+    gap:     { id: 'gap',     label: '〰️ 間通し（全100）', desc: '2個の間を綺麗に通過！100レベル' },
+    stack:   { id: 'stack',   label: '🗼 おはじき積み', desc: '順番に乗せて倒した人が負け！' },
+    pick:    { id: 'pick',    label: '🏔️ おはじき倒し', desc: '横積み山からお盆を落とさず取れ！' },
+    soccer:  { id: 'soccer',  label: '⚽ おはじきサッカー', desc: '11対11・棒GK・オフサイド・3分前後半！' },
+    curling: { id: 'curling', label: '🥌 カーリングおはじき', desc: '5投ずつ！同心円ハウス得点戦！' }
   };
 
   let containerEl = null;
@@ -44,10 +48,12 @@ NYGP.Games.ohajiki = (function () {
   let aiTimer = null;
   let endTimer = null;
 
-  let selectedMode = 'take'; // take | snipe | gap
+  let selectedMode = 'take'; // take | snipe | gap | stack | pick
   let vsMode = 'ai_normal';  // ai_normal | ai_oni | pvp
   let takeCount = 20;        // 12 | 20 | 30 | 40
+  let pickCount = 24;        // 16 | 24 | 32
   let selectedSkin = 'normal'; // normal | gold | kiriko
+  let extraCtrl = null;
 
   let phase = 'ready'; // ready | line | power | sling | sim | result
   let discs = [];
@@ -787,6 +793,10 @@ NYGP.Games.ohajiki = (function () {
 
   function draw() {
     if (!ctx) return;
+    if (extraCtrl) {
+      extraCtrl.draw();
+      return;
+    }
     drawBoard();
 
     // Gap mode dashed golden crossing lines
@@ -910,6 +920,14 @@ NYGP.Games.ohajiki = (function () {
     const dt = Math.min(0.04, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
 
+    if (extraCtrl) {
+      extraCtrl.update(dt);
+      extraCtrl.draw();
+      if (ui.actionBtn) ui.actionBtn.textContent = extraCtrl.getActionLabel();
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+
     if (phase === 'power') {
       gaugePos += gaugeDir * dt * 1.25;
       if (gaugePos >= 1) { gaugePos = 1; gaugeDir = -1; }
@@ -1008,8 +1026,8 @@ NYGP.Games.ohajiki = (function () {
           <p class="hero-kicker">第10弾・グランドフィナーレ！</p>
           <h1 class="mochi-title">おはじき</h1>
           <p class="mochi-lead">
-            <strong>線を引いて弾き取る伝統の「おはじき取り」</strong>に加え、<br>
-            <strong>「狙い撃ち」「間通し」各100レベル</strong>を収録！
+            <strong>おはじき取り・狙い撃ち100面・間通し100面・積み・倒し</strong>に加え、<br>
+            <strong>「サッカー」「カーリング」</strong>の超豪華7モード収録！
           </p>
           <div class="mochi-best-chip">
             🎯 狙い撃ち ${progress.snipeCleared.length}/100 ／ 〰️ 間通し ${progress.gapCleared.length}/100
@@ -1017,20 +1035,30 @@ NYGP.Games.ohajiki = (function () {
 
           <div class="mochi-mode-list">${modeBtns}</div>
 
-          ${selectedMode === 'take' ? `
+          ${(selectedMode === 'take' || selectedMode === 'stack' || selectedMode === 'pick' || selectedMode === 'soccer' || selectedMode === 'curling') ? `
             <div class="skin-toggle-bar">
               <span>対戦：</span>
               <button type="button" class="link-btn ${vsMode === 'ai_normal' ? 'is-selected' : ''}" data-vs="ai_normal">🤖 AIふつう</button>
               <button type="button" class="link-btn ${vsMode === 'ai_oni' ? 'is-selected' : ''}" data-vs="ai_oni">🔥 AI鬼</button>
               <button type="button" class="link-btn ${vsMode === 'pvp' ? 'is-selected' : ''}" data-vs="pvp">👥 2P</button>
             </div>
-            <div class="skin-toggle-bar">
-              <span>枚数：</span>
-              <button type="button" class="link-btn ${takeCount === 12 ? 'is-selected' : ''}" data-count="12">12個</button>
-              <button type="button" class="link-btn ${takeCount === 20 ? 'is-selected' : ''}" data-count="20">20個</button>
-              <button type="button" class="link-btn ${takeCount === 30 ? 'is-selected' : ''}" data-count="30">30個</button>
-              <button type="button" class="link-btn ${takeCount === 40 ? 'is-selected' : ''}" data-count="40">40個！</button>
-            </div>
+            ${selectedMode === 'take' ? `
+              <div class="skin-toggle-bar">
+                <span>枚数：</span>
+                <button type="button" class="link-btn ${takeCount === 12 ? 'is-selected' : ''}" data-count="12">12個</button>
+                <button type="button" class="link-btn ${takeCount === 20 ? 'is-selected' : ''}" data-count="20">20個</button>
+                <button type="button" class="link-btn ${takeCount === 30 ? 'is-selected' : ''}" data-count="30">30個</button>
+                <button type="button" class="link-btn ${takeCount === 40 ? 'is-selected' : ''}" data-count="40">40個！</button>
+              </div>
+            ` : ''}
+            ${selectedMode === 'pick' ? `
+              <div class="skin-toggle-bar">
+                <span>山の大きさ：</span>
+                <button type="button" class="link-btn ${pickCount === 16 ? 'is-selected' : ''}" data-pickcount="16">16個</button>
+                <button type="button" class="link-btn ${pickCount === 24 ? 'is-selected' : ''}" data-pickcount="24">24個</button>
+                <button type="button" class="link-btn ${pickCount === 32 ? 'is-selected' : ''}" data-pickcount="32">32個！</button>
+              </div>
+            ` : ''}
           ` : `
             <div class="skin-toggle-bar">
               <button type="button" class="link-btn" id="ohj-pick-lv">📋 レベル選択（現在 Lv.${currentLevelNum}）</button>
@@ -1068,6 +1096,9 @@ NYGP.Games.ohajiki = (function () {
     containerEl.querySelectorAll('[data-count]').forEach((b) => {
       b.addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); takeCount = Number(b.dataset.count) || 20; renderReady(); });
     });
+    containerEl.querySelectorAll('[data-pickcount]').forEach((b) => {
+      b.addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); pickCount = Number(b.dataset.pickcount) || 24; renderReady(); });
+    });
     containerEl.querySelectorAll('[data-skin]').forEach((b) => {
       b.addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); selectedSkin = b.dataset.skin; renderReady(); });
     });
@@ -1080,13 +1111,18 @@ NYGP.Games.ohajiki = (function () {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
     if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+    if (extraCtrl) { extraCtrl.destroy(); extraCtrl = null; }
     particles = [];
     floats = [];
     dragStart = null;
     dragCur = null;
 
+    const isPuzzle = selectedMode === 'snipe' || selectedMode === 'gap';
+    const isExtra = selectedMode === 'stack' || selectedMode === 'pick' || selectedMode === 'soccer' || selectedMode === 'curling';
+
     if (selectedMode === 'take') initTakeBoard();
-    else initPuzzleLevel(selectedMode, currentLevelNum);
+    else if (isPuzzle) initPuzzleLevel(selectedMode, currentLevelNum);
+    else phase = 'extra';
 
     NYGP.Audio.playBgm('ohajiki');
 
@@ -1098,7 +1134,7 @@ NYGP.Games.ohajiki = (function () {
         </div>
         <div class="ohj-footer-bar">
           <button type="button" class="btn btn-primary ohj-action-btn" id="ohj-action-btn"></button>
-          ${selectedMode !== 'take' ? `<button type="button" class="link-btn ohj-lv-open-btn" id="ohj-play-lv">Lv</button>` : ''}
+          ${isPuzzle ? `<button type="button" class="link-btn ohj-lv-open-btn" id="ohj-play-lv">Lv</button>` : ''}
         </div>
       </div>
     `;
@@ -1109,14 +1145,69 @@ NYGP.Games.ohajiki = (function () {
     };
 
     setupCanvas();
-    updateHud();
-    updateActionBtn();
+
+    if (isExtra && NYGP.OhajikiExtra) {
+      const renderExtraHud = (h) => {
+        if (!ui.hud) return;
+        ui.hud.innerHTML = `
+          <div class="hud-item"><span>${h.col1[0]}</span><strong>${h.col1[1]}</strong></div>
+          <div class="hud-item"><span>${h.col2[0]}</span><strong style="color:#be123c">${h.col2[1]}</strong></div>
+          <div class="hud-item"><span>${h.col3[0]}</span><strong>${h.col3[1]}</strong></div>
+          <div class="hud-item"><span>${h.col4[0]}</span><strong>${h.col4[1]}</strong></div>
+        `;
+      };
+      const finishExtra = (res) => {
+        if (extraCtrl) { extraCtrl.destroy(); extraCtrl = null; }
+        phase = 'result';
+        const p1Win = res.winner === 'p1';
+        const coins = p1Win ? 28 : 10;
+        NYGP.Store.addCoins(coins);
+        NYGP.Store.incrementPlayCount('ohajiki');
+        const newly = [];
+        if (vsMode !== 'pvp' && p1Win && NYGP.Store.unlockSkin('gold_ohajiki')) newly.push('gold_ohajiki');
+        NYGP.Audio.playBgm(p1Win || vsMode === 'pvp' ? 'result' : 'gameover', { forceRestart: true });
+        if (newly.length > 0) setTimeout(() => NYGP.Audio.skinUnlock(), 550);
+        const wName = vsMode === 'pvp' ? (p1Win ? '1P' : '2P') : (p1Win ? 'あなた' : 'AI');
+        const detail = selectedMode === 'stack'
+          ? `記録：${res.height} 段で崩壊！`
+          : (selectedMode === 'pick'
+            ? (res.perfectClear ? 'パーフェクト完取！' : `お盆落下決着！（${res.taken}個ゲット）`)
+            : (res.scoreText || '試合終了！'));
+        const heading = res.winner === 'draw' ? '引き分け！' : `${wName} の勝利！`;
+        renderResultCard(heading, detail, coins, newly, null);
+      };
+      if (selectedMode === 'stack') {
+        extraCtrl = NYGP.OhajikiExtra.createStackController({
+          ctx, vsMode, onHud: renderExtraHud, onFinish: finishExtra,
+          getSkinPalette: () => (selectedSkin === 'normal' ? null : getStrikerPalette())
+        });
+      } else if (selectedMode === 'pick') {
+        extraCtrl = NYGP.OhajikiExtra.createPickController({
+          ctx, vsMode, count: pickCount, onHud: renderExtraHud, onFinish: finishExtra
+        });
+      } else if (selectedMode === 'soccer') {
+        extraCtrl = NYGP.OhajikiSoccer.createSoccerController({
+          ctx, vsMode, onHud: renderExtraHud, onFinish: finishExtra
+        });
+      } else {
+        extraCtrl = NYGP.OhajikiCurling.createCurlingController({
+          ctx, vsMode, onHud: renderExtraHud, onFinish: finishExtra
+        });
+      }
+      ui.actionBtn.disabled = false;
+      ui.actionBtn.textContent = extraCtrl.getActionLabel();
+    } else {
+      updateHud();
+      updateActionBtn();
+    }
 
     ui.actionBtn.addEventListener('click', () => {
       NYGP.Audio.unlock();
-      if (selectedMode === 'take' && phase === 'power') {
+      if (extraCtrl) {
+        extraCtrl.handleAction();
+      } else if (selectedMode === 'take' && phase === 'power') {
         fireTakeShot(gaugePos, 0.02);
-      } else if (selectedMode !== 'take') {
+      } else if (isPuzzle) {
         NYGP.Audio.tap();
         initPuzzleLevel(selectedMode, currentLevelNum);
         updateHud();
@@ -1130,6 +1221,11 @@ NYGP.Games.ohajiki = (function () {
       NYGP.Audio.unlock();
       e.preventDefault();
       const pt = mapClient(e.clientX, e.clientY);
+
+      if (extraCtrl) {
+        extraCtrl.handlePointerDown(pt.x, pt.y);
+        return;
+      }
 
       if (selectedMode === 'take') {
         if (phase === 'line') {
@@ -1154,6 +1250,10 @@ NYGP.Games.ohajiki = (function () {
 
     canvas.addEventListener('pointermove', (e) => {
       const pt = mapClient(e.clientX, e.clientY);
+      if (extraCtrl) {
+        extraCtrl.handlePointerMove(pt.x, pt.y);
+        return;
+      }
       if (selectedMode === 'take' && phase === 'line' && drawLine) {
         drawLine.x2 = pt.x;
         drawLine.y2 = pt.y;
@@ -1164,6 +1264,10 @@ NYGP.Games.ohajiki = (function () {
     });
 
     const onUp = () => {
+      if (extraCtrl) {
+        if (typeof extraCtrl.handlePointerUp === 'function') extraCtrl.handlePointerUp();
+        return;
+      }
       if (selectedMode === 'take' && phase === 'line' && drawLine) {
         const len = Math.hypot(drawLine.x2 - drawLine.x1, drawLine.y2 - drawLine.y1);
         if (len < 18) { drawLine = null; return; }
@@ -1252,7 +1356,10 @@ NYGP.Games.ohajiki = (function () {
     const modal = document.getElementById('nygp-modal-backdrop');
     if (modal && !modal.classList.contains('hidden')) return;
     if (e.code === 'Space') {
-      if (phase === 'power' && selectedMode === 'take') {
+      if (extraCtrl) {
+        e.preventDefault();
+        extraCtrl.handleAction();
+      } else if (phase === 'power' && selectedMode === 'take') {
         e.preventDefault();
         fireTakeShot(gaugePos, 0.02);
       } else if (phase === 'ready' || phase === 'result') {
@@ -1276,6 +1383,7 @@ NYGP.Games.ohajiki = (function () {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
     if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+    if (extraCtrl) { extraCtrl.destroy(); extraCtrl = null; }
     if (keyDownHandler) { document.removeEventListener('keydown', keyDownHandler); keyDownHandler = null; }
     phase = 'ready';
     containerEl = null;

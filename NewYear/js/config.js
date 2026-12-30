@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.13.2',
-  buildId: '20261230-233454',
+  version: '0.15.0',
+  buildId: '20261230-235222',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -318,7 +318,7 @@ NYGP.CONFIG = {
       difficulty: 3,
       status: 'ready',
       accent: '#0284c7',
-      description: '伝統のおはじき取り＋狙い撃ち＆間通し各100レベル！'
+      description: '取り・狙い100・間通し100・積み・倒し・サッカー・カーリングの全7種！'
     }
   ]
 };
