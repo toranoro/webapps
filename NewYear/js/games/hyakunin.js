@@ -19,11 +19,13 @@ NYGP.Games.hyakunin = (function () {
 
   // Karuta options & runtime
   let karutaDeckMode = 'famous10'; // 'famous10' | 'random10' | 'rand20' | 'rand50' | 'all100'
-  let karutaOpponent = 'ai_normal'; // 'solo' | 'ai_normal' | 'ai_oni' | 'pvp'
+  let karutaOpponent = 'ai_easy'; // 'solo' | 'ai_easy' | 'ai_normal' | 'ai_oni' | 'pvp'
   let karutaSpeech = true;
+  let karutaChant = true; // 句末を伸ばす独特の読み方（5-7-5 / 7-7）
   let karutaHint = true;
   let karutaShimoAssist = true;
   let karutaState = null;
+  let speechSeqToken = 0;
 
   // Bozu Mekuri options & runtime
   let bozuPlayersCount = 3; // 2, 3, or 4
@@ -48,43 +50,92 @@ NYGP.Games.hyakunin = (function () {
   }
 
   function stopSpeech() {
+    speechSeqToken += 1;
     try {
       if (window.speechSynthesis) window.speechSynthesis.cancel();
     } catch (_err) {}
   }
 
-  function speakPoem(text, onEnd) {
-    if (!karutaSpeech) {
-      if (onEnd) onEnd(false);
-      return;
-    }
+  // Convert the last kana of a phrase into a gentle elongated reading vowel
+  const VOWEL_MAP = {
+    あ: 'あ', か: 'あ', が: 'あ', さ: 'あ', ざ: 'あ', た: 'あ', だ: 'あ', な: 'あ', は: 'あ', ば: 'あ', ぱ: 'あ', ま: 'あ', や: 'あ', ら: 'あ', わ: 'あ', ゃ: 'あ',
+    い: 'い', き: 'い', ぎ: 'い', し: 'い', じ: 'い', ち: 'い', ぢ: 'い', に: 'い', ひ: 'い', び: 'い', ぴ: 'い', み: 'い', り: 'い', ゐ: 'い',
+    う: 'う', く: 'う', ぐ: 'う', す: 'う', ず: 'う', つ: 'う', づ: 'う', ぬ: 'う', ふ: 'う', ぶ: 'う', ぷ: 'う', む: 'う', ゆ: 'う', る: 'う', ゅ: 'う',
+    え: 'え', け: 'え', げ: 'え', せ: 'え', ぜ: 'え', て: 'え', で: 'え', ね: 'え', へ: 'え', べ: 'え', ぺ: 'え', め: 'え', れ: 'え', ゑ: 'え',
+    お: 'お', こ: 'お', ご: 'お', そ: 'お', ぞ: 'お', と: 'お', ど: 'お', の: 'お', ほ: 'お', ぼ: 'お', ぽ: 'お', も: 'お', よ: 'お', ろ: 'お', を: 'お', ょ: 'お',
+    ん: 'ん'
+  };
+
+  function elongatePhrase(phrase) {
+    const p = phrase.trim();
+    if (!p) return p;
+    const last = p[p.length - 1];
+    const v = VOWEL_MAP[last];
+    if (!v || last === 'ん') return p + '〜';
+    return p + v + v;
+  }
+
+  function speakSingleUtterance(text, rate, pitch, onDone) {
     try {
       if (!window.speechSynthesis) {
-        if (onEnd) onEnd(false);
+        onDone(false);
         return;
       }
-      window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP';
-      u.rate = 0.88;
-      u.pitch = 1.0;
+      u.rate = rate;
+      u.pitch = pitch;
       const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
       const ja = voices.find((v) => v.lang && v.lang.startsWith('ja'));
       if (ja) u.voice = ja;
-      let called = false;
-      const done = () => {
-        if (called) return;
-        called = true;
-        if (onEnd) onEnd(true);
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        onDone(true);
       };
-      u.onend = done;
-      u.onerror = done;
+      u.onend = finish;
+      u.onerror = finish;
       window.speechSynthesis.speak(u);
-      // Fallback in case browser doesn't fire onend reliably
-      addTimer(done, 5200);
+      addTimer(finish, 4200);
     } catch (_err) {
-      if (onEnd) onEnd(false);
+      onDone(false);
     }
+  }
+
+  // Speak a verse phrase-by-phrase (5-7-5 or 7-7) with elongated endings & pauses!
+  function speakPoem(text, onEnd) {
+    if (!karutaSpeech || !window.speechSynthesis) {
+      if (onEnd) onEnd(false);
+      return;
+    }
+    stopSpeech();
+    const myToken = speechSeqToken;
+    const rawPhrases = text.replace(/。/g, ' ').split(/\s+/).filter(Boolean);
+
+    if (!karutaChant || rawPhrases.length <= 1) {
+      speakSingleUtterance(text, 0.88, 1.0, (ok) => {
+        if (myToken === speechSeqToken && onEnd) onEnd(ok);
+      });
+      return;
+    }
+
+    let idx = 0;
+    const nextPhrase = () => {
+      if (myToken !== speechSeqToken) return;
+      if (idx >= rawPhrases.length) {
+        if (onEnd) onEnd(true);
+        return;
+      }
+      const spoken = elongatePhrase(rawPhrases[idx]);
+      const pitch = idx % 2 === 0 ? 1.02 : 0.96;
+      idx += 1;
+      speakSingleUtterance(spoken, 0.72, pitch, () => {
+        if (myToken !== speechSeqToken) return;
+        addTimer(nextPhrase, 360);
+      });
+    };
+    nextPhrase();
   }
 
   function shuffle(arr) {
@@ -137,14 +188,16 @@ NYGP.Games.hyakunin = (function () {
               <div class="skin-toggle-bar">
                 <span>対戦：</span>
                 <button type="button" class="link-btn ${karutaOpponent === 'solo' ? 'is-selected' : ''}" data-opp="solo">1人記録</button>
+                <button type="button" class="link-btn ${karutaOpponent === 'ai_easy' ? 'is-selected' : ''}" data-opp="ai_easy">vs AI 初心者</button>
                 <button type="button" class="link-btn ${karutaOpponent === 'ai_normal' ? 'is-selected' : ''}" data-opp="ai_normal">vs AI ふつう</button>
                 <button type="button" class="link-btn ${karutaOpponent === 'ai_oni' ? 'is-selected' : ''}" data-opp="ai_oni">vs AI 鬼</button>
                 <button type="button" class="link-btn ${karutaOpponent === 'pvp' ? 'is-selected' : ''}" data-opp="pvp">2P 上下早押し</button>
               </div>
               <div class="hyaku-checks">
                 <label><input type="checkbox" id="hyaku-speech-cb" ${karutaSpeech ? 'checked' : ''} /> 🔊 音声読み上げ</label>
+                <label><input type="checkbox" id="hyaku-chant-cb" ${karutaChant ? 'checked' : ''} /> 🎶 句末を伸ばす本格よみ</label>
                 <label><input type="checkbox" id="hyaku-hint-cb" ${karutaHint ? 'checked' : ''} /> 💡 決まり字ヒント</label>
-                <label><input type="checkbox" id="hyaku-shimo-cb" ${karutaShimoAssist ? 'checked' : ''} /> 📖 下の句アシスト（2.5秒後に表示＆読上）</label>
+                <label><input type="checkbox" id="hyaku-shimo-cb" ${karutaShimoAssist ? 'checked' : ''} /> 📖 下の句アシスト（2.5秒後）</label>
               </div>
             </div>
             <button type="button" class="btn btn-primary mochi-start-btn" id="hyaku-start-btn">🃏 競技スタート！</button>
@@ -210,6 +263,8 @@ NYGP.Games.hyakunin = (function () {
 
     const spCb = containerEl.querySelector('#hyaku-speech-cb');
     if (spCb) spCb.addEventListener('change', () => { karutaSpeech = spCb.checked; });
+    const chCb = containerEl.querySelector('#hyaku-chant-cb');
+    if (chCb) chCb.addEventListener('change', () => { karutaChant = chCb.checked; });
     const hCb = containerEl.querySelector('#hyaku-hint-cb');
     if (hCb) hCb.addEventListener('change', () => { karutaHint = hCb.checked; });
     const smCb = containerEl.querySelector('#hyaku-shimo-cb');
@@ -290,6 +345,50 @@ NYGP.Games.hyakunin = (function () {
 
     renderKarutaBoard();
 
+    const triggerAiScan = (targetNum, totalScanMs, mistakeChance) => {
+      if (!karutaState || karutaState.locked) return;
+      const fb = containerEl && containerEl.querySelector('#karuta-feedback');
+      if (fb) fb.textContent = '👀 AI がキョロキョロ探している…！';
+
+      const cards = containerEl ? Array.from(containerEl.querySelectorAll('.karuta-card[data-owner="p1"]')) : [];
+      const scanStepMs = 340;
+      let elapsedScan = 0;
+
+      const clearScanGlow = () => {
+        cards.forEach((c) => c.classList.remove('is-ai-scanning'));
+      };
+
+      const step = () => {
+        if (!karutaState || karutaState.locked || karutaState.currentPoem.num !== targetNum) {
+          clearScanGlow();
+          return;
+        }
+        clearScanGlow();
+        if (cards.length > 0) {
+          const pick = Math.floor(Math.random() * cards.length);
+          cards[pick].classList.add('is-ai-scanning');
+        }
+        elapsedScan += scanStepMs;
+
+        if (elapsedScan >= totalScanMs) {
+          clearScanGlow();
+          if (Math.random() < mistakeChance && st.choices.length > 1) {
+            const wrong = st.choices.find((c) => c.num !== targetNum);
+            if (wrong) {
+              const wBtn = containerEl && containerEl.querySelector(`.karuta-card[data-num="${wrong.num}"]`);
+              resolveKarutaPick('p2', wrong.num, wBtn);
+              addTimer(() => triggerAiScan(targetNum, 1900, 0), 1050);
+              return;
+            }
+          }
+          resolveKarutaPick('p2', targetNum);
+        } else {
+          addTimer(step, scanStepMs);
+        }
+      };
+      step();
+    };
+
     const triggerShimoAssist = () => {
       if (!karutaState || karutaState.locked || karutaState.currentPoem.num !== target.num || karutaState.shimoRevealed) return;
       karutaState.shimoRevealed = true;
@@ -298,22 +397,27 @@ NYGP.Games.hyakunin = (function () {
         box.textContent = `下の句：${target.shimo}`;
         box.classList.remove('hidden');
       }
-      speakPoem(`${target.shimo}。`);
+      speakPoem(`${target.shimo}`);
+      if (karutaOpponent === 'ai_easy') {
+        triggerAiScan(target.num, 2400 + Math.random() * 1800, 0.35);
+      }
     };
 
-    speakPoem(`${target.kami}。`, (usedSpeech) => {
-      if (!karutaShimoAssist) return;
+    speakPoem(`${target.kami}`, (usedSpeech) => {
       if (!karutaState || karutaState.locked || karutaState.currentPoem.num !== target.num) return;
-      const waitMs = usedSpeech ? 2500 : 3200;
-      addTimer(triggerShimoAssist, waitMs);
+      if (karutaShimoAssist) {
+        const waitMs = usedSpeech ? 2500 : 3200;
+        addTimer(triggerShimoAssist, waitMs);
+      } else if (karutaOpponent === 'ai_easy') {
+        addTimer(() => triggerAiScan(target.num, 3200 + Math.random() * 2000, 0.35), 2200);
+      }
     });
 
-    // Schedule AI attempt if playing vs AI (slightly gentler when shimo assist is on!)
-    if (karutaOpponent === 'ai_normal' || karutaOpponent === 'ai_oni') {
-      const assistPad = karutaShimoAssist ? 2600 : 0;
-      const delay = karutaOpponent === 'ai_oni'
-        ? 2200 + Math.random() * 1400 + assistPad * 0.4
-        : 3600 + Math.random() * 2200 + assistPad;
+    if (karutaOpponent === 'ai_normal') {
+      const preDelay = karutaShimoAssist ? 4600 : 3400;
+      addTimer(() => triggerAiScan(target.num, 1500 + Math.random() * 1400, 0.14), preDelay);
+    } else if (karutaOpponent === 'ai_oni') {
+      const delay = 2200 + Math.random() * 1300;
       addTimer(() => {
         if (!karutaState || karutaState.locked || karutaState.currentPoem.num !== target.num) return;
         resolveKarutaPick('p2', target.num);
@@ -334,7 +438,7 @@ NYGP.Games.hyakunin = (function () {
     const st = karutaState;
     const p = st.currentPoem;
     const isPvp = karutaOpponent === 'pvp';
-    const isAi = karutaOpponent === 'ai_normal' || karutaOpponent === 'ai_oni';
+    const isAi = karutaOpponent === 'ai_easy' || karutaOpponent === 'ai_normal' || karutaOpponent === 'ai_oni';
 
     const makeCards = (ownerSide) => st.choices.map((c) => {
       const parts = c.shimo.split(' ');
@@ -467,7 +571,7 @@ NYGP.Games.hyakunin = (function () {
     stopSpeech();
     const st = karutaState;
     const isPvp = karutaOpponent === 'pvp';
-    const isAi = karutaOpponent === 'ai_normal' || karutaOpponent === 'ai_oni';
+    const isAi = karutaOpponent === 'ai_easy' || karutaOpponent === 'ai_normal' || karutaOpponent === 'ai_oni';
     const won = !isAi || st.p1Taken >= st.p2Taken;
 
     NYGP.Store.setHighScore('hyakunin', st.p1Score);
