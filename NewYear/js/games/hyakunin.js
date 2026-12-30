@@ -69,10 +69,12 @@ NYGP.Games.hyakunin = (function () {
   function elongatePhrase(phrase) {
     const p = phrase.trim();
     if (!p) return p;
+    // Use long dash + comma so Japanese TTS holds a smoother, flatter (→) tone
+    // instead of dropping downward (↘) like a period or double-vowel bump.
     const last = p[p.length - 1];
-    const v = VOWEL_MAP[last];
-    if (!v || last === 'ん') return p + '〜';
-    return p + v + v;
+    if (last === 'ー' || last === '〜') return p + '、';
+    if (last === 'ん') return p + 'ー、';
+    return p + 'ーー、';
   }
 
   function speakSingleUtterance(text, rate, pitch, onDone) {
@@ -128,11 +130,13 @@ NYGP.Games.hyakunin = (function () {
         return;
       }
       const spoken = elongatePhrase(rawPhrases[idx]);
-      const pitch = idx % 2 === 0 ? 1.02 : 0.96;
+      // Keep a consistent, slightly elevated flat pitch (→) across every phrase
+      // matching competitive karuta reciter style instead of dipping downward (↘).
+      const pitch = 1.24;
       idx += 1;
-      speakSingleUtterance(spoken, 0.72, pitch, () => {
+      speakSingleUtterance(spoken, 0.78, pitch, () => {
         if (myToken !== speechSeqToken) return;
-        addTimer(nextPhrase, 360);
+        addTimer(nextPhrase, 280);
       });
     };
     nextPhrase();
