@@ -424,22 +424,24 @@
         this.shake = Math.max(this.shake, 14);
         this.flash = 0.52;
         window.EXD_SOUND && window.EXD_SOUND.playBomb();
-        // Convert all bullets to score spark particles
+        // Convert all bullets to score spark particles (capped for mobile FPS)
         for (const b of this.enemyBullets) {
-          this.particles.push({
-            x: b.x, y: b.y,
-            vx: (Math.random() - 0.5) * 60,
-            vy: -40 - Math.random() * 60,
-            life: 0.28, maxLife: 0.28,
-            r: 4, color: "#ffe888"
-          });
+          if (this.particles.length < 260) {
+            this.particles.push({
+              x: b.x, y: b.y,
+              vx: (Math.random() - 0.5) * 60,
+              vy: -40 - Math.random() * 60,
+              life: 0.28, maxLife: 0.28,
+              r: 4, color: "#ffe888"
+            });
+          }
           this.addScore(25);
         }
         this.enemyBullets = [];
         // Deal heavy damage to all enemies
         for (let i = this.enemies.length - 1; i >= 0; i--) {
           const e = this.enemies[i];
-          this.damageEnemy(e, e.isBoss ? 220 : 400);
+          if (e) this.damageEnemy(e, e.isBoss ? 220 : 400);
         }
         E.spawnPopup(this, W / 2, H * 0.45, "FLASH BOMB!", "#ffdf55");
       }
@@ -976,6 +978,7 @@
       // Update enemy bullets
       for (let i = this.enemyBullets.length - 1; i >= 0; i--) {
         const b = this.enemyBullets[i];
+        if (!b) continue;
         b.age += dt;
         b.x += b.vx * dt;
         b.y += b.vy * dt;
@@ -987,6 +990,9 @@
         if (dist < CFG.PLAYER_HITBOX_R + b.r * 0.62) {
           this.enemyBullets.splice(i, 1);
           this.damagePlayer();
+          // CRITICAL: damagePlayer() replaces this.enemyBullets via _clearNearbyBullets();
+          // break immediately so stale loop index i never reads undefined and crashes rAF!
+          break;
         }
       }
 
@@ -1066,13 +1072,21 @@
     }
 
     _loop(ts) {
-      const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastFrame) / 1000));
-      this.lastFrame = ts;
+      // Schedule next frame first / in finally so a transient error never permanently freezes the game
+      try {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastFrame) / 1000));
+        this.lastFrame = ts;
 
-      this._update(dt);
-      this.renderer.render(this, this.bg);
-
-      requestAnimationFrame((nextTs) => this._loop(nextTs));
+        this._update(dt);
+        this.renderer.render(this, this.bg);
+      } catch (err) {
+        if (!this._loggedLoopErr) {
+          this._loggedLoopErr = true;
+          console.error("[EXD loop error]", err);
+        }
+      } finally {
+        requestAnimationFrame((nextTs) => this._loop(nextTs));
+      }
     }
   }
 
