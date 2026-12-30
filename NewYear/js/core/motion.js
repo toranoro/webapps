@@ -24,13 +24,24 @@ NYGP.Motion = (function () {
   let rotBeta = 0;
   let rotGamma = 0;
 
+  // iOS/iPadOS Safari reports acceleration/accelerationIncludingGravity with
+  // the opposite sign convention from W3C standard (Android Chrome).
+  // After applying axisSign, upright portrait has (ux≈0, uy≈+9.8, uz≈0).
+  const isIOS = (typeof navigator !== 'undefined') && (
+    /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1)
+  );
+  const axisSign = isIOS ? -1 : 1;
+
   let lastState = {
     ax: 0,
     ay: 0,
     az: 0,
     gx: 0,
-    gy: -9.8,
+    gy: 9.8,
     gz: 0,
+    gravDirX: 0,
+    gravDirY: 1,
     screenGravAngle: 0,
     screenX: 0,
     screenY: 0,
@@ -70,6 +81,16 @@ NYGP.Motion = (function () {
     if (angle === 180) return { sx: -ax, sy: ay };
     if (angle === 270) return { sx: -ay, sy: -ax };
     return { sx: ax, sy: -ay };
+  }
+
+  // Maps unified W3C proper-acceleration gravity vector (upright: ux=0, uy=+9.8)
+  // to screen-space downward floor direction (canvas: +X right, +Y down).
+  function mapGravityToFloor(ux, uy) {
+    const angle = ((getScreenAngle() % 360) + 360) % 360;
+    if (angle === 90) return { dx: uy, dy: ux };
+    if (angle === 180) return { dx: ux, dy: -uy };
+    if (angle === 270) return { dx: -uy, dy: -ux };
+    return { dx: -ux, dy: uy };
   }
 
   function requestPermission() {
@@ -142,15 +163,22 @@ NYGP.Motion = (function () {
       }
 
       const mag = Math.hypot(ax, ay, az);
-      const mapped = mapToScreen(ax, ay);
-      // Full 360° roll angle from gravity vector in screen plane (0 = upright, PI = upside-down)
-      // Note: W3C Android upright portrait has gx≈0, gy≈-9.8 (pointing toward Earth center)
-      // Using (-gx, gy) gives 0 when upright, PI when inverted, +PI/2 when tilted right.
-      const gScreen = mapToScreen(gx, gy);
-      const gMag2D = Math.hypot(gScreen.sx, gScreen.sy);
-      const screenGravAngle = gMag2D > 2.2
-        ? Math.atan2(-gScreen.sx, gScreen.sy)
-        : lastState.screenGravAngle;
+      // Normalize linear acceleration & gravity to unified W3C sign convention
+      const ux = gx * axisSign;
+      const uy = gy * axisSign;
+      const mapped = mapToScreen(ax * axisSign, ay * axisSign);
+
+      // Compute downward floor direction in screen coords (upright: dx=0, dy=+1)
+      const gFloor = mapGravityToFloor(ux, uy);
+      const gMag2D = Math.hypot(gFloor.dx, gFloor.dy);
+      let gravDirX = lastState.gravDirX;
+      let gravDirY = lastState.gravDirY;
+      let screenGravAngle = lastState.screenGravAngle;
+      if (gMag2D > 2.0) {
+        gravDirX = gFloor.dx / gMag2D;
+        gravDirY = gFloor.dy / gMag2D;
+        screenGravAngle = Math.atan2(gravDirX, gravDirY);
+      }
 
       const now = performance.now();
       let isShake = false;
@@ -160,12 +188,14 @@ NYGP.Motion = (function () {
       }
 
       lastState = {
-        ax,
-        ay,
-        az,
-        gx,
-        gy,
-        gz,
+        ax: ax * axisSign,
+        ay: ay * axisSign,
+        az: az * axisSign,
+        gx: ux,
+        gy: uy,
+        gz: gz * axisSign,
+        gravDirX,
+        gravDirY,
         screenGravAngle,
         screenX: mapped.sx,
         screenY: mapped.sy,

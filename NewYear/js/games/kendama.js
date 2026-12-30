@@ -370,11 +370,14 @@ NYGP.Games.kendama = (function () {
   function handleMotionSample(sample) {
     if (!motionEnabled || !sample || phase !== 'playing') return;
 
-    // 1. REAL ROOM GRAVITY VECTOR on mobile!
-    // When user flips the phone upside-down, gravY flips to -1 (pulls ball toward top edge/spike!)
-    const gAngle = motionInvert ? -sample.screenGravAngle : sample.screenGravAngle;
-    const gxNew = Math.sin(-gAngle);
-    const gyNew = Math.cos(gAngle);
+    // 1. REAL ROOM GRAVITY VECTOR on mobile (unified downward direction toward floor!)
+    // Upright portrait -> (0, +1) down. Flipped upside-down -> (0, -1) toward spike!
+    let gxNew = typeof sample.gravDirX === 'number' ? sample.gravDirX : 0;
+    let gyNew = typeof sample.gravDirY === 'number' ? sample.gravDirY : 1;
+    if (motionInvert) {
+      gxNew = -gxNew;
+      gyNew = -gyNew;
+    }
     const blend = 0.35;
     const bx = gravX * (1 - blend) + gxNew * blend;
     const by = gravY * (1 - blend) + gyNew * blend;
