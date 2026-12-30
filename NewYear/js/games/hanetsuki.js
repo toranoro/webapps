@@ -61,6 +61,7 @@ NYGP.Games.hanetsuki = (function () {
   let roundTimer = null;
 
   let phase = 'ready'; // ready | serve | playing | ink | result
+  let selectedView = 'side'; // 'side' (着物ジャンプ対戦) | 'top' (トップビュー従来)
   let selectedModeId = 'ai_normal';
   let targetScore = 3; // 3 or 5
   let selectedSkin = 'normal'; // normal | gold | ebony
@@ -678,10 +679,17 @@ NYGP.Games.hanetsuki = (function () {
           <p class="hero-kicker">対戦アクション（目玉！）</p>
           <h1 class="mochi-title">1on1 羽つき！</h1>
           <p class="mochi-lead">
-            羽子板をスライドして打ち合い、タイミングよく<strong>強打（スマッシュ）</strong>！<br>
+            ${selectedView === 'side'
+              ? '着物姿で<strong>ドラッグ移動＆タップでジャンプ強打！</strong>ポーンと放物線ラリー！'
+              : '羽子板をスライドして打ち合い、タイミングよく<strong>強打（スマッシュ）</strong>！'}<br>
             落としたら顔に<strong>🖌️ 墨ぬり</strong>のお仕置きだ！
           </p>
           <div class="mochi-best-chip">🏆 最長ラリー記録：<strong>${best}</strong> 回</div>
+
+          <div class="style-switch" role="tablist" aria-label="視点モード選択">
+            <button type="button" class="style-tab ${selectedView === 'side' ? 'active' : ''}" data-view="side">👘 サイドビュー（ジャンプ）</button>
+            <button type="button" class="style-tab ${selectedView === 'top' ? 'active' : ''}" data-view="top">🎾 トップビュー（従来）</button>
+          </div>
 
           <div class="skin-toggle-bar">
             <span>勝負：</span>
@@ -705,13 +713,21 @@ NYGP.Games.hanetsuki = (function () {
           </button>
 
           <p class="mochi-key-tip">
-            1P：ドラッグ / <code>A</code><code>D</code> / <code>←</code><code>→</code> ＋ <code>Space</code>強打
-            ${selectedModeId === 'pvp' ? '<br>2P（上側）：上半分ドラッグ / <code>←</code><code>→</code> ＋ <code>Enter</code>強打' : ''}
+            ${selectedView === 'side'
+              ? `1P（左）：ドラッグ移動／タップでジャンプ強打（<code>A</code><code>D</code> + <code>Space</code>/<code>W</code>）${selectedModeId === 'pvp' ? '<br>2P（右）：右半分ドラッグ／タップ（<code>←</code><code>→</code> + <code>↑</code>/<code>Enter</code>）' : ''}`
+              : `1P：ドラッグ / <code>A</code><code>D</code> / <code>←</code><code>→</code> ＋ <code>Space</code>強打${selectedModeId === 'pvp' ? '<br>2P（上側）：上半分ドラッグ / <code>←</code><code>→</code> ＋ <code>Enter</code>強打' : ''}`}
           </p>
         </div>
       </div>
     `;
 
+    containerEl.querySelectorAll('[data-view]').forEach((b) => {
+      b.addEventListener('click', () => {
+        NYGP.Audio.unlock(); NYGP.Audio.tap();
+        selectedView = b.dataset.view;
+        renderReady();
+      });
+    });
     containerEl.querySelectorAll('[data-mode]').forEach((b) => {
       b.addEventListener('click', () => {
         NYGP.Audio.unlock(); NYGP.Audio.tap();
@@ -742,8 +758,30 @@ NYGP.Games.hanetsuki = (function () {
   function startMatch() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
+    if (NYGP.Games.hanetsuki_side) NYGP.Games.hanetsuki_side.unmount();
     activePointers.clear();
     keys.clear();
+
+    if (selectedView === 'side' && NYGP.Games.hanetsuki_side) {
+      phase = 'playing_side';
+      NYGP.Games.hanetsuki_side.start(
+        containerEl,
+        { modeId: selectedModeId, targetScore, skin: selectedSkin },
+        {
+          onFinish: (res) => {
+            p1 = { score: res.p1Score, ink: res.p1Ink };
+            p2 = { score: res.p2Score, ink: res.p2Ink };
+            maxRally = res.maxRally;
+            smashCount = res.smashCount;
+            finishMatch(res.winnerSide);
+          },
+          onBack: () => {
+            if (callbacksRef && callbacksRef.onBack) callbacksRef.onBack();
+          }
+        }
+      );
+      return;
+    }
 
     resetPlayers();
     particles = [];
@@ -890,6 +928,7 @@ NYGP.Games.hanetsuki = (function () {
   function finishMatch(winnerSide) {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
+    if (NYGP.Games.hanetsuki_side) NYGP.Games.hanetsuki_side.unmount();
     phase = 'result';
 
     const p1Win = winnerSide === 'p1';
@@ -973,6 +1012,7 @@ NYGP.Games.hanetsuki = (function () {
   }
 
   function onKeyDown(e) {
+    if (phase === 'playing_side') return;
     keys.add(e.code);
     if (e.code === 'Space' && !e.repeat) {
       const modal = document.getElementById('nygp-modal-backdrop');
@@ -1010,6 +1050,7 @@ NYGP.Games.hanetsuki = (function () {
   function unmount() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
+    if (NYGP.Games.hanetsuki_side) NYGP.Games.hanetsuki_side.unmount();
     activePointers.clear();
     keys.clear();
     if (keyDownHandler) { document.removeEventListener('keydown', keyDownHandler); keyDownHandler = null; }

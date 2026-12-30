@@ -710,6 +710,10 @@ NYGP.Audio = (function () {
       playTone(587.33, 0.09, { type: 'triangle', endFreq: 880, volume: 0.12 });
     },
 
+    haneJump() {
+      playTone(320, 0.09, { type: 'sine', endFreq: 640, volume: 0.1 });
+    },
+
     haneInk() {
       duckBgm(0.35, 1100);
       // Comedic "PETA!" sumi brush slap
