@@ -60,7 +60,7 @@ NYGP.Portal = (function () {
             <p class="hero-kicker">迎春・ミニゲームパック（プロトタイプ）</p>
             <h1 class="hero-title">${NYGP.CONFIG.appName}</h1>
             <p class="hero-sub">
-              おみくじ・餅つき・福笑い・だるま・凧揚げ・羽つき公開中！（6/10）
+              第1〜7弾（おみくじ〜百人一首・坊主めくり）が公開中！（7/10）
             </p>
             <div class="hero-stats">
               <span class="stat-chip">🪙 <strong>${state.coins}</strong> コイン</span>

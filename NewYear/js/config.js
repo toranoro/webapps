@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.7.3',
-  buildId: '20261230-213823',
+  version: '0.8.0',
+  buildId: '20261230-214721',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -140,6 +140,20 @@ NYGP.CONFIG = {
       emoji: '🖌️',
       description: '1on1 羽つきでAI（おに強い）に勝利した証！',
       unlockHint: '1on1 羽つきでAI（おに強い）に勝つ'
+    },
+    {
+      id: 'gold_karuta',
+      name: '金箔の百人一首札',
+      emoji: '📜',
+      description: '百人一首（早押し）で500点以上を達成した証！',
+      unlockHint: '百人一首（早押し）で500点以上を獲得する'
+    },
+    {
+      id: 'gold_bozu',
+      name: '黄金の坊主札',
+      emoji: '🙏',
+      description: '坊主めくりで優勝した強運の証！',
+      unlockHint: '坊主めくりで1位になる'
     }
   ],
 
@@ -222,11 +236,11 @@ NYGP.CONFIG = {
       title: '百人一首',
       emoji: '🃏',
       genre: '反射神経・クイズ',
-      players: '1〜2人',
+      players: '1〜4人',
       difficulty: 3,
-      status: 'soon',
+      status: 'ready',
       accent: '#15803d',
-      description: '上の句を聞いて素早く下の句の札を取ろう！音声読み上げ対応予定。'
+      description: '百人一首（早押し・音声読み上げ）＆坊主めくりの2大モード！'
     },
     {
       id: 'sugoroku',

@@ -732,6 +732,47 @@ NYGP.Audio = (function () {
       [587.33, 739.99, 880.0, 1174.66].forEach((f, i) => {
         playTone(f, 0.42, { type: 'triangle', delay: i * 0.085, volume: 0.15 });
       });
+    },
+
+    // ---------- Hyakunin Isshu & Bozu Mekuri SE ----------
+    karutaSnap() {
+      // Crisp "PASHI!" card slap on tatami
+      playNoiseBurst(0.055, 0, 1950, 0.16);
+      playTone(380, 0.06, { type: 'triangle', endFreq: 160, volume: 0.15 });
+      playTone(987.77, 0.12, { type: 'sine', delay: 0.03, volume: 0.09 });
+    },
+
+    karutaMiss() {
+      playTone(230, 0.14, { type: 'sawtooth', endFreq: 130, volume: 0.11 });
+    },
+
+    karutaFlip() {
+      playNoiseBurst(0.045, 0, 1450, 0.09);
+      playTone(540, 0.06, { type: 'sine', endFreq: 680, volume: 0.07 });
+    },
+
+    bozuDobon() {
+      duckBgm(0.35, 1100);
+      // Dramatic temple bell "GOOOON...!"
+      playTone(130.81, 0.9, { type: 'sine', endFreq: 124, volume: 0.22 });
+      playTone(261.63, 0.6, { type: 'triangle', volume: 0.09 });
+      playNoiseBurst(0.12, 0.0, 520, 0.1);
+    },
+
+    himeJackpot() {
+      duckBgm(0.35, 1200);
+      // Sparkling koto glissando!
+      [587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1567.98].forEach((f, i) => {
+        playTone(f, 0.34, { type: 'triangle', delay: i * 0.05, volume: 0.11 });
+      });
+    },
+
+    semimaruChime() {
+      duckBgm(0.35, 1100);
+      // Mysterious biwa chord
+      playTone(220, 0.42, { type: 'sawtooth', endFreq: 215, volume: 0.07 });
+      playTone(329.63, 0.48, { type: 'triangle', delay: 0.06, volume: 0.11 });
+      playTone(440, 0.52, { type: 'triangle', delay: 0.12, volume: 0.11 });
     }
   };
 })();
