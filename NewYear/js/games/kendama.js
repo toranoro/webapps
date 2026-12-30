@@ -1,10 +1,13 @@
-/* New Year Game Pack - Game #10 (Grand Finale!): けん玉 (Kendama)
- * Dual controls:
- *   - Tap / 4 cup buttons / Canvas swipe / Keyboard (WASD, Arrows, Space)
- *   - Optional DeviceMotion / Gyroscope (iOS 13+ requestPermission safe!)
- * Modes:
- *   1. 'moshikame': Rhythm combo (大皿 <-> 中皿 -> 小皿 -> とめけん!)
- *   2. 'trick': Precision trick challenge (free aim + streak bonus)
+/* New Year Game Pack - Game #10: けん玉 (Real Pendulum & Toss Physics)
+ * Authentic feel:
+ *   - Long braided string (~1.5x ken height) with real rope-tether pendulum physics
+ *   - Oversized deformed ball (R=40) swinging freely below compact side cups
+ *   - 3-step challenge per round (3 misses max):
+ *       STEP 1: 中皿 (base cup) -> STEP 2: サイド皿 (大皿/小皿) -> STEP 3: けん先 (とめけん)
+ *   - Controls:
+ *       * PC / Touch (Plan A): Drag/swipe upward & stop suddenly (or release) to toss!
+ *         Sway left/right to swing the pendulum before lifting.
+ *       * Mobile Gyro / Accelerometer: Tilt & flick the phone upward and stop!
  */
 'use strict';
 
@@ -12,35 +15,23 @@ window.NYGP = window.NYGP || {};
 NYGP.Games = NYGP.Games || {};
 
 NYGP.Games.kendama = (function () {
-  const CW = 360;
-  const CH = 440;
+  const CW = 380;
+  const CH = 520;
 
-  // Base geometry of the kendama (centered, shifts vertically on knee-dip)
-  const BASE_CX = CW / 2;
-  const BASE_CY = 278;
+  // Compact ken proportions + long string (1.5x ken height) + oversized deformed ball
+  const KEN_HEIGHT = 124;     // spike (-66) to base (+58)
+  const STRING_LEN = 186;     // 1.5 x KEN_HEIGHT!
+  const BALL_R = 40;          // bold deformed oversized ball (diameter 80px)
 
-  const TARGETS = {
-    small: { id: 'small', label: '小皿', short: '小皿', dx: -82, dy: -26, r: 28, color: '#0284c7', key: '←' },
-    big:   { id: 'big',   label: '大皿', short: '大皿', dx: 82,  dy: -26, r: 34, color: '#d97706', key: '→' },
-    base:  { id: 'base',  label: '中皿', short: '中皿', dx: 0,   dy: 108, r: 26, color: '#15803d', key: '↓' },
-    spike: { id: 'spike', label: 'けん先', short: 'とめけん', dx: 0, dy: -116, r: 20, color: '#be123c', key: '↑' }
-  };
+  const REST_KEN_X = CW / 2;
+  const REST_KEN_Y = 205;
 
-  const TARGET_ORDER = ['small', 'spike', 'big', 'base'];
-
-  const MODES = {
-    moshikame: {
-      id: 'moshikame',
-      label: '🎵 もしもしかめよ',
-      desc: 'リズムに合わせて連続キャッチ！',
-      beatMs: 920
-    },
-    trick: {
-      id: 'trick',
-      label: '🎯 技チャレンジ',
-      desc: '大皿・小皿・中皿・とめけんを決めろ！',
-      beatMs: 1450
-    }
+  // Compact pulled-in side cups!
+  const CUPS = {
+    base:  { id: 'base',  label: '中皿（底の皿）', short: '中皿', dx: 0,   dy: 58,  rx: 22, ry: 11, catchR: 48, color: '#15803d', hint: '下から上へグイッと上げてピタッ！' },
+    big:   { id: 'big',   label: '大皿（横の皿）', short: '大皿', dx: 48,  dy: -18, rx: 22, ry: 13, catchR: 48, color: '#d97706', hint: 'クィッと上げて右の皿へ！' },
+    small: { id: 'small', label: '小皿（横の皿）', short: '小皿', dx: -46, dy: -18, rx: 19, ry: 12, catchR: 44, color: '#0284c7', hint: 'クィッと上げて左の皿へ！' },
+    spike: { id: 'spike', label: 'けん先（とめけん）', short: 'けん先', dx: 0, dy: -66, rx: 12, ry: 12, catchR: 38, color: '#be123c', hint: '真っ直ぐ浮かせてプスッと刺せ！' }
   };
 
   let containerEl = null;
@@ -48,53 +39,66 @@ NYGP.Games.kendama = (function () {
   let canvas = null;
   let ctx = null;
   let rafId = null;
-  let keyDownHandler = null;
   let endTimer = null;
+  let keyDownHandler = null;
 
-  let selectedMode = 'moshikame';
   let selectedSkin = 'normal'; // normal | gold | obsidian
   let motionEnabled = false;
   let motionStatus = 'off'; // off | on | unsupported | denied | insecure
-  let tiltAim = 'big'; // updated from device orientation when sensor ON
 
   let phase = 'ready'; // ready | playing | result
   let score = 0;
-  let combo = 0;
-  let maxCombo = 0;
-  let spikeCount = 0;
+  let round = 1;
+  let stepIndex = 0; // 0: base, 1: side (big/small), 2: spike
   let lives = 3;
-  let beatStep = 0;
-  let targetId = 'big';
-  let beatTimer = 0;
-  let beatDuration = 0.92;
-  let beatJudged = false;
-  let kneeDip = 0;
-  let kneeVel = 0;
+  let totalCatches = 0;
+  let spikeCount = 0;
   let lastTs = 0;
   let shakeTimer = 0;
-  let lastFlickAt = 0;
+  let celebrateTimer = 0;
+  let tossAttemptActive = false;
+  let tossApexY = 999;
+  let lastLaunchSpeed = 0;
 
-  // Ball physics state (parabolic arc between rest cup & target cup)
-  const ball = {
-    x: BASE_CX + TARGETS.base.dx,
-    y: BASE_CY + TARGETS.base.dy - 14,
-    fromX: BASE_CX + TARGETS.base.dx,
-    fromY: BASE_CY + TARGETS.base.dy - 14,
-    toX: BASE_CX + TARGETS.base.dx,
-    toY: BASE_CY + TARGETS.base.dy - 14,
-    cupId: 'base',
-    flightT: 1,
-    flightDur: 0.34,
-    arcHeight: 130,
-    inFlight: false,
-    pendingResult: null, // { hit, target, quality, text }
-    spin: 0,
-    missDrop: false
+  // Ken (handle) state
+  const ken = {
+    x: REST_KEN_X,
+    y: REST_KEN_Y,
+    vx: 0,
+    vy: 0,
+    angle: 0,        // radians (tilts playfully during flick/tilt)
+    targetAngle: 0,
+    anchorLocalX: -18,
+    anchorLocalY: -18
   };
 
+  // Ball state (real gravity + rope constraint)
+  const ball = {
+    x: REST_KEN_X + 18,
+    y: REST_KEN_Y - 18 + STRING_LEN,
+    vx: 0,
+    vy: 0,
+    angle: 0,
+    angVel: 0,
+    caughtOn: null   // null | 'base' | 'big' | 'small' | 'spike'
+  };
+
+  // Drag / Swing state (Plan A)
+  const drag = {
+    active: false,
+    pointerId: null,
+    lastX: 0,
+    lastY: 0,
+    lastT: 0,
+    targetX: REST_KEN_X,
+    targetY: REST_KEN_Y,
+    peakUpSpeed: 0,
+    flickCooldown: 0
+  };
+
+  let lastGyroTossAt = 0;
   let particles = [];
   let floats = [];
-  let swipeStart = null;
   let ui = {};
 
   function hasSkin(id) {
@@ -102,53 +106,70 @@ NYGP.Games.kendama = (function () {
     return Boolean(st.skins && st.skins.unlocked && st.skins.unlocked.includes(id));
   }
 
-  function getBallColors() {
+  function getPalette() {
     if (selectedSkin === 'gold') {
-      return { main: '#f59e0b', hi: '#fef9c3', rim: '#92400e', wood1: '#fef3c7', wood2: '#d97706', woodStroke: '#78350f' };
+      return { main: '#f59e0b', hi: '#fef9c3', rim: '#92400e', wood1: '#fef3c7', wood2: '#d97706', woodStroke: '#78350f', str: '#92400e' };
     }
     if (selectedSkin === 'obsidian') {
-      return { main: '#1e293b', hi: '#94a3b8', rim: '#fbbf24', wood1: '#475569', wood2: '#0f172a', woodStroke: '#eab308' };
+      return { main: '#1e293b', hi: '#94a3b8', rim: '#fbbf24', wood1: '#475569', wood2: '#0f172a', woodStroke: '#eab308', str: '#eab308' };
     }
-    return { main: '#be123c', hi: '#fda4af', rim: '#4c0519', wood1: '#fde68a', wood2: '#b45309', woodStroke: '#78350f' };
+    return { main: '#be123c', hi: '#fda4af', rim: '#4c0519', wood1: '#fde68a', wood2: '#b45309', woodStroke: '#78350f', str: '#78350f' };
   }
 
-  function getTargetPos(id, dip) {
-    const t = TARGETS[id] || TARGETS.big;
-    return { x: BASE_CX + t.dx, y: BASE_CY + t.dy + (dip || 0) };
+  function getCurrentTargetId() {
+    if (stepIndex === 0) return 'base';
+    if (stepIndex === 1) return (round % 2 === 1) ? 'big' : 'small';
+    return 'spike';
   }
 
-  function pickNextTarget() {
-    if (selectedMode === 'moshikame') {
-      beatStep += 1;
-      // Classic Moshikame groove with exciting flourishes!
-      if (beatStep % 10 === 0) return 'spike';
-      if (beatStep % 6 === 0) return 'small';
-      return (beatStep % 2 === 1) ? 'big' : 'base';
-    }
-    // Trick challenge: pick a different trick each time with occasional spikes
-    const choices = ['big', 'small', 'base', 'spike'].filter((id) => id !== targetId);
-    if (Math.random() < 0.34 && targetId !== 'spike') return 'spike';
-    return choices[Math.floor(Math.random() * choices.length)];
+  function localToWorld(lx, ly) {
+    const c = Math.cos(ken.angle);
+    const s = Math.sin(ken.angle);
+    return {
+      x: ken.x + lx * c - ly * s,
+      y: ken.y + lx * s + ly * c
+    };
+  }
+
+  function getCupWorld(cupId) {
+    const cup = CUPS[cupId];
+    return localToWorld(cup.dx, cup.dy);
+  }
+
+  function getAnchorWorld() {
+    return localToWorld(ken.anchorLocalX, ken.anchorLocalY);
+  }
+
+  function resetBallDangling(pushX) {
+    ball.caughtOn = null;
+    const anc = getAnchorWorld();
+    ball.x = anc.x + (pushX || 26);
+    ball.y = anc.y + Math.sqrt(Math.max(100, STRING_LEN * STRING_LEN - 26 * 26));
+    ball.vx = pushX ? -pushX * 2.5 : -65;
+    ball.vy = 0;
+    ball.angVel = (Math.random() - 0.5) * 1.4;
+    tossAttemptActive = false;
+    tossApexY = 999;
   }
 
   function spawnParticles(x, y, count, color) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 70 + Math.random() * 190;
+      const spd = 70 + Math.random() * 210;
       particles.push({
         x, y,
         vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd - 45,
-        r: 3 + Math.random() * 4,
+        vy: Math.sin(a) * spd - 50,
+        r: 3.5 + Math.random() * 4.5,
         color: color || (Math.random() < 0.5 ? '#fde047' : '#fb7185'),
-        life: 0.45 + Math.random() * 0.3,
-        maxLife: 0.75
+        life: 0.45 + Math.random() * 0.35,
+        maxLife: 0.8
       });
     }
   }
 
   function spawnFloat(x, y, text, color, big) {
-    floats.push({ x, y, text, color, big: Boolean(big), life: 0.9, maxLife: 0.9 });
+    floats.push({ x, y, text, color, big: Boolean(big), life: 1.05, maxLife: 1.05 });
   }
 
   function setupCanvas() {
@@ -163,154 +184,128 @@ NYGP.Games.kendama = (function () {
 
   function updateHud() {
     if (!ui.score) return;
+    const tid = getCurrentTargetId();
     ui.score.textContent = String(score);
-    ui.combo.textContent = `${combo}`;
+    ui.round.textContent = `${round}周目`;
+    ui.target.textContent = `${stepIndex + 1}/3 ${CUPS[tid].short}`;
+    ui.target.style.color = CUPS[tid].color;
     ui.lives.textContent = '🔴'.repeat(Math.max(0, lives)) + '⚪'.repeat(Math.max(0, 3 - lives));
-    ui.target.textContent = TARGETS[targetId].short;
-    ui.target.style.color = TARGETS[targetId].color;
-    containerEl.querySelectorAll('.kd-cup-btn').forEach((btn) => {
-      btn.classList.toggle('is-target', btn.dataset.cup === targetId);
-    });
   }
 
-  function finishGame() {
-    if (phase === 'result') return;
-    phase = 'result';
-    if (NYGP.Motion) NYGP.Motion.stop();
-    endTimer = setTimeout(showResult, 650);
+  // Launch the ball cleanly from pendulum with real upward impulse!
+  function launchBall(upStrength, sideVx) {
+    if (phase !== 'playing') return;
+    // Allow launching from dangling OR from caught cup (moving to next step!)
+    const tid = getCurrentTargetId();
+    const cup = CUPS[tid];
+    const isFromCatch = ball.caughtOn !== null;
+    if (isFromCatch) {
+      ball.caughtOn = null;
+    }
+
+    // Sweet spot scales per target (spike needs taller straight pop, base needs crisp medium pop)
+    const minSweet = tid === 'spike' ? 620 : (tid === 'base' ? 560 : 590);
+    const impulse = Math.max(260, Math.min(980, upStrength));
+    lastLaunchSpeed = impulse;
+
+    // Give slight natural aiming help toward the active cup ONLY when close to sweet spot
+    const cupW = getCupWorld(tid);
+    const dx = cupW.x - ball.x;
+    const sweet = Math.abs(impulse - minSweet) < 170;
+    const assistVx = sweet ? dx * 1.45 : dx * 0.4;
+
+    ball.vy = -impulse;
+    ball.vx = (ball.vx * 0.35) + (sideVx || 0) * 0.32 + assistVx;
+    ball.angVel = (Math.random() - 0.5) * 4.5 + (sideVx || 0) * 0.008;
+    tossAttemptActive = true;
+    tossApexY = ball.y;
+    NYGP.Audio.kendamaToss();
+
+    const label = impulse > 820 ? '強すぎっ！' : (impulse < 420 ? 'ふわっ…' : 'グイッ！');
+    const col = impulse > 820 ? '#b91c1c' : (impulse < 420 ? '#64748b' : cup.color);
+    spawnFloat(ken.x, ken.y - 96, label, col, false);
   }
 
-  function registerMiss(msg) {
-    combo = 0;
+  function registerMiss(reason) {
     lives = Math.max(0, lives - 1);
     shakeTimer = 0.22;
     NYGP.Audio.kendamaMiss();
-    spawnFloat(BASE_CX, BASE_CY - 82, msg || 'おしい！', '#b91c1c', true);
+    spawnFloat(CW / 2, REST_KEN_Y - 110, reason || 'コトン…おしい！', '#b91c1c', true);
     updateHud();
     if (lives <= 0) {
-      finishGame();
+      phase = 'result';
+      if (NYGP.Motion) NYGP.Motion.stop();
+      endTimer = setTimeout(showResult, 850);
     } else {
-      beatTimer = 0;
-      beatJudged = false;
-      targetId = pickNextTarget();
-      updateHud();
+      resetBallDangling((Math.random() < 0.5 ? 1 : -1) * 32);
     }
   }
 
-  function attemptCup(chosenId, fromGyro) {
-    if (phase !== 'playing' || ball.inFlight) return;
-    NYGP.Audio.unlock();
-    NYGP.Audio.kendamaToss();
+  function registerSuccess(tid) {
+    const cup = CUPS[tid];
+    ball.caughtOn = tid;
+    ball.vx = 0;
+    ball.vy = 0;
+    ball.angVel = 0;
+    tossAttemptActive = false;
+    tossApexY = 999;
+    celebrateTimer = 0.72;
+    totalCatches += 1;
 
-    // Knee dip impulse!
-    kneeDip = 18;
-    kneeVel = -90;
+    const basePts = tid === 'spike' ? 180 : (tid === 'base' ? 80 : 110);
+    const pts = basePts + (round - 1) * 35;
+    score += pts;
 
-    const hit = chosenId === targetId;
-    const progress = beatDuration > 0 ? (beatTimer / beatDuration) : 0.5;
-    let quality = 'good';
-    if (selectedMode === 'moshikame') {
-      const dist = Math.abs(progress - 0.85);
-      quality = dist < 0.28 ? 'perfect' : 'good';
+    const cw = getCupWorld(tid);
+    if (tid === 'spike') {
+      spikeCount += 1;
+      NYGP.Audio.kendamaSpike();
+      spawnParticles(cw.x, cw.y - 10, 28, '#fde047');
+      spawnFloat(cw.x, cw.y - 54, `とめけん成功！！ +${pts}`, '#be123c', true);
     } else {
-      quality = chosenId === 'spike' ? 'perfect' : 'good';
+      NYGP.Audio.kendamaCup(totalCatches);
+      spawnParticles(cw.x, cw.y - 10, 14, cup.color);
+      spawnFloat(cw.x, cw.y - 52, `${cup.short} 成功！ +${pts}`, cup.color, true);
     }
 
-    const fromPos = getTargetPos(ball.cupId, kneeDip);
-    const toPos = getTargetPos(chosenId, 0);
-
-    ball.fromX = ball.x || fromPos.x;
-    ball.fromY = ball.y || fromPos.y;
-    ball.toX = toPos.x;
-    ball.toY = toPos.y - (chosenId === 'spike' ? 6 : 16);
-    ball.flightT = 0;
-    ball.flightDur = chosenId === 'spike' ? 0.36 : 0.28;
-    ball.arcHeight = chosenId === 'spike' ? 148 : (chosenId === 'base' ? 88 : 112);
-    ball.inFlight = true;
-    ball.missDrop = !hit;
-    ball.pendingResult = { hit, chosenId, quality, fromGyro };
-    beatJudged = true;
-  }
-
-  function resolveLanding() {
-    const res = ball.pendingResult;
-    ball.pendingResult = null;
-    if (!res) return;
-
-    kneeDip = 14;
-    kneeVel = -65;
-
-    if (res.hit) {
-      ball.cupId = res.chosenId;
-      combo += 1;
-      if (combo > maxCombo) maxCombo = combo;
-      if (res.chosenId === 'spike') spikeCount += 1;
-
-      const basePts = res.chosenId === 'spike' ? 100 : (res.chosenId === 'small' ? 50 : 35);
-      const comboBonus = Math.min(80, combo * 5);
-      const gyroBonus = res.fromGyro ? 15 : 0;
-      const pts = (res.quality === 'perfect' ? Math.round(basePts * 1.25) : basePts) + comboBonus + gyroBonus;
-      score += pts;
-
-      const pos = getTargetPos(res.chosenId, 0);
-      if (res.chosenId === 'spike') {
-        NYGP.Audio.kendamaSpike();
-        spawnParticles(pos.x, pos.y - 8, 22, '#fde047');
-        spawnFloat(pos.x, pos.y - 34, `とめけん成功！ +${pts}`, '#be123c', true);
-      } else {
-        NYGP.Audio.kendamaCup(combo);
-        if (combo > 0 && combo % 5 === 0) NYGP.Audio.kendamaCombo(combo);
-        spawnParticles(pos.x, pos.y - 10, combo >= 5 ? 14 : 8, TARGETS[res.chosenId].color);
-        const tag = res.quality === 'perfect' ? '良！' : '可';
-        spawnFloat(pos.x, pos.y - 32, `${TARGETS[res.chosenId].short} ${tag} +${pts}`, TARGETS[res.chosenId].color, combo >= 5);
-      }
-
-      // Gradually speed up moshikame beat as combo climbs!
-      if (selectedMode === 'moshikame') {
-        beatDuration = Math.max(0.58, (MODES.moshikame.beatMs / 1000) - Math.min(0.32, combo * 0.015));
-      } else {
-        beatDuration = Math.max(0.95, (MODES.trick.beatMs / 1000) - Math.min(0.45, Math.floor(score / 250) * 0.08));
-      }
-
-      beatTimer = 0;
-      beatJudged = false;
-      targetId = pickNextTarget();
-      updateHud();
+    // Advance 3-step sequence: base -> side -> spike -> next round!
+    if (stepIndex < 2) {
+      stepIndex += 1;
     } else {
-      registerMiss(`${TARGETS[res.chosenId].short}… 狙いは${TARGETS[targetId].short}！`);
+      round += 1;
+      stepIndex = 0;
+      NYGP.Audio.kendamaCombo(round);
+      spawnFloat(CW / 2, 118, `🎉 ${round - 1}周クリア！`, '#b45309', true);
+      // Drop ball gently after spike celebration to start the next round hanging!
+      setTimeout(() => {
+        if (phase === 'playing' && stepIndex === 0 && ball.caughtOn === 'spike') {
+          resetBallDangling(28);
+        }
+      }, 950);
     }
-  }
-
-  function mapMotionToCup(sample) {
-    // Use lateral flick (screenX) and vertical flick (screenY), with tilt fallback
-    const sx = sample.screenX || 0;
-    const sy = sample.screenY || 0;
-    if (Math.abs(sx) > Math.abs(sy) * 0.9 && Math.abs(sx) > 3.5) {
-      return sx > 0 ? 'big' : 'small';
-    }
-    if (sy > 4.5) return 'base';
-    if (sy < -4.5) return 'spike';
-    return tiltAim || targetId;
+    updateHud();
   }
 
   function handleMotionSample(sample) {
-    if (!motionEnabled || !sample) return;
-    // Live tilt aim indicator
-    const g = sample.gamma || 0;
-    const b = sample.beta || 45;
-    if (g < -14) tiltAim = 'small';
-    else if (g > 14) tiltAim = 'big';
-    else if (b > 72) tiltAim = 'base';
-    else if (b < 32) tiltAim = 'spike';
-    else tiltAim = targetId; // neutral hold assists current beat cleanly!
+    if (!motionEnabled || !sample || phase !== 'playing') return;
 
-    if (phase === 'playing' && sample.isShake && !ball.inFlight) {
-      const now = performance.now();
-      if (now - lastFlickAt < 340) return;
-      lastFlickAt = now;
-      // Blend intuitive shake feel: strong upward/neutral shake snaps to current target when aiming close!
-      const chosen = Math.abs(sample.screenX) < 5.5 && sample.screenY < 4 ? targetId : mapMotionToCup(sample);
-      attemptCup(chosen, true);
+    // Gentle tilt maps directly to ken angle & slight horizontal shift
+    const g = Math.max(-35, Math.min(35, sample.gamma || 0));
+    ken.targetAngle = (g / 35) * 0.48;
+    if (!drag.active) {
+      drag.targetX = REST_KEN_X + (g / 35) * 58;
+      // Gently swing dangling ball with phone tilt!
+      if (!ball.caughtOn && !tossAttemptActive) {
+        ball.vx += (sample.screenX || 0) * 18;
+      }
+    }
+
+    // Upward flick/rotation -> launch ball!
+    const now = performance.now();
+    if (now - lastGyroTossAt > 560 && (sample.screenY < -6.5 || (sample.isShake && sample.mag >= 11.0))) {
+      lastGyroTossAt = now;
+      const upSpeed = 420 + Math.min(540, sample.mag * 32);
+      launchBall(upSpeed, (sample.screenX || 0) * 26);
     }
   }
 
@@ -321,7 +316,7 @@ NYGP.Games.kendama = (function () {
         motionEnabled = true;
         motionStatus = 'on';
         if (phase === 'playing') {
-          NYGP.Motion.start(handleMotionSample, { threshold: 9.2, cooldownMs: 360 });
+          NYGP.Motion.start(handleMotionSample, { threshold: 9.8, cooldownMs: 420 });
         }
       } else {
         motionEnabled = false;
@@ -333,265 +328,334 @@ NYGP.Games.kendama = (function () {
 
   function getMotionBadgeText() {
     if (motionStatus === 'on') return '📱 振って遊ぶ ON';
-    if (motionStatus === 'unsupported') return '📱 センサー非対応（タップ/スワイプで！）';
+    if (motionStatus === 'unsupported') return '📱 センサー非対応（マウス/指で操作）';
     if (motionStatus === 'denied') return '📱 センサー拒否（再許可可）';
     if (motionStatus === 'insecure') return '📱 HTTPS配信時のみ動作';
-    return '📱 振って遊ぶ OFF';
+    return '📱 スマホ振りセンサー OFF';
   }
 
   function update(dt) {
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+    if (celebrateTimer > 0) celebrateTimer = Math.max(0, celebrateTimer - dt);
+    if (drag.flickCooldown > 0) drag.flickCooldown = Math.max(0, drag.flickCooldown - dt);
 
-    // Knee spring recovery
-    const springK = 140;
-    const damp = 14;
-    const force = -springK * kneeDip - damp * kneeVel;
-    kneeVel += force * dt;
-    kneeDip += kneeVel * dt;
+    // Smoothly track ken toward drag target or spring back to rest
+    const prevX = ken.x;
+    const prevY = ken.y;
+    const goalX = drag.active ? drag.targetX : (motionEnabled ? drag.targetX : REST_KEN_X);
+    const goalY = drag.active ? drag.targetY : REST_KEN_Y;
+    const kFollow = drag.active ? 22 : 9;
+    ken.x += (goalX - ken.x) * Math.min(1, dt * kFollow);
+    ken.y += (goalY - ken.y) * Math.min(1, dt * kFollow);
+    ken.vx = (ken.x - prevX) / Math.max(0.001, dt);
+    ken.vy = (ken.y - prevY) / Math.max(0.001, dt);
 
-    // Beat timer (auto-miss if too slow in moshikame or trick mode)
-    if (phase === 'playing' && !ball.inFlight && !beatJudged) {
-      beatTimer += dt;
-      if (beatTimer > beatDuration * 1.48) {
-        registerMiss('タイミング遅れ！');
-      }
+    // Tilt playfully during horizontal drag / rapid vertical flick
+    if (drag.active) {
+      ken.targetAngle = Math.max(-0.55, Math.min(0.55, ken.vx * 0.0011));
+    } else if (!motionEnabled) {
+      ken.targetAngle = 0;
     }
+    ken.angle += (ken.targetAngle - ken.angle) * Math.min(1, dt * 11);
 
-    // Ball parabolic flight
-    if (ball.inFlight) {
-      ball.flightT += dt / ball.flightDur;
-      ball.spin += dt * 16;
-      const t = Math.min(1, ball.flightT);
-      const easeX = t;
-      const baseX = ball.fromX + (ball.toX - ball.fromX) * easeX;
-      const baseY = ball.fromY + (ball.toY - ball.fromY) * t;
-      const arc = Math.sin(t * Math.PI) * ball.arcHeight;
-      ball.x = baseX;
-      ball.y = baseY - arc + (ball.missDrop && t > 0.65 ? Math.pow((t - 0.65) / 0.35, 2) * 55 : 0);
-      if (ball.flightT >= 1) {
-        ball.inFlight = false;
-        const p = getTargetPos(ball.pendingResult && ball.pendingResult.hit ? ball.pendingResult.chosenId : ball.cupId, kneeDip);
-        ball.x = p.x;
-        ball.y = p.y - (ball.cupId === 'spike' ? 6 : 16);
-        resolveLanding();
-      }
+    const tid = getCurrentTargetId();
+    const cupW = getCupWorld(tid);
+    const anc = getAnchorWorld();
+
+    if (ball.caughtOn) {
+      // Ball rides snugly on the cup/spike
+      const rest = getCupWorld(ball.caughtOn);
+      const offsetY = ball.caughtOn === 'spike' ? -BALL_R + 12 : -BALL_R + 8;
+      ball.x = rest.x;
+      ball.y = rest.y + offsetY;
+      ball.vx = ken.vx;
+      ball.vy = ken.vy;
+      ball.angle += (0 - ball.angle) * Math.min(1, dt * 10);
     } else {
-      const rest = getTargetPos(ball.cupId, kneeDip);
-      ball.x += (rest.x - ball.x) * Math.min(1, dt * 22);
-      ball.y += (rest.y - (ball.cupId === 'spike' ? 6 : 16) - ball.y) * Math.min(1, dt * 22);
+      // Free physics with real gravity + air drag
+      ball.vy += 980 * dt;
+      ball.vx += (drag.active ? -ken.vx * 0.25 : 0) * dt;
+      ball.vx *= Math.pow(0.86, dt);
+      ball.vy *= Math.pow(0.96, dt);
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
+      ball.angle += ball.angVel * dt;
+
+      // Track toss apex while in flight
+      if (tossAttemptActive && ball.y < tossApexY) {
+        tossApexY = ball.y;
+      }
+
+      // Rope constraint (real pendulum below & max reach!)
+      const rx = ball.x - anc.x;
+      const ry = ball.y - anc.y;
+      const dist = Math.hypot(rx, ry) || 1;
+      if (dist > STRING_LEN) {
+        const nx = rx / dist;
+        const ny = ry / dist;
+        ball.x = anc.x + nx * STRING_LEN;
+        ball.y = anc.y + ny * STRING_LEN;
+        const vn = ball.vx * nx + ball.vy * ny;
+        if (vn > 0) {
+          ball.vx -= vn * nx * 1.06;
+          ball.vy -= vn * ny * 1.06;
+          // Gently couple slight angular velocity
+          ball.angVel += (nx * ball.vy - ny * ball.vx) * 0.0005;
+        }
+      }
+
+      // Soft horizontal canvas bounce so ball stays fully visible
+      if (ball.x < BALL_R + 6) { ball.x = BALL_R + 6; ball.vx = Math.abs(ball.vx) * 0.55; }
+      if (ball.x > CW - BALL_R - 6) { ball.x = CW - BALL_R - 6; ball.vx = -Math.abs(ball.vx) * 0.55; }
+
+      // Keep slight lively swing at rest so it feels alive!
+      if (!tossAttemptActive && Math.abs(ball.vx) < 28 && ball.y > anc.y + STRING_LEN - 20) {
+        ball.vx += (ball.x > anc.x ? -1 : 1) * 45 * dt;
+      }
+
+      // Catch detection when falling downward onto target cup/spike!
+      if (tossAttemptActive && ball.vy > -35) {
+        const cup = CUPS[tid];
+        const catchCenterY = tid === 'spike' ? cupW.y - BALL_R + 14 : cupW.y - BALL_R + 10;
+        const dx = ball.x - cupW.x;
+        const dy = ball.y - catchCenterY;
+        const speedOk = tid === 'spike' ? Math.abs(ball.vy) < 760 : Math.abs(ball.vy) < 880;
+        if (Math.abs(dx) <= cup.catchR && Math.abs(dy) <= 34 && speedOk && tossApexY < cupW.y - 24) {
+          registerSuccess(tid);
+        } else if (ball.y > cupW.y + 115) {
+          // Only count a miss if the player actually tossed it high enough near/past the cup!
+          if (tossApexY < cupW.y + 10) {
+            const msg = tossApexY > cupW.y - 20
+              ? '届かず…もうひと押し！'
+              : (lastLaunchSpeed > 820 ? '強すぎてオーバー！' : '惜しい！ズレた〜');
+            registerMiss(msg);
+          } else {
+            tossAttemptActive = false;
+            tossApexY = 999;
+          }
+        }
+      }
     }
 
-    // Particles
+    // Particles & floating texts
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life -= dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vy += 320 * dt;
+      p.vy += 340 * dt;
       if (p.life <= 0) particles.splice(i, 1);
     }
-
-    // Float texts
     for (let i = floats.length - 1; i >= 0; i--) {
       const ft = floats[i];
       ft.life -= dt;
-      ft.y -= 32 * dt;
+      ft.y -= 28 * dt;
       if (ft.life <= 0) floats.splice(i, 1);
     }
   }
 
   function drawBackground() {
-    // Festive warm sunlit shoji room
     const bg = ctx.createLinearGradient(0, 0, 0, CH);
     bg.addColorStop(0, '#fff7ed');
     bg.addColorStop(0.55, '#fef3c7');
-    bg.addColorStop(1, '#fde68a');
+    bg.addColorStop(1, '#fed7aa');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, CW, CH);
 
-    // Subtle shoji lattice lines
-    ctx.strokeStyle = 'rgba(180, 83, 9, 0.1)';
+    // Subtle shoji grid
+    ctx.strokeStyle = 'rgba(180, 83, 9, 0.08)';
     ctx.lineWidth = 2;
-    for (let x = 60; x < CW; x += 60) {
+    for (let x = 64; x < CW; x += 64) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke();
     }
-    for (let y = 72; y < CH; y += 72) {
+    for (let y = 74; y < CH; y += 74) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke();
     }
 
-    // Gold rising sun medallion behind kendama
-    ctx.fillStyle = 'rgba(220, 38, 38, 0.08)';
-    ctx.beginPath(); ctx.arc(BASE_CX, BASE_CY - 20, 128, 0, Math.PI * 2); ctx.fill();
+    // Soft rising sun medallion behind rest ken
+    ctx.fillStyle = 'rgba(190, 18, 60, 0.07)';
+    ctx.beginPath(); ctx.arc(CW / 2, REST_KEN_Y, 130, 0, Math.PI * 2); ctx.fill();
   }
 
-  function drawKendamaBody(pal) {
-    const cx = BASE_CX;
-    const cy = BASE_CY + kneeDip;
+  function drawString(pal) {
+    const anc = getAnchorWorld();
+    const dx = ball.x - anc.x;
+    const dy = ball.y - anc.y;
+    const dist = Math.hypot(dx, dy);
+    const slack = Math.max(0, STRING_LEN - dist);
+    const midX = (anc.x + ball.x) / 2 + (ball.vx > 0 ? -slack * 0.25 : slack * 0.25) - 10;
+    const midY = (anc.y + ball.y) / 2 + slack * 0.42;
 
-    // Crossbar (sarado) connecting small & big cup
-    const gradBar = ctx.createLinearGradient(cx - 90, cy - 30, cx + 90, cy - 30);
+    ctx.save();
+    ctx.strokeStyle = pal.str;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(anc.x, anc.y);
+    ctx.quadraticCurveTo(midX, midY, ball.x, ball.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawKen(pal) {
+    ctx.save();
+    ctx.translate(ken.x, ken.y);
+    ctx.rotate(ken.angle);
+
+    // Compact pulled-in crossbar (sarado)
+    const gradBar = ctx.createLinearGradient(-52, -18, 52, -18);
     gradBar.addColorStop(0, pal.wood2);
     gradBar.addColorStop(0.5, pal.wood1);
     gradBar.addColorStop(1, pal.wood2);
     ctx.fillStyle = gradBar;
     ctx.strokeStyle = pal.woodStroke;
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(cx - 88, cy - 42, 176, 32, 14); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-50, -30, 100, 24, 11); ctx.fill(); ctx.stroke();
 
-    // Small cup (left)
+    // Small cup (compact left)
     ctx.fillStyle = pal.wood1;
-    ctx.beginPath(); ctx.ellipse(cx - 82, cy - 26, 26, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(120, 53, 15, 0.2)';
-    ctx.beginPath(); ctx.ellipse(cx - 82, cy - 28, 19, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-46, -18, 17, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(120, 53, 15, 0.22)';
+    ctx.beginPath(); ctx.ellipse(-46, -20, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Big cup (right)
+    // Big cup (compact right)
     ctx.fillStyle = pal.wood1;
-    ctx.beginPath(); ctx.ellipse(cx + 82, cy - 26, 32, 19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(120, 53, 15, 0.2)';
-    ctx.beginPath(); ctx.ellipse(cx + 82, cy - 28, 24, 11, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(48, -18, 20, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(120, 53, 15, 0.22)';
+    ctx.beginPath(); ctx.ellipse(48, -20, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Handle (sword / ken)
-    const gradKen = ctx.createLinearGradient(cx - 18, cy, cx + 18, cy);
+    // Handle (ken)
+    const gradKen = ctx.createLinearGradient(-15, 0, 15, 0);
     gradKen.addColorStop(0, pal.wood2);
     gradKen.addColorStop(0.5, pal.wood1);
     gradKen.addColorStop(1, pal.wood2);
     ctx.fillStyle = gradKen;
     ctx.beginPath();
-    ctx.moveTo(cx - 16, cy - 44);
-    ctx.lineTo(cx + 16, cy - 44);
-    ctx.lineTo(cx + 22, cy + 102);
-    ctx.lineTo(cx - 22, cy + 102);
+    ctx.moveTo(-12, -30);
+    ctx.lineTo(12, -30);
+    ctx.lineTo(16, 56);
+    ctx.lineTo(-16, 56);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Slip stop ridge (suberidome)
+    // Slip stop ridge
     ctx.fillStyle = pal.wood2;
-    ctx.beginPath(); ctx.roundRect(cx - 28, cy + 52, 56, 14, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-21, 24, 42, 10, 5); ctx.fill(); ctx.stroke();
 
-    // Base cup (chuzara)
+    // Base cup (chuzara - facing downward / catching bottom!)
     ctx.fillStyle = pal.wood1;
-    ctx.beginPath(); ctx.ellipse(cx, cy + 106, 28, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 58, 21, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
     // Spike (kensaki)
     ctx.fillStyle = pal.wood1;
     ctx.beginPath();
-    ctx.moveTo(cx - 12, cy - 42);
-    ctx.lineTo(cx, cy - 116);
-    ctx.lineTo(cx + 12, cy - 42);
+    ctx.moveTo(-9, -30);
+    ctx.lineTo(0, -66);
+    ctx.lineTo(9, -30);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // Metallic tip sheen
+    // Highlight on spike tip
     ctx.fillStyle = '#fffdf7';
     ctx.beginPath();
-    ctx.moveTo(cx - 4, cy - 88);
-    ctx.lineTo(cx, cy - 115);
-    ctx.lineTo(cx + 4, cy - 88);
+    ctx.moveTo(-3, -50);
+    ctx.lineTo(0, -65);
+    ctx.lineTo(3, -50);
     ctx.closePath();
     ctx.fill();
-  }
 
-  function drawTargetRing() {
-    if (phase !== 'playing') return;
-    const t = TARGETS[targetId];
-    const pos = getTargetPos(targetId, kneeDip);
-    const p = Math.min(1, beatTimer / Math.max(0.1, beatDuration));
-    const outerR = t.r + (1 - p) * 34;
-
-    ctx.save();
-    // Glowing cup halo
-    ctx.strokeStyle = t.color;
-    ctx.lineWidth = 4;
-    ctx.globalAlpha = 0.85;
-    ctx.beginPath(); ctx.arc(pos.x, pos.y, t.r + 4, 0, Math.PI * 2); ctx.stroke();
-
-    // Shrinking rhythm ring
-    ctx.lineWidth = 3.5;
-    ctx.globalAlpha = 0.65;
-    ctx.strokeStyle = p > 0.68 ? '#fde047' : t.color;
-    ctx.beginPath(); ctx.arc(pos.x, pos.y, outerR, 0, Math.PI * 2); ctx.stroke();
-
-    // Label pill next to target
-    ctx.globalAlpha = 1;
-    const labelY = targetId === 'base' ? pos.y + 42 : pos.y - t.r - 18;
-    ctx.font = '900 14px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = 4;
-    ctx.strokeText(`狙え！${t.short}`, pos.x, labelY);
-    ctx.fillStyle = t.color;
-    ctx.fillText(`狙え！${t.short}`, pos.x, labelY);
-
-    // Subtle gyro tilt highlight
-    if (motionEnabled && tiltAim && tiltAim !== targetId) {
-      const gp = getTargetPos(tiltAim, kneeDip);
-      ctx.strokeStyle = 'rgba(15, 118, 110, 0.55)';
-      ctx.setLineDash([5, 5]);
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(gp.x, gp.y, TARGETS[tiltAim].r, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-    }
     ctx.restore();
   }
 
-  function drawStringAndBall(pal) {
-    // Anchor hole on crossbar left-center
-    const ax = BASE_CX - 34;
-    const ay = BASE_CY + kneeDip - 26;
-    const midX = (ax + ball.x) / 2 - 22;
-    const midY = Math.max(ay, ball.y) + 52;
+  function drawTargetGuide() {
+    if (phase !== 'playing') return;
+    const tid = getCurrentTargetId();
+    const cup = CUPS[tid];
+    const cw = getCupWorld(tid);
+    const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.12;
 
-    // Braided string (Bezier)
     ctx.save();
-    ctx.strokeStyle = selectedSkin === 'obsidian' ? '#eab308' : '#78350f';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = cup.color;
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([6, 4]);
     ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.quadraticCurveTo(midX, midY, ball.x, ball.y + 12);
+    ctx.arc(cw.x, cw.y, (tid === 'spike' ? 18 : 26) * pulse, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.setLineDash([]);
 
-    // Glossy Ball (Tama)
+    // Step indicator badge above target
+    const ly = tid === 'base' ? cw.y + 34 : (tid === 'spike' ? cw.y - 26 : cw.y - 30);
+    ctx.font = '900 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = 4;
+    ctx.strokeText(`STEP ${stepIndex + 1}：${cup.short}`, cw.x, ly);
+    ctx.fillStyle = cup.color;
+    ctx.fillText(`STEP ${stepIndex + 1}：${cup.short}`, cw.x, ly);
+    ctx.restore();
+  }
+
+  function drawBall(pal) {
+    ctx.save();
     ctx.translate(ball.x, ball.y);
-    ctx.rotate(ball.spin);
-    const r = 24;
-    const g = ctx.createRadialGradient(-7, -7, 3, 0, 0, r);
+
+    // Subtle ground shadow directly beneath ball
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = 'rgba(120, 53, 15, 0.14)';
+    const shScale = Math.max(0.35, 1 - (CH - ball.y) / CH * 0.65);
+    ctx.beginPath();
+    ctx.ellipse(ball.x, CH - 18, BALL_R * shScale * 0.85, 8 * shScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(ball.x, ball.y);
+    ctx.rotate(ball.angle);
+
+    const g = ctx.createRadialGradient(-12, -12, 5, 0, 0, BALL_R);
     g.addColorStop(0, pal.hi);
-    g.addColorStop(0.5, pal.main);
+    g.addColorStop(0.52, pal.main);
     g.addColorStop(1, pal.rim);
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, BALL_R, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = pal.rim;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Painted equator band (classic tournament stripe)
-    ctx.strokeStyle = 'rgba(255, 253, 247, 0.8)';
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(0, 0, r - 6, 0.25, 1.35); ctx.stroke();
+    // Tournament equator stripe (makes ball rotation unmistakable!)
+    ctx.strokeStyle = 'rgba(255, 253, 247, 0.85)';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, 0, BALL_R - 9, 0.2, 1.35); ctx.stroke();
 
-    // Hole (bottom)
+    // Dark hole at bottom of ball
     ctx.fillStyle = '#1c1917';
-    ctx.beginPath(); ctx.arc(0, r - 5, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, BALL_R - 9, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fde68a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-    // Specular shine
+    // Glossy specular shine
     ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.beginPath(); ctx.ellipse(-8, -9, 6, 3.5, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-13, -15, 11, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+
     ctx.restore();
   }
 
   function draw() {
     if (!ctx) return;
-    const pal = getBallColors();
+    const pal = getPalette();
     ctx.save();
     if (shakeTimer > 0) {
-      ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+      ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
     }
 
     drawBackground();
-    drawKendamaBody(pal);
-    drawTargetRing();
-    drawStringAndBall(pal);
+    drawString(pal);
+    drawKen(pal);
+    drawTargetGuide();
+    drawBall(pal);
 
     // Particles
     particles.forEach((p) => {
@@ -604,7 +668,7 @@ NYGP.Games.kendama = (function () {
     // Floats
     floats.forEach((ft) => {
       ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-      ctx.font = ft.big ? '900 21px "Hiragino Mincho ProN", serif' : '900 15px system-ui, sans-serif';
+      ctx.font = ft.big ? '900 22px "Hiragino Mincho ProN", serif' : '900 15px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = 4;
       ctx.strokeText(ft.text, ft.x, ft.y);
@@ -613,20 +677,15 @@ NYGP.Games.kendama = (function () {
     });
     ctx.globalAlpha = 1;
 
-    // Top instruction chip inside canvas
+    // Top helper banner
     if (phase === 'playing') {
-      ctx.fillStyle = 'rgba(255, 253, 247, 0.88)';
-      ctx.beginPath(); ctx.roundRect(14, 12, CW - 28, 30, 15); ctx.fill();
-      ctx.fillStyle = '#881337';
+      const tid = getCurrentTargetId();
+      ctx.fillStyle = 'rgba(255, 253, 247, 0.9)';
+      ctx.beginPath(); ctx.roundRect(14, 10, CW - 28, 30, 15); ctx.fill();
+      ctx.fillStyle = CUPS[tid].color;
       ctx.font = '800 12px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(
-        motionEnabled
-          ? '📱 スマホを軽く振る（傾けて皿を狙う）またはタップ！'
-          : 'スワイプ・下ボタン・矢印キーで狙った皿へ！',
-        CW / 2,
-        31
-      );
+      ctx.fillText(CUPS[tid].hint, CW / 2, 29);
     }
 
     ctx.restore();
@@ -634,7 +693,7 @@ NYGP.Games.kendama = (function () {
 
   function loop(ts) {
     if (!ctx || phase !== 'playing') return;
-    const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+    const dt = Math.min(0.04, Math.max(0, (ts - lastTs) / 1000));
     lastTs = ts;
     update(dt);
     draw();
@@ -649,21 +708,15 @@ NYGP.Games.kendama = (function () {
     if (selectedSkin === 'gold' && !hasGold) selectedSkin = 'normal';
     if (selectedSkin === 'obsidian' && !hasObs) selectedSkin = 'normal';
 
-    const modeBtns = Object.values(MODES).map((m) => `
-      <button type="button" class="mode-pill ${m.id === selectedMode ? 'active' : ''}" data-mode="${m.id}">
-        <span class="mode-name">${m.label}</span>
-        <span class="mode-desc">${m.desc}</span>
-      </button>
-    `).join('');
-
     containerEl.innerHTML = `
       <div class="kd-view kd-ready-view" data-scroll-area="true">
         <div class="mochi-ready-card kd-card">
-          <p class="hero-kicker">第10弾・グランドフィナーレ！</p>
+          <p class="hero-kicker">第10弾・リアル物理リニューアル！</p>
           <h1 class="mochi-title">けん玉</h1>
           <p class="mochi-lead">
-            <strong>大皿・小皿・中皿・とめけん</strong>に玉を決めろ！<br>
-            スマホの<strong>ジャイロ／加速度センサー（振る操作）</strong>にも完全対応！
+            長い紐の下で<strong>大玉がブランブラン！</strong><br>
+            下から上へ<strong>グイッと上げてピタッと止め</strong>、<br>
+            <strong>①中皿 → ②サイド皿 → ③けん先</strong> を連続成功させよう！（失敗3回まで）
           </p>
           <div class="mochi-best-chip">🏆 ハイスコア：<strong>${best}</strong> 点</div>
 
@@ -682,19 +735,17 @@ NYGP.Games.kendama = (function () {
             </div>
           ` : ''}
 
-          <div class="mochi-mode-list">${modeBtns}</div>
-
           <button type="button" class="btn btn-primary mochi-start-btn" id="kd-start-btn">
             🔴 けん玉スタート！
           </button>
-          <p class="mochi-key-tip">スワイプ（<code>←</code>小皿 <code>→</code>大皿 <code>↓</code>中皿 <code>↑</code>とめけん）／ボタン／スマホ振り！</p>
+          <p class="mochi-key-tip">
+            <strong>PC・タッチ</strong>：ドラッグで揺らして、<strong>上へグイッとスイング＆離す！</strong><br>
+            <strong>スマホ</strong>：センサーONで本物の「振り上げ→ピタッ止め！」
+          </p>
         </div>
       </div>
     `;
 
-    containerEl.querySelectorAll('[data-mode]').forEach((b) => {
-      b.addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); selectedMode = b.dataset.mode; renderReady(); });
-    });
     containerEl.querySelectorAll('[data-skin]').forEach((b) => {
       b.addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); selectedSkin = b.dataset.skin; renderReady(); });
     });
@@ -724,55 +775,51 @@ NYGP.Games.kendama = (function () {
 
     phase = 'playing';
     score = 0;
-    combo = 0;
-    maxCombo = 0;
-    spikeCount = 0;
+    round = 1;
+    stepIndex = 0;
     lives = 3;
-    beatStep = 1;
-    targetId = 'big';
-    beatDuration = MODES[selectedMode].beatMs / 1000;
-    beatTimer = 0;
-    beatJudged = false;
-    kneeDip = 0;
-    kneeVel = 0;
+    totalCatches = 0;
+    spikeCount = 0;
     shakeTimer = 0;
+    celebrateTimer = 0;
     particles = [];
     floats = [];
-    ball.cupId = 'base';
-    ball.inFlight = false;
-    ball.pendingResult = null;
-    ball.missDrop = false;
-    const initPos = getTargetPos('base', 0);
-    ball.x = initPos.x;
-    ball.y = initPos.y - 16;
+    ken.x = REST_KEN_X;
+    ken.y = REST_KEN_Y;
+    ken.vx = 0;
+    ken.vy = 0;
+    ken.angle = 0;
+    ken.targetAngle = 0;
+    drag.active = false;
+    drag.targetX = REST_KEN_X;
+    drag.targetY = REST_KEN_Y;
+    drag.peakUpSpeed = 0;
+    drag.flickCooldown = 0;
+    resetBallDangling(36);
 
     if (motionEnabled && NYGP.Motion) {
-      NYGP.Motion.start(handleMotionSample, { threshold: 9.2, cooldownMs: 360 });
+      NYGP.Motion.start(handleMotionSample, { threshold: 9.8, cooldownMs: 420 });
     }
     NYGP.Audio.playBgm('kendama');
 
     containerEl.innerHTML = `
-      <div class="kd-view kd-play-view">
+      <div class="kd-view kd-play-view" id="kd-play-root">
         <div class="kd-hud">
           <div class="hud-item"><span>スコア</span><strong id="kd-score">0</strong></div>
-          <div class="hud-item"><span>連続</span><strong id="kd-combo">0</strong></div>
-          <div class="hud-item"><span>次</span><strong id="kd-target">大皿</strong></div>
+          <div class="hud-item"><span>進行</span><strong id="kd-round">1周目</strong></div>
+          <div class="hud-item"><span>狙い</span><strong id="kd-target">1/3 中皿</strong></div>
           <div class="hud-item"><span id="kd-lives">🔴🔴🔴</span></div>
         </div>
 
-        <div class="kd-canvas-wrap" id="kd-swipe-area">
-          <canvas id="kendama-canvas" aria-label="けん玉ゲーム画面"></canvas>
+        <div class="kd-canvas-wrap" id="kd-swing-area">
+          <canvas id="kendama-canvas" aria-label="けん玉物理アクション画面"></canvas>
         </div>
 
-        <div class="kd-controls">
-          ${TARGET_ORDER.map((id) => {
-            const t = TARGETS[id];
-            return `<button type="button" class="kd-cup-btn" data-cup="${id}" style="--cup-color:${t.color}" data-allow-rapid-tap="true">
-              <span class="cup-key">${t.key}</span>
-              <strong>${t.short}</strong>
-            </button>`;
-          }).join('')}
-          <button type="button" class="link-btn kd-gyro-btn ${motionEnabled ? 'is-selected' : ''}" id="kd-play-gyro" title="スマホ振り操作 ON/OFF">
+        <div class="kd-footer-bar">
+          <div class="kd-swing-tip">
+            ${motionEnabled ? '📱 スマホを振ってピタッと止めろ！' : '🖱️/👆 上へグイッとドラッグして離す！'}
+          </div>
+          <button type="button" class="link-btn kd-gyro-btn ${motionEnabled ? 'is-selected' : ''}" id="kd-play-gyro" title="スマホ振りセンサー ON/OFF">
             ${motionEnabled ? '📱ON' : '📱振'}
           </button>
         </div>
@@ -781,20 +828,14 @@ NYGP.Games.kendama = (function () {
 
     ui = {
       score: containerEl.querySelector('#kd-score'),
-      combo: containerEl.querySelector('#kd-combo'),
+      round: containerEl.querySelector('#kd-round'),
       target: containerEl.querySelector('#kd-target'),
-      lives: containerEl.querySelector('#kd-lives')
+      lives: containerEl.querySelector('#kd-lives'),
+      root: containerEl.querySelector('#kd-play-root')
     };
 
     setupCanvas();
     updateHud();
-
-    containerEl.querySelectorAll('.kd-cup-btn').forEach((btn) => {
-      btn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        attemptCup(btn.dataset.cup, false);
-      });
-    });
 
     const playGyro = containerEl.querySelector('#kd-play-gyro');
     playGyro.addEventListener('click', () => {
@@ -809,34 +850,81 @@ NYGP.Games.kendama = (function () {
         activateMotionSensor(() => {
           playGyro.classList.toggle('is-selected', motionEnabled);
           playGyro.textContent = motionEnabled ? '📱ON' : '📱振';
-          if (motionStatus === 'unsupported') NYGP.Modal.toast('この端末はセンサー非対応です（タップ・スワイプで遊べます）');
+          if (motionStatus === 'unsupported') NYGP.Modal.toast('この端末はセンサー非対応です（マウス・指スイングで遊べます）');
           else if (motionStatus === 'insecure') NYGP.Modal.toast('センサーは HTTPS または localhost で動作します');
           else if (motionStatus === 'denied') NYGP.Modal.toast('モーション許可がオフです');
-          else if (motionEnabled) NYGP.Modal.toast('📱 スマホを振って玉を弾こう！傾きで皿を選択！');
+          else if (motionEnabled) NYGP.Modal.toast('📱 下から上へグイッと振ってピタッと止めよう！');
         });
       }
     });
 
-    const swipeArea = containerEl.querySelector('#kd-swipe-area');
-    swipeArea.addEventListener('pointerdown', (e) => {
+    // Plan A: Full-area pointer drag/swing -> flick upward & stop/release launches ball!
+    const mapClientToCanvas = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((clientX - rect.left) / Math.max(1, rect.width)) * CW,
+        y: ((clientY - rect.top) / Math.max(1, rect.height)) * CH
+      };
+    };
+
+    ui.root.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('button, a, #floating-info-btn')) return;
       e.preventDefault();
-      swipeStart = { x: e.clientX, y: e.clientY };
+      NYGP.Audio.unlock();
+      const pt = mapClientToCanvas(e.clientX, e.clientY);
+      drag.active = true;
+      drag.pointerId = e.pointerId;
+      drag.lastX = pt.x;
+      drag.lastY = pt.y;
+      drag.lastT = performance.now();
+      drag.targetX = Math.max(70, Math.min(CW - 70, pt.x));
+      drag.targetY = Math.max(120, Math.min(285, pt.y));
+      drag.peakUpSpeed = 0;
+      try { ui.root.setPointerCapture(e.pointerId); } catch (_err) {}
     });
-    swipeArea.addEventListener('pointerup', (e) => {
-      if (!swipeStart) return;
-      const dx = e.clientX - swipeStart.x;
-      const dy = e.clientY - swipeStart.y;
-      swipeStart = null;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 22) {
-        attemptCup(targetId, false); // Quick tap assists current target!
-      } else if (Math.abs(dx) > Math.abs(dy)) {
-        attemptCup(dx > 0 ? 'big' : 'small', false);
-      } else {
-        attemptCup(dy < 0 ? 'spike' : 'base', false);
+
+    ui.root.addEventListener('pointermove', (e) => {
+      if (!drag.active || e.pointerId !== drag.pointerId) return;
+      const now = performance.now();
+      const pt = mapClientToCanvas(e.clientX, e.clientY);
+      const dt = Math.max(0.008, (now - drag.lastT) / 1000);
+      const vy = (pt.y - drag.lastY) / dt;
+      const vx = (pt.x - drag.lastX) / dt;
+
+      drag.targetX = Math.max(70, Math.min(CW - 70, pt.x));
+      drag.targetY = Math.max(120, Math.min(285, pt.y));
+
+      // Detect crisp upward swing then sudden stop!
+      if (vy < -280) {
+        drag.peakUpSpeed = Math.max(drag.peakUpSpeed, -vy);
+      } else if (drag.peakUpSpeed > 420 && vy > -110 && drag.flickCooldown <= 0) {
+        const upPower = Math.min(920, 320 + drag.peakUpSpeed * 0.42);
+        launchBall(upPower, vx * 0.25);
+        drag.peakUpSpeed = 0;
+        drag.flickCooldown = 0.48;
       }
+
+      drag.lastX = pt.x;
+      drag.lastY = pt.y;
+      drag.lastT = now;
     });
-    swipeArea.addEventListener('pointercancel', () => { swipeStart = null; });
+
+    const endDrag = (e) => {
+      if (!drag.active || e.pointerId !== drag.pointerId) return;
+      // Releasing right after an upward pull also launches cleanly!
+      if (drag.peakUpSpeed > 320 && drag.flickCooldown <= 0 && !tossAttemptActive) {
+        const upPower = Math.min(920, 330 + drag.peakUpSpeed * 0.42);
+        launchBall(upPower, ken.vx * 0.22);
+        drag.flickCooldown = 0.48;
+      }
+      drag.active = false;
+      drag.pointerId = null;
+      drag.peakUpSpeed = 0;
+      drag.targetX = REST_KEN_X;
+      drag.targetY = REST_KEN_Y;
+    };
+    ui.root.addEventListener('pointerup', endDrag);
+    ui.root.addEventListener('pointercancel', endDrag);
 
     lastTs = performance.now();
     draw();
@@ -848,17 +936,17 @@ NYGP.Games.kendama = (function () {
     const isNew = NYGP.Store.setHighScore('kendama', score);
     NYGP.Store.incrementPlayCount('kendama');
 
-    const coins = 12 + Math.floor(score / 22) + (spikeCount * 3);
+    const coins = 15 + Math.floor(score / 18) + (spikeCount * 6);
     NYGP.Store.addCoins(coins);
 
     const newly = [];
-    if (score >= 400 && NYGP.Store.unlockSkin('gold_kendama')) newly.push('gold_kendama');
-    if ((maxCombo >= 10 || spikeCount >= 3) && NYGP.Store.unlockSkin('obsidian_kendama')) newly.push('obsidian_kendama');
+    if ((score >= 300 || round >= 2) && NYGP.Store.unlockSkin('gold_kendama')) newly.push('gold_kendama');
+    if ((round >= 3 || spikeCount >= 2) && NYGP.Store.unlockSkin('obsidian_kendama')) newly.push('obsidian_kendama');
 
-    NYGP.Audio.playBgm(score >= 250 ? 'result' : 'gameover', { forceRestart: true });
+    NYGP.Audio.playBgm(round >= 2 || score >= 250 ? 'result' : 'gameover', { forceRestart: true });
     if (newly.length > 0) setTimeout(() => NYGP.Audio.skinUnlock(), 550);
 
-    const rank = score >= 800 ? 'けん玉の神さま' : (score >= 500 ? '初段の達人' : (score >= 250 ? 'もしかめ名人' : 'けん玉見習い'));
+    const rank = round >= 4 ? 'けん玉の神さま' : (round >= 3 ? '初段の達人' : (round >= 2 ? 'とめけん名人' : '大玉チャレンジャー'));
     const unlockHtml = newly.length > 0
       ? `<div class="unlock-banner">🎁 新スキン解放！${newly.map((id) => { const s = NYGP.CONFIG.skins.find((x) => x.id === id); return s ? `<strong>${s.emoji} ${s.name}</strong>` : id; }).join('・')}</div>`
       : '';
@@ -866,21 +954,21 @@ NYGP.Games.kendama = (function () {
     containerEl.innerHTML = `
       <div class="kd-view kd-ready-view" data-scroll-area="true">
         <div class="mochi-result-card kd-card">
-          <div class="result-reason-badge ${score >= 250 ? 'badge-clear' : 'badge-out'}">
+          <div class="result-reason-badge ${round >= 2 ? 'badge-clear' : 'badge-out'}">
             ${isNew ? '🎉 NEW RECORD!! ' : ''}称号：${rank}
           </div>
           <div class="result-title-emoji">🔴</div>
           <div class="result-big-score">${score} <span>点</span></div>
           ${unlockHtml}
           <div class="result-stats-grid">
-            <div class="res-stat"><span>最大連続</span><strong>${maxCombo} 回</strong></div>
+            <div class="res-stat"><span>到達</span><strong>${round} 周目</strong></div>
+            <div class="res-stat"><span>成功回数</span><strong>${totalCatches} 回</strong></div>
             <div class="res-stat"><span>とめけん</span><strong>${spikeCount} 回</strong></div>
-            <div class="res-stat"><span>モード</span><strong>${MODES[selectedMode].label}</strong></div>
             <div class="res-stat"><span>獲得コイン</span><strong class="coin-gain">+${coins} 🪙</strong></div>
           </div>
           <div class="result-actions">
             <button type="button" class="btn btn-primary" id="kd-retry">🔄 もう一回！</button>
-            <button type="button" class="btn btn-secondary" id="kd-mode">⚙️ モード変更</button>
+            <button type="button" class="btn btn-secondary" id="kd-mode">⚙️ タイトルへ</button>
             <button type="button" class="btn btn-outline" id="kd-portal">← ポータルへ戻る</button>
           </div>
         </div>
@@ -895,14 +983,7 @@ NYGP.Games.kendama = (function () {
     if (e.repeat) return;
     const modal = document.getElementById('nygp-modal-backdrop');
     if (modal && !modal.classList.contains('hidden')) return;
-
-    if (phase === 'playing') {
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); attemptCup('small', false); }
-      else if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); attemptCup('big', false); }
-      else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); attemptCup('base', false); }
-      else if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); attemptCup('spike', false); }
-      else if (e.code === 'Space') { e.preventDefault(); attemptCup(targetId, false); }
-    } else if ((phase === 'ready' || phase === 'result') && (e.code === 'Space' || e.code === 'Enter')) {
+    if ((phase === 'ready' || phase === 'result') && (e.code === 'Space' || e.code === 'Enter')) {
       e.preventDefault();
       NYGP.Audio.unlock();
       startGame();

@@ -4174,7 +4174,7 @@ html, body {
   height: auto;
   max-width: 100%;
   max-height: 100%;
-  aspect-ratio: 360 / 440;
+  aspect-ratio: 380 / 520;
   object-fit: contain;
   border-radius: var(--radius-lg);
   border: 3px solid #be123c;
@@ -4182,58 +4182,35 @@ html, body {
   background: #fff7ed;
 }
 
-.kd-controls {
+.kd-footer-bar {
   flex: 0 0 auto;
   width: 100%;
-  max-width: 520px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr) auto;
-  gap: 6px;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding-right: 42px;
 }
 
-.kd-cup-btn {
-  appearance: none;
-  font-family: inherit;
-  border: 2.5px solid var(--cup-color, #be123c);
+.kd-swing-tip {
+  flex: 1 1 auto;
   background: var(--surface);
-  color: var(--cup-color, #be123c);
+  border: 2px solid #be123c;
   border-radius: 12px;
-  padding: 8px 4px;
-  min-height: 54px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  font-size: 0.88rem;
-  font-weight: 900;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
-  cursor: pointer;
-  touch-action: none;
-  transition: transform 0.08s ease, background 0.12s ease, color 0.12s ease;
-}
-
-.kd-cup-btn .cup-key {
-  font-size: 0.72rem;
-  opacity: 0.75;
-}
-
-.kd-cup-btn.is-target {
-  background: var(--cup-color, #be123c);
-  color: #fffdf7;
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(253, 224, 71, 0.75);
-}
-
-.kd-cup-btn:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #881337;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
 }
 
 .kd-gyro-btn {
-  min-width: 54px;
-  font-size: 0.8rem;
+  flex: 0 0 auto;
+  min-width: 62px;
+  min-height: 44px;
+  font-size: 0.82rem;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -4245,21 +4222,19 @@ html, body {
 }
 
 @media (max-width: 420px) {
-  .kd-controls {
-    padding-right: 0;
-    padding-bottom: 38px;
-    gap: 5px;
+  .kd-footer-bar {
+    padding-right: 40px;
+    gap: 6px;
   }
-  .kd-cup-btn {
-    min-height: 50px;
-    font-size: 0.78rem;
-    padding: 6px 2px;
+  .kd-swing-tip {
+    font-size: 0.76rem;
+    padding: 8px 8px;
   }
   .kd-gyro-btn {
-    min-width: 48px;
+    min-width: 52px;
     padding: 4px 6px;
   }
-  .kd-hud .hud-item strong { font-size: 0.95rem; }
+  .kd-hud .hud-item strong { font-size: 0.92rem; }
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
@@ -4267,7 +4242,7 @@ html, body {
     padding: 6px calc(var(--sar) + 10px) calc(var(--sab) + 8px) calc(var(--sal) + 10px);
     gap: 5px;
   }
-  .kd-cup-btn { min-height: 42px; padding: 4px; }
+  .kd-swing-tip { padding: 6px 10px; font-size: 0.78rem; }
 }
 
 /* Toast Notification */
