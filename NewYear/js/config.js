@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.12.3',
-  buildId: '20261230-231402',
+  version: '0.13.0',
+  buildId: '20261230-232744',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -39,7 +39,7 @@ NYGP.CONFIG = {
     hyakunin: { file: '07_hyakunin_01', title: 'Hyakunin Isshu Focus（百人一首）', game: '#07 百人一首' },
     sugoroku: { file: '08_sugoroku_01', title: 'Sugoroku Journey（すごろく）', game: '#08 すごろく' },
     komamawashi: { file: '09_koma_01', title: 'Koma Top Arena（コマ回し）', game: '#09 コマ回し' },
-    kendama: { file: '10_kendama_01', title: 'Kendama Rhythm（けん玉）', game: '#10 けん玉' }
+    ohajiki: { file: '10_kendama_01', title: 'Ohajiki Glass Arena（おはじき）', game: '#10 おはじき' }
   },
 
   skins: [
@@ -184,18 +184,18 @@ NYGP.CONFIG = {
       unlockHint: 'コマ回しでAI（おに強い）に勝つ'
     },
     {
-      id: 'gold_kendama',
-      name: '黄金の桜けん玉',
-      emoji: '🌸',
-      description: 'けん玉で300点以上 or 1周クリアした証！（着せ替え対応！）',
-      unlockHint: 'けん玉で300点以上 or 2周目到達'
+      id: 'gold_ohajiki',
+      name: '黄金のガラス玉',
+      emoji: '✨',
+      description: 'おはじき取りで勝利 or パズル5面クリアした証！（着せ替え対応！）',
+      unlockHint: 'おはじき取りで勝利 or パズル5問クリア'
     },
     {
-      id: 'obsidian_kendama',
-      name: '漆黒の達人けん玉',
-      emoji: '🖤',
-      description: 'けん玉で3周目到達 or とめけん2回達成した証！（着せ替え対応！）',
-      unlockHint: 'けん玉で3周目到達 or とめけん2回'
+      id: 'kiriko_ohajiki',
+      name: '江戸切子おはじき',
+      emoji: '💎',
+      description: 'AI鬼に勝利 or 狙い撃ち/間通しを20問クリアした証！（着せ替え対応！）',
+      unlockHint: 'AI鬼に勝利 or 各モード20問クリア'
     }
   ],
 
@@ -309,16 +309,16 @@ NYGP.CONFIG = {
       description: '勢いよく紐を引いてぶつけ合い！火花＆場外弾き飛ばしバトル。'
     },
     {
-      id: 'kendama',
+      id: 'ohajiki',
       order: 10,
-      title: 'けん玉',
-      emoji: '🔴',
-      genre: 'リズム・精密操作',
-      players: '1人',
-      difficulty: 5,
+      title: 'おはじき',
+      emoji: '💠',
+      genre: '線引き・精密ショット',
+      players: '1〜2人',
+      difficulty: 3,
       status: 'ready',
-      accent: '#be123c',
-      description: '長い紐の大玉を揺らしてグイッ＆ピタッ！中皿→横皿→けん先！'
+      accent: '#0284c7',
+      description: '伝統のおはじき取り＋狙い撃ち＆間通し各100レベル！'
     }
   ]
 };

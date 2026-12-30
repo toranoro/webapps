@@ -876,6 +876,42 @@ NYGP.Audio = (function () {
       const base = notes[(combo || 0) % notes.length];
       playTone(base, 0.2, { type: 'triangle', volume: 0.12 });
       playTone(base * 1.5, 0.22, { type: 'sine', delay: 0.05, volume: 0.09 });
+    },
+
+    // ---------- Ohajiki (Glass Marble) SE ----------
+    ohajikiDraw() {
+      playNoiseBurst(0.05, 0, 1600, 0.05);
+    },
+
+    ohajikiFlick() {
+      playNoiseBurst(0.04, 0, 2200, 0.09);
+      playTone(520, 0.08, { type: 'triangle', endFreq: 860, volume: 0.09 });
+    },
+
+    ohajikiClack(power) {
+      // Sparkling translucent glass "KACHIN!"
+      const p = Math.min(1.5, Math.max(0.55, power || 1));
+      playTone(2150 * p, 0.09, { type: 'sine', endFreq: 1850 * p, volume: 0.14 });
+      playTone(3420 * p, 0.12, { type: 'sine', delay: 0.006, endFreq: 2980 * p, volume: 0.08 });
+      playNoiseBurst(0.025, 0, 3800, 0.08);
+    },
+
+    ohajikiGet() {
+      [1046.5, 1318.51, 1567.98].forEach((f, i) => {
+        playTone(f, 0.24, { type: 'sine', delay: i * 0.055, volume: 0.12 });
+      });
+    },
+
+    ohajikiGate() {
+      duckBgm(0.35, 900);
+      [880, 1174.66, 1567.98, 2093.0].forEach((f, i) => {
+        playTone(f, 0.3, { type: 'sine', delay: i * 0.05, volume: 0.12 });
+      });
+    },
+
+    ohajikiFoul() {
+      playTone(240, 0.14, { type: 'sawtooth', endFreq: 140, volume: 0.09 });
+      playTone(170, 0.2, { type: 'triangle', delay: 0.08, endFreq: 110, volume: 0.11 });
     }
   };
 })();
