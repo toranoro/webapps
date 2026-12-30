@@ -60,7 +60,7 @@ NYGP.Portal = (function () {
             <p class="hero-kicker">迎春・ミニゲームパック（プロトタイプ）</p>
             <h1 class="hero-title">${NYGP.CONFIG.appName}</h1>
             <p class="hero-sub">
-              第1〜9弾公開中！ラストは「けん玉」！（9/10）
+              祝・全10種コンプリート！（10/10）スマホ振り操作にも対応！
             </p>
             <div class="hero-stats">
               <span class="stat-chip">🪙 <strong>${state.coins}</strong> コイン</span>

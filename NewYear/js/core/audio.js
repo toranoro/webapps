@@ -839,6 +839,43 @@ NYGP.Audio = (function () {
 
     komaWobble() {
       playTone(190, 0.25, { type: 'triangle', endFreq: 120, volume: 0.12 });
+    },
+
+    // ---------- Kendama SE ----------
+    kendamaToss() {
+      playNoiseBurst(0.06, 0, 980, 0.08);
+      playTone(260, 0.12, { type: 'sine', endFreq: 520, volume: 0.09 });
+    },
+
+    kendamaCup(combo) {
+      // Crisp wooden "KATSU!" on cup landing
+      const boost = Math.min(1.5, 1 + (combo || 0) * 0.035);
+      playTone(620 * boost, 0.08, { type: 'triangle', endFreq: 420 * boost, volume: 0.16 });
+      playTone(980 * boost, 0.11, { type: 'sine', delay: 0.015, volume: 0.09 });
+      playNoiseBurst(0.045, 0, 1750, 0.12);
+    },
+
+    kendamaSpike() {
+      // Glorious "KATCHIN!!" spike lock-in!
+      duckBgm(0.32, 900);
+      playTone(760, 0.09, { type: 'square', endFreq: 420, volume: 0.1 });
+      playNoiseBurst(0.055, 0, 2300, 0.16);
+      [783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => {
+        playTone(f, 0.28, { type: 'triangle', delay: 0.04 + i * 0.045, volume: 0.13 });
+      });
+    },
+
+    kendamaMiss() {
+      // Loose wooden clack "kotun..."
+      playTone(240, 0.1, { type: 'triangle', endFreq: 140, volume: 0.11 });
+      playNoiseBurst(0.06, 0.05, 680, 0.08);
+    },
+
+    kendamaCombo(combo) {
+      const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+      const base = notes[(combo || 0) % notes.length];
+      playTone(base, 0.2, { type: 'triangle', volume: 0.12 });
+      playTone(base * 1.5, 0.22, { type: 'sine', delay: 0.05, volume: 0.09 });
     }
   };
 })();

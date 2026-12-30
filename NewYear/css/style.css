@@ -4042,6 +4042,30 @@ html, body {
   box-shadow: 0 1px 0 #115e59;
 }
 
+.koma-btn-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.koma-btn-row .koma-action-btn {
+  flex: 1 1 auto;
+}
+
+.koma-gyro-pill {
+  flex: 0 0 auto;
+  min-width: 62px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.koma-gyro-pill.is-selected {
+  background: #0f766e;
+  color: #fffdf7;
+  border-color: #115e59;
+}
+
 @media (max-width: 420px) {
   .koma-play-view {
     padding: 8px calc(var(--sar) + 8px) calc(var(--sab) + 10px) calc(var(--sal) + 8px);
@@ -4060,6 +4084,190 @@ html, body {
     gap: 5px;
   }
   .koma-action-btn { min-height: 42px; padding: 8px 16px; }
+}
+
+/* =========================================================
+ * Game #10 (Grand Finale!): けん玉 (Kendama)
+ * ========================================================= */
+.kd-view {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.kd-ready-view {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 16px calc(var(--sar) + 16px) calc(var(--sab) + 56px) calc(var(--sal) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.kd-card {
+  border-color: #be123c;
+}
+
+.kd-play-view {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);
+}
+
+.kd-hud {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: var(--surface);
+  border: 2px solid #be123c;
+  border-radius: 14px;
+  padding: 6px 10px;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.kd-hud .hud-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.15;
+}
+
+.kd-hud .hud-item span {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--sumi-soft);
+}
+
+.kd-hud .hud-item strong {
+  font-size: 1.05rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--sumi);
+}
+
+.kd-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: grab;
+}
+
+#kendama-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 360 / 440;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  border: 3px solid #be123c;
+  box-shadow: var(--shadow-md);
+  background: #fff7ed;
+}
+
+.kd-controls {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  gap: 6px;
+  padding-right: 42px;
+}
+
+.kd-cup-btn {
+  appearance: none;
+  font-family: inherit;
+  border: 2.5px solid var(--cup-color, #be123c);
+  background: var(--surface);
+  color: var(--cup-color, #be123c);
+  border-radius: 12px;
+  padding: 8px 4px;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 0.08s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.kd-cup-btn .cup-key {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+
+.kd-cup-btn.is-target {
+  background: var(--cup-color, #be123c);
+  color: #fffdf7;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2), 0 0 0 3px rgba(253, 224, 71, 0.75);
+}
+
+.kd-cup-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+}
+
+.kd-gyro-btn {
+  min-width: 54px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.kd-gyro-btn.is-selected {
+  background: #be123c;
+  color: #fffdf7;
+  border-color: #881337;
+}
+
+@media (max-width: 420px) {
+  .kd-controls {
+    padding-right: 0;
+    padding-bottom: 38px;
+    gap: 5px;
+  }
+  .kd-cup-btn {
+    min-height: 50px;
+    font-size: 0.78rem;
+    padding: 6px 2px;
+  }
+  .kd-gyro-btn {
+    min-width: 48px;
+    padding: 4px 6px;
+  }
+  .kd-hud .hud-item strong { font-size: 0.95rem; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .kd-play-view {
+    padding: 6px calc(var(--sar) + 10px) calc(var(--sab) + 8px) calc(var(--sal) + 10px);
+    gap: 5px;
+  }
+  .kd-cup-btn { min-height: 42px; padding: 4px; }
 }
 
 /* Toast Notification */

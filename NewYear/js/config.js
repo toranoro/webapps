@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.10.0',
-  buildId: '20261230-222824',
+  version: '0.11.0',
+  buildId: '20261230-223526',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -182,6 +182,20 @@ NYGP.CONFIG = {
       emoji: '⚡',
       description: 'コマ回しでAI（おに強い）を倒した証！',
       unlockHint: 'コマ回しでAI（おに強い）に勝つ'
+    },
+    {
+      id: 'gold_kendama',
+      name: '黄金の桜けん玉',
+      emoji: '🌸',
+      description: 'けん玉で400点以上を達成した証！（着せ替え対応！）',
+      unlockHint: 'けん玉で400点以上を獲得する'
+    },
+    {
+      id: 'obsidian_kendama',
+      name: '漆黒の達人けん玉',
+      emoji: '🖤',
+      description: 'けん玉で10連続キャッチまたはとめけん3回を達成した証！（着せ替え対応！）',
+      unlockHint: 'けん玉で10連続以上 or とめけん3回達成'
     }
   ],
 
@@ -302,9 +316,9 @@ NYGP.CONFIG = {
       genre: 'リズム・精密操作',
       players: '1人',
       difficulty: 5,
-      status: 'soon',
+      status: 'ready',
       accent: '#be123c',
-      description: 'スワイプで玉を操り、連続成功でもしもしかめよコンボ！'
+      description: 'スワイプ・スマホ振りで玉を操り、連続成功でもしもしかめよ！'
     }
   ]
 };

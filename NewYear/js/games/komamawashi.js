@@ -79,6 +79,10 @@ NYGP.Games.komamawashi = (function () {
   let selectedType = 'balance';
   let selectedMode = 'ai_normal';
   let selectedSkin = 'normal'; // normal | gold | thunder
+  let motionEnabled = false;
+  let motionStatus = 'off'; // off | on | unsupported | denied | insecure
+  let gyroArrow = null; // { x, y, dx, dy, life, boosted }
+  let motionInvertX = false;
 
   let phase = 'ready'; // ready | launch | battle | finish | result
   let gaugePos = 0; // 0..1
@@ -166,18 +170,87 @@ NYGP.Games.komamawashi = (function () {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function performDash(top, targetTop) {
+  function performDash(top, targetTop, dirX, dirY, isGyro) {
     if (!top || !targetTop || phase !== 'battle' || top.dashCooldown > 0 || top.spin <= 6) return;
-    const dx = targetTop.x - top.x;
-    const dy = targetTop.y - top.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    top.vx += (dx / dist) * top.dashPower;
-    top.vy += (dy / dist) * top.dashPower;
-    top.spin = Math.max(2, top.spin - 4.5);
-    top.dashCooldown = 1.05;
+    const rx = targetTop.x - top.x;
+    const ry = targetTop.y - top.y;
+    const rDist = Math.hypot(rx, ry) || 1;
+    const rnx = rx / rDist;
+    const rny = ry / rDist;
+
+    let ux = rnx;
+    let uy = rny;
+    let boosted = false;
+    if (typeof dirX === 'number' && typeof dirY === 'number' && Math.hypot(dirX, dirY) > 0.15) {
+      const dm = Math.hypot(dirX, dirY);
+      const sx = dirX / dm;
+      const sy = dirY / dm;
+      const dot = sx * rnx + sy * rny;
+      if (dot > 0.35) {
+        // Swung roughly toward rival -> magnetic lock + bonus power!
+        const bx = sx * 0.65 + rnx * 0.35;
+        const by = sy * 0.65 + rny * 0.35;
+        const bm = Math.hypot(bx, by) || 1;
+        ux = bx / bm;
+        uy = by / bm;
+        boosted = true;
+      } else {
+        ux = sx;
+        uy = sy;
+      }
+    }
+
+    const mult = isGyro ? (boosted ? 1.28 : 1.05) : 1.0;
+    top.vx += ux * top.dashPower * mult;
+    top.vy += uy * top.dashPower * mult;
+    top.spin = Math.max(2, top.spin - (isGyro ? 3.8 : 4.5));
+    top.dashCooldown = isGyro ? 0.78 : 1.05;
     NYGP.Audio.komaDash();
-    spawnRing(top.x, top.y, top.accent);
-    spawnFloat(top.x, top.y - top.r - 8, '突撃！', '#0f766e', false);
+    spawnRing(top.x, top.y, boosted ? '#fde047' : top.accent);
+    if (isGyro) {
+      gyroArrow = { x: top.x, y: top.y, dx: ux, dy: uy, life: 0.42, boosted };
+      spawnFloat(top.x, top.y - top.r - 10, boosted ? '📱 ジャイロ突撃！' : '📱 振り加速！', boosted ? '#b45309' : '#0f766e', boosted);
+    } else {
+      spawnFloat(top.x, top.y - top.r - 8, '突撃！', '#0f766e', false);
+    }
+  }
+
+  function handleMotionSample(sample) {
+    if (!motionEnabled || !sample || !sample.isShake) return;
+    if (phase === 'launch') {
+      if (ui.actionBtn) ui.actionBtn.dispatchEvent(new Event('pointerdown'));
+      return;
+    }
+    if (phase === 'battle' && p1 && p2) {
+      const sx = motionInvertX ? -sample.screenX : sample.screenX;
+      const sy = sample.screenY;
+      performDash(p1, p2, sx, sy, true);
+    }
+  }
+
+  function activateMotionSensor(onDone) {
+    if (!NYGP.Motion) { motionStatus = 'unsupported'; if (onDone) onDone(); return; }
+    NYGP.Motion.requestPermission().then((res) => {
+      if (res.ok) {
+        motionEnabled = true;
+        motionStatus = 'on';
+        if (phase === 'launch' || phase === 'battle') {
+          NYGP.Motion.start(handleMotionSample, { threshold: 10.5, cooldownMs: 520 });
+        }
+      } else {
+        motionEnabled = false;
+        motionStatus = res.reason || 'denied';
+      }
+      if (onDone) onDone();
+    });
+  }
+
+  function getMotionBadgeText() {
+    if (motionStatus === 'on') return '📱 振ってアタック ON';
+    if (motionStatus === 'unsupported') return '📱 センサー非対応（PC等）';
+    if (motionStatus === 'denied') return '📱 センサー拒否（再許可可）';
+    if (motionStatus === 'insecure') return '📱 HTTPS配信時のみ動作';
+    return '📱 振ってアタック OFF';
   }
 
   function updateHud() {
@@ -381,6 +454,10 @@ NYGP.Games.komamawashi = (function () {
       ft.y -= 28 * dt;
       if (ft.life <= 0) floatTexts.splice(i, 1);
     }
+    if (gyroArrow) {
+      gyroArrow.life -= dt;
+      if (gyroArrow.life <= 0) gyroArrow = null;
+    }
   }
 
   function drawTop(top) {
@@ -476,6 +553,28 @@ NYGP.Games.komamawashi = (function () {
     }
 
     drawArena();
+    if (gyroArrow) {
+      const alpha = Math.min(1, gyroArrow.life / 0.42);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = gyroArrow.boosted ? '#fde047' : '#38bdf8';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'round';
+      const ex = gyroArrow.x + gyroArrow.dx * 78;
+      const ey = gyroArrow.y + gyroArrow.dy * 78;
+      ctx.beginPath();
+      ctx.moveTo(gyroArrow.x, gyroArrow.y);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      const ang = Math.atan2(gyroArrow.dy, gyroArrow.dx);
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - Math.cos(ang - 0.5) * 18, ey - Math.sin(ang - 0.5) * 18);
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - Math.cos(ang + 0.5) * 18, ey - Math.sin(ang + 0.5) * 18);
+      ctx.stroke();
+      ctx.restore();
+    }
     if (p1) drawTop(p1);
     if (p2) drawTop(p2);
 
@@ -598,6 +697,13 @@ NYGP.Games.komamawashi = (function () {
             <span>対戦：</span>${modeBtns}
           </div>
 
+          <div class="skin-toggle-bar">
+            <button type="button" class="link-btn ${motionEnabled ? 'is-selected' : ''}" id="koma-motion-toggle">
+              ${getMotionBadgeText()}
+            </button>
+            ${motionEnabled ? `<button type="button" class="link-btn ${motionInvertX ? 'is-selected' : ''}" id="koma-invert-btn">⇄ 左右反転${motionInvertX ? ' ON' : ''}</button>` : ''}
+          </div>
+
           ${(hasGold || hasThunder) ? `
             <div class="skin-toggle-bar">
               <span>見た目：</span>
@@ -612,7 +718,7 @@ NYGP.Games.komamawashi = (function () {
           <button type="button" class="btn btn-primary mochi-start-btn" id="koma-start-btn">
             🌀 バトル開始！
           </button>
-          <p class="mochi-key-tip">ドラッグ／<code>WASD</code><code>矢印</code> で操縦、タップ／<code>Space</code> で体当たりダッシュ！</p>
+          <p class="mochi-key-tip">ドラッグ／<code>WASD</code><code>矢印</code> で操縦、タップ／<code>Space</code>・<strong>スマホ振り</strong>で体当たりダッシュ！</p>
         </div>
       </div>
     `;
@@ -626,6 +732,28 @@ NYGP.Games.komamawashi = (function () {
     containerEl.querySelectorAll('[data-skin]').forEach((b) => {
       b.addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); selectedSkin = b.dataset.skin; renderReady(); });
     });
+    const mBtn = containerEl.querySelector('#koma-motion-toggle');
+    if (mBtn) {
+      mBtn.addEventListener('click', () => {
+        NYGP.Audio.unlock(); NYGP.Audio.tap();
+        if (motionEnabled) {
+          motionEnabled = false;
+          motionStatus = 'off';
+          if (NYGP.Motion) NYGP.Motion.stop();
+          renderReady();
+        } else {
+          activateMotionSensor(() => renderReady());
+        }
+      });
+    }
+    const invBtn = containerEl.querySelector('#koma-invert-btn');
+    if (invBtn) {
+      invBtn.addEventListener('click', () => {
+        NYGP.Audio.unlock(); NYGP.Audio.tap();
+        motionInvertX = !motionInvertX;
+        renderReady();
+      });
+    }
     containerEl.querySelector('#koma-start-btn').addEventListener('click', () => {
       NYGP.Audio.unlock();
       startLaunch();
@@ -643,10 +771,15 @@ NYGP.Games.komamawashi = (function () {
     hitCount = 0;
     hitStop = 0;
     shakeTimer = 0;
+    gyroArrow = null;
     battleElapsed = 0;
     gaugePos = 0.05;
     gaugeDir = 1;
     phase = 'launch';
+
+    if (motionEnabled && NYGP.Motion) {
+      NYGP.Motion.start(handleMotionSample, { threshold: 10.5, cooldownMs: 520 });
+    }
 
     const rivalTypes = ['balance', 'power', 'speed'];
     const p2Type = rivalTypes[Math.floor(Math.random() * rivalTypes.length)];
@@ -673,9 +806,12 @@ NYGP.Games.komamawashi = (function () {
           <canvas id="koma-canvas" aria-label="コマ回しバトル土俵"></canvas>
         </div>
 
-        <div class="daruma-btn-wrap">
+        <div class="daruma-btn-wrap koma-btn-row">
           <button type="button" class="btn btn-primary koma-action-btn" id="koma-action-btn" data-allow-rapid-tap="true">
             🌀 紐を引く！（タップ / Space）
+          </button>
+          <button type="button" class="link-btn koma-gyro-pill ${motionEnabled ? 'is-selected' : ''}" id="koma-battle-gyro" title="スマホを相手方向へ振るとアタック！">
+            ${motionEnabled ? '📱ON' : '📱振'}
           </button>
         </div>
       </div>
@@ -713,6 +849,29 @@ NYGP.Games.komamawashi = (function () {
       e.preventDefault();
       triggerAction();
     });
+
+    const battleGyroBtn = containerEl.querySelector('#koma-battle-gyro');
+    if (battleGyroBtn) {
+      battleGyroBtn.addEventListener('click', () => {
+        NYGP.Audio.unlock(); NYGP.Audio.tap();
+        if (motionEnabled) {
+          motionEnabled = false;
+          motionStatus = 'off';
+          if (NYGP.Motion) NYGP.Motion.stop();
+          battleGyroBtn.classList.remove('is-selected');
+          battleGyroBtn.textContent = '📱振';
+        } else {
+          activateMotionSensor(() => {
+            battleGyroBtn.classList.toggle('is-selected', motionEnabled);
+            battleGyroBtn.textContent = motionEnabled ? '📱ON' : '📱振';
+            if (motionStatus === 'unsupported') NYGP.Modal.toast('この端末は加速度センサー非対応です');
+            else if (motionStatus === 'insecure') NYGP.Modal.toast('センサーは HTTPS または localhost で使えます');
+            else if (motionStatus === 'denied') NYGP.Modal.toast('モーション許可がオフです');
+            else if (motionEnabled) NYGP.Modal.toast('📱 相手の方へスマホを振るとジャイロ突撃！');
+          });
+        }
+      });
+    }
 
     ui.root.addEventListener('pointerdown', (e) => {
       if (e.target && e.target.closest && e.target.closest('button, a, #floating-info-btn')) return;
@@ -753,6 +912,7 @@ NYGP.Games.komamawashi = (function () {
 
   function showResult(winnerSide, reason) {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    if (NYGP.Motion) NYGP.Motion.stop();
     phase = 'result';
 
     const p1Win = winnerSide === 'p1';
@@ -839,6 +999,7 @@ NYGP.Games.komamawashi = (function () {
   function unmount() {
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (endTimer) { clearTimeout(endTimer); endTimer = null; }
+    if (NYGP.Motion) NYGP.Motion.stop();
     dragMap.clear();
     keys.clear();
     if (keyDownHandler) { document.removeEventListener('keydown', keyDownHandler); keyDownHandler = null; }
