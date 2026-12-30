@@ -4186,24 +4186,29 @@ html, body {
   flex: 0 0 auto;
   width: 100%;
   max-width: 460px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 7px;
   padding-right: 42px;
 }
 
-.kd-swing-tip {
-  flex: 1 1 auto;
+.kd-rot-btn {
+  min-height: 44px;
+  font-size: 1.05rem;
+  font-weight: 900;
   background: var(--surface);
   border: 2px solid #be123c;
+  color: #be123c;
   border-radius: 12px;
-  padding: 10px 12px;
-  font-size: 0.86rem;
-  font-weight: 800;
-  color: #881337;
-  text-align: center;
-  box-shadow: var(--shadow-sm);
+  display: grid;
+  place-items: center;
+  padding: 6px 8px;
+}
+
+.kd-flip-btn {
+  background: linear-gradient(135deg, #fff1f2, #ffe4e6);
+  font-size: 0.9rem;
 }
 
 .kd-gyro-btn {
@@ -4224,14 +4229,18 @@ html, body {
 @media (max-width: 420px) {
   .kd-footer-bar {
     padding-right: 40px;
-    gap: 6px;
+    gap: 5px;
   }
-  .kd-swing-tip {
-    font-size: 0.76rem;
-    padding: 8px 8px;
+  .kd-rot-btn {
+    min-height: 42px;
+    font-size: 0.94rem;
+    padding: 4px 4px;
+  }
+  .kd-flip-btn {
+    font-size: 0.8rem;
   }
   .kd-gyro-btn {
-    min-width: 52px;
+    min-width: 50px;
     padding: 4px 6px;
   }
   .kd-hud .hud-item strong { font-size: 0.92rem; }

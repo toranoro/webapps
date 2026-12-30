@@ -1,13 +1,17 @@
-/* New Year Game Pack - Game #10: けん玉 (Real Pendulum & Toss Physics)
- * Authentic feel:
- *   - Long braided string (~1.5x ken height) with real rope-tether pendulum physics
- *   - Oversized deformed ball (R=40) swinging freely below compact side cups
+/* New Year Game Pack - Game #10: けん玉 (Real 360° Gravity & Flip Physics)
+ * Authentic mechanics:
+ *   - Long braided string (~1.5x ken height) + oversized deformed ball (R=40) + compact side cups.
+ *   - Real gravity drop: ANY caught cup/spike holds the ball ONLY while facing UP against gravity!
+ *     Flip the phone (or rotate the ken) upside-down -> ball IMMEDIATELY falls off past the spike!
  *   - 3-step challenge per round (3 misses max):
- *       STEP 1: 中皿 (base cup) -> STEP 2: サイド皿 (大皿/小皿) -> STEP 3: けん先 (とめけん)
+ *       STEP 1: 中皿 (flip 180° so bottom cup faces UP -> toss & stop!)
+ *       STEP 2: サイド皿 (tilt ~90° so 大皿 or 小皿 faces UP -> toss & stop!)
+ *       STEP 3: けん先 (upright 0° so spike faces UP -> straight toss & stop!)
  *   - Controls:
- *       * PC / Touch (Plan A): Drag/swipe upward & stop suddenly (or release) to toss!
- *         Sway left/right to swing the pendulum before lifting.
- *       * Mobile Gyro / Accelerometer: Tilt & flick the phone upward and stop!
+ *       * Mobile Gyro ON: The PHONE itself is the handle! Real room gravity pulls the ball!
+ *         Flip phone upside-down -> ball drops past けん先 toward the floor!
+ *       * PC / Touch: Drag upward & stop/release to toss (Plan A), plus ↺ / 🔄180° / ↻ buttons
+ *         (or Q / E / F / Left / Right / Mouse wheel) to rotate the ken 360°.
  */
 'use strict';
 
@@ -18,20 +22,49 @@ NYGP.Games.kendama = (function () {
   const CW = 380;
   const CH = 520;
 
-  // Compact ken proportions + long string (1.5x ken height) + oversized deformed ball
   const KEN_HEIGHT = 124;     // spike (-66) to base (+58)
-  const STRING_LEN = 186;     // 1.5 x KEN_HEIGHT!
-  const BALL_R = 40;          // bold deformed oversized ball (diameter 80px)
+  const STRING_LEN = 186;     // 1.5 x KEN_HEIGHT
+  const BALL_R = 40;          // oversized deformed ball (diameter 80px)
+  const GRAVITY = 960;
 
   const REST_KEN_X = CW / 2;
-  const REST_KEN_Y = 205;
+  const REST_KEN_Y = CH / 2;  // Centered so ball has full room above spike AND below base!
 
-  // Compact pulled-in side cups!
+  // Each cup defines its local position and outward opening normal (nx, ny).
+  // Ball can be caught/held ONLY when rotated world normal points UP (opposite gravity)!
   const CUPS = {
-    base:  { id: 'base',  label: '中皿（底の皿）', short: '中皿', dx: 0,   dy: 58,  rx: 22, ry: 11, catchR: 48, color: '#15803d', hint: '下から上へグイッと上げてピタッ！' },
-    big:   { id: 'big',   label: '大皿（横の皿）', short: '大皿', dx: 48,  dy: -18, rx: 22, ry: 13, catchR: 48, color: '#d97706', hint: 'クィッと上げて右の皿へ！' },
-    small: { id: 'small', label: '小皿（横の皿）', short: '小皿', dx: -46, dy: -18, rx: 19, ry: 12, catchR: 44, color: '#0284c7', hint: 'クィッと上げて左の皿へ！' },
-    spike: { id: 'spike', label: 'けん先（とめけん）', short: 'けん先', dx: 0, dy: -66, rx: 12, ry: 12, catchR: 38, color: '#be123c', hint: '真っ直ぐ浮かせてプスッと刺せ！' }
+    base: {
+      id: 'base', label: '中皿（底の皿）', short: '中皿',
+      dx: 0, dy: 58, nx: 0, ny: 1,
+      rx: 22, ry: 11, catchR: 50, color: '#15803d',
+      holdDot: 0.32, catchDot: 0.38,
+      hintNeedFlip: 'まず 180° ひっくり返して 中皿を上に！',
+      hintReady: '中皿が上向き！グイッと上げてピタッ！'
+    },
+    big: {
+      id: 'big', label: '大皿（右の皿）', short: '大皿',
+      dx: 48, dy: -18, nx: 0.92, ny: -0.38,
+      rx: 22, ry: 13, catchR: 50, color: '#d97706',
+      holdDot: 0.28, catchDot: 0.34,
+      hintNeedFlip: '左へ傾けて 大皿（右）を上に！',
+      hintReady: '大皿が上向き！クィッと上げてピタッ！'
+    },
+    small: {
+      id: 'small', label: '小皿（左の皿）', short: '小皿',
+      dx: -46, dy: -18, nx: -0.92, ny: -0.38,
+      rx: 19, ry: 12, catchR: 46, color: '#0284c7',
+      holdDot: 0.28, catchDot: 0.34,
+      hintNeedFlip: '右へ傾けて 小皿（左）を上に！',
+      hintReady: '小皿が上向き！クィッと上げてピタッ！'
+    },
+    spike: {
+      id: 'spike', label: 'けん先（とめけん）', short: 'けん先',
+      dx: 0, dy: -66, nx: 0, ny: -1,
+      rx: 12, ry: 12, catchR: 40, color: '#be123c',
+      holdDot: 0.12, catchDot: 0.48,
+      hintNeedFlip: 'けん先を上に戻して狙おう！',
+      hintReady: '真っ直ぐ浮かせてプスッと刺せ！'
+    }
   };
 
   let containerEl = null;
@@ -41,10 +74,12 @@ NYGP.Games.kendama = (function () {
   let rafId = null;
   let endTimer = null;
   let keyDownHandler = null;
+  let wheelHandler = null;
 
   let selectedSkin = 'normal'; // normal | gold | obsidian
   let motionEnabled = false;
-  let motionStatus = 'off'; // off | on | unsupported | denied | insecure
+  let motionStatus = 'off';
+  let motionInvert = false;
 
   let phase = 'ready'; // ready | playing | result
   let score = 0;
@@ -55,10 +90,16 @@ NYGP.Games.kendama = (function () {
   let spikeCount = 0;
   let lastTs = 0;
   let shakeTimer = 0;
-  let celebrateTimer = 0;
   let tossAttemptActive = false;
-  let tossApexY = 999;
+  let tossMinHeightProj = 9999;
   let lastLaunchSpeed = 0;
+  let releaseGrace = 0;
+
+  // World gravity unit vector (screen-space!)
+  // PC mode: always (0, +1) downward on screen.
+  // Mobile Gyro mode: follows real Earth gravity from phone sensor!
+  let gravX = 0;
+  let gravY = 1;
 
   // Ken (handle) state
   const ken = {
@@ -66,21 +107,22 @@ NYGP.Games.kendama = (function () {
     y: REST_KEN_Y,
     vx: 0,
     vy: 0,
-    angle: 0,        // radians (tilts playfully during flick/tilt)
+    angle: 0,
     targetAngle: 0,
+    flipOffset: 0,
     anchorLocalX: -18,
     anchorLocalY: -18
   };
 
   // Ball state (real gravity + rope constraint)
   const ball = {
-    x: REST_KEN_X + 18,
-    y: REST_KEN_Y - 18 + STRING_LEN,
+    x: REST_KEN_X,
+    y: REST_KEN_Y + STRING_LEN,
     vx: 0,
     vy: 0,
     angle: 0,
     angVel: 0,
-    caughtOn: null   // null | 'base' | 'big' | 'small' | 'spike'
+    caughtOn: null
   };
 
   // Drag / Swing state (Plan A)
@@ -122,6 +164,13 @@ NYGP.Games.kendama = (function () {
     return 'spike';
   }
 
+  function normAngle(a) {
+    let r = a;
+    while (r > Math.PI) r -= Math.PI * 2;
+    while (r < -Math.PI) r += Math.PI * 2;
+    return r;
+  }
+
   function localToWorld(lx, ly) {
     const c = Math.cos(ken.angle);
     const s = Math.sin(ken.angle);
@@ -131,25 +180,46 @@ NYGP.Games.kendama = (function () {
     };
   }
 
+  function localDirToWorld(nx, ny) {
+    const c = Math.cos(ken.angle);
+    const s = Math.sin(ken.angle);
+    return {
+      x: nx * c - ny * s,
+      y: nx * s + ny * c
+    };
+  }
+
   function getCupWorld(cupId) {
     const cup = CUPS[cupId];
-    return localToWorld(cup.dx, cup.dy);
+    const pos = localToWorld(cup.dx, cup.dy);
+    const n = localDirToWorld(cup.nx, cup.ny);
+    return { x: pos.x, y: pos.y, nx: n.x, ny: n.y };
+  }
+
+  // How strongly a cup faces UP against current world gravity (-grav).
+  // +1 = perfectly facing ceiling, 0 = sideways, -1 = facing floor!
+  function cupUpDot(cupId) {
+    const cw = getCupWorld(cupId);
+    return -(cw.nx * gravX + cw.ny * gravY);
   }
 
   function getAnchorWorld() {
     return localToWorld(ken.anchorLocalX, ken.anchorLocalY);
   }
 
-  function resetBallDangling(pushX) {
+  function resetBallDangling(push) {
     ball.caughtOn = null;
     const anc = getAnchorWorld();
-    ball.x = anc.x + (pushX || 26);
-    ball.y = anc.y + Math.sqrt(Math.max(100, STRING_LEN * STRING_LEN - 26 * 26));
-    ball.vx = pushX ? -pushX * 2.5 : -65;
-    ball.vy = 0;
+    const px = -gravY;
+    const py = gravX;
+    const side = (typeof push === 'number' ? push : 26);
+    ball.x = anc.x + gravX * (STRING_LEN - 4) + px * side;
+    ball.y = anc.y + gravY * (STRING_LEN - 4) + py * side;
+    ball.vx = -px * side * 2.2;
+    ball.vy = -py * side * 2.2;
     ball.angVel = (Math.random() - 0.5) * 1.4;
     tossAttemptActive = false;
-    tossApexY = 999;
+    tossMinHeightProj = 9999;
   }
 
   function spawnParticles(x, y, count, color) {
@@ -159,7 +229,7 @@ NYGP.Games.kendama = (function () {
       particles.push({
         x, y,
         vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd - 50,
+        vy: Math.sin(a) * spd,
         r: 3.5 + Math.random() * 4.5,
         color: color || (Math.random() < 0.5 ? '#fde047' : '#fb7185'),
         life: 0.45 + Math.random() * 0.35,
@@ -192,45 +262,52 @@ NYGP.Games.kendama = (function () {
     ui.lives.textContent = '🔴'.repeat(Math.max(0, lives)) + '⚪'.repeat(Math.max(0, 3 - lives));
   }
 
-  // Launch the ball cleanly from pendulum with real upward impulse!
-  function launchBall(upStrength, sideVx) {
+  // Launch the ball OPPOSITE to current gravity (toward ceiling!)
+  function launchBall(upStrength, sideImpulse) {
     if (phase !== 'playing') return;
-    // Allow launching from dangling OR from caught cup (moving to next step!)
     const tid = getCurrentTargetId();
     const cup = CUPS[tid];
-    const isFromCatch = ball.caughtOn !== null;
-    if (isFromCatch) {
+    const upX = -gravX;
+    const upY = -gravY;
+    const sideX = -gravY;
+    const sideY = gravX;
+
+    if (ball.caughtOn) {
       ball.caughtOn = null;
+      releaseGrace = 0.22;
     }
 
-    // Sweet spot scales per target (spike needs taller straight pop, base needs crisp medium pop)
+    const cw = getCupWorld(tid);
     const minSweet = tid === 'spike' ? 620 : (tid === 'base' ? 560 : 590);
-    const impulse = Math.max(260, Math.min(980, upStrength));
+    const impulse = Math.max(280, Math.min(980, upStrength));
     lastLaunchSpeed = impulse;
 
-    // Give slight natural aiming help toward the active cup ONLY when close to sweet spot
-    const cupW = getCupWorld(tid);
-    const dx = cupW.x - ball.x;
-    const sweet = Math.abs(impulse - minSweet) < 170;
-    const assistVx = sweet ? dx * 1.45 : dx * 0.4;
+    // Lateral offset to target cup along axis perpendicular to gravity
+    const relX = cw.x - ball.x;
+    const relY = cw.y - ball.y;
+    const latDiff = relX * sideX + relY * sideY;
+    const sweet = Math.abs(impulse - minSweet) < 180;
+    const assistLat = (cupUpDot(tid) > cup.catchDot && sweet) ? latDiff * 1.4 : latDiff * 0.45;
+    const latVel = (sideImpulse || 0) * 0.3 + assistLat;
 
-    ball.vy = -impulse;
-    ball.vx = (ball.vx * 0.35) + (sideVx || 0) * 0.32 + assistVx;
-    ball.angVel = (Math.random() - 0.5) * 4.5 + (sideVx || 0) * 0.008;
+    ball.vx = upX * impulse + sideX * latVel;
+    ball.vy = upY * impulse + sideY * latVel;
+    ball.angVel = (Math.random() - 0.5) * 4.5 + (sideImpulse || 0) * 0.008;
     tossAttemptActive = true;
-    tossApexY = ball.y;
+    // Track minimum projection along gravity (lower projection = higher toward ceiling!)
+    tossMinHeightProj = ball.x * gravX + ball.y * gravY;
     NYGP.Audio.kendamaToss();
 
     const label = impulse > 820 ? '強すぎっ！' : (impulse < 420 ? 'ふわっ…' : 'グイッ！');
     const col = impulse > 820 ? '#b91c1c' : (impulse < 420 ? '#64748b' : cup.color);
-    spawnFloat(ken.x, ken.y - 96, label, col, false);
+    spawnFloat(ken.x + upX * 82, ken.y + upY * 82, label, col, false);
   }
 
   function registerMiss(reason) {
     lives = Math.max(0, lives - 1);
     shakeTimer = 0.22;
     NYGP.Audio.kendamaMiss();
-    spawnFloat(CW / 2, REST_KEN_Y - 110, reason || 'コトン…おしい！', '#b91c1c', true);
+    spawnFloat(CW / 2, REST_KEN_Y - 120, reason || 'コトン…おしい！', '#b91c1c', true);
     updateHud();
     if (lives <= 0) {
       phase = 'result';
@@ -248,8 +325,7 @@ NYGP.Games.kendama = (function () {
     ball.vy = 0;
     ball.angVel = 0;
     tossAttemptActive = false;
-    tossApexY = 999;
-    celebrateTimer = 0.72;
+    tossMinHeightProj = 9999;
     totalCatches += 1;
 
     const basePts = tid === 'spike' ? 180 : (tid === 'base' ? 80 : 110);
@@ -260,15 +336,14 @@ NYGP.Games.kendama = (function () {
     if (tid === 'spike') {
       spikeCount += 1;
       NYGP.Audio.kendamaSpike();
-      spawnParticles(cw.x, cw.y - 10, 28, '#fde047');
-      spawnFloat(cw.x, cw.y - 54, `とめけん成功！！ +${pts}`, '#be123c', true);
+      spawnParticles(cw.x, cw.y, 28, '#fde047');
+      spawnFloat(cw.x, cw.y - 44, `とめけん成功！！ +${pts}`, '#be123c', true);
     } else {
       NYGP.Audio.kendamaCup(totalCatches);
-      spawnParticles(cw.x, cw.y - 10, 14, cup.color);
-      spawnFloat(cw.x, cw.y - 52, `${cup.short} 成功！ +${pts}`, cup.color, true);
+      spawnParticles(cw.x, cw.y, 14, cup.color);
+      spawnFloat(cw.x, cw.y - 44, `${cup.short} 成功！ +${pts}`, cup.color, true);
     }
 
-    // Advance 3-step sequence: base -> side -> spike -> next round!
     if (stepIndex < 2) {
       stepIndex += 1;
     } else {
@@ -276,36 +351,51 @@ NYGP.Games.kendama = (function () {
       stepIndex = 0;
       NYGP.Audio.kendamaCombo(round);
       spawnFloat(CW / 2, 118, `🎉 ${round - 1}周クリア！`, '#b45309', true);
-      // Drop ball gently after spike celebration to start the next round hanging!
-      setTimeout(() => {
-        if (phase === 'playing' && stepIndex === 0 && ball.caughtOn === 'spike') {
-          resetBallDangling(28);
-        }
-      }, 950);
     }
     updateHud();
+  }
+
+  function dropBallFromCup(reason) {
+    if (!ball.caughtOn) return;
+    const cw = getCupWorld(ball.caughtOn);
+    ball.caughtOn = null;
+    releaseGrace = 0.25;
+    // Slight nudge along gravity & cup outward normal so it falls cleanly off!
+    ball.vx = ken.vx * 0.4 + cw.nx * 45 + gravX * 60;
+    ball.vy = ken.vy * 0.4 + cw.ny * 45 + gravY * 60;
+    ball.angVel = (Math.random() - 0.5) * 4;
+    if (reason) spawnFloat(cw.x, cw.y, reason, '#64748b', false);
   }
 
   function handleMotionSample(sample) {
     if (!motionEnabled || !sample || phase !== 'playing') return;
 
-    // Gentle tilt maps directly to ken angle & slight horizontal shift
-    const g = Math.max(-35, Math.min(35, sample.gamma || 0));
-    ken.targetAngle = (g / 35) * 0.48;
-    if (!drag.active) {
-      drag.targetX = REST_KEN_X + (g / 35) * 58;
-      // Gently swing dangling ball with phone tilt!
-      if (!ball.caughtOn && !tossAttemptActive) {
-        ball.vx += (sample.screenX || 0) * 18;
-      }
+    // 1. REAL ROOM GRAVITY VECTOR on mobile!
+    // When user flips the phone upside-down, gravY flips to -1 (pulls ball toward top edge/spike!)
+    const gAngle = motionInvert ? -sample.screenGravAngle : sample.screenGravAngle;
+    const gxNew = Math.sin(-gAngle);
+    const gyNew = Math.cos(gAngle);
+    const blend = 0.35;
+    const bx = gravX * (1 - blend) + gxNew * blend;
+    const by = gravY * (1 - blend) + gyNew * blend;
+    const bm = Math.hypot(bx, by) || 1;
+    gravX = bx / bm;
+    gravY = by / bm;
+
+    // 2. Gentle shake/tilt also nudges the swinging ball
+    if (!ball.caughtOn && !tossAttemptActive) {
+      ball.vx += (sample.screenX || 0) * 14;
+      ball.vy += (sample.screenY || 0) * 14;
     }
 
-    // Upward flick/rotation -> launch ball!
+    // 3. Upward flick against gravity -> toss ball toward ceiling!
     const now = performance.now();
-    if (now - lastGyroTossAt > 560 && (sample.screenY < -6.5 || (sample.isShake && sample.mag >= 11.0))) {
+    const upAcc = -(sample.screenX * gravX + sample.screenY * gravY);
+    if (now - lastGyroTossAt > 560 && (upAcc > 6.5 || (sample.isShake && sample.mag >= 11.2))) {
       lastGyroTossAt = now;
-      const upSpeed = 420 + Math.min(540, sample.mag * 32);
-      launchBall(upSpeed, (sample.screenX || 0) * 26);
+      const upSpeed = 420 + Math.min(540, sample.mag * 30);
+      const sideAcc = sample.screenX * (-gravY) + sample.screenY * gravX;
+      launchBall(upSpeed, sideAcc * 24);
     }
   }
 
@@ -315,34 +405,47 @@ NYGP.Games.kendama = (function () {
       if (res.ok) {
         motionEnabled = true;
         motionStatus = 'on';
+        ken.targetAngle = ken.flipOffset;
         if (phase === 'playing') {
           NYGP.Motion.start(handleMotionSample, { threshold: 9.8, cooldownMs: 420 });
         }
       } else {
         motionEnabled = false;
         motionStatus = res.reason || 'denied';
+        gravX = 0;
+        gravY = 1;
       }
       if (onDone) onDone();
     });
   }
 
   function getMotionBadgeText() {
-    if (motionStatus === 'on') return '📱 振って遊ぶ ON';
-    if (motionStatus === 'unsupported') return '📱 センサー非対応（マウス/指で操作）';
+    if (motionStatus === 'on') return '📱 スマホ振り・重力連動 ON';
+    if (motionStatus === 'unsupported') return '📱 センサー非対応（PC回転・スイングで！）';
     if (motionStatus === 'denied') return '📱 センサー拒否（再許可可）';
     if (motionStatus === 'insecure') return '📱 HTTPS配信時のみ動作';
     return '📱 スマホ振りセンサー OFF';
   }
 
+  function rotateKenBy(deltaRad) {
+    ken.targetAngle += deltaRad;
+  }
+
+  function flipKen180() {
+    const cur = Math.round(ken.targetAngle / Math.PI) * Math.PI;
+    ken.targetAngle = normAngle(cur + Math.PI);
+    NYGP.Audio.tap();
+  }
+
   function update(dt) {
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
-    if (celebrateTimer > 0) celebrateTimer = Math.max(0, celebrateTimer - dt);
     if (drag.flickCooldown > 0) drag.flickCooldown = Math.max(0, drag.flickCooldown - dt);
+    if (releaseGrace > 0) releaseGrace = Math.max(0, releaseGrace - dt);
 
-    // Smoothly track ken toward drag target or spring back to rest
+    // Smoothly track ken position
     const prevX = ken.x;
     const prevY = ken.y;
-    const goalX = drag.active ? drag.targetX : (motionEnabled ? drag.targetX : REST_KEN_X);
+    const goalX = drag.active ? drag.targetX : REST_KEN_X;
     const goalY = drag.active ? drag.targetY : REST_KEN_Y;
     const kFollow = drag.active ? 22 : 9;
     ken.x += (goalX - ken.x) * Math.min(1, dt * kFollow);
@@ -350,43 +453,53 @@ NYGP.Games.kendama = (function () {
     ken.vx = (ken.x - prevX) / Math.max(0.001, dt);
     ken.vy = (ken.y - prevY) / Math.max(0.001, dt);
 
-    // Tilt playfully during horizontal drag / rapid vertical flick
-    if (drag.active) {
-      ken.targetAngle = Math.max(-0.55, Math.min(0.55, ken.vx * 0.0011));
-    } else if (!motionEnabled) {
-      ken.targetAngle = 0;
-    }
-    ken.angle += (ken.targetAngle - ken.angle) * Math.min(1, dt * 11);
+    // Smoothly track full 360° target angle (shortest arc!)
+    const aDiff = normAngle(ken.targetAngle - ken.angle);
+    ken.angle += aDiff * Math.min(1, dt * 12);
 
     const tid = getCurrentTargetId();
-    const cupW = getCupWorld(tid);
+    const cup = CUPS[tid];
     const anc = getAnchorWorld();
 
     if (ball.caughtOn) {
-      // Ball rides snugly on the cup/spike
-      const rest = getCupWorld(ball.caughtOn);
-      const offsetY = ball.caughtOn === 'spike' ? -BALL_R + 12 : -BALL_R + 8;
-      ball.x = rest.x;
-      ball.y = rest.y + offsetY;
-      ball.vx = ken.vx;
-      ball.vy = ken.vy;
-      ball.angle += (0 - ball.angle) * Math.min(1, dt * 10);
-    } else {
-      // Free physics with real gravity + air drag
-      ball.vy += 980 * dt;
-      ball.vx += (drag.active ? -ken.vx * 0.25 : 0) * dt;
+      // REAL GRAVITY CHECK: If you tilt or flip the cup/spike upside-down, the ball FALLS OFF!
+      const holdUp = cupUpDot(ball.caughtOn);
+      const heldCup = CUPS[ball.caughtOn];
+      if (holdUp < heldCup.holdDot) {
+        dropBallFromCup('ストン！');
+      } else {
+        const cw = getCupWorld(ball.caughtOn);
+        const offset = ball.caughtOn === 'spike' ? (BALL_R - 14) : (BALL_R - 8);
+        ball.x = cw.x + cw.nx * offset;
+        ball.y = cw.y + cw.ny * offset;
+        ball.vx = ken.vx;
+        ball.vy = ken.vy;
+        ball.angVel = 0;
+        // Align ball hole roughly toward cup normal
+        const holeTarget = Math.atan2(-cw.ny, -cw.nx) - Math.PI / 2;
+        ball.angle += normAngle(holeTarget - ball.angle) * Math.min(1, dt * 10);
+      }
+    }
+
+    if (!ball.caughtOn) {
+      // Real gravity along (gravX, gravY)!
+      ball.vx += gravX * GRAVITY * dt;
+      ball.vy += gravY * GRAVITY * dt;
+      ball.vx += (drag.active ? -ken.vx * 0.16 : 0) * dt;
+      ball.vy += (drag.active ? -ken.vy * 0.16 : 0) * dt;
       ball.vx *= Math.pow(0.86, dt);
-      ball.vy *= Math.pow(0.96, dt);
+      ball.vy *= Math.pow(0.86, dt);
       ball.x += ball.vx * dt;
       ball.y += ball.vy * dt;
       ball.angle += ball.angVel * dt;
 
-      // Track toss apex while in flight
-      if (tossAttemptActive && ball.y < tossApexY) {
-        tossApexY = ball.y;
+      // Track peak altitude (lowest projection along gravity)
+      const ballGravProj = ball.x * gravX + ball.y * gravY;
+      if (tossAttemptActive && ballGravProj < tossMinHeightProj) {
+        tossMinHeightProj = ballGravProj;
       }
 
-      // Rope constraint (real pendulum below & max reach!)
+      // Rope tether constraint (pendulum swing in ANY gravity direction!)
       const rx = ball.x - anc.x;
       const ry = ball.y - anc.y;
       const dist = Math.hypot(rx, ry) || 1;
@@ -399,39 +512,49 @@ NYGP.Games.kendama = (function () {
         if (vn > 0) {
           ball.vx -= vn * nx * 1.06;
           ball.vy -= vn * ny * 1.06;
-          // Gently couple slight angular velocity
-          ball.angVel += (nx * ball.vy - ny * ball.vx) * 0.0005;
+          ball.angVel += (nx * ball.vy - ny * ball.vx) * 0.00045;
         }
       }
 
-      // Soft horizontal canvas bounce so ball stays fully visible
+      // Gentle canvas bounds so oversized ball stays fully visible
       if (ball.x < BALL_R + 6) { ball.x = BALL_R + 6; ball.vx = Math.abs(ball.vx) * 0.55; }
       if (ball.x > CW - BALL_R - 6) { ball.x = CW - BALL_R - 6; ball.vx = -Math.abs(ball.vx) * 0.55; }
+      if (ball.y < BALL_R + 6) { ball.y = BALL_R + 6; ball.vy = Math.abs(ball.vy) * 0.45; }
+      if (ball.y > CH - BALL_R - 6) { ball.y = CH - BALL_R - 6; ball.vy = -Math.abs(ball.vy) * 0.45; }
 
-      // Keep slight lively swing at rest so it feels alive!
-      if (!tossAttemptActive && Math.abs(ball.vx) < 28 && ball.y > anc.y + STRING_LEN - 20) {
-        ball.vx += (ball.x > anc.x ? -1 : 1) * 45 * dt;
+      // Lively idle sway when hanging quietly
+      const gravDist = Math.abs((ball.x - anc.x) * (-gravY) + (ball.y - anc.y) * gravX);
+      if (!tossAttemptActive && Math.hypot(ball.vx, ball.vy) < 35 && dist > STRING_LEN - 22 && gravDist < 18) {
+        const side = Math.random() < 0.5 ? 1 : -1;
+        ball.vx += (-gravY) * side * 38 * dt;
+        ball.vy += gravX * side * 38 * dt;
       }
 
-      // Catch detection when falling downward onto target cup/spike!
-      if (tossAttemptActive && ball.vy > -35) {
-        const cup = CUPS[tid];
-        const catchCenterY = tid === 'spike' ? cupW.y - BALL_R + 14 : cupW.y - BALL_R + 10;
-        const dx = ball.x - cupW.x;
-        const dy = ball.y - catchCenterY;
-        const speedOk = tid === 'spike' ? Math.abs(ball.vy) < 760 : Math.abs(ball.vy) < 880;
-        if (Math.abs(dx) <= cup.catchR && Math.abs(dy) <= 34 && speedOk && tossApexY < cupW.y - 24) {
+      // Catch check! Cup MUST face UP against gravity & ball must be falling onto it!
+      if (tossAttemptActive && releaseGrace <= 0) {
+        const cw = getCupWorld(tid);
+        const cupProj = cw.x * gravX + cw.y * gravY;
+        const fallSpeed = ball.vx * gravX + ball.vy * gravY;
+        const facingUp = cupUpDot(tid) >= cup.catchDot;
+
+        const targetOffset = tid === 'spike' ? (BALL_R - 14) : (BALL_R - 8);
+        const tx = cw.x + cw.nx * targetOffset;
+        const ty = cw.y + cw.ny * targetOffset;
+        const dCatch = Math.hypot(ball.x - tx, ball.y - ty);
+
+        if (facingUp && fallSpeed > -35 && dCatch <= cup.catchR && tossMinHeightProj < cupProj - 22) {
           registerSuccess(tid);
-        } else if (ball.y > cupW.y + 115) {
-          // Only count a miss if the player actually tossed it high enough near/past the cup!
-          if (tossApexY < cupW.y + 10) {
-            const msg = tossApexY > cupW.y - 20
-              ? '届かず…もうひと押し！'
-              : (lastLaunchSpeed > 820 ? '強すぎてオーバー！' : '惜しい！ズレた〜');
+        } else if (ballGravProj > cupProj + 115) {
+          if (tossMinHeightProj < cupProj + 12) {
+            const msg = !facingUp
+              ? `${cup.short}が上を向いてない！`
+              : (tossMinHeightProj > cupProj - 18
+                ? '届かず…もうひと押し！'
+                : (lastLaunchSpeed > 820 ? '強すぎてオーバー！' : '惜しい！ズレた〜'));
             registerMiss(msg);
           } else {
             tossAttemptActive = false;
-            tossApexY = 999;
+            tossMinHeightProj = 9999;
           }
         }
       }
@@ -443,13 +566,14 @@ NYGP.Games.kendama = (function () {
       p.life -= dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vy += 340 * dt;
+      p.vx += gravX * 320 * dt;
+      p.vy += gravY * 320 * dt;
       if (p.life <= 0) particles.splice(i, 1);
     }
     for (let i = floats.length - 1; i >= 0; i--) {
       const ft = floats[i];
       ft.life -= dt;
-      ft.y -= 28 * dt;
+      ft.y -= 24 * dt;
       if (ft.life <= 0) floats.splice(i, 1);
     }
   }
@@ -462,7 +586,6 @@ NYGP.Games.kendama = (function () {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, CW, CH);
 
-    // Subtle shoji grid
     ctx.strokeStyle = 'rgba(180, 83, 9, 0.08)';
     ctx.lineWidth = 2;
     for (let x = 64; x < CW; x += 64) {
@@ -472,9 +595,26 @@ NYGP.Games.kendama = (function () {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke();
     }
 
-    // Soft rising sun medallion behind rest ken
+    // Faint rising sun circle behind center
     ctx.fillStyle = 'rgba(190, 18, 60, 0.07)';
     ctx.beginPath(); ctx.arc(CW / 2, REST_KEN_Y, 130, 0, Math.PI * 2); ctx.fill();
+
+    // Subtle gravity direction arrow when phone gyro is ON (shows where "floor" is!)
+    if (motionEnabled) {
+      ctx.save();
+      ctx.translate(42, 76);
+      const ga = Math.atan2(gravY, gravX);
+      ctx.rotate(ga);
+      ctx.fillStyle = 'rgba(15, 118, 110, 0.78)';
+      ctx.beginPath();
+      ctx.moveTo(14, 0); ctx.lineTo(-8, -7); ctx.lineTo(-4, 0); ctx.lineTo(-8, 7);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#0f766e';
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('下方向', 42, 102);
+    }
   }
 
   function drawString(pal) {
@@ -483,8 +623,8 @@ NYGP.Games.kendama = (function () {
     const dy = ball.y - anc.y;
     const dist = Math.hypot(dx, dy);
     const slack = Math.max(0, STRING_LEN - dist);
-    const midX = (anc.x + ball.x) / 2 + (ball.vx > 0 ? -slack * 0.25 : slack * 0.25) - 10;
-    const midY = (anc.y + ball.y) / 2 + slack * 0.42;
+    const midX = (anc.x + ball.x) / 2 + gravX * slack * 0.42 - 6;
+    const midY = (anc.y + ball.y) / 2 + gravY * slack * 0.42;
 
     ctx.save();
     ctx.strokeStyle = pal.str;
@@ -502,27 +642,27 @@ NYGP.Games.kendama = (function () {
     ctx.translate(ken.x, ken.y);
     ctx.rotate(ken.angle);
 
-    // Compact pulled-in crossbar (sarado)
-    const gradBar = ctx.createLinearGradient(-52, -18, 52, -18);
+    // Compact crossbar (sarado)
+    const gradBar = ctx.createLinearGradient(-48, -18, 48, -18);
     gradBar.addColorStop(0, pal.wood2);
     gradBar.addColorStop(0.5, pal.wood1);
     gradBar.addColorStop(1, pal.wood2);
     ctx.fillStyle = gradBar;
     ctx.strokeStyle = pal.woodStroke;
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.roundRect(-50, -30, 100, 24, 11); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-48, -30, 96, 24, 11); ctx.fill(); ctx.stroke();
 
-    // Small cup (compact left)
+    // Small cup (left-facing rim clearly readable!)
     ctx.fillStyle = pal.wood1;
-    ctx.beginPath(); ctx.ellipse(-46, -18, 17, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(120, 53, 15, 0.22)';
-    ctx.beginPath(); ctx.ellipse(-46, -20, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-46, -18, 12, 19, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.35)';
+    ctx.beginPath(); ctx.ellipse(-49, -18, 6, 13, 0.25, 0, Math.PI * 2); ctx.fill();
 
-    // Big cup (compact right)
+    // Big cup (right-facing rim clearly readable!)
     ctx.fillStyle = pal.wood1;
-    ctx.beginPath(); ctx.ellipse(48, -18, 20, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = 'rgba(120, 53, 15, 0.22)';
-    ctx.beginPath(); ctx.ellipse(48, -20, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(48, -18, 14, 22, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(217, 119, 6, 0.35)';
+    ctx.beginPath(); ctx.ellipse(51, -18, 7, 15, -0.25, 0, Math.PI * 2); ctx.fill();
 
     // Handle (ken)
     const gradKen = ctx.createLinearGradient(-15, 0, 15, 0);
@@ -543,9 +683,11 @@ NYGP.Games.kendama = (function () {
     ctx.fillStyle = pal.wood2;
     ctx.beginPath(); ctx.roundRect(-21, 24, 42, 10, 5); ctx.fill(); ctx.stroke();
 
-    // Base cup (chuzara - facing downward / catching bottom!)
+    // Base cup (chuzara - opening faces straight OUT bottom!)
     ctx.fillStyle = pal.wood1;
-    ctx.beginPath(); ctx.ellipse(0, 58, 21, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 58, 22, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(21, 128, 61, 0.38)';
+    ctx.beginPath(); ctx.ellipse(0, 61, 15, 5.5, 0, 0, Math.PI * 2); ctx.fill();
 
     // Spike (kensaki)
     ctx.fillStyle = pal.wood1;
@@ -574,42 +716,30 @@ NYGP.Games.kendama = (function () {
     const tid = getCurrentTargetId();
     const cup = CUPS[tid];
     const cw = getCupWorld(tid);
+    const isUp = cupUpDot(tid) >= cup.catchDot;
     const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.12;
 
     ctx.save();
-    ctx.strokeStyle = cup.color;
-    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = isUp ? cup.color : '#94a3b8';
+    ctx.lineWidth = isUp ? 4 : 3;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
     ctx.arc(cw.x, cw.y, (tid === 'spike' ? 18 : 26) * pulse, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Step indicator badge above target
-    const ly = tid === 'base' ? cw.y + 34 : (tid === 'spike' ? cw.y - 26 : cw.y - 30);
-    ctx.font = '900 13px system-ui, sans-serif';
+    ctx.font = '900 12px system-ui, sans-serif';
     ctx.textAlign = 'center';
+    const lx = cw.x + cw.nx * 36;
+    const ly = cw.y + cw.ny * 36;
     ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = 4;
-    ctx.strokeText(`STEP ${stepIndex + 1}：${cup.short}`, cw.x, ly);
-    ctx.fillStyle = cup.color;
-    ctx.fillText(`STEP ${stepIndex + 1}：${cup.short}`, cw.x, ly);
+    ctx.strokeText(isUp ? `OK! ${cup.short}` : `↓ ${cup.short}`, lx, ly);
+    ctx.fillStyle = isUp ? cup.color : '#64748b';
+    ctx.fillText(isUp ? `OK! ${cup.short}` : `↓ ${cup.short}`, lx, ly);
     ctx.restore();
   }
 
   function drawBall(pal) {
-    ctx.save();
-    ctx.translate(ball.x, ball.y);
-
-    // Subtle ground shadow directly beneath ball
-    ctx.restore();
-    ctx.save();
-    ctx.fillStyle = 'rgba(120, 53, 15, 0.14)';
-    const shScale = Math.max(0.35, 1 - (CH - ball.y) / CH * 0.65);
-    ctx.beginPath();
-    ctx.ellipse(ball.x, CH - 18, BALL_R * shScale * 0.85, 8 * shScale, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
     ctx.save();
     ctx.translate(ball.x, ball.y);
     ctx.rotate(ball.angle);
@@ -624,19 +754,19 @@ NYGP.Games.kendama = (function () {
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Tournament equator stripe (makes ball rotation unmistakable!)
+    // Equator stripe
     ctx.strokeStyle = 'rgba(255, 253, 247, 0.85)';
     ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(0, 0, BALL_R - 9, 0.2, 1.35); ctx.stroke();
 
-    // Dark hole at bottom of ball
+    // Dark hole
     ctx.fillStyle = '#1c1917';
     ctx.beginPath(); ctx.arc(0, BALL_R - 9, 8.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#fde68a';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Glossy specular shine
+    // Shine
     ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
     ctx.beginPath(); ctx.ellipse(-13, -15, 11, 6, -0.5, 0, Math.PI * 2); ctx.fill();
 
@@ -657,7 +787,6 @@ NYGP.Games.kendama = (function () {
     drawTargetGuide();
     drawBall(pal);
 
-    // Particles
     particles.forEach((p) => {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color;
@@ -665,7 +794,6 @@ NYGP.Games.kendama = (function () {
     });
     ctx.globalAlpha = 1;
 
-    // Floats
     floats.forEach((ft) => {
       ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
       ctx.font = ft.big ? '900 22px "Hiragino Mincho ProN", serif' : '900 15px system-ui, sans-serif';
@@ -677,15 +805,19 @@ NYGP.Games.kendama = (function () {
     });
     ctx.globalAlpha = 1;
 
-    // Top helper banner
+    // Live orientation-aware top helper banner!
     if (phase === 'playing') {
       const tid = getCurrentTargetId();
-      ctx.fillStyle = 'rgba(255, 253, 247, 0.9)';
-      ctx.beginPath(); ctx.roundRect(14, 10, CW - 28, 30, 15); ctx.fill();
-      ctx.fillStyle = CUPS[tid].color;
+      const cup = CUPS[tid];
+      const isUp = cupUpDot(tid) >= cup.catchDot;
+      ctx.fillStyle = isUp ? 'rgba(255, 253, 247, 0.94)' : 'rgba(254, 242, 242, 0.94)';
+      ctx.strokeStyle = isUp ? cup.color : '#dc2626';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(12, 10, CW - 24, 32, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isUp ? cup.color : '#b91c1c';
       ctx.font = '800 12px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(CUPS[tid].hint, CW / 2, 29);
+      ctx.fillText(isUp ? cup.hintReady : cup.hintNeedFlip, CW / 2, 30);
     }
 
     ctx.restore();
@@ -711,12 +843,12 @@ NYGP.Games.kendama = (function () {
     containerEl.innerHTML = `
       <div class="kd-view kd-ready-view" data-scroll-area="true">
         <div class="mochi-ready-card kd-card">
-          <p class="hero-kicker">第10弾・リアル物理リニューアル！</p>
+          <p class="hero-kicker">第10弾・リアル360°重力けん玉！</p>
           <h1 class="mochi-title">けん玉</h1>
           <p class="mochi-lead">
-            長い紐の下で<strong>大玉がブランブラン！</strong><br>
-            下から上へ<strong>グイッと上げてピタッと止め</strong>、<br>
-            <strong>①中皿 → ②サイド皿 → ③けん先</strong> を連続成功させよう！（失敗3回まで）
+            <strong>ひっくり返すと玉が剣先の下へストン！</strong><br>
+            スマホをひっくり返して（PCは <code>180°</code> / <code>Q・E・F</code>）<br>
+            <strong>①中皿（上向きにして振り上げ）→ ②横皿 → ③けん先！</strong>
           </p>
           <div class="mochi-best-chip">🏆 ハイスコア：<strong>${best}</strong> 点</div>
 
@@ -724,6 +856,7 @@ NYGP.Games.kendama = (function () {
             <button type="button" class="link-btn ${motionEnabled ? 'is-selected' : ''}" id="kd-motion-toggle">
               ${getMotionBadgeText()}
             </button>
+            ${motionEnabled ? `<button type="button" class="link-btn ${motionInvert ? 'is-selected' : ''}" id="kd-invert-btn">⇄ 重力反転${motionInvert ? ' ON' : ''}</button>` : ''}
           </div>
 
           ${(hasGold || hasObs) ? `
@@ -739,8 +872,8 @@ NYGP.Games.kendama = (function () {
             🔴 けん玉スタート！
           </button>
           <p class="mochi-key-tip">
-            <strong>PC・タッチ</strong>：ドラッグで揺らして、<strong>上へグイッとスイング＆離す！</strong><br>
-            <strong>スマホ</strong>：センサーONで本物の「振り上げ→ピタッ止め！」
+            <strong>スマホ</strong>：センサーONで本体を傾け・反転＆振り上げ！<br>
+            <strong>PC・タッチ</strong>：<code>↺</code>/<code>🔄180°</code>/<code>↻</code> で回転、ドラッグで上へグイッと離す！
           </p>
         </div>
       </div>
@@ -756,11 +889,20 @@ NYGP.Games.kendama = (function () {
         if (motionEnabled) {
           motionEnabled = false;
           motionStatus = 'off';
+          gravX = 0; gravY = 1;
           if (NYGP.Motion) NYGP.Motion.stop();
           renderReady();
         } else {
           activateMotionSensor(() => renderReady());
         }
+      });
+    }
+    const invBtn = containerEl.querySelector('#kd-invert-btn');
+    if (invBtn) {
+      invBtn.addEventListener('click', () => {
+        NYGP.Audio.unlock(); NYGP.Audio.tap();
+        motionInvert = !motionInvert;
+        renderReady();
       });
     }
     containerEl.querySelector('#kd-start-btn').addEventListener('click', () => {
@@ -781,20 +923,23 @@ NYGP.Games.kendama = (function () {
     totalCatches = 0;
     spikeCount = 0;
     shakeTimer = 0;
-    celebrateTimer = 0;
     particles = [];
     floats = [];
+    gravX = 0;
+    gravY = 1;
     ken.x = REST_KEN_X;
     ken.y = REST_KEN_Y;
     ken.vx = 0;
     ken.vy = 0;
     ken.angle = 0;
     ken.targetAngle = 0;
+    ken.flipOffset = 0;
     drag.active = false;
     drag.targetX = REST_KEN_X;
     drag.targetY = REST_KEN_Y;
     drag.peakUpSpeed = 0;
     drag.flickCooldown = 0;
+    releaseGrace = 0;
     resetBallDangling(36);
 
     if (motionEnabled && NYGP.Motion) {
@@ -812,14 +957,14 @@ NYGP.Games.kendama = (function () {
         </div>
 
         <div class="kd-canvas-wrap" id="kd-swing-area">
-          <canvas id="kendama-canvas" aria-label="けん玉物理アクション画面"></canvas>
+          <canvas id="kendama-canvas" aria-label="けん玉360度重力物理アクション画面"></canvas>
         </div>
 
         <div class="kd-footer-bar">
-          <div class="kd-swing-tip">
-            ${motionEnabled ? '📱 スマホを振ってピタッと止めろ！' : '🖱️/👆 上へグイッとドラッグして離す！'}
-          </div>
-          <button type="button" class="link-btn kd-gyro-btn ${motionEnabled ? 'is-selected' : ''}" id="kd-play-gyro" title="スマホ振りセンサー ON/OFF">
+          <button type="button" class="link-btn kd-rot-btn" id="kd-rot-l" title="左へ回転（Q / ←）">↺</button>
+          <button type="button" class="link-btn kd-rot-btn kd-flip-btn" id="kd-rot-flip" title="180°反転（F）">🔄 180°</button>
+          <button type="button" class="link-btn kd-rot-btn" id="kd-rot-r" title="右へ回転（E / →）">↻</button>
+          <button type="button" class="link-btn kd-gyro-btn ${motionEnabled ? 'is-selected' : ''}" id="kd-play-gyro" title="スマホ振り・実重力 ON/OFF">
             ${motionEnabled ? '📱ON' : '📱振'}
           </button>
         </div>
@@ -837,12 +982,17 @@ NYGP.Games.kendama = (function () {
     setupCanvas();
     updateHud();
 
+    containerEl.querySelector('#kd-rot-l').addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); rotateKenBy(-Math.PI / 4); });
+    containerEl.querySelector('#kd-rot-r').addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); rotateKenBy(Math.PI / 4); });
+    containerEl.querySelector('#kd-rot-flip').addEventListener('click', () => { NYGP.Audio.unlock(); flipKen180(); });
+
     const playGyro = containerEl.querySelector('#kd-play-gyro');
     playGyro.addEventListener('click', () => {
       NYGP.Audio.unlock(); NYGP.Audio.tap();
       if (motionEnabled) {
         motionEnabled = false;
         motionStatus = 'off';
+        gravX = 0; gravY = 1;
         if (NYGP.Motion) NYGP.Motion.stop();
         playGyro.classList.remove('is-selected');
         playGyro.textContent = '📱振';
@@ -850,15 +1000,14 @@ NYGP.Games.kendama = (function () {
         activateMotionSensor(() => {
           playGyro.classList.toggle('is-selected', motionEnabled);
           playGyro.textContent = motionEnabled ? '📱ON' : '📱振';
-          if (motionStatus === 'unsupported') NYGP.Modal.toast('この端末はセンサー非対応です（マウス・指スイングで遊べます）');
+          if (motionStatus === 'unsupported') NYGP.Modal.toast('この端末はセンサー非対応です（↺/180°/↻ とドラッグで遊べます）');
           else if (motionStatus === 'insecure') NYGP.Modal.toast('センサーは HTTPS または localhost で動作します');
           else if (motionStatus === 'denied') NYGP.Modal.toast('モーション許可がオフです');
-          else if (motionEnabled) NYGP.Modal.toast('📱 下から上へグイッと振ってピタッと止めよう！');
+          else if (motionEnabled) NYGP.Modal.toast('📱 スマホ自体がけん玉！ひっくり返すと玉が下に落ちます');
         });
       }
     });
 
-    // Plan A: Full-area pointer drag/swing -> flick upward & stop/release launches ball!
     const mapClientToCanvas = (clientX, clientY) => {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -878,7 +1027,7 @@ NYGP.Games.kendama = (function () {
       drag.lastY = pt.y;
       drag.lastT = performance.now();
       drag.targetX = Math.max(70, Math.min(CW - 70, pt.x));
-      drag.targetY = Math.max(120, Math.min(285, pt.y));
+      drag.targetY = Math.max(140, Math.min(340, pt.y));
       drag.peakUpSpeed = 0;
       try { ui.root.setPointerCapture(e.pointerId); } catch (_err) {}
     });
@@ -892,14 +1041,16 @@ NYGP.Games.kendama = (function () {
       const vx = (pt.x - drag.lastX) / dt;
 
       drag.targetX = Math.max(70, Math.min(CW - 70, pt.x));
-      drag.targetY = Math.max(120, Math.min(285, pt.y));
+      drag.targetY = Math.max(140, Math.min(340, pt.y));
 
-      // Detect crisp upward swing then sudden stop!
-      if (vy < -280) {
-        drag.peakUpSpeed = Math.max(drag.peakUpSpeed, -vy);
-      } else if (drag.peakUpSpeed > 420 && vy > -110 && drag.flickCooldown <= 0) {
+      // Velocity component OPPOSITE current gravity
+      const upVel = -(vx * gravX + vy * gravY);
+      if (upVel > 280) {
+        drag.peakUpSpeed = Math.max(drag.peakUpSpeed, upVel);
+      } else if (drag.peakUpSpeed > 420 && upVel < 110 && drag.flickCooldown <= 0) {
+        const sideVel = vx * (-gravY) + vy * gravX;
         const upPower = Math.min(920, 320 + drag.peakUpSpeed * 0.42);
-        launchBall(upPower, vx * 0.25);
+        launchBall(upPower, sideVel * 0.25);
         drag.peakUpSpeed = 0;
         drag.flickCooldown = 0.48;
       }
@@ -911,10 +1062,9 @@ NYGP.Games.kendama = (function () {
 
     const endDrag = (e) => {
       if (!drag.active || e.pointerId !== drag.pointerId) return;
-      // Releasing right after an upward pull also launches cleanly!
       if (drag.peakUpSpeed > 320 && drag.flickCooldown <= 0 && !tossAttemptActive) {
         const upPower = Math.min(920, 330 + drag.peakUpSpeed * 0.42);
-        launchBall(upPower, ken.vx * 0.22);
+        launchBall(upPower, 0);
         drag.flickCooldown = 0.48;
       }
       drag.active = false;
@@ -980,14 +1130,26 @@ NYGP.Games.kendama = (function () {
   }
 
   function onKeyDown(e) {
-    if (e.repeat) return;
     const modal = document.getElementById('nygp-modal-backdrop');
     if (modal && !modal.classList.contains('hidden')) return;
-    if ((phase === 'ready' || phase === 'result') && (e.code === 'Space' || e.code === 'Enter')) {
+    if (phase === 'playing') {
+      if (e.code === 'KeyQ' || e.code === 'ArrowLeft') { e.preventDefault(); rotateKenBy(-Math.PI / 6); }
+      else if (e.code === 'KeyE' || e.code === 'ArrowRight') { e.preventDefault(); rotateKenBy(Math.PI / 6); }
+      else if ((e.code === 'KeyF' || e.code === 'KeyR') && !e.repeat) { e.preventDefault(); flipKen180(); }
+      else if ((e.code === 'ArrowUp' || e.code === 'Space') && !e.repeat) {
+        e.preventDefault();
+        launchBall(610, 0);
+      }
+    } else if ((phase === 'ready' || phase === 'result') && (e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
       e.preventDefault();
       NYGP.Audio.unlock();
       startGame();
     }
+  }
+
+  function onWheel(e) {
+    if (phase !== 'playing') return;
+    rotateKenBy(Math.sign(e.deltaY) * (Math.PI / 18));
   }
 
   function mount(container, callbacks) {
@@ -995,7 +1157,9 @@ NYGP.Games.kendama = (function () {
     callbacksRef = callbacks || {};
     phase = 'ready';
     keyDownHandler = onKeyDown;
+    wheelHandler = onWheel;
     document.addEventListener('keydown', keyDownHandler);
+    document.addEventListener('wheel', wheelHandler, { passive: true });
     renderReady();
   }
 
@@ -1004,6 +1168,7 @@ NYGP.Games.kendama = (function () {
     if (endTimer) { clearTimeout(endTimer); endTimer = null; }
     if (NYGP.Motion) NYGP.Motion.stop();
     if (keyDownHandler) { document.removeEventListener('keydown', keyDownHandler); keyDownHandler = null; }
+    if (wheelHandler) { document.removeEventListener('wheel', wheelHandler); wheelHandler = null; }
     phase = 'ready';
     containerEl = null;
     callbacksRef = null;

@@ -28,6 +28,10 @@ NYGP.Motion = (function () {
     ax: 0,
     ay: 0,
     az: 0,
+    gx: 0,
+    gy: -9.8,
+    gz: 0,
+    screenGravAngle: 0,
     screenX: 0,
     screenY: 0,
     mag: 0,
@@ -105,33 +109,49 @@ NYGP.Motion = (function () {
       let ay = 0;
       let az = 0;
 
-      const acc = e.acceleration;
-      if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) {
-        ax = acc.x || 0;
-        ay = acc.y || 0;
-        az = acc.z || 0;
-      } else if (e.accelerationIncludingGravity) {
-        const g = e.accelerationIncludingGravity;
-        const rx = g.x || 0;
-        const ry = g.y || 0;
-        const rz = g.z || 0;
+      const accG = e.accelerationIncludingGravity;
+      if (accG && (accG.x !== null || accG.y !== null || accG.z !== null)) {
+        const rx = accG.x || 0;
+        const ry = accG.y || 0;
+        const rz = accG.z || 0;
         if (!gravityInit) {
           gx = rx; gy = ry; gz = rz;
           gravityInit = true;
         }
-        const alpha = 0.82;
+        const alpha = 0.78;
         gx = alpha * gx + (1 - alpha) * rx;
         gy = alpha * gy + (1 - alpha) * ry;
         gz = alpha * gz + (1 - alpha) * rz;
-        ax = rx - gx;
-        ay = ry - gy;
-        az = rz - gz;
+
+        const acc = e.acceleration;
+        if (acc && (acc.x !== null || acc.y !== null || acc.z !== null)) {
+          ax = acc.x || 0;
+          ay = acc.y || 0;
+          az = acc.z || 0;
+        } else {
+          ax = rx - gx;
+          ay = ry - gy;
+          az = rz - gz;
+        }
+      } else if (e.acceleration) {
+        ax = e.acceleration.x || 0;
+        ay = e.acceleration.y || 0;
+        az = e.acceleration.z || 0;
       } else {
         return;
       }
 
       const mag = Math.hypot(ax, ay, az);
       const mapped = mapToScreen(ax, ay);
+      // Full 360° roll angle from gravity vector in screen plane (0 = upright, PI = upside-down)
+      // Note: W3C Android upright portrait has gx≈0, gy≈-9.8 (pointing toward Earth center)
+      // Using (-gx, gy) gives 0 when upright, PI when inverted, +PI/2 when tilted right.
+      const gScreen = mapToScreen(gx, gy);
+      const gMag2D = Math.hypot(gScreen.sx, gScreen.sy);
+      const screenGravAngle = gMag2D > 2.2
+        ? Math.atan2(-gScreen.sx, gScreen.sy)
+        : lastState.screenGravAngle;
+
       const now = performance.now();
       let isShake = false;
       if (mag >= threshold && now - lastShakeAt >= cooldownMs) {
@@ -143,6 +163,10 @@ NYGP.Motion = (function () {
         ax,
         ay,
         az,
+        gx,
+        gy,
+        gz,
+        screenGravAngle,
         screenX: mapped.sx,
         screenY: mapped.sy,
         mag,
