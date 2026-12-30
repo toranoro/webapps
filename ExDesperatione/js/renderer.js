@@ -438,22 +438,44 @@
         ctx.fill();
       }
 
-      // Hex shield for barrier carrier
+      // Dynamic color-shifting + crack feedback on enemy energy shields
       if (e.shieldHp > 0) {
-        ctx.strokeStyle = "#88ccff";
-        ctx.fillStyle = "rgba(100,180,255,0.22)";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const a = (Math.PI / 3) * k + time * 1.2;
-          const px = Math.cos(a) * (e.r + 9);
-          const py = Math.sin(a) * (e.r + 9);
-          if (k === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+        const sRatio = e.maxShieldHp > 0 ? Math.max(0, Math.min(1, e.shieldHp / e.maxShieldHp)) : 1;
+        const flicker = sRatio < 0.35 && Math.floor(time * 24) % 2 === 0;
+        const sColor = sRatio > 0.6 ? "#78d4ff" : (sRatio > 0.3 ? "#ffcf55" : "#ff4e77");
+        const sFill = sRatio > 0.6
+          ? "rgba(100,195,255,0.22)"
+          : (sRatio > 0.3 ? "rgba(255,205,85,0.22)" : "rgba(255,78,120,0.26)");
+        if (!flicker) {
+          ctx.strokeStyle = sColor;
+          ctx.fillStyle = sFill;
+          ctx.lineWidth = e.isMid ? 2.8 : 2.1;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI / 3) * k + time * 1.25;
+            const px = Math.cos(a) * (e.r + 9);
+            const py = Math.sin(a) * (e.r + 9);
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Draw fracture cracks when shield is damaged
+          if (sRatio < 0.65) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.2;
+            const cracks = sRatio < 0.3 ? 4 : 2;
+            for (let c = 0; c < cracks; c++) {
+              const ca = c * 1.57 + 0.4 + time * 0.6;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(ca) * (e.r + 9), Math.sin(ca) * (e.r + 9));
+              ctx.lineTo(Math.cos(ca + 0.2) * (e.r * 0.7), Math.sin(ca + 0.2) * (e.r * 0.7));
+              ctx.stroke();
+            }
+          }
         }
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
       }
 
       // Clear HP bar on tough 4x-HP mid enemies
@@ -511,6 +533,24 @@
       const stage = CFG.STAGES[b.stageIndex] || CFG.STAGES[0];
       const accent = stage.palette.uiAccent;
       const flash = b.hitFlash > 0;
+
+      // Glowing afterimage trail when roaming freely across the screen!
+      if (b.afterimages && b.afterimages.length > 0) {
+        for (const img of b.afterimages) {
+          const alpha = Math.max(0, (img.life / img.maxLife) * 0.32);
+          ctx.save();
+          ctx.translate(img.x, img.y);
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = b.isFinal ? "#ff66e0" : "#ff4477";
+          ctx.fillStyle = b.isFinal ? "rgba(255,90,220,0.35)" : "rgba(255,60,120,0.28)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r * 0.88, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
 
       ctx.save();
       ctx.translate(b.x, b.y);

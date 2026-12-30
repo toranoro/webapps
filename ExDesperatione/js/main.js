@@ -457,50 +457,87 @@
       this.enemyBullets = this.enemyBullets.filter((b) => Math.hypot(b.x - cx, b.y - cy) > radius);
     }
 
+    _cancelBulletsWithSparks(cx, cy, radius) {
+      const kept = [];
+      for (const b of this.enemyBullets) {
+        if (Math.hypot(b.x - cx, b.y - cy) <= radius) {
+          if (this.particles.length < 260) {
+            this.particles.push({
+              x: b.x, y: b.y,
+              vx: (Math.random() - 0.5) * 65,
+              vy: -35 - Math.random() * 55,
+              life: 0.26, maxLife: 0.26,
+              r: 3.5, color: "#ffe888"
+            });
+          }
+          this.addScore(15);
+        } else {
+          kept.push(b);
+        }
+      }
+      this.enemyBullets = kept;
+    }
+
     damageEnemy(e, dmg) {
       if (e._dead) return;
       if (e.shieldHp > 0) {
         e.shieldHp -= dmg;
         e.hitFlash = 0.06;
+        this.addCharge(Math.min(1.2, dmg * 0.04));
         if (e.shieldHp <= 0) {
           e.shieldHp = 0;
-          E.spawnPopup(this, e.x, e.y - 20, "SHIELD DOWN!", "#88ccff");
+          // Satisfying Shield Break: cancel nearby bullets + sparks + charge bonus!
+          this._cancelBulletsWithSparks(e.x, e.y, e.isMid ? 160 : 120);
+          this.addCharge(e.isMid ? 10 : 5);
+          this.addScore(e.isMid ? 800 : 300);
+          this.shake = Math.max(this.shake, e.isMid ? 5 : 2.5);
+          window.EXD_SOUND && window.EXD_SOUND.playHit(true);
+          E.spawnExplosion(this, e.x, e.y, e.isMid ? 18 : 10, "#78d8ff", 3.5);
+          E.spawnPopup(this, e.x, e.y - 22, "SHIELD BREAK!", "#88eeff");
         }
         return;
       }
       e.hp -= dmg;
       e.hitFlash = 0.06;
-      this.addCharge(Math.min(1.6, dmg * 0.07));
+      this.addCharge(e.isBoss ? Math.min(1.8, dmg * 0.055) : Math.min(1.6, dmg * 0.07));
       window.EXD_SOUND && window.EXD_SOUND.playEnemyHit();
 
       if (e.hp <= 0) {
         if (e.isBoss && e.phase < e.maxPhases - 1) {
-          // Boss phase break!
+          // Boss phase break! Cancel bullets, drop bonus items, unleash roaming mode!
           e.phase += 1;
           e.hp = e.phaseHps[e.phase];
           e.maxHp = e.hp;
-          e.fireTimer = 0.9;
-          this.shake = 14;
-          this.flash = 0.42;
-          this.enemyBullets = [];
-          E.spawnExplosion(this, e.x, e.y, 34, "#ff88cc", 5);
-          E.spawnPopup(this, e.x, e.y - 46, `PHASE ${e.phase + 1}!`, "#ffee66");
+          e.fireTimer = 1.0;
+          e.subTimer = 0.6;
+          e.roamAngle = Math.random() * Math.PI * 2;
+          this.shake = 16;
+          this.flash = 0.45;
+          this._cancelBulletsWithSparks(e.x, e.y, 999);
+          E.spawnExplosion(this, e.x, e.y, 38, "#ff88cc", 5.2);
+          const roamMsg = (!e.isFinal && e.phase >= 1) || (e.isFinal && e.phase >= 2)
+            ? `PHASE ${e.phase + 1}! LIMIT BREAK!`
+            : `PHASE ${e.phase + 1}!`;
+          E.spawnPopup(this, e.x, e.y - 46, roamMsg, "#ffee66");
           window.EXD_SOUND && window.EXD_SOUND.playPhaseBreak();
-          this.addScore(3000);
+          this.addScore(5000 + this.stageIndex * 1000);
+          // Drop survival & power-up rewards for the long dance!
+          E.spawnItem(this, e.x - 28, e.y, e.phase % 2 === 1 ? CFG.ITEM_TYPES.BARRIER : CFG.ITEM_TYPES.BOMB);
+          E.spawnItem(this, e.x + 28, e.y, E.pickRandomItemType(true));
           return;
         }
 
         e._dead = true;
         this.stageStats.destroyedEnemies += 1;
         this.addScore(e.score);
-        this.addCharge(e.isMid ? 14 : (e.isMidboss ? 35 : 4.5));
+        this.addCharge(e.isMid ? 18 : (e.isMidboss ? 40 : 4.5));
 
         if (e.isBoss) {
           this.activeBoss = null;
-          this.enemyBullets = [];
-          this.shake = 22;
-          this.flash = 0.7;
-          E.spawnExplosion(this, e.x, e.y, 60, "#ffaa44", 6.5);
+          this._cancelBulletsWithSparks(e.x, e.y, 999);
+          this.shake = 24;
+          this.flash = 0.72;
+          E.spawnExplosion(this, e.x, e.y, 64, "#ffaa44", 6.8);
           window.EXD_SOUND && window.EXD_SOUND.playExplosion("boss");
           this._startStageClearSequence();
           return;
@@ -508,23 +545,28 @@
 
         if (e.isMidboss) {
           this.director.midbossActive = false;
+          this._cancelBulletsWithSparks(e.x, e.y, 999);
           this.shake = 12;
-          E.spawnExplosion(this, e.x, e.y, 32, "#ffe066", 5);
+          E.spawnExplosion(this, e.x, e.y, 34, "#ffe066", 5);
           window.EXD_SOUND && window.EXD_SOUND.playExplosion("mid");
-          E.spawnItem(this, e.x - 22, e.y, CFG.ITEM_TYPES.OPTION);
-          E.spawnItem(this, e.x + 22, e.y, E.pickRandomItemType(true));
+          E.spawnItem(this, e.x - 28, e.y, CFG.ITEM_TYPES.OPTION);
+          E.spawnItem(this, e.x + 28, e.y, CFG.ITEM_TYPES.BARRIER);
+          E.spawnItem(this, e.x, e.y - 12, E.pickRandomItemType(true));
           return;
         }
 
         if (e.isMid) {
-          this.shake = 5;
-          E.spawnExplosion(this, e.x, e.y, 18, "#ff9944", 4);
+          this.shake = 6;
+          this._cancelBulletsWithSparks(e.x, e.y, 110);
+          E.spawnExplosion(this, e.x, e.y, 20, "#ff9944", 4.2);
           window.EXD_SOUND && window.EXD_SOUND.playExplosion("mid");
           E.spawnItem(this, e.x, e.y, E.pickRandomItemType(true));
         } else {
           E.spawnExplosion(this, e.x, e.y, 10, e.isBonus ? "#ffee55" : "#ff8844", 3.2);
           window.EXD_SOUND && window.EXD_SOUND.playExplosion("small");
-          if (e.guaranteedItem || Math.random() < 0.22) {
+          // Early stage drops slightly more items so player powers up before shield wave!
+          const dropChance = this.director.isMidStage(this.stageIndex) ? 0.19 : 0.30;
+          if (e.guaranteedItem || Math.random() < dropChance) {
             E.spawnItem(this, e.x, e.y);
           }
         }
@@ -903,8 +945,9 @@
           this.enemies.splice(i, 1);
           continue;
         }
-        // Player body collision (tiny core vs enemy radius)
-        if (!e.isBonus && Math.hypot(e.x - p.x, e.y - p.y) < e.r * 0.72 + CFG.PLAYER_HITBOX_R) {
+        // Player body collision (tiny core vs enemy radius; generous when dancing past roaming boss)
+        const bodyScale = e.isBoss ? 0.56 : 0.72;
+        if (!e.isBonus && Math.hypot(e.x - p.x, e.y - p.y) < e.r * bodyScale + CFG.PLAYER_HITBOX_R) {
           this.damagePlayer();
         }
       }

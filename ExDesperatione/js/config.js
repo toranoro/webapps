@@ -54,7 +54,7 @@
       },
       duration: 46,
       midbossAt: 22,
-      bossHp: [950, 1200]
+      bossHp: [9500, 12000]
     },
     {
       index: 1,
@@ -76,7 +76,7 @@
       },
       duration: 48,
       midbossAt: 23,
-      bossHp: [1150, 1450]
+      bossHp: [11500, 14500]
     },
     {
       index: 2,
@@ -98,7 +98,7 @@
       },
       duration: 50,
       midbossAt: 24,
-      bossHp: [1350, 1700]
+      bossHp: [13500, 17000]
     },
     {
       index: 3,
@@ -120,7 +120,7 @@
       },
       duration: 50,
       midbossAt: 24,
-      bossHp: [1550, 1950]
+      bossHp: [15500, 19500]
     },
     {
       index: 4,
@@ -142,7 +142,7 @@
       },
       duration: 52,
       midbossAt: 25,
-      bossHp: [1750, 2200]
+      bossHp: [17500, 22000]
     },
     {
       index: 5,
@@ -164,7 +164,7 @@
       },
       duration: 52,
       midbossAt: 25,
-      bossHp: [1950, 2450]
+      bossHp: [19500, 24500]
     },
     {
       index: 6,
@@ -186,7 +186,7 @@
       },
       duration: 54,
       midbossAt: 26,
-      bossHp: [2200, 2750]
+      bossHp: [22000, 27500]
     },
     {
       index: 7,
@@ -208,7 +208,7 @@
       },
       duration: 56,
       midbossAt: 27,
-      bossHp: [2500, 3100]
+      bossHp: [25000, 31000]
     },
     {
       index: 8,
@@ -231,7 +231,7 @@
       },
       duration: 18, // short intense approach before Final Boss
       midbossAt: -1,
-      bossHp: [1700, 2100, 2500, 2900]
+      bossHp: [24000, 28000, 32000, 36000] // ~120,000 total HP for ~2-minute epic final dance!
     }
   ];
 
