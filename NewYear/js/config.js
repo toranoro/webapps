@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.5.0',
-  buildId: '20261230-201921',
+  version: '0.6.0',
+  buildId: '20261230-202712',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -112,6 +112,20 @@ NYGP.CONFIG = {
       emoji: '✨',
       description: 'だるま落としの「挑戦 8段」をクリアした証！',
       unlockHint: 'だるま落とし「挑戦 8段」をクリアする'
+    },
+    {
+      id: 'fuji_kite',
+      name: '富士の鶴凧',
+      emoji: '🗻',
+      description: '凧揚げで600点以上を達成した空の旅人の証！',
+      unlockHint: '凧揚げで600点以上を獲得する'
+    },
+    {
+      id: 'gold_dragon_kite',
+      name: '黄金の龍凧',
+      emoji: '🐉',
+      description: '凧揚げで1000点以上を達成した伝説の凧揚げ師の証！',
+      unlockHint: '凧揚げで1000点以上を獲得する'
     }
   ],
 
@@ -172,7 +186,7 @@ NYGP.CONFIG = {
       genre: 'エンドレスラン',
       players: '1人',
       difficulty: 3,
-      status: 'soon',
+      status: 'ready',
       accent: '#0284c7',
       description: 'タップで高度を調整し、電線やカラスを避けてお年玉を集めよう！'
     },

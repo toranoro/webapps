@@ -2916,6 +2916,99 @@ html, body {
   .daruma-strike-btn { min-height: 44px; padding: 8px 16px; }
 }
 
+/* =========================================================
+ * Game #5: 凧揚げ (Takoage Sky Flight Canvas Runner)
+ * ========================================================= */
+.tako-view {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.tako-ready-view {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 16px calc(var(--sar) + 16px) calc(var(--sab) + 56px) calc(var(--sal) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tako-card {
+  border-color: #0284c7;
+}
+
+.tako-play-view {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);
+}
+
+.tako-wind-val {
+  font-size: 0.78rem !important;
+  white-space: nowrap;
+  color: #0369a1 !important;
+}
+
+.tako-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  cursor: pointer;
+}
+
+#tako-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 480 / 320;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  border: 3px solid #0284c7;
+  box-shadow: var(--shadow-md);
+  background: #0284c7;
+}
+
+.tako-pull-btn {
+  width: 100%;
+  min-height: 58px;
+  font-size: clamp(0.96rem, 3.6vw, 1.15rem);
+  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+  box-shadow: 0 5px 0 #075985, 0 10px 20px rgba(3, 105, 161, 0.28);
+  touch-action: none;
+}
+
+.tako-pull-btn.is-held,
+.tako-pull-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #075985;
+  filter: brightness(1.08);
+}
+
+@media (max-width: 420px) {
+  .tako-wind-val { font-size: 0.7rem !important; }
+  .tako-pull-btn { min-height: 54px; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .tako-play-view { padding: 6px calc(var(--sar) + 10px) calc(var(--sab) + 8px) calc(var(--sal) + 10px); gap: 5px; }
+  .tako-pull-btn { min-height: 44px; padding: 8px 16px; }
+}
+
 /* Toast Notification */
 .nygp-toast {
   position: fixed;

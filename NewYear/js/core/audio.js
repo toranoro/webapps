@@ -649,6 +649,44 @@ NYGP.Audio = (function () {
       [587.33, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
         playTone(f, 0.42, { type: 'triangle', delay: i * 0.08, volume: 0.14 });
       });
+    },
+
+    // ---------- Takoage SE ----------
+    takoLift() {
+      playNoiseBurst(0.055, 0, 1250, 0.05);
+      playTone(420, 0.075, { type: 'sine', endFreq: 560, volume: 0.06 });
+    },
+
+    takoItem(isOtoshidama) {
+      if (isOtoshidama) {
+        playTone(987.77, 0.11, { type: 'triangle', volume: 0.13 });
+        playTone(1318.51, 0.22, { type: 'triangle', delay: 0.06, volume: 0.14 });
+      } else {
+        playTone(783.99, 0.1, { type: 'sine', endFreq: 1046.5, volume: 0.11 });
+      }
+    },
+
+    takoBoost() {
+      // Shimmering "ta-ko ta-ko a-ga-re~" chime
+      [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) => {
+        playTone(f, 0.28, { type: 'triangle', delay: i * 0.065, volume: 0.12 });
+      });
+    },
+
+    takoWind() {
+      playNoiseBurst(0.32, 0, 680, 0.085);
+    },
+
+    takoHit() {
+      // Crow caw / wire buzz bonk
+      playTone(340, 0.14, { type: 'sawtooth', endFreq: 150, volume: 0.13 });
+      playNoiseBurst(0.1, 0, 760, 0.12);
+    },
+
+    takoCrash() {
+      duckBgm(0.3, 1200);
+      playTone(360, 0.38, { type: 'triangle', endFreq: 95, volume: 0.16 });
+      playNoiseBurst(0.16, 0.06, 520, 0.14);
     }
   };
 })();
