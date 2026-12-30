@@ -3897,6 +3897,171 @@ html, body {
   .tile-pawns:has(.sugo-pawn:nth-child(3)) .sugo-pawn { width: 20px; height: 20px; font-size: 0.62rem; }
 }
 
+/* =========================================================
+ * Game #9: コマ回し (Komamawashi 2D Physics Battle)
+ * ========================================================= */
+.koma-view {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.koma-ready-view {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 16px calc(var(--sar) + 16px) calc(var(--sab) + 56px) calc(var(--sal) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.koma-card {
+  border-color: #0f766e;
+}
+
+.koma-play-view {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);
+}
+
+.koma-hud {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.koma-gauge-card {
+  background: var(--surface);
+  border: 2px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 6px 10px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kg-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--sumi-soft);
+}
+
+.kg-head strong {
+  font-size: 1rem;
+  color: var(--sumi);
+  font-variant-numeric: tabular-nums;
+}
+
+.kg-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.kg-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  transition: width 0.08s linear;
+}
+
+.p1-fill {
+  background: linear-gradient(90deg, #ef4444, #f59e0b);
+}
+
+.p2-fill {
+  background: linear-gradient(90deg, #7c3aed, #38bdf8);
+}
+
+.koma-vs {
+  font-weight: 900;
+  font-size: 0.92rem;
+  color: #0f766e;
+  background: #ccfbf1;
+  border: 2px solid #0f766e;
+  border-radius: 999px;
+  padding: 4px 10px;
+  letter-spacing: 0.05em;
+}
+
+.koma-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+#koma-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 420 / 420;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  border: 3px solid #0f766e;
+  box-shadow: var(--shadow-md);
+  background: #134e4a;
+}
+
+.koma-action-btn {
+  width: 100%;
+  min-height: 56px;
+  font-size: clamp(0.96rem, 3.6vw, 1.14rem);
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  box-shadow: 0 5px 0 #115e59, 0 10px 20px rgba(15, 118, 110, 0.28);
+  touch-action: none;
+}
+
+.koma-action-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #115e59;
+}
+
+@media (max-width: 420px) {
+  .koma-play-view {
+    padding: 8px calc(var(--sar) + 8px) calc(var(--sab) + 10px) calc(var(--sal) + 8px);
+    gap: 6px;
+  }
+  .koma-gauge-card { padding: 5px 8px; }
+  .kg-head { font-size: 0.72rem; }
+  .kg-head strong { font-size: 0.92rem; }
+  .koma-vs { font-size: 0.78rem; padding: 3px 7px; }
+  .koma-action-btn { min-height: 52px; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .koma-play-view {
+    padding: 6px calc(var(--sar) + 10px) calc(var(--sab) + 8px) calc(var(--sal) + 10px);
+    gap: 5px;
+  }
+  .koma-action-btn { min-height: 42px; padding: 8px 16px; }
+}
+
 /* Toast Notification */
 .nygp-toast {
   position: fixed;

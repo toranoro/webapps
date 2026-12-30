@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.9.1',
-  buildId: '20261230-222547',
+  version: '0.10.0',
+  buildId: '20261230-222824',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -168,6 +168,20 @@ NYGP.CONFIG = {
       emoji: '♟️',
       description: 'すごろく（大開運 30マス）で優勝した証！',
       unlockHint: 'すごろく「大開運 30マス」で1位になる'
+    },
+    {
+      id: 'gold_koma',
+      name: '黄金のベーゴマ',
+      emoji: '🌀',
+      description: 'コマ回しバトルで勝利した証！（着せ替え対応！）',
+      unlockHint: 'コマ回しで1回勝利する'
+    },
+    {
+      id: 'thunder_koma',
+      name: '雷神コマ',
+      emoji: '⚡',
+      description: 'コマ回しでAI（おに強い）を倒した証！',
+      unlockHint: 'コマ回しでAI（おに強い）に勝つ'
     }
   ],
 
@@ -276,9 +290,9 @@ NYGP.CONFIG = {
       genre: '物理バトル',
       players: '1〜2人',
       difficulty: 4,
-      status: 'soon',
+      status: 'ready',
       accent: '#0f766e',
-      description: '勢いよく紐を引いてぶつけ合い！場外に弾き出せば勝利。'
+      description: '勢いよく紐を引いてぶつけ合い！火花＆場外弾き飛ばしバトル。'
     },
     {
       id: 'kendama',

@@ -810,6 +810,35 @@ NYGP.Audio = (function () {
       [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
         playTone(f, 0.44, { type: 'triangle', delay: i * 0.08, volume: 0.15 });
       });
+    },
+
+    // ---------- Komamawashi SE ----------
+    komaPull(isMax) {
+      playNoiseBurst(0.28, 0, isMax ? 2200 : 1400, 0.14);
+      playTone(isMax ? 380 : 280, 0.34, { type: 'triangle', endFreq: isMax ? 1180 : 760, volume: 0.15 });
+    },
+
+    komaClang(power) {
+      const p = Math.min(1.5, Math.max(0.5, power || 1));
+      // Metallic beigoma clash "KAKIIN!!"
+      playTone(1240 * p, 0.11, { type: 'square', endFreq: 760, volume: 0.09 });
+      playTone(1860 * p, 0.16, { type: 'sine', endFreq: 1120, volume: 0.11 });
+      playNoiseBurst(0.06, 0, 2600, 0.14 * Math.min(1.2, p));
+    },
+
+    komaDash() {
+      playNoiseBurst(0.11, 0, 1500, 0.1);
+      playTone(460, 0.12, { type: 'triangle', endFreq: 860, volume: 0.1 });
+    },
+
+    komaRingOut() {
+      duckBgm(0.3, 1300);
+      playTone(540, 0.18, { type: 'sawtooth', endFreq: 140, volume: 0.13 });
+      playNoiseBurst(0.16, 0.04, 820, 0.16);
+    },
+
+    komaWobble() {
+      playTone(190, 0.25, { type: 'triangle', endFreq: 120, volume: 0.12 });
     }
   };
 })();
