@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.1.0',
-  buildId: '20261230-180145',
+  version: '0.2.0',
+  buildId: '20261230-192825',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -21,9 +21,26 @@ NYGP.CONFIG = {
 
   thirdPartyNotice: [
     '外部ライブラリ・外部フレームワークは一切使用していません（100% Vanilla HTML5 / CSS3 / JavaScript）。',
-    '外部フォント・外部画像・外部音声ファイルは一切使用していません（標準システムフォント、Unicode絵文字、CSS/SVGグラフィック、Web Audio APIシンセ音のみ）。',
+    '外部フォント・外部画像は一切使用していません（標準システムフォント、Unicode絵文字、CSS/SVGグラフィックのみ）。',
+    '効果音は Web Audio API シンセ音、BGM は同梱の audio/ フォルダ内音源（Ogg Vorbis 形式、全13曲・yue2_new_year_bgm_90_ogg.csv 管理）を使用しています。',
     'Node.js などのビルドツール依存はありません。'
   ],
+
+  bgmTracks: {
+    portal: { file: '00_opening_01_4', title: 'Title Theme（オープニング）', game: 'ポータル画面' },
+    result: { file: '00_result_01_1', title: 'Result Fanfare（リザルト）', game: '結果画面用' },
+    gameover: { file: '00_gameover_01_1', title: 'Try Again（リトライ）', game: '失敗画面用' },
+    omikuji: { file: '01_omikuji_01', title: 'Omikuji Shrine（おみくじ）', game: '#01 おみくじ' },
+    mochitsuki: { file: '02_mochitsuki_01', title: 'Mochitsuki Rhythm（高速餅つき）', game: '#02 高速餅つき' },
+    fukuwarai: { file: '03_fukuwarai_01', title: 'Fukuwarai Workshop（福笑い）', game: '#03 福笑い' },
+    daruma: { file: '04_daruma_01', title: 'Daruma Otoshi（だるま落とし）', game: '#04 だるま落とし' },
+    takoage: { file: '05_takoage_01', title: 'Takoage Sky Flight（凧揚げ）', game: '#05 凧揚げ' },
+    hanetsuki: { file: '06_hanetsuki_01', title: 'Hanetsuki 1on1 Battle（羽つき）', game: '#06 1on1 羽つき' },
+    hyakunin: { file: '07_hyakunin_01', title: 'Hyakunin Isshu Focus（百人一首）', game: '#07 百人一首' },
+    sugoroku: { file: '08_sugoroku_01', title: 'Sugoroku Journey（すごろく）', game: '#08 すごろく' },
+    komamawashi: { file: '09_koma_01', title: 'Koma Top Arena（コマ回し）', game: '#09 コマ回し' },
+    kendama: { file: '10_kendama_01', title: 'Kendama Rhythm（けん玉）', game: '#10 けん玉' }
+  },
 
   skins: [
     {
@@ -53,6 +70,20 @@ NYGP.CONFIG = {
       emoji: '🎴',
       description: 'おみくじを10回以上引いた達成記念スキン。',
       unlockHint: 'おみくじを累計10回引く'
+    },
+    {
+      id: 'gold_kine',
+      name: '黄金の杵',
+      emoji: '🔨',
+      description: '高速餅つきで「餅つき名人（600点以上）」に到達した証！',
+      unlockHint: '高速餅つきで600点以上を獲得する'
+    },
+    {
+      id: 'kagami_mochi',
+      name: '紅白お鏡餅',
+      emoji: '🎍',
+      description: '高速餅つきで30コンボ以上を達成した熟練の証！',
+      unlockHint: '高速餅つきで30コンボ以上を達成する'
     }
   ],
 
@@ -77,7 +108,7 @@ NYGP.CONFIG = {
       genre: 'リズム・連打',
       players: '1人',
       difficulty: 2,
-      status: 'soon',
+      status: 'ready',
       accent: '#d97706',
       description: '「ペッタン！」「はい！」に合わせて左右を交互タップ！'
     },

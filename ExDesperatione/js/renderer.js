@@ -456,13 +456,13 @@
         ctx.stroke();
       }
 
-      // Mini HP bar on mid enemies
+      // Clear HP bar on tough 4x-HP mid enemies
       if (e.isMid) {
-        const bw = 42;
-        ctx.fillStyle = "rgba(0,0,0,0.65)";
-        ctx.fillRect(-bw / 2, -e.r - 11, bw, 4);
-        ctx.fillStyle = "#ff5c7a";
-        ctx.fillRect(-bw / 2, -e.r - 11, bw * Math.max(0, e.hp / e.maxHp), 4);
+        const bw = 54;
+        ctx.fillStyle = "rgba(0,0,0,0.72)";
+        ctx.fillRect(-bw / 2, -e.r - 12, bw, 5);
+        ctx.fillStyle = e.shieldHp > 0 ? "#66bbff" : "#ff5c7a";
+        ctx.fillRect(-bw / 2, -e.r - 12, bw * Math.max(0, e.hp / e.maxHp), 5);
       }
 
       ctx.restore();

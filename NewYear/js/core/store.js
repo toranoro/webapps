@@ -20,8 +20,12 @@ NYGP.Store = (function () {
       schemaVersion: 1,
       coins: NYGP.CONFIG.initialCoins,
       muted: false,
+      bgmEnabled: true,
+      bgmVolume: 0.45,
+      seVolume: 0.85,
       lastLoginDate: '',
       highScores: {},
+      playCounts: {},
       skins: {
         unlocked: [],
         equipped: {}
@@ -45,8 +49,12 @@ NYGP.Store = (function () {
       schemaVersion: 1,
       coins: Number.isFinite(parsed.coins) ? Math.max(0, Math.floor(parsed.coins)) : def.coins,
       muted: Boolean(parsed.muted),
+      bgmEnabled: parsed.bgmEnabled !== undefined ? Boolean(parsed.bgmEnabled) : def.bgmEnabled,
+      bgmVolume: Number.isFinite(parsed.bgmVolume) ? Math.min(1, Math.max(0, parsed.bgmVolume)) : def.bgmVolume,
+      seVolume: Number.isFinite(parsed.seVolume) ? Math.min(1, Math.max(0, parsed.seVolume)) : def.seVolume,
       lastLoginDate: typeof parsed.lastLoginDate === 'string' ? parsed.lastLoginDate : '',
       highScores: parsed.highScores && typeof parsed.highScores === 'object' ? { ...parsed.highScores } : {},
+      playCounts: parsed.playCounts && typeof parsed.playCounts === 'object' ? { ...parsed.playCounts } : {},
       skins: {
         unlocked: Array.isArray(parsed.skins && parsed.skins.unlocked)
           ? [...new Set(parsed.skins.unlocked)]
@@ -141,6 +149,28 @@ NYGP.Store = (function () {
 
   function toggleMuted() {
     return setMuted(!memoryState.muted);
+  }
+
+  function setBgmEnabled(enabled) {
+    memoryState.bgmEnabled = Boolean(enabled);
+    persist();
+    return memoryState.bgmEnabled;
+  }
+
+  function setBgmVolume(vol) {
+    const v = Number(vol);
+    if (!Number.isFinite(v)) return memoryState.bgmVolume;
+    memoryState.bgmVolume = Math.min(1, Math.max(0, Math.round(v * 100) / 100));
+    persist();
+    return memoryState.bgmVolume;
+  }
+
+  function setSeVolume(vol) {
+    const v = Number(vol);
+    if (!Number.isFinite(v)) return memoryState.seVolume;
+    memoryState.seVolume = Math.min(1, Math.max(0, Math.round(v * 100) / 100));
+    persist();
+    return memoryState.seVolume;
   }
 
   function claimDailyLoginBonus() {
@@ -238,6 +268,12 @@ NYGP.Store = (function () {
     return false;
   }
 
+  function incrementPlayCount(gameId) {
+    memoryState.playCounts[gameId] = (memoryState.playCounts[gameId] || 0) + 1;
+    persist();
+    return memoryState.playCounts[gameId];
+  }
+
   function resetAllData() {
     memoryState = createDefaultState();
     try {
@@ -256,12 +292,16 @@ NYGP.Store = (function () {
     spendCoins,
     setMuted,
     toggleMuted,
+    setBgmEnabled,
+    setBgmVolume,
+    setSeVolume,
     claimDailyLoginBonus,
     hasFreeOmikujiToday,
     unlockSkin,
     recordOmikujiDraw,
     markLatestOmikujiTied,
     setHighScore,
+    incrementPlayCount,
     resetAllData
   };
 })();

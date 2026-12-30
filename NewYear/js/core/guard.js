@@ -69,6 +69,9 @@ NYGP.Guard = (function () {
         e.preventDefault();
         return;
       }
+      if (e.target && e.target.closest && e.target.closest('input[type="range"]')) {
+        return;
+      }
       const scrollArea = isInsideScrollArea(e.target);
       if (!scrollArea) {
         e.preventDefault();

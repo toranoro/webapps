@@ -11,8 +11,10 @@
     constructor(game) {
       this.game = game;
       this.stageTime = 0;
-      this.waveTimer = 0.8;
+      this.waveTimer = 0.5;
+      this.escortTimer = 1.9;
       this.waveCount = 0;
+      this.escortCount = 0;
       this.midbossSpawned = false;
       this.midbossActive = false;
       this.bossSpawned = false;
@@ -21,8 +23,10 @@
 
     reset() {
       this.stageTime = 0;
-      this.waveTimer = 0.85;
+      this.waveTimer = 0.55;
+      this.escortTimer = 1.8;
       this.waveCount = 0;
+      this.escortCount = 0;
       this.midbossSpawned = false;
       this.midbossActive = false;
       this.bossSpawned = false;
@@ -68,13 +72,66 @@
         return;
       }
 
-      // Spawn popcorn & mid-size waves
+      // Dense formation spawning (~5-6x enemy volume)
       if (!this.midbossActive) {
         this.waveTimer -= dt;
         if (this.waveTimer <= 0) {
           this.spawnWave(stageIndex, this.waveCount++);
-          const pace = Math.max(1.85, 3.1 - stageIndex * 0.14);
-          this.waveTimer = stage.isFinal ? 2.1 : pace;
+          const pace = Math.max(1.25, 1.85 - stageIndex * 0.06);
+          this.waveTimer = stage.isFinal ? 1.4 : pace;
+        }
+        this.escortTimer -= dt;
+        if (this.escortTimer <= 0) {
+          this.spawnEscortFormation(stageIndex, this.escortCount++);
+          this.escortTimer = Math.max(1.55, 2.25 - stageIndex * 0.06);
+        }
+      } else {
+        // Keep midboss skirmish lively with flanking fighter formations
+        this.escortTimer -= dt;
+        if (this.escortTimer <= 0) {
+          this.spawnEscortFormation(stageIndex, this.escortCount++);
+          this.escortTimer = 4.2;
+        }
+      }
+    }
+
+    spawnEscortFormation(stageIndex, idx) {
+      const hpScale = 1 + stageIndex * 0.24;
+      const mode = idx % 3;
+      if (mode === 0) {
+        // Diagonal echelon sweep from top-left or top-right (8 ships)
+        const fromLeft = idx % 2 === 0;
+        for (let i = 0; i < 8; i++) {
+          this._addEnemy("straight", fromLeft ? (20 + i * 20) : (W - 20 - i * 20), -28 - i * 32, {
+            hp: Math.round(16 * hpScale),
+            score: 120,
+            r: 13,
+            vx: fromLeft ? 48 : -48,
+            speed: 170 + stageIndex * 8,
+            fireTimer: 0.9 + i * 0.22
+          });
+        }
+      } else if (mode === 1) {
+        // Twin vertical wingman columns along sides (10 ships)
+        for (let i = 0; i < 5; i++) {
+          this._addEnemy("straight", 52, -26 - i * 36, {
+            hp: Math.round(16 * hpScale), score: 120, r: 13, speed: 158 + stageIndex * 8,
+            fireTimer: 1.1 + i * 0.25
+          });
+          this._addEnemy("straight", W - 52, -26 - i * 36, {
+            hp: Math.round(16 * hpScale), score: 120, r: 13, speed: 158 + stageIndex * 8,
+            fireTimer: 1.1 + i * 0.25
+          });
+        }
+      } else {
+        // Fast center arrow / chevron (7 ships)
+        const cx = 120 + Math.random() * (W - 240);
+        for (let i = 0; i < 7; i++) {
+          const offset = i - 3;
+          this._addEnemy("straight", cx + offset * 28, -24 - Math.abs(offset) * 26, {
+            hp: Math.round(17 * hpScale), score: 140, r: 13, speed: 185 + stageIndex * 9,
+            fireTimer: 1.0 + Math.abs(offset) * 0.2
+          });
         }
       }
     }
@@ -84,117 +141,170 @@
       const pattern = (waveIdx + stageIndex) % 8;
 
       if (pattern === 0) {
-        // 1. Straight / Kamikaze squad (直進/特攻機)
-        const baseX = 70 + Math.random() * (W - 140);
-        for (let i = 0; i < 5; i++) {
-          this._addEnemy("straight", baseX + (i - 2) * 34, -24 - Math.abs(i - 2) * 24, {
-            hp: Math.round(18 * hpScale),
-            score: 150,
-            r: 14,
-            speed: 145 + stageIndex * 10
-          });
-        }
+        // 1. Double V-Formation (二重V字編隊 / 14 ships)
+        [140, 340].forEach((cx, gIdx) => {
+          for (let i = 0; i < 7; i++) {
+            const off = i - 3;
+            this._addEnemy("straight", cx + off * 24, -28 - Math.abs(off) * 22 - gIdx * 64, {
+              hp: Math.round(18 * hpScale),
+              score: 150,
+              r: 14,
+              speed: 150 + stageIndex * 10,
+              fireTimer: 1.0 + (i % 3) * 0.35
+            });
+          }
+        });
       } else if (pattern === 1) {
-        // 2. Sine wave / Curve (サイン波/カーブ機)
-        const left = waveIdx % 2 === 0;
-        for (let i = 0; i < 5; i++) {
-          this._addEnemy("sine", left ? 55 : W - 55, -24 - i * 38, {
-            hp: Math.round(22 * hpScale),
-            score: 200,
+        // 2. Twin Interlocking Sine Ribbons (交差サイン波編隊 / 18 ships)
+        for (let i = 0; i < 9; i++) {
+          this._addEnemy("sine", 65, -24 - i * 32, {
+            hp: Math.round(20 * hpScale),
+            score: 180,
             r: 14,
-            baseX: left ? 130 : W - 130,
-            amp: 95,
-            freq: 2.3,
-            phase: i * 0.45
+            baseX: 145,
+            amp: 98,
+            freq: 2.35,
+            phase: i * 0.42,
+            fireTimer: 1.0 + i * 0.18
+          });
+          this._addEnemy("sine", W - 65, -24 - i * 32, {
+            hp: Math.round(20 * hpScale),
+            score: 180,
+            r: 14,
+            baseX: W - 145,
+            amp: 98,
+            freq: 2.35,
+            phase: Math.PI + i * 0.42,
+            fireTimer: 1.15 + i * 0.18
           });
         }
       } else if (pattern === 2) {
-        // 3. Aimed turrets (狙い撃ち砲台)
-        const xs = [90, 240, 390];
+        // 3. Turret Line + Diagonal Echelon Escort (砲台ライン＋斜め梯隊 / 13 ships)
+        const xs = [68, 154, 240, 326, 412];
         xs.forEach((x, idx) => {
-          this._addEnemy("turret", x, -26 - idx * 14, {
-            hp: Math.round(40 * hpScale),
+          this._addEnemy("turret", x, -26 - Math.abs(idx - 2) * 18, {
+            hp: Math.round(42 * hpScale),
             score: 350,
             r: 16,
-            targetY: 130 + (idx === 1 ? 40 : 0)
+            targetY: 118 + (idx % 2) * 34,
+            fireTimer: 0.9 + idx * 0.18
           });
         });
+        for (let i = 0; i < 8; i++) {
+          const fromLeft = waveIdx % 2 === 0;
+          this._addEnemy("straight", fromLeft ? (30 + i * 32) : (W - 30 - i * 32), -90 - i * 28, {
+            hp: Math.round(16 * hpScale), score: 130, r: 13,
+            vx: fromLeft ? 30 : -30,
+            speed: 175 + stageIndex * 8,
+            fireTimer: 1.4 + i * 0.2
+          });
+        }
       } else if (pattern === 3) {
-        // 4. Spread / Danmaku (拡散/弾幕機)
-        [135, 345].forEach((x) => {
-          this._addEnemy("spread", x, -32, {
-            hp: Math.round(62 * hpScale),
+        // 4. Spread Quartet + Diamond Escort Ring (拡散機×4＋菱形護衛編隊 / 16 ships)
+        [95, 192, 288, 385].forEach((x, idx) => {
+          this._addEnemy("spread", x, -32 - (idx % 2) * 32, {
+            hp: Math.round(64 * hpScale),
             score: 500,
             r: 19,
-            targetY: 165
+            targetY: 148 + (idx % 2) * 30,
+            fireTimer: 1.0 + idx * 0.22
           });
         });
+        for (let i = 0; i < 12; i++) {
+          const a = (Math.PI * 2 * i) / 12;
+          this._addEnemy("straight", W / 2 + Math.cos(a) * 115, -135 + Math.sin(a) * 75, {
+            hp: Math.round(18 * hpScale), score: 140, r: 13, speed: 148 + stageIndex * 8,
+            fireTimer: 1.5 + (i % 4) * 0.3
+          });
+        }
       } else if (pattern === 4) {
-        // Mid-size 1: Telegraph laser shooter (レーザー予告撃ち機)
-        this._addEnemy("mid_laser", 110 + Math.random() * (W - 220), -46, {
-          hp: Math.round(160 * hpScale),
-          score: 1200,
+        // Mid-size 1 (4x HP!): Telegraph laser shooter + Twin Wingman Columns (13 ships)
+        const mx = 130 + Math.random() * (W - 260);
+        this._addEnemy("mid_laser", mx, -46, {
+          hp: Math.round(640 * hpScale),
+          score: 2600,
           r: 26,
-          targetY: 145,
+          targetY: 142,
           isMid: true,
           guaranteedItem: true
         });
-        // Accompanied by straight squad
-        for (let i = 0; i < 3; i++) {
-          this._addEnemy("straight", 70 + i * 170, -24, {
-            hp: Math.round(18 * hpScale), score: 150, r: 14, speed: 155
+        for (let i = 0; i < 6; i++) {
+          this._addEnemy("straight", 54 + (i % 2) * 18, -24 - i * 36, {
+            hp: Math.round(17 * hpScale), score: 130, r: 13, speed: 155,
+            fireTimer: 1.2 + i * 0.24
+          });
+          this._addEnemy("straight", W - 54 - (i % 2) * 18, -24 - i * 36, {
+            hp: Math.round(17 * hpScale), score: 130, r: 13, speed: 155,
+            fireTimer: 1.2 + i * 0.24
           });
         }
       } else if (pattern === 5) {
-        // Mid-size 2: Multi-warhead spreader (多弾頭ばら撒き機)
+        // Mid-size 2 (4x HP!): Multi-warhead spreader + Sine Pincer + Bonus x2 (13 ships)
         this._addEnemy("mid_multi", W * 0.5, -48, {
-          hp: Math.round(190 * hpScale),
-          score: 1400,
+          hp: Math.round(760 * hpScale),
+          score: 3000,
           r: 28,
-          targetY: 150,
+          targetY: 148,
           isMid: true,
           guaranteedItem: true
         });
-        // Plus 5. Bonus / Escaper (ボーナス/逃げ敵)
-        this._addEnemy("bonus", Math.random() < 0.5 ? -20 : W + 20, 120 + Math.random() * 80, {
-          hp: Math.round(35 * hpScale),
-          score: 2500,
-          r: 17,
-          dir: Math.random() < 0.5 ? 1 : -1,
-          guaranteedItem: true,
-          isBonus: true
+        for (let i = 0; i < 5; i++) {
+          this._addEnemy("sine", 70, -40 - i * 36, {
+            hp: Math.round(18 * hpScale), score: 160, r: 13,
+            baseX: 120, amp: 65, freq: 2.2, phase: i * 0.5, fireTimer: 1.3 + i * 0.25
+          });
+          this._addEnemy("sine", W - 70, -40 - i * 36, {
+            hp: Math.round(18 * hpScale), score: 160, r: 13,
+            baseX: W - 120, amp: 65, freq: 2.2, phase: Math.PI + i * 0.5, fireTimer: 1.3 + i * 0.25
+          });
+        }
+        this._addEnemy("bonus", -20, 108, {
+          hp: Math.round(35 * hpScale), score: 2500, r: 17, dir: 1, guaranteedItem: true, isBonus: true
+        });
+        this._addEnemy("bonus", W + 20, 152, {
+          hp: Math.round(35 * hpScale), score: 2500, r: 17, dir: -1, guaranteedItem: true, isBonus: true
         });
       } else if (pattern === 6) {
-        // Mid-size 3: Barrier carrier (バリア持ち機)
-        [150, 330].forEach((x) => {
+        // Mid-size 3 (4x HP!): Dual Barrier Carriers + Horizontal Wall Sweep (11 ships)
+        [140, 340].forEach((x) => {
           this._addEnemy("mid_barrier", x, -46, {
-            hp: Math.round(135 * hpScale),
-            shieldHp: Math.round(65 * hpScale),
-            score: 1300,
+            hp: Math.round(540 * hpScale),
+            shieldHp: Math.round(260 * hpScale),
+            score: 2800,
             r: 25,
-            targetY: 155,
+            targetY: 152,
             isMid: true,
             guaranteedItem: true
           });
         });
+        for (let i = 0; i < 9; i++) {
+          this._addEnemy("straight", 40 + i * 50, -90 - (i % 2) * 20, {
+            hp: Math.round(18 * hpScale), score: 140, r: 13, speed: 140 + stageIndex * 8,
+            fireTimer: 1.3 + (i % 3) * 0.35
+          });
+        }
       } else {
-        // Mid-size 4: Heavy turret (大型砲台)
-        this._addEnemy("mid_heavy", 120 + Math.random() * 240, -52, {
-          hp: Math.round(230 * hpScale),
-          score: 1600,
+        // Mid-size 4 (4x HP!): Heavy Turret + Chevron Escorts + Bonus Train (14 ships)
+        this._addEnemy("mid_heavy", 140 + Math.random() * 200, -52, {
+          hp: Math.round(920 * hpScale),
+          score: 3600,
           r: 30,
-          targetY: 135,
+          targetY: 132,
           isMid: true,
           guaranteedItem: true
         });
-        this._addEnemy("bonus", -20, 105, {
-          hp: Math.round(30 * hpScale),
-          score: 2500,
-          r: 17,
-          dir: 1,
-          guaranteedItem: true,
-          isBonus: true
-        });
+        for (let i = 0; i < 10; i++) {
+          const off = i - 4.5;
+          this._addEnemy("straight", W / 2 + off * 40, -68 - Math.abs(off) * 18, {
+            hp: Math.round(18 * hpScale), score: 140, r: 13, speed: 162 + stageIndex * 8,
+            fireTimer: 1.15 + (i % 4) * 0.3
+          });
+        }
+        for (let b = 0; b < 3; b++) {
+          this._addEnemy("bonus", -24 - b * 55, 102 + (b % 2) * 32, {
+            hp: Math.round(30 * hpScale), score: 2500, r: 17, dir: 1, guaranteedItem: true, isBonus: true
+          });
+        }
       }
     }
 
@@ -232,10 +342,10 @@
 
     spawnMidboss(stageIndex) {
       const stage = CFG.STAGES[stageIndex];
-      const hp = Math.round(520 + stageIndex * 165);
+      const hp = Math.round(1300 + stageIndex * 420);
       const mb = this._addEnemy("midboss", W / 2, -70, {
         hp,
-        score: 5000 + stageIndex * 800,
+        score: 8000 + stageIndex * 1200,
         r: 38,
         targetY: 145,
         isMidboss: true,
@@ -300,11 +410,12 @@
 
       switch (e.kind) {
         case "straight":
+          e.x += (e.vx || 0) * dt;
           e.y += e.speed * dt;
           e.fireTimer -= dt;
           if (e.fireTimer <= 0 && e.y > 40 && e.y < H * 0.55) {
             E.fireAimed(g, e.x, e.y + 10, 175 + g.stageIndex * 8, 1, 0, "#ff4d7d", 4.5);
-            e.fireTimer = 1.65;
+            e.fireTimer = 2.45;
           }
           break;
         case "sine":
@@ -313,38 +424,38 @@
           e.fireTimer -= dt;
           if (e.fireTimer <= 0 && e.y > 35 && e.y < H * 0.6) {
             E.fireAimed(g, e.x, e.y + 10, 155 + g.stageIndex * 6, 1, 0, "#ffae3b", 4.5);
-            e.fireTimer = 1.45;
+            e.fireTimer = 2.25;
           }
           break;
         case "turret":
           if (e.y < e.targetY) e.y += 110 * dt;
-          else if (e.age > 7.5) e.y -= 95 * dt;
+          else if (e.age > 8.5) e.y -= 95 * dt;
           e.fireTimer -= dt;
           if (e.fireTimer <= 0 && e.y > 20) {
             E.fireAimed(g, e.x, e.y + 12, 165 + g.stageIndex * 8, 3, 0.24, "#ff55aa", 5, "diamond");
-            e.fireTimer = Math.max(0.95, 1.5 - g.stageIndex * 0.06);
+            e.fireTimer = Math.max(1.25, 1.95 - g.stageIndex * 0.06);
           }
           break;
         case "spread":
           if (e.y < e.targetY) e.y += 85 * dt;
           else {
             e.x += Math.sin(e.age * 1.4) * 42 * dt;
-            if (e.age > 9.0) e.y += 85 * dt;
+            if (e.age > 10.0) e.y += 85 * dt;
           }
           e.fireTimer -= dt;
           if (e.fireTimer <= 0 && e.y > 20) {
-            E.fireRing(g, e.x, e.y, 8 + Math.min(4, Math.floor(g.stageIndex / 2)), 135 + g.stageIndex * 6, e.age, "#44f0ff", 5);
-            e.fireTimer = 1.35;
+            E.fireRing(g, e.x, e.y, 7 + Math.min(4, Math.floor(g.stageIndex / 2)), 135 + g.stageIndex * 6, e.age, "#44f0ff", 5);
+            e.fireTimer = 1.85;
           }
           break;
         case "bonus":
           e.x += e.vx * dt;
           e.y += Math.sin(e.age * 4) * 45 * dt;
-          if (e.x < -55 || e.x > W + 55) return false;
+          if (e.age > 1.8 && (e.x < -80 || e.x > W + 80)) return false;
           break;
         case "mid_laser":
           if (e.y < e.targetY) e.y += 82 * dt;
-          else if (e.age > 11) e.y -= 80 * dt;
+          else if (e.age > 17) e.y -= 80 * dt;
           if (e.laserFire > 0) {
             e.laserFire -= dt;
             // Check player laser collision
@@ -363,7 +474,7 @@
             e.fireTimer -= dt;
             if (e.fireTimer <= 0 && e.y >= e.targetY - 5) {
               e.laserCharge = 1.05;
-              e.fireTimer = 2.6;
+              e.fireTimer = 2.8;
               E.fireFan(g, e.x, e.y + 16, Math.PI / 2, 5, 0.9, 145, "#ff7744", 5);
             }
           }
@@ -372,42 +483,43 @@
           if (e.y < e.targetY) e.y += 74 * dt;
           else {
             e.x = W / 2 + Math.sin(e.age * 1.1) * 120;
-            if (e.age > 12) e.y -= 75 * dt;
+            if (e.age > 18) e.y -= 75 * dt;
           }
           e.fireTimer -= dt;
           if (e.fireTimer <= 0 && e.y > 30) {
             const count = 10 + Math.min(6, g.stageIndex);
             E.fireRing(g, e.x, e.y, count, 128 + g.stageIndex * 5, e.age * 1.2, "#ff66cc", 5.5, "orb");
             E.fireAimed(g, e.x, e.y + 12, 180, 2, 0.16, "#ffe855", 5, "diamond");
-            e.fireTimer = 1.2;
+            e.fireTimer = 1.35;
           }
           break;
         case "mid_barrier":
           if (e.y < e.targetY) e.y += 78 * dt;
           else {
             e.x += Math.sin(e.age * 1.3) * 35 * dt;
-            if (e.age > 12) e.y -= 70 * dt;
+            if (e.age > 18) e.y -= 70 * dt;
           }
           e.fireTimer -= dt;
           if (e.fireTimer <= 0 && e.y > 30) {
             E.fireFan(g, e.x, e.y + 14, Math.atan2(p.y - e.y, p.x - e.x), 5, 0.72, 155, "#66aaff", 5);
-            e.fireTimer = 1.45;
+            e.fireTimer = 1.55;
           }
           break;
         case "mid_heavy":
           if (e.y < e.targetY) e.y += 66 * dt;
-          else if (e.age > 13) e.y -= 65 * dt;
+          else if (e.age > 19) e.y -= 65 * dt;
           e.fireTimer -= dt;
           if (e.fireTimer <= 0 && e.y > 30) {
             E.fireAimed(g, e.x - 20, e.y + 16, 175, 3, 0.25, "#ff5040", 5.5, "diamond");
             E.fireAimed(g, e.x + 20, e.y + 16, 175, 3, 0.25, "#ff5040", 5.5, "diamond");
             E.fireRing(g, e.x, e.y, 12, 108, e.age * 0.7, "#ffbe3b", 5);
-            e.fireTimer = 1.25;
+            e.fireTimer = 1.35;
           }
           break;
       }
 
-      if (e.y > H + 70 || e.y < -140 || e.x < -80 || e.x > W + 80) {
+      // Preserve long staggered formations arriving from well above top edge
+      if (e.y > H + 70 || e.y < -480 || (e.age > 4 && e.y < -120) || (e.age > 1.8 && (e.x < -120 || e.x > W + 120))) {
         return false;
       }
       return true;

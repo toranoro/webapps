@@ -160,19 +160,148 @@ NYGP.App = (function () {
     if (routeId === 'portal') {
       NYGP.Portal.mount(els.main, {
         onOpenGame: (id) => openRoute(id),
-        onOpenSkins: openSkinsModal
+        onOpenSkins: openSkinsModal,
+        onOpenSound: openSoundModal
       });
+      NYGP.Audio.playBgm('portal');
     } else if (NYGP.Games && NYGP.Games[routeId]) {
       activeGameModule = NYGP.Games[routeId];
       activeGameModule.mount(els.main, {
         onBack: () => openRoute('portal')
       });
+      if (NYGP.CONFIG.bgmTracks && NYGP.CONFIG.bgmTracks[routeId]) {
+        NYGP.Audio.playBgm(routeId);
+      }
     } else {
       openRoute('portal');
       return;
     }
 
     updateHeader(NYGP.Store.getState());
+  }
+
+  function openSoundModal() {
+    NYGP.Audio.unlock();
+    NYGP.Audio.tap();
+
+    const state = NYGP.Store.getState();
+    const oggOk = NYGP.Audio.isOggSupported();
+    const info = NYGP.Audio.getBgmInfo();
+    const tracks = NYGP.CONFIG.bgmTracks || {};
+
+    const trackButtons = Object.keys(tracks).map((id) => {
+      const t = tracks[id];
+      const active = info.trackId === id && state.bgmEnabled && !state.muted;
+      return `
+        <button type="button" class="track-btn ${active ? 'is-active' : ''}" data-track-id="${id}">
+          <span class="track-game">${t.game}</span>
+          <span class="track-title">${t.title}</span>
+        </button>
+      `;
+    }).join('');
+
+    const contentEl = document.createElement('div');
+    contentEl.className = 'sound-modal';
+    contentEl.innerHTML = `
+      ${!oggOk ? `
+        <div class="sound-warn">
+          ⚠️ お使いのブラウザ（iOS/iPadOS Safari 等）は <code>.ogg</code>（Ogg Vorbis）の再生に非対応の場合があります。効果音（Web Audio API）は正常に鳴ります。
+        </div>
+      ` : ''}
+
+      <div class="sound-controls">
+        <label class="sound-toggle-row">
+          <span>🎵 BGM 再生</span>
+          <input type="checkbox" id="snd-bgm-enabled" ${state.bgmEnabled ? 'checked' : ''} />
+        </label>
+
+        <div class="sound-slider-row">
+          <div class="sound-slider-head">
+            <label for="snd-bgm-vol">BGM 音量</label>
+            <strong id="snd-bgm-vol-val">${Math.round(state.bgmVolume * 100)}%</strong>
+          </div>
+          <input type="range" id="snd-bgm-vol" min="0" max="100" step="5" value="${Math.round(state.bgmVolume * 100)}" />
+        </div>
+
+        <div class="sound-slider-row">
+          <div class="sound-slider-head">
+            <label for="snd-se-vol">効果音（SE）音量</label>
+            <strong id="snd-se-vol-val">${Math.round(state.seVolume * 100)}%</strong>
+          </div>
+          <input type="range" id="snd-se-vol" min="0" max="100" step="5" value="${Math.round(state.seVolume * 100)}" />
+        </div>
+      </div>
+
+      <h3 class="about-heading">全13曲 BGM 試聴（audio/ 収録）</h3>
+      <div class="track-grid">${trackButtons}</div>
+      <p class="guide-note">※ 別の画面へ移動するか「画面のBGMに戻す」を押すと、その画面のBGMへ切り替わります。</p>
+    `;
+
+    const bgmCheck = contentEl.querySelector('#snd-bgm-enabled');
+    const bgmSlider = contentEl.querySelector('#snd-bgm-vol');
+    const bgmVal = contentEl.querySelector('#snd-bgm-vol-val');
+    const seSlider = contentEl.querySelector('#snd-se-vol');
+    const seVal = contentEl.querySelector('#snd-se-vol-val');
+
+    bgmCheck.addEventListener('change', () => {
+      NYGP.Store.setBgmEnabled(bgmCheck.checked);
+      if (bgmCheck.checked && NYGP.Store.getState().muted) {
+        NYGP.Store.setMuted(false);
+      }
+      NYGP.Audio.syncBgmSettings();
+    });
+
+    bgmSlider.addEventListener('input', () => {
+      const v = Number(bgmSlider.value) / 100;
+      bgmVal.textContent = `${bgmSlider.value}%`;
+      NYGP.Store.setBgmVolume(v);
+      NYGP.Audio.syncBgmSettings();
+    });
+
+    seSlider.addEventListener('input', () => {
+      const v = Number(seSlider.value) / 100;
+      seVal.textContent = `${seSlider.value}%`;
+      NYGP.Store.setSeVolume(v);
+    });
+    seSlider.addEventListener('change', () => {
+      NYGP.Audio.coin();
+    });
+
+    contentEl.querySelectorAll('.track-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tid = btn.dataset.trackId;
+        if (NYGP.Store.getState().muted) NYGP.Store.setMuted(false);
+        if (!NYGP.Store.getState().bgmEnabled) {
+          NYGP.Store.setBgmEnabled(true);
+          bgmCheck.checked = true;
+        }
+        NYGP.Audio.unlock();
+        NYGP.Audio.tap();
+        NYGP.Audio.playBgm(tid, { forceRestart: true });
+        contentEl.querySelectorAll('.track-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+      });
+    });
+
+    NYGP.Modal.open({
+      title: '🎵 サウンド設定・BGM試聴',
+      content: contentEl,
+      actions: [
+        {
+          label: '画面のBGMに戻す',
+          variant: 'secondary',
+          closeOnClick: false,
+          onClick: () => {
+            const target = currentRoute === 'portal' ? 'portal' : currentRoute;
+            NYGP.Audio.playBgm(target);
+            contentEl.querySelectorAll('.track-btn').forEach((b) => {
+              b.classList.toggle('is-active', b.dataset.trackId === target);
+            });
+          }
+        },
+        { label: '閉じる', variant: 'primary' }
+      ]
+    });
   }
 
   function openSkinsModal() {
@@ -284,11 +413,17 @@ SOFTWARE.</pre>
       <h3 class="about-heading">メンテナンス・ヘルプ</h3>
       <div class="about-actions-grid">
         <a class="btn btn-secondary btn-sm" href="${NYGP.CONFIG.manualPath}" target="_blank" rel="noopener">📖 オンラインマニュアル</a>
+        <button type="button" class="btn btn-secondary btn-sm" id="info-open-sound">🎵 サウンド設定・BGM試聴</button>
         <button type="button" class="btn btn-secondary btn-sm" id="info-purge-cache">🔄 キャッシュ削除して最新化</button>
         <button type="button" class="btn btn-secondary btn-sm" id="info-install-help">📲 全画面・インストール案内</button>
         <button type="button" class="btn btn-danger-outline btn-sm" id="info-reset-data">🗑 セーブデータ初期化</button>
       </div>
     `;
+
+    contentEl.querySelector('#info-open-sound').addEventListener('click', () => {
+      NYGP.Modal.close();
+      openSoundModal();
+    });
 
     contentEl.querySelector('#info-purge-cache').addEventListener('click', () => {
       NYGP.Audio.tap();
@@ -407,8 +542,18 @@ SOFTWARE.</pre>
         NYGP.Audio.unlock();
         NYGP.Audio.tap();
       }
+      NYGP.Audio.syncBgmSettings();
       NYGP.Modal.showToast(muted ? 'サウンドをオフにしました' : 'サウンドをオンにしました', 'info');
     });
+
+    // Unlock Web Audio & start scene BGM on the very first user gesture anywhere
+    const firstGestureUnlock = () => {
+      NYGP.Audio.unlock();
+      document.removeEventListener('pointerdown', firstGestureUnlock);
+      document.removeEventListener('keydown', firstGestureUnlock);
+    };
+    document.addEventListener('pointerdown', firstGestureUnlock, { passive: true });
+    document.addEventListener('keydown', firstGestureUnlock, { passive: true });
 
     els.fullscreenBtn.addEventListener('click', toggleFullscreen);
     els.installBtn.addEventListener('click', handleInstallClick);
@@ -454,5 +599,5 @@ SOFTWARE.</pre>
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { openRoute, openInfoModal, purgeCachesAndReload };
+  return { openRoute, openInfoModal, openSoundModal, purgeCachesAndReload };
 })();

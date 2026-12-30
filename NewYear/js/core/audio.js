@@ -1,4 +1,4 @@
-/* New Year Game Pack - Web Audio API Synthesizer (Zero External Files) */
+/* New Year Game Pack - Web Audio API Synthesizer + BGM Manager */
 'use strict';
 
 window.NYGP = window.NYGP || {};
@@ -6,8 +6,260 @@ window.NYGP = window.NYGP || {};
 NYGP.Audio = (function () {
   let ctx = null;
 
+  // BGM Player State
+  let bgmEl = null;
+  let desiredTrackId = 'portal';
+  let activeTrackId = null;
+  let fadeTimer = null;
+  let duckFactor = 1.0;
+  let duckTimer = null;
+  let unlocked = false;
+  let bgmStatus = 'idle'; // idle | playing | blocked | unsupported | error
+
+  function getState() {
+    return NYGP.Store ? NYGP.Store.getState() : { muted: false, bgmEnabled: true, bgmVolume: 0.45, seVolume: 0.85 };
+  }
+
+  function getSeScale() {
+    const s = getState();
+    return s.muted ? 0 : (Number.isFinite(s.seVolume) ? s.seVolume : 0.85);
+  }
+
+  function getTargetBgmVolume() {
+    const s = getState();
+    if (s.muted || !s.bgmEnabled) return 0;
+    const base = Number.isFinite(s.bgmVolume) ? s.bgmVolume : 0.45;
+    return Math.min(1, Math.max(0, base * duckFactor));
+  }
+
+  function ensureBgmElement() {
+    if (bgmEl) return bgmEl;
+    bgmEl = document.createElement('audio');
+    bgmEl.loop = true;
+    bgmEl.preload = 'none';
+    bgmEl.playsInline = true;
+    bgmEl.setAttribute('playsinline', '');
+    bgmEl.setAttribute('webkit-playsinline', '');
+    bgmEl.volume = 0;
+
+    bgmEl.addEventListener('playing', () => {
+      bgmStatus = 'playing';
+    });
+    bgmEl.addEventListener('error', () => {
+      bgmStatus = isOggSupported() ? 'error' : 'unsupported';
+    });
+    return bgmEl;
+  }
+
+  function isOggSupported() {
+    const el = ensureBgmElement();
+    if (!el.canPlayType) return false;
+    const vorbis = el.canPlayType('audio/ogg; codecs="vorbis"');
+    const generic = el.canPlayType('audio/ogg');
+    return vorbis !== '' || generic !== '';
+  }
+
+  function getTrackMeta(trackId) {
+    const tracks = NYGP.CONFIG && NYGP.CONFIG.bgmTracks;
+    if (!tracks) return null;
+    return tracks[trackId] || null;
+  }
+
+  function buildTrackUrl(trackMeta, ext) {
+    const buildId = NYGP.CONFIG && NYGP.CONFIG.buildId;
+    const query = buildId && !buildId.startsWith('__')
+      ? `?v=${encodeURIComponent(buildId)}`
+      : '';
+    return `./audio/${trackMeta.file}.${ext}${query}`;
+  }
+
+  function pickSupportedExt(el) {
+    // Prefer Ogg Vorbis (bundled format). Also future-proof for m4a/mp3 on iOS Safari.
+    if (isOggSupported()) return 'ogg';
+    if (el.canPlayType && el.canPlayType('audio/mp4; codecs="mp4a.40.2"') !== '') return 'm4a';
+    if (el.canPlayType && el.canPlayType('audio/mpeg') !== '') return 'mp3';
+    return null;
+  }
+
+  function stopFade() {
+    if (fadeTimer) {
+      clearInterval(fadeTimer);
+      fadeTimer = null;
+    }
+  }
+
+  function fadeVolumeTo(target, durationMs, onDone) {
+    const el = ensureBgmElement();
+    stopFade();
+    const clampedTarget = Math.min(1, Math.max(0, target));
+    const start = el.volume;
+    const diff = clampedTarget - start;
+    if (Math.abs(diff) < 0.01 || durationMs <= 0) {
+      el.volume = clampedTarget;
+      if (onDone) onDone();
+      return;
+    }
+    const steps = Math.max(4, Math.floor(durationMs / 40));
+    let step = 0;
+    fadeTimer = setInterval(() => {
+      step += 1;
+      const ratio = step / steps;
+      el.volume = Math.min(1, Math.max(0, start + diff * ratio));
+      if (step >= steps) {
+        stopFade();
+        el.volume = clampedTarget;
+        if (onDone) onDone();
+      }
+    }, 40);
+  }
+
+  function startBgmPlayback(trackId, options) {
+    const opts = options || {};
+    const meta = getTrackMeta(trackId);
+    if (!meta) return;
+
+    desiredTrackId = trackId;
+
+    const el = ensureBgmElement();
+    const s = getState();
+
+    // Pause cleanly if muted or BGM disabled
+    if (s.muted || !s.bgmEnabled) {
+      fadeVolumeTo(0, 180, () => {
+        el.pause();
+        bgmStatus = 'idle';
+      });
+      return;
+    }
+
+    if (!isOggSupported()) {
+      bgmStatus = 'unsupported';
+      // Still allow future m4a/mp3 fallback if present on server; avoid noisy retries on pure ogg.
+      const altExt = pickSupportedExt(el);
+      if (!altExt || altExt === 'ogg') return;
+    }
+
+    const ext = isOggSupported() ? 'ogg' : pickSupportedExt(el);
+    if (!ext) {
+      bgmStatus = 'unsupported';
+      return;
+    }
+
+    const nextSrc = buildTrackUrl(meta, ext);
+    const sameTrack = activeTrackId === trackId && el.dataset.src === nextSrc;
+
+    if (sameTrack && !opts.forceRestart) {
+      if (el.paused) {
+        el.volume = 0;
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            bgmStatus = 'playing';
+            fadeVolumeTo(getTargetBgmVolume(), 320);
+          }).catch(() => {
+            bgmStatus = 'blocked';
+          });
+        }
+      } else {
+        fadeVolumeTo(getTargetBgmVolume(), 240);
+      }
+      return;
+    }
+
+    const switchNow = () => {
+      activeTrackId = trackId;
+      el.dataset.src = nextSrc;
+      el.src = nextSrc;
+      el.loop = opts.loop !== undefined ? Boolean(opts.loop) : true;
+      el.currentTime = 0;
+      el.volume = 0;
+      el.load();
+
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          bgmStatus = 'playing';
+          fadeVolumeTo(getTargetBgmVolume(), 420);
+        }).catch(() => {
+          bgmStatus = 'blocked';
+        });
+      }
+    };
+
+    if (!el.paused && el.volume > 0.02) {
+      fadeVolumeTo(0, 220, switchNow);
+    } else {
+      switchNow();
+    }
+  }
+
+  function playBgm(trackId, options) {
+    desiredTrackId = trackId;
+    if (!unlocked) {
+      // Remember requested track; start automatically on first user gesture.
+      return;
+    }
+    startBgmPlayback(trackId, options);
+  }
+
+  function stopBgm() {
+    if (!bgmEl) return;
+    fadeVolumeTo(0, 200, () => {
+      bgmEl.pause();
+      activeTrackId = null;
+      bgmStatus = 'idle';
+    });
+  }
+
+  function syncBgmSettings() {
+    const s = getState();
+    if (!bgmEl && !unlocked) return;
+    if (s.muted || !s.bgmEnabled) {
+      if (bgmEl && !bgmEl.paused) {
+        fadeVolumeTo(0, 160, () => {
+          bgmEl.pause();
+          bgmStatus = 'idle';
+        });
+      }
+    } else if (unlocked && desiredTrackId) {
+      startBgmPlayback(desiredTrackId);
+    }
+  }
+
+  function duckBgm(factor, durationMs) {
+    if (duckTimer) {
+      clearTimeout(duckTimer);
+      duckTimer = null;
+    }
+    duckFactor = Math.min(1, Math.max(0.15, factor));
+    if (bgmEl && !bgmEl.paused) {
+      fadeVolumeTo(getTargetBgmVolume(), 140);
+    }
+    if (durationMs && durationMs > 0) {
+      duckTimer = setTimeout(() => {
+        duckFactor = 1.0;
+        if (bgmEl && !bgmEl.paused) {
+          fadeVolumeTo(getTargetBgmVolume(), 380);
+        }
+        duckTimer = null;
+      }, durationMs);
+    }
+  }
+
+  function getBgmInfo() {
+    const meta = getTrackMeta(activeTrackId || desiredTrackId);
+    return {
+      trackId: activeTrackId || desiredTrackId,
+      title: meta ? meta.title : '—',
+      file: meta ? `${meta.file}.ogg` : '',
+      status: bgmStatus,
+      oggSupported: isOggSupported()
+    };
+  }
+
+  // ---------- Web Audio API SE Synthesizer ----------
   function ensureContext() {
-    if (NYGP.Store && NYGP.Store.getState().muted) return null;
+    if (getState().muted) return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
     if (!ctx) {
@@ -24,10 +276,19 @@ NYGP.Audio = (function () {
   }
 
   function unlock() {
+    const wasUnlocked = unlocked;
+    unlocked = true;
     ensureContext();
+    if (!wasUnlocked || (bgmEl && bgmEl.paused && bgmStatus === 'blocked')) {
+      if (desiredTrackId && !getState().muted && getState().bgmEnabled) {
+        startBgmPlayback(desiredTrackId);
+      }
+    }
   }
 
   function playTone(freq, duration, options) {
+    const scale = getSeScale();
+    if (scale <= 0) return;
     const ac = ensureContext();
     if (!ac) return;
     const opts = options || {};
@@ -41,9 +302,9 @@ NYGP.Audio = (function () {
       osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.endFreq), now + duration);
     }
 
-    const peak = opts.volume !== undefined ? opts.volume : 0.14;
+    const peak = (opts.volume !== undefined ? opts.volume : 0.14) * scale;
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(peak, now + (opts.attack || 0.01));
+    gain.gain.linearRampToValueAtTime(Math.max(0.0001, peak), now + (opts.attack || 0.01));
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
@@ -53,6 +314,8 @@ NYGP.Audio = (function () {
   }
 
   function playNoiseBurst(duration, delay, filterFreq, volume) {
+    const scale = getSeScale();
+    if (scale <= 0) return;
     const ac = ensureContext();
     if (!ac) return;
     const now = ac.currentTime + (delay || 0);
@@ -71,7 +334,7 @@ NYGP.Audio = (function () {
     filter.Q.setValueAtTime(1.8, now);
 
     const gain = ac.createGain();
-    gain.gain.setValueAtTime(volume || 0.12, now);
+    gain.gain.setValueAtTime(Math.max(0.0001, (volume || 0.12) * scale), now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     src.connect(filter);
@@ -80,20 +343,36 @@ NYGP.Audio = (function () {
     src.start(now);
   }
 
+  // Pause BGM cleanly when tab is backgrounded / hidden
+  document.addEventListener('visibilitychange', () => {
+    if (!bgmEl) return;
+    if (document.hidden) {
+      if (!bgmEl.paused) bgmEl.pause();
+    } else if (unlocked && !getState().muted && getState().bgmEnabled && desiredTrackId) {
+      startBgmPlayback(desiredTrackId);
+    }
+  });
+
   return {
     unlock,
+    playBgm,
+    stopBgm,
+    syncBgmSettings,
+    duckBgm,
+    getBgmInfo,
+    isOggSupported,
 
     tap() {
       playTone(680, 0.06, { type: 'triangle', endFreq: 420, volume: 0.09 });
     },
 
     coin() {
-      playTone(987.77, 0.12, { type: 'sine', volume: 0.12 }); // B5
-      playTone(1318.51, 0.24, { type: 'sine', delay: 0.08, volume: 0.13 }); // E6
+      playTone(987.77, 0.12, { type: 'sine', volume: 0.12 });
+      playTone(1318.51, 0.24, { type: 'sine', delay: 0.08, volume: 0.13 });
     },
 
     shakeRattle() {
-      // Simulate wooden omikuji box sticks rattling
+      duckBgm(0.45, 1100);
       const hits = [0.0, 0.09, 0.18, 0.27, 0.36, 0.45, 0.56, 0.67, 0.78];
       hits.forEach((t, idx) => {
         const pitch = 950 + (idx % 3) * 260 + Math.random() * 140;
@@ -103,8 +382,8 @@ NYGP.Audio = (function () {
     },
 
     reveal(rankId) {
+      duckBgm(0.32, 1300);
       if (rankId === 'daikichi') {
-        // Festive pentatonic Yo-scale celebration (D - E - G - A - B - D)
         const notes = [587.33, 659.25, 783.99, 880.0, 987.77, 1174.66];
         notes.forEach((f, i) => {
           playTone(f, 0.45, { type: 'triangle', delay: i * 0.075, volume: 0.14 });
@@ -121,7 +400,6 @@ NYGP.Audio = (function () {
         playTone(392.0, 0.32, { type: 'triangle', volume: 0.11 });
         playTone(329.63, 0.48, { type: 'triangle', delay: 0.15, volume: 0.11 });
       } else if (rankId === 'daikyo') {
-        // Dramatic shrine drum + descending chime
         playTone(110, 0.45, { type: 'sine', endFreq: 55, volume: 0.2 });
         playTone(349.23, 0.25, { type: 'sawtooth', delay: 0.12, volume: 0.04 });
         playTone(261.63, 0.55, { type: 'triangle', delay: 0.28, volume: 0.1 });
@@ -129,7 +407,7 @@ NYGP.Audio = (function () {
     },
 
     bell() {
-      // Calming Suzu / temple bell for tying omikuji
+      duckBgm(0.4, 900);
       playTone(880, 0.9, { type: 'sine', volume: 0.11 });
       playTone(1760, 0.55, { type: 'sine', volume: 0.05 });
       playTone(2637, 0.35, { type: 'sine', volume: 0.03 });
@@ -144,6 +422,56 @@ NYGP.Audio = (function () {
 
     error() {
       playTone(220, 0.14, { type: 'square', endFreq: 165, volume: 0.06 });
+    },
+
+    // ---------- Mochitsuki SE ----------
+    mochiPound(combo) {
+      const boost = Math.min(1.35, 1 + (combo || 0) * 0.008);
+      // Warm deep wooden mortar + heavy mochi thud
+      playTone(138 * boost, 0.13, { type: 'sine', endFreq: 52, volume: 0.24 });
+      playTone(220 * boost, 0.07, { type: 'triangle', endFreq: 95, volume: 0.11 });
+      playNoiseBurst(0.055, 0, 520, 0.09);
+    },
+
+    mochiFlip(combo) {
+      const boost = Math.min(1.32, 1 + (combo || 0) * 0.008);
+      // Crisp wet slap + cheerful "hai!" high accent
+      playNoiseBurst(0.045, 0, 1750, 0.095);
+      playTone(620 * boost, 0.075, { type: 'triangle', endFreq: 780 * boost, volume: 0.11 });
+    },
+
+    mochiPerfect() {
+      playTone(1046.5, 0.09, { type: 'sine', volume: 0.08 });
+      playTone(1318.51, 0.14, { type: 'sine', delay: 0.04, volume: 0.07 });
+    },
+
+    mochiBonk() {
+      duckBgm(0.45, 450);
+      // Comic collision "GOTSUN!"
+      playTone(260, 0.16, { type: 'sawtooth', endFreq: 85, volume: 0.16 });
+      playTone(190, 0.22, { type: 'square', delay: 0.04, endFreq: 68, volume: 0.09 });
+      playNoiseBurst(0.11, 0, 900, 0.14);
+    },
+
+    mochiCountdown() {
+      playTone(587.33, 0.12, { type: 'triangle', volume: 0.13 });
+    },
+
+    mochiGo() {
+      playTone(880, 0.18, { type: 'triangle', volume: 0.16 });
+      playTone(1174.66, 0.34, { type: 'triangle', delay: 0.06, volume: 0.16 });
+    },
+
+    mochiFever() {
+      [587.33, 783.99, 987.77, 1174.66].forEach((f, i) => {
+        playTone(f, 0.22, { type: 'triangle', delay: i * 0.045, volume: 0.1 });
+      });
+    },
+
+    mochiFinish() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        playTone(f, 0.34, { type: 'triangle', delay: i * 0.08, volume: 0.13 });
+      });
     }
   };
 })();

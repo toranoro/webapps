@@ -16,7 +16,7 @@
         <span class="m-brand-mark" aria-hidden="true">🎍</span>
         <div>
           <h1>お正月ゲーム！！ オンラインマニュアル</h1>
-          <p class="m-sub">New Year Game Pack — Ver. 0.1.0（プロトタイプ版）</p>
+          <p class="m-sub">New Year Game Pack — Ver. 0.2.0（おみくじ・高速餅つき収録）</p>
         </div>
       </div>
       <a href="../index.html" class="m-back-btn">← アプリへ戻る</a>
@@ -30,6 +30,7 @@
         <li><a href="#overview">アプリの概要・対応環境</a></li>
         <li><a href="#controls">画面の見かたと共通ボタン</a></li>
         <li><a href="#omikuji">遊び方：第1弾「おみくじ」</a></li>
+        <li><a href="#mochitsuki">遊び方：第2弾「高速餅つき」</a></li>
         <li><a href="#install">全画面表示・アプリのインストール方法</a></li>
         <li><a href="#cache">キャッシュ無効化と最新版の更新</a></li>
         <li><a href="#roadmap">今後の収録予定ゲーム（全10種）</a></li>
@@ -64,7 +65,8 @@
         <tbody>
           <tr><td><code>← 戻る</code></td><td>ゲーム画面からポータル（ゲーム選択画面）へ戻ります。</td></tr>
           <tr><td><code>🪙 コイン数</code></td><td>現在の所持お正月コインを表示します。</td></tr>
-          <tr><td><code>🔊 / 🔇</code></td><td>効果音（Web Audio API シンセ音）の ON / OFF を切り替えます。設定はブラウザに保存されます。</td></tr>
+          <tr><td><code>🔊 / 🔇</code></td><td>効果音およびBGMの ON / OFF を一括で切り替えます。設定はブラウザに保存されます。</td></tr>
+          <tr><td><code>🎵 BGM・音量</code></td><td>ポータル下部または <code>ⓘ</code> モーダルから開き、BGMのON/OFF・BGM音量・SE音量の調整と、全13曲のBGM試聴ができます。</td></tr>
           <tr><td><code>📲</code></td><td>アプリをインストール（またはホーム画面に追加）する案内を表示します。</td></tr>
           <tr><td><code>⛶ / 🗗</code></td><td>全画面表示の開始／解除を切り替えます（iOS Safariでは全画面起動手順を表示します）。</td></tr>
           <tr><td>右下の <code>ⓘ</code></td><td>著作権表示（MITライセンス）、ビルド情報、キャッシュ削除、マニュアルへのリンクを表示します。</td></tr>
@@ -92,8 +94,25 @@
       <p class="m-note">※ セーブデータ（コイン・履歴・スキン・音量設定）はブラウザの <code>localStorage</code> に自動保存されます。</p>
     </section>
 
+    <section id="mochitsuki" class="m-card">
+      <h2>4. 遊び方：第2弾「高速餅つき」</h2>
+      <ol>
+        <li>ポータル画面の「#02 高速餅つき」カードをタップすると専用BGMとともにスタート画面が開きます。</li>
+        <li>難易度（<strong>のんびり</strong> / <strong>お祭り</strong> / <strong>爆速</strong>）を選び、「餅つきスタート！」を押します。</li>
+        <li>画面の案内に合わせて、<strong>左「ペッタン！」→ 右「はい！」</strong>を交互にタップします（PCでは <code>A</code> / <code>←</code> / <code>F</code> と <code>D</code> / <code>→</code> / <code>J</code> キーにも対応）。</li>
+        <li>同じ側を続けて押してしまうと<strong>手がぶつかってミス</strong>（ライフ減少・コンボリセット）になります。</li>
+        <li>お餅の周りのリズムリングが光るタイミングに合わせると「<strong>ぴったり！+5</strong>」ボーナスが入り、コンボが増えるほどテンポアップして高得点が狙えます！</li>
+        <li>終了後、スコアに応じた<strong>称号</strong>（見習いもちっ子〜神速・餅神さま）とお正月コインを獲得できます。</li>
+      </ol>
+      <h3>解放できるコレクションスキン</h3>
+      <ul>
+        <li>🔨 <strong>黄金の杵</strong>：高速餅つきで600点以上（餅つき名人）を達成</li>
+        <li>🎍 <strong>紅白お鏡餅</strong>：高速餅つきで30コンボ以上を達成</li>
+      </ul>
+    </section>
+
     <section id="install" class="m-card">
-      <h2>4. 全画面表示・アプリのインストール方法</h2>
+      <h2>5. 全画面表示・アプリのインストール方法</h2>
       <h3>PC（Google Chrome）</h3>
       <ul>
         <li>ヘッダー右上の <code>⛶</code> ボタンで全画面表示になります（<code>Esc</code> キーで解除）。</li>
@@ -113,7 +132,7 @@
     </section>
 
     <section id="cache" class="m-card">
-      <h2>5. キャッシュ無効化と最新版の更新</h2>
+      <h2>6. キャッシュ無効化と最新版の更新</h2>
       <p>
         本アプリは改修後の最新バージョンが確実に反映されるよう、以下の対策を行っています。
       </p>
@@ -130,10 +149,10 @@
     </section>
 
     <section id="roadmap" class="m-card">
-      <h2>6. 今後の収録予定ゲーム（全10種）</h2>
+      <h2>7. 今後の収録予定ゲーム（全10種）</h2>
       <ol>
         <li><strong>おみくじ</strong>（運試し・おまけ）— <em>公開中！</em></li>
-        <li>高速餅つき（リズム・連打）— 準備中</li>
+        <li><strong>高速餅つき</strong>（リズム・連打）— <em>公開中！</em></li>
         <li>福笑い（パズル・お絵描き）— 準備中</li>
         <li>だるま落とし（タイミング）— 準備中</li>
         <li>凧揚げ（エンドレスラン）— 準備中</li>
@@ -146,13 +165,17 @@
     </section>
 
     <section id="license" class="m-card">
-      <h2>7. 著作権・MITライセンス</h2>
+      <h2>8. 著作権・MITライセンス</h2>
       <p>
         本アプリは <strong>MIT License</strong> の下で提供されます。<br />
         Copyright (c) 2026 New Year Game Pack Contributors
       </p>
       <p>
-        外部ライブラリ・外部フォント・外部画像・外部音声ファイルは一切使用していません。
+        効果音は Web Audio API シンセ音、BGM は同梱の <code>audio/</code> フォルダ内音源（Ogg Vorbis 形式・全13曲）を使用しています。<br />
+        外部ライブラリ・外部フレームワーク・外部フォント・外部画像は一切使用していません。
+      </p>
+      <p class="m-note">
+        ※ Ogg Vorbis（<code>.ogg</code>）形式のため、iOS / iPadOS Safari ではBGMが再生されない場合があります（効果音は正常に動作します）。
       </p>
     </section>
   </main>

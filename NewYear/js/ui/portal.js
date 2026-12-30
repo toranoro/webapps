@@ -16,8 +16,12 @@ NYGP.Portal = (function () {
     const unlockedCount = state.skins.unlocked.length;
     const totalSkins = NYGP.CONFIG.skins.length;
 
+    const readyCount = NYGP.CONFIG.games.filter((g) => g.status === 'ready').length;
+    const totalCount = NYGP.CONFIG.games.length;
+
     const cardsHtml = NYGP.CONFIG.games.map((game) => {
       const isReady = game.status === 'ready';
+      const hi = state.highScores && state.highScores[game.id];
       const badge = isReady
         ? (game.id === 'omikuji' && freeAvailable
           ? '<span class="card-badge badge-free">無料あり</span>'
@@ -41,6 +45,7 @@ NYGP.Portal = (function () {
           <div class="card-meta">
             <span>${game.genre}</span>
             <span class="card-stars" aria-label="難易度 ${game.difficulty}">${renderStars(game.difficulty)}</span>
+            ${hi ? `<span class="card-highscore">ベスト: ${hi}点</span>` : ''}
           </div>
           <p class="card-desc">${game.description}</p>
         </button>
@@ -55,7 +60,7 @@ NYGP.Portal = (function () {
             <p class="hero-kicker">迎春・ミニゲームパック（プロトタイプ）</p>
             <h1 class="hero-title">${NYGP.CONFIG.appName}</h1>
             <p class="hero-sub">
-              まずは第1弾「おみくじ」が遊べます！コインを貯めてスキンを集めよう。
+              「おみくじ」＆「高速餅つき」が遊べます！コインを貯めてスキンを集めよう。
             </p>
             <div class="hero-stats">
               <span class="stat-chip">🪙 <strong>${state.coins}</strong> コイン</span>
@@ -71,8 +76,8 @@ NYGP.Portal = (function () {
 
         <section class="games-section" aria-label="ゲーム一覧">
           <div class="section-head">
-            <h2 class="section-title">収録ミニゲーム（全10種・順次追加）</h2>
-            <span class="section-note">公開中 1 / 10</span>
+            <h2 class="section-title">収録ミニゲーム（全${totalCount}種・順次追加）</h2>
+            <span class="section-note">公開中 ${readyCount} / ${totalCount}</span>
           </div>
           <div class="games-grid">
             ${cardsHtml}
@@ -82,6 +87,7 @@ NYGP.Portal = (function () {
         <footer class="portal-footer">
           <div class="portal-footer-links">
             <button type="button" class="link-btn" id="portal-open-skins">🎁 スキン確認</button>
+            <button type="button" class="link-btn" id="portal-open-sound">🎵 BGM・音量</button>
             <a class="link-btn" href="${NYGP.CONFIG.manualPath}" target="_blank" rel="noopener">📖 マニュアル</a>
           </div>
           <span class="portal-version">Ver. ${NYGP.CONFIG.version}</span>
@@ -101,6 +107,12 @@ NYGP.Portal = (function () {
       callbacks.onOpenSkins();
     });
 
+    container.querySelector('#portal-open-sound').addEventListener('click', () => {
+      NYGP.Audio.unlock();
+      NYGP.Audio.tap();
+      if (callbacks.onOpenSound) callbacks.onOpenSound();
+    });
+
     container.querySelectorAll('.game-card').forEach((card) => {
       card.addEventListener('click', () => {
         NYGP.Audio.unlock();
@@ -112,6 +124,30 @@ NYGP.Portal = (function () {
           callbacks.onOpenGame(game.id);
         } else {
           NYGP.Audio.error();
+          const hasBgm = NYGP.CONFIG.bgmTracks && NYGP.CONFIG.bgmTracks[game.id];
+          const actions = [
+            { label: '閉じる', variant: 'secondary' }
+          ];
+          if (hasBgm) {
+            actions.push({
+              label: '🎵 BGMを試聴',
+              variant: 'gold',
+              closeOnClick: false,
+              onClick: () => {
+                if (NYGP.Store.getState().muted) NYGP.Store.setMuted(false);
+                if (!NYGP.Store.getState().bgmEnabled) NYGP.Store.setBgmEnabled(true);
+                NYGP.Audio.unlock();
+                NYGP.Audio.playBgm(game.id, { forceRestart: true });
+                NYGP.Modal.showToast(`♪ ${hasBgm.title} を試聴中`, 'gold');
+              }
+            });
+          }
+          actions.push({
+            label: '🎋 おみくじへ',
+            variant: 'primary',
+            onClick: () => callbacks.onOpenGame('omikuji')
+          });
+
           NYGP.Modal.open({
             title: `${game.emoji} ${game.title}（準備中）`,
             content: `
@@ -123,18 +159,12 @@ NYGP.Portal = (function () {
                   <dt>プレイ人数</dt><dd>${game.players}</dd>
                   <dt>実装難易度</dt><dd>${renderStars(game.difficulty)}</dd>
                   <dt>内容</dt><dd>${game.description}</dd>
+                  ${hasBgm ? `<dt>収録BGM</dt><dd>♪ ${hasBgm.title}</dd>` : ''}
                 </dl>
                 <p class="soon-hint">まずは「おみくじ」でお正月コインと限定スキンを集めてお待ちください♪</p>
               </div>
             `,
-            actions: [
-              { label: '閉じる', variant: 'secondary' },
-              {
-                label: '🎋 おみくじへ',
-                variant: 'primary',
-                onClick: () => callbacks.onOpenGame('omikuji')
-              }
-            ]
+            actions
           });
         }
       });

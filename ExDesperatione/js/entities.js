@@ -45,7 +45,7 @@
   }
 
   function spawnEnemyBullet(game, x, y, vx, vy, color = "#ff3b7c", r = 5, shape = "orb", extra = {}) {
-    if (game.enemyBullets.length > 520) return; // safety cap for mobile FPS
+    if (game.enemyBullets.length > 640) return; // safety cap for mobile FPS
     game.enemyBullets.push({
       x, y, vx, vy, color, r, shape,
       age: 0,
@@ -110,7 +110,9 @@
   }
 
   function spawnExplosion(game, x, y, count = 14, color = "#ffae3b", size = 3.5) {
-    for (let i = 0; i < count; i++) {
+    const budget = Math.max(0, 260 - game.particles.length);
+    const n = Math.min(count, budget);
+    for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
       const spd = 30 + Math.random() * 190;
       game.particles.push({
@@ -123,14 +125,16 @@
         color: i % 3 === 0 ? "#ffffff" : color
       });
     }
-    game.rings.push({
-      x, y,
-      r: 4,
-      maxR: 18 + count * 2.1,
-      life: 0.35,
-      maxLife: 0.35,
-      color
-    });
+    if (game.rings.length < 40) {
+      game.rings.push({
+        x, y,
+        r: 4,
+        maxR: 18 + count * 2.1,
+        life: 0.35,
+        maxLife: 0.35,
+        color
+      });
+    }
   }
 
   function spawnPopup(game, x, y, text, color = "#fff4a3") {

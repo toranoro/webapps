@@ -7,7 +7,7 @@
  */
 'use strict';
 
-const BUILD_ID = '20261230-180145';
+const BUILD_ID = '20261230-192825';
 
 async function purgeAllCaches() {
   if (!self.caches) return 0;
@@ -54,8 +54,18 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
+  // Let HTML5 audio/video Range requests bypass SW fetch interception cleanly.
+  if (req.headers.has('range')) return;
+
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Also pass audio files straight to the network (avoiding SW streaming overhead).
+  if (url.pathname.toLowerCase().endsWith('.ogg') ||
+      url.pathname.toLowerCase().endsWith('.m4a') ||
+      url.pathname.toLowerCase().endsWith('.mp3')) {
+    return;
+  }
 
   // Always bypass HTTP cache and Service Worker CacheStorage.
   event.respondWith(
