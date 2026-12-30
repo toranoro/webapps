@@ -36,32 +36,32 @@ NYGP.Games.kendama = (function () {
     base: {
       id: 'base', label: '中皿（底の皿）', short: '中皿',
       dx: 0, dy: 58, nx: 0, ny: 1,
-      rx: 22, ry: 11, catchR: 50, color: '#15803d',
-      holdDot: 0.32, catchDot: 0.38,
+      rx: 22, ry: 11, catchR: 58, color: '#15803d',
+      holdDot: 0.24, catchDot: 0.28,
       hintNeedFlip: 'まず 180° ひっくり返して 中皿を上に！',
-      hintReady: '中皿が上向き！グイッと上げてピタッ！'
+      hintReady: '中皿が上向き！しゃくり上げてピタッ！'
     },
     big: {
       id: 'big', label: '大皿（右の皿）', short: '大皿',
       dx: 48, dy: -18, nx: 0.92, ny: -0.38,
-      rx: 22, ry: 13, catchR: 50, color: '#d97706',
-      holdDot: 0.28, catchDot: 0.34,
+      rx: 22, ry: 13, catchR: 58, color: '#d97706',
+      holdDot: 0.22, catchDot: 0.24,
       hintNeedFlip: '左へ傾けて 大皿（右）を上に！',
-      hintReady: '大皿が上向き！クィッと上げてピタッ！'
+      hintReady: '大皿が上向き！クィッとしゃくって乗せろ！'
     },
     small: {
       id: 'small', label: '小皿（左の皿）', short: '小皿',
       dx: -46, dy: -18, nx: -0.92, ny: -0.38,
-      rx: 19, ry: 12, catchR: 46, color: '#0284c7',
-      holdDot: 0.28, catchDot: 0.34,
+      rx: 19, ry: 12, catchR: 54, color: '#0284c7',
+      holdDot: 0.22, catchDot: 0.24,
       hintNeedFlip: '右へ傾けて 小皿（左）を上に！',
-      hintReady: '小皿が上向き！クィッと上げてピタッ！'
+      hintReady: '小皿が上向き！クィッとしゃくって乗せろ！'
     },
     spike: {
       id: 'spike', label: 'けん先（とめけん）', short: 'けん先',
       dx: 0, dy: -66, nx: 0, ny: -1,
-      rx: 12, ry: 12, catchR: 40, color: '#be123c',
-      holdDot: 0.12, catchDot: 0.48,
+      rx: 12, ry: 12, catchR: 48, color: '#be123c',
+      holdDot: 0.08, catchDot: 0.36,
       hintNeedFlip: 'けん先を上に戻して狙おう！',
       hintReady: '真っ直ぐ浮かせてプスッと刺せ！'
     }
@@ -263,7 +263,7 @@ NYGP.Games.kendama = (function () {
   }
 
   // Launch the ball OPPOSITE to current gravity (toward ceiling!)
-  function launchBall(upStrength, sideImpulse) {
+  function launchBall(upStrength, sideImpulse, customLabel) {
     if (phase !== 'playing') return;
     const tid = getCurrentTargetId();
     const cup = CUPS[tid];
@@ -279,16 +279,16 @@ NYGP.Games.kendama = (function () {
 
     const cw = getCupWorld(tid);
     const minSweet = tid === 'spike' ? 620 : (tid === 'base' ? 560 : 590);
-    const impulse = Math.max(280, Math.min(980, upStrength));
+    const impulse = Math.max(380, Math.min(980, upStrength));
     lastLaunchSpeed = impulse;
 
     // Lateral offset to target cup along axis perpendicular to gravity
     const relX = cw.x - ball.x;
     const relY = cw.y - ball.y;
     const latDiff = relX * sideX + relY * sideY;
-    const sweet = Math.abs(impulse - minSweet) < 180;
-    const assistLat = (cupUpDot(tid) > cup.catchDot && sweet) ? latDiff * 1.4 : latDiff * 0.45;
-    const latVel = (sideImpulse || 0) * 0.3 + assistLat;
+    const sweet = Math.abs(impulse - minSweet) < 220;
+    const assistLat = (cupUpDot(tid) > cup.catchDot && sweet) ? latDiff * 1.7 : latDiff * 0.65;
+    const latVel = (sideImpulse || 0) * 0.28 + assistLat;
 
     ball.vx = upX * impulse + sideX * latVel;
     ball.vy = upY * impulse + sideY * latVel;
@@ -298,8 +298,8 @@ NYGP.Games.kendama = (function () {
     tossMinHeightProj = ball.x * gravX + ball.y * gravY;
     NYGP.Audio.kendamaToss();
 
-    const label = impulse > 820 ? '強すぎっ！' : (impulse < 420 ? 'ふわっ…' : 'グイッ！');
-    const col = impulse > 820 ? '#b91c1c' : (impulse < 420 ? '#64748b' : cup.color);
+    const label = customLabel || (impulse > 840 ? '強すぎっ！' : (impulse < 440 ? 'ふわっ…' : 'グイッ！'));
+    const col = impulse > 840 ? '#b91c1c' : (impulse < 440 ? '#64748b' : cup.color);
     spawnFloat(ken.x + upX * 82, ken.y + upY * 82, label, col, false);
   }
 
@@ -391,14 +391,20 @@ NYGP.Games.kendama = (function () {
       ball.vy += (sample.screenY || 0) * 14;
     }
 
-    // 3. Upward flick against gravity -> toss ball toward ceiling!
+    // 3. Upward flick OR "fishing-rod wrist flick (しゃくり)" -> toss ball upward!
     const now = performance.now();
     const upAcc = -(sample.screenX * gravX + sample.screenY * gravY);
-    if (now - lastGyroTossAt > 560 && (upAcc > 6.5 || (sample.isShake && sample.mag >= 11.2))) {
+    const wristFlick = sample.wristFlickMag || 0;
+    const zSnap = Math.abs(sample.az || 0);
+    const isRodFlick = wristFlick > 135 || zSnap > 7.8;
+
+    if (now - lastGyroTossAt > 420 && (upAcc > 5.0 || isRodFlick || (sample.isShake && sample.mag >= 9.6))) {
       lastGyroTossAt = now;
-      const upSpeed = 420 + Math.min(540, sample.mag * 30);
+      const powerFromRod = wristFlick > 135 ? (510 + Math.min(260, (wristFlick - 135) * 0.9)) : 0;
+      const powerFromAcc = 460 + Math.min(460, sample.mag * 26);
+      const upSpeed = Math.max(powerFromRod, powerFromAcc);
       const sideAcc = sample.screenX * (-gravY) + sample.screenY * gravX;
-      launchBall(upSpeed, sideAcc * 24);
+      launchBall(upSpeed, sideAcc * 18, isRodFlick ? 'しゃくりっ！' : undefined);
     }
   }
 
@@ -519,11 +525,10 @@ NYGP.Games.kendama = (function () {
         }
       }
 
-      // Gentle canvas bounds so oversized ball stays fully visible
-      if (ball.x < BALL_R + 6) { ball.x = BALL_R + 6; ball.vx = Math.abs(ball.vx) * 0.55; }
-      if (ball.x > CW - BALL_R - 6) { ball.x = CW - BALL_R - 6; ball.vx = -Math.abs(ball.vx) * 0.55; }
-      if (ball.y < BALL_R + 6) { ball.y = BALL_R + 6; ball.vy = Math.abs(ball.vy) * 0.45; }
-      if (ball.y > CH - BALL_R - 6) { ball.y = CH - BALL_R - 6; ball.vy = -Math.abs(ball.vy) * 0.45; }
+      // NO wall/ceiling/floor bounce clamps!
+      // Let the ball pass smoothly off the canvas edge with 100% momentum preserved
+      // so rotating & stopping the phone feels completely natural and unbounded.
+      // Only the physical braided string (STRING_LEN) limits how far it travels!
 
       // Lively idle sway when hanging quietly
       const gravDist = Math.abs((ball.x - anc.x) * (-gravY) + (ball.y - anc.y) * gravX);
@@ -789,6 +794,23 @@ NYGP.Games.kendama = (function () {
     drawKen(pal);
     drawTargetGuide();
     drawBall(pal);
+
+    // Subtle off-screen ball pointer when momentum carries the ball past canvas edge
+    if (ball.x < -12 || ball.x > CW + 12 || ball.y < -12 || ball.y > CH + 12) {
+      const ix = Math.max(18, Math.min(CW - 18, ball.x));
+      const iy = Math.max(54, Math.min(CH - 18, ball.y));
+      const ang = Math.atan2(ball.y - iy, ball.x - ix);
+      ctx.save();
+      ctx.translate(ix, iy);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#be123c';
+      ctx.strokeStyle = '#fffdf7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(12, 0); ctx.lineTo(-8, -7); ctx.lineTo(-5, 0); ctx.lineTo(-8, 7);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
 
     particles.forEach((p) => {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);

@@ -23,6 +23,8 @@ NYGP.Motion = (function () {
   let rotAlpha = 0;
   let rotBeta = 0;
   let rotGamma = 0;
+  let prevBeta = null;
+  let prevBetaAt = 0;
 
   // iOS/iPadOS Safari reports acceleration/accelerationIncludingGravity with
   // the opposite sign convention from W3C standard (Android Chrome).
@@ -46,6 +48,10 @@ NYGP.Motion = (function () {
     screenX: 0,
     screenY: 0,
     mag: 0,
+    rotRateAlpha: 0,
+    rotRateBeta: 0,
+    rotRateGamma: 0,
+    wristFlickMag: 0,
     beta: 0,
     gamma: 0
   };
@@ -180,6 +186,17 @@ NYGP.Motion = (function () {
         screenGravAngle = Math.atan2(gravDirX, gravDirY);
       }
 
+      const rr = e.rotationRate || {};
+      const rotRateAlpha = typeof rr.alpha === 'number' ? rr.alpha : 0;
+      const rotRateBeta = typeof rr.beta === 'number' ? rr.beta : 0;
+      const rotRateGamma = typeof rr.gamma === 'number' ? rr.gamma : 0;
+      // Fishing-rod wrist flick: pitching phone quickly toward/away from user (alpha rate),
+      // plus fallback from rapid beta tilt delta or Z-axis linear impulse!
+      const wristFlickMag = Math.max(
+        Math.abs(rotRateAlpha),
+        Math.abs(rotRateBeta) * 0.6
+      );
+
       const now = performance.now();
       let isShake = false;
       if (mag >= threshold && now - lastShakeAt >= cooldownMs) {
@@ -200,6 +217,10 @@ NYGP.Motion = (function () {
         screenX: mapped.sx,
         screenY: mapped.sy,
         mag,
+        rotRateAlpha,
+        rotRateBeta,
+        rotRateGamma,
+        wristFlickMag,
         alpha: rotAlpha,
         beta: rotBeta,
         gamma: rotGamma,
@@ -210,8 +231,18 @@ NYGP.Motion = (function () {
     };
 
     orientHandler = (e) => {
+      const now = performance.now();
+      const b = typeof e.beta === 'number' ? e.beta : 0;
+      if (prevBeta !== null && now - prevBetaAt > 12) {
+        const dBeta = Math.abs(b - prevBeta) / ((now - prevBetaAt) / 1000);
+        if (dBeta > lastState.wristFlickMag) {
+          lastState.wristFlickMag = dBeta;
+        }
+      }
+      prevBeta = b;
+      prevBetaAt = now;
       rotAlpha = typeof e.alpha === 'number' ? e.alpha : 0;
-      rotBeta = typeof e.beta === 'number' ? e.beta : 0;
+      rotBeta = b;
       rotGamma = typeof e.gamma === 'number' ? e.gamma : 0;
       lastState.alpha = rotAlpha;
       lastState.beta = rotBeta;
