@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>オンラインマニュアル - お正月ゲーム！！</title>
+  <link rel="stylesheet" href="./manual.css" />
+</head>
+<body>
+  <header class="m-header">
+    <div class="m-header-inner">
+      <div class="m-brand">
+        <span class="m-brand-mark" aria-hidden="true">🎍</span>
+        <div>
+          <h1>お正月ゲーム！！ オンラインマニュアル</h1>
+          <p class="m-sub">New Year Game Pack — Ver. 0.1.0（プロトタイプ版）</p>
+        </div>
+      </div>
+      <a href="../index.html" class="m-back-btn">← アプリへ戻る</a>
+    </div>
+  </header>
+
+  <main class="m-container">
+    <nav class="m-toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#overview">アプリの概要・対応環境</a></li>
+        <li><a href="#controls">画面の見かたと共通ボタン</a></li>
+        <li><a href="#omikuji">遊び方：第1弾「おみくじ」</a></li>
+        <li><a href="#install">全画面表示・アプリのインストール方法</a></li>
+        <li><a href="#cache">キャッシュ無効化と最新版の更新</a></li>
+        <li><a href="#roadmap">今後の収録予定ゲーム（全10種）</a></li>
+        <li><a href="#license">著作権・MITライセンス</a></li>
+      </ol>
+    </nav>
+
+    <section id="overview" class="m-card">
+      <h2>1. アプリの概要・対応環境</h2>
+      <p>
+        <strong>お正月ゲーム！！（New Year Game Pack）</strong>は、PC・タブレット・スマートフォンで手軽に遊べるお正月テーマのミニゲームパックWebアプリです。
+        Node.js や外部ライブラリに依存しない純粋な HTML5 / CSS3 / Vanilla JavaScript で動作します。
+      </p>
+      <h3>動作確認対象ブラウザ</h3>
+      <ul>
+        <li>PC：Google Chrome（最新版）</li>
+        <li>iPad：Safari（iPadOS・縦向き／横向き両対応）</li>
+        <li>Android：Google Chrome（縦向き／横向き両対応）</li>
+        <li>スマートフォン：iPhone Safari 等（縦向き片手操作にも対応）</li>
+      </ul>
+      <p class="m-note">
+        ※ 誤操作による画面の拡大（ダブルタップ・ピンチイン／アウト）や意図しないスクロール・引っ張り更新でレイアウトが崩れないよう保護しています。
+      </p>
+    </section>
+
+    <section id="controls" class="m-card">
+      <h2>2. 画面の見かたと共通ボタン</h2>
+      <table class="m-table">
+        <thead>
+          <tr><th>表示・ボタン</th><th>機能</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>← 戻る</code></td><td>ゲーム画面からポータル（ゲーム選択画面）へ戻ります。</td></tr>
+          <tr><td><code>🪙 コイン数</code></td><td>現在の所持お正月コインを表示します。</td></tr>
+          <tr><td><code>🔊 / 🔇</code></td><td>効果音（Web Audio API シンセ音）の ON / OFF を切り替えます。設定はブラウザに保存されます。</td></tr>
+          <tr><td><code>📲</code></td><td>アプリをインストール（またはホーム画面に追加）する案内を表示します。</td></tr>
+          <tr><td><code>⛶ / 🗗</code></td><td>全画面表示の開始／解除を切り替えます（iOS Safariでは全画面起動手順を表示します）。</td></tr>
+          <tr><td>右下の <code>ⓘ</code></td><td>著作権表示（MITライセンス）、ビルド情報、キャッシュ削除、マニュアルへのリンクを表示します。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="omikuji" class="m-card">
+      <h2>3. 遊び方：第1弾「おみくじ」</h2>
+      <ol>
+        <li>ポータル画面の「おみくじ」カード、または上部バナーのボタンをタップします。</li>
+        <li>おみくじ箱のイラスト、または「おみくじを引く」ボタンをタップすると、箱を振って結果（<strong>大吉・中吉・小吉・吉・末吉・凶・大凶</strong>）が表示されます。</li>
+        <li><strong>毎日1回無料</strong>で引けるほか、通常は <strong>10コイン</strong> で何度でも引けます。結果に応じてお祝いコインも戻ります。</li>
+        <li>コインが足りなくなった場合は「<strong>お年玉チャージ（+30コイン）</strong>」で補充できます。</li>
+        <li>「<strong>凶</strong>」「<strong>大凶</strong>」が出たときは、「<strong>境内に結んで厄落とし</strong>」ボタンで結ぶとボーナス（+5コイン）がもらえます。</li>
+        <li>「履歴」タブで累計回数や運勢ごとの割合、「スキン」タブで解放されたコレクションを確認できます。</li>
+      </ol>
+      <h3>解放できるコレクションスキン</h3>
+      <ul>
+        <li>🏆 <strong>金の羽子板</strong>：「大吉」を引く</li>
+        <li>🎎 <strong>紅白だるま</strong>：おみくじを累計3回引く</li>
+        <li>🐈‍⬛ <strong>厄除け黒招き猫</strong>：「大凶」を引く（超レア！）</li>
+        <li>🎴 <strong>黄金の絵馬</strong>：おみくじを累計10回引く</li>
+      </ul>
+      <p class="m-note">※ セーブデータ（コイン・履歴・スキン・音量設定）はブラウザの <code>localStorage</code> に自動保存されます。</p>
+    </section>
+
+    <section id="install" class="m-card">
+      <h2>4. 全画面表示・アプリのインストール方法</h2>
+      <h3>PC（Google Chrome）</h3>
+      <ul>
+        <li>ヘッダー右上の <code>⛶</code> ボタンで全画面表示になります（<code>Esc</code> キーで解除）。</li>
+        <li>アドレスバー右端の「インストール」アイコン、またはヘッダーの <code>📲</code> ボタンからデスクトップアプリとして追加できます。</li>
+      </ul>
+      <h3>Android（Google Chrome）</h3>
+      <ul>
+        <li>右上のメニュー「⋮」→「ホーム画面に追加」または「アプリをインストール」を選択します。</li>
+        <li>ヘッダーの <code>📲</code> ボタンが表示されている場合は、そこからも追加できます。</li>
+      </ul>
+      <h3>iPad / iPhone（Safari）</h3>
+      <ul>
+        <li>Safari の <strong>共有ボタン（↑□）</strong> →「<strong>ホーム画面に追加</strong>」を選択してください。</li>
+        <li>ホーム画面に追加したアイコンから起動すると、アドレスバーのない全画面アプリとして快適に遊べます。</li>
+      </ul>
+      <p class="m-note">※ PWAインストール機能は HTTPS または <code>localhost</code> 配信時に有効になります。</p>
+    </section>
+
+    <section id="cache" class="m-card">
+      <h2>5. キャッシュ無効化と最新版の更新</h2>
+      <p>
+        本アプリは改修後の最新バージョンが確実に反映されるよう、以下の対策を行っています。
+      </p>
+      <ul>
+        <li>HTMLの <code>Cache-Control: no-cache, no-store, must-revalidate</code> 指定</li>
+        <li>配信ごとのビルドID（<code>?v=BUILD_ID</code>）付与によるファイルURL更新</li>
+        <li>Service Worker でのキャッシュ非保持（常に <code>cache: 'no-store'</code> で取得し、古いCacheStorageを自動削除）</li>
+        <li><code>version.json</code> による新バージョン検知</li>
+      </ul>
+      <p>
+        手動で強制更新したい場合は、画面右下の <code>ⓘ</code> ボタン →「<strong>🔄 キャッシュ削除して最新化</strong>」をタップしてください。
+        （セーブデータは保持されます。）
+      </p>
+    </section>
+
+    <section id="roadmap" class="m-card">
+      <h2>6. 今後の収録予定ゲーム（全10種）</h2>
+      <ol>
+        <li><strong>おみくじ</strong>（運試し・おまけ）— <em>公開中！</em></li>
+        <li>高速餅つき（リズム・連打）— 準備中</li>
+        <li>福笑い（パズル・お絵描き）— 準備中</li>
+        <li>だるま落とし（タイミング）— 準備中</li>
+        <li>凧揚げ（エンドレスラン）— 準備中</li>
+        <li>1on1 羽つき（対戦アクション）— 準備中</li>
+        <li>百人一首（反射神経・クイズ）— 準備中</li>
+        <li>すごろく（ボード・ターン制）— 準備中</li>
+        <li>コマ回し（物理バトル）— 準備中</li>
+        <li>けん玉（リズム・精密操作）— 準備中</li>
+      </ol>
+    </section>
+
+    <section id="license" class="m-card">
+      <h2>7. 著作権・MITライセンス</h2>
+      <p>
+        本アプリは <strong>MIT License</strong> の下で提供されます。<br />
+        Copyright (c) 2026 New Year Game Pack Contributors
+      </p>
+      <p>
+        外部ライブラリ・外部フォント・外部画像・外部音声ファイルは一切使用していません。
+      </p>
+    </section>
+  </main>
+
+  <footer class="m-footer">
+    <p>© 2026 New Year Game Pack Contributors — MIT License</p>
+  </footer>
+</body>
+</html>

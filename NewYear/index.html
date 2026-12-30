@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+
+  <!-- Strict No-Cache Meta Tags -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
+  <title>お正月ゲーム！！（New Year Game Pack）</title>
+  <meta name="description" content="PC・iPad・Android・iPhoneで手軽に遊べる、お正月ミニゲームパックWebアプリ。第1弾「おみくじ」公開中！" />
+  <meta name="theme-color" content="#b91c1c" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- PWA / Fullscreen (Chrome & Android) -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261230-180145" />
+
+  <!-- Fullscreen / Add to Home Screen (iOS / iPadOS Safari) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="お正月ゲーム" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=20261230-180145" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=20261230-180145" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=20261230-180145" />
+
+  <!-- Stylesheet (cache-busted per deploy) -->
+  <link rel="stylesheet" href="./css/style.css?v=20261230-180145" />
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <!-- Common Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button type="button" id="hdr-back-btn" class="btn-back hidden" aria-label="ポータルへ戻る">
+          ← 戻る
+        </button>
+        <div id="hdr-title" class="header-title">お正月ゲーム！！</div>
+      </div>
+
+      <div class="header-right">
+        <div class="coin-pill" aria-label="所持お正月コイン">
+          <span aria-hidden="true">🪙</span>
+          <span id="hdr-coin-count">100</span>
+        </div>
+        <button type="button" id="hdr-sound-btn" class="icon-btn" aria-label="音をミュートにする" title="サウンド ON">🔊</button>
+        <button type="button" id="hdr-install-btn" class="icon-btn hidden" aria-label="アプリをインストール" title="インストール / ホーム画面に追加">📲</button>
+        <button type="button" id="hdr-fullscreen-btn" class="icon-btn" aria-label="全画面表示" title="全画面表示">⛶</button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main id="app-main" class="app-main"></main>
+
+    <!-- Discreet Circled-i Copyright / Info Button -->
+    <button
+      type="button"
+      id="floating-info-btn"
+      class="floating-info-btn"
+      aria-label="著作権・ライセンス・アプリ情報"
+      title="アプリ情報・著作権表示"
+    >
+      <span class="circled-i" aria-hidden="true">i</span>
+    </button>
+  </div>
+
+  <!-- Vanilla JS Modules (no Node.js / no bundler / file:// safe) -->
+  <script src="./js/config.js?v=20261230-180145"></script>
+  <script src="./js/core/store.js?v=20261230-180145"></script>
+  <script src="./js/core/audio.js?v=20261230-180145"></script>
+  <script src="./js/core/guard.js?v=20261230-180145"></script>
+  <script src="./js/ui/modal.js?v=20261230-180145"></script>
+  <script src="./js/ui/portal.js?v=20261230-180145"></script>
+  <script src="./js/games/omikuji.js?v=20261230-180145"></script>
+  <script src="./js/app.js?v=20261230-180145"></script>
+</body>
+</html>

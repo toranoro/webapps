@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>EX DESPERATIONE - 縦スクロール弾幕シューティング</title>
+
+  <!-- Strict Cache Invalidation -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <!-- PWA / Chrome / Android Fullscreen & Install -->
+  <meta name="theme-color" content="#070c1e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json?v=20261230175950">
+
+  <!-- iOS Safari Web App Fullscreen Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ExDesperatione">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=20261230175950">
+  <link rel="icon" type="image/png" href="icons/favicon.png?v=20261230175950">
+
+  <link rel="stylesheet" href="styles.css?v=20261230175950">
+</head>
+<body data-game-state="title">
+  <div id="appShell" class="app-shell">
+    <!-- Left Arcade Cabinet Panel (Landscape PC/Tablet only) -->
+    <aside class="side-panel side-left" aria-hidden="true">
+      <div class="panel-card">
+        <div class="panel-logo">EX<br><span>DESPERATIONE</span></div>
+        <div class="panel-sub">極限絶望弾幕</div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-label">HIGH SCORE</div>
+        <div id="sideHighScore" class="panel-value accent">00000000</div>
+        <div class="panel-label mt">SCORE</div>
+        <div id="sideScore" class="panel-value">00000000</div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-label">CURRENT SECTOR</div>
+        <div id="sideStage" class="panel-value accent">STAGE 1</div>
+        <div id="sideStageName" class="panel-small">碧海の哨戒線</div>
+        <div class="panel-label mt">WEAPONS</div>
+        <div id="sideWeapons" class="panel-small mono">W:1 L:0 M:0 OPT:0 SPD:0</div>
+      </div>
+      <div class="panel-card status-card">
+        <div id="sidePadStatus" class="panel-tiny">PAD: STANDBY</div>
+        <div id="sideBgmStatus" class="panel-tiny">BGM: READY</div>
+      </div>
+    </aside>
+
+    <!-- Main Game Stage (Responsive 2:3 Portrait Arcade Frame) -->
+    <main class="stage-frame">
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="480" height="720"></canvas>
+
+        <!-- Minimal Top Utility Bar (always accessible, safe-area aware) -->
+        <div class="top-utils">
+          <button id="btnInfo" class="util-btn info-btn" type="button" aria-label="著作権・ライセンス表示" title="License / Copyright">i</button>
+          <a href="manual/index.html" target="_blank" rel="noopener" class="util-btn" title="オンラインマニュアル" aria-label="オンラインマニュアル">?</a>
+          <button id="btnInstall" class="util-btn hidden" type="button" title="アプリをインストール" aria-label="アプリをインストール">＋</button>
+          <button id="btnMute" class="util-btn" type="button" title="サウンド切替" aria-label="サウンド切替">🔊</button>
+          <button id="btnFullscreen" class="util-btn" type="button" title="全画面表示" aria-label="全画面表示">⛶</button>
+          <button id="btnPauseHud" class="hud-btn pause-btn hidden" type="button" aria-label="一時停止">❚❚</button>
+        </div>
+
+        <!-- Touch / Quick Action Corner Controls during play -->
+        <button id="btnFocusHud" class="hud-btn focus-btn hidden" type="button" aria-label="低速移動">SLOW</button>
+        <button id="btnBombHud" class="hud-btn bomb-btn hidden" type="button" aria-label="ボム／貯め打ちビーム">
+          <span id="btnBombLabel">BOMB 2</span>
+        </button>
+
+        <!-- TITLE OVERLAY -->
+        <section id="titleOverlay" class="overlay overlay-interactive">
+          <div class="overlay-card title-card">
+            <div class="title-badge">RETRO ARCADE VERTICAL STG</div>
+            <h1 class="game-title">EX DESPERATIONE</h1>
+            <p class="game-subtitle">極限絶望弾幕 — PROTOTYPE</p>
+
+            <div class="stage-picker">
+              <label for="stageSelect">START STAGE</label>
+              <select id="stageSelect"></select>
+            </div>
+
+            <button id="btnStart" class="primary-btn pulse" type="button">
+              TAP / PRESS TO START
+            </button>
+
+            <div class="title-hint">
+              <div>📱 ドラッグ移動(自動連射) / 2本指タップ or ボタンでボム・ビーム</div>
+              <div>⌨ 矢印移動 / Z:ショット / X:ボム・ビーム / Shift:低速 / P:一時停止</div>
+              <div>🎮 Gamepad対応 (左スティック・十字キー / A・X:撃つ / B・Y:ボム)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAUSE OVERLAY -->
+        <section id="pauseOverlay" class="overlay overlay-interactive hidden">
+          <div class="overlay-card">
+            <h2 class="overlay-heading">PAUSED</h2>
+            <p class="overlay-sub">一時停止中</p>
+            <div class="btn-stack">
+              <button id="btnResume" class="primary-btn" type="button">RESUME / 再開</button>
+              <button id="btnRestartStage" class="secondary-btn" type="button">RETRY STAGE</button>
+              <button id="btnQuitTitle" class="secondary-btn" type="button">TITLE / タイトル</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STAGE CLEAR RESULT OVERLAY -->
+        <section id="resultOverlay" class="overlay overlay-interactive hidden">
+          <div class="overlay-card result-card">
+            <h2 id="resTitle" class="overlay-heading gold">STAGE 1 CLEAR!</h2>
+            <div class="result-table">
+              <div class="res-row"><span>STAGE SCORE</span><span id="resStageScore">0</span></div>
+              <div class="res-row"><span>DESTROY RATE</span><span id="resDestroyRate">0%</span></div>
+              <div class="res-row"><span>NO MISS BONUS</span><span id="resNoMiss">+0</span></div>
+              <div class="res-row"><span>REMAINING LIFE BONUS</span><span id="resLifeBonus">+0</span></div>
+              <div class="res-row total"><span>TOTAL SCORE</span><span id="resTotalScore">00000000</span></div>
+            </div>
+            <div id="resPrompt" class="blink-prompt cooldown">
+              TAP / PRESS ANY BUTTON TO NEXT STAGE
+            </div>
+          </div>
+        </section>
+
+        <!-- ENDING OVERLAY -->
+        <section id="endingOverlay" class="overlay overlay-interactive hidden">
+          <div class="overlay-card result-card">
+            <div class="title-badge gold-badge">MISSION ACCOMPLISHED</div>
+            <h2 class="overlay-heading gold">ALL STAGES CLEAR!</h2>
+            <p class="overlay-sub">次元統括AIを撃破し、宙域に平和が戻った。</p>
+            <div class="result-table">
+              <div class="res-row total"><span>FINAL SCORE</span><span id="endScore">00000000</span></div>
+            </div>
+            <button id="btnEndingTitle" class="primary-btn" type="button">RETURN TO TITLE</button>
+          </div>
+        </section>
+
+        <!-- GAME OVER OVERLAY -->
+        <section id="gameoverOverlay" class="overlay overlay-interactive hidden">
+          <div class="overlay-card">
+            <h2 class="overlay-heading danger">GAME OVER</h2>
+            <p id="goStage" class="overlay-sub">STAGE 1</p>
+            <div class="result-table">
+              <div class="res-row total"><span>SCORE</span><span id="goScore">00000000</span></div>
+            </div>
+            <div class="btn-stack">
+              <button id="btnContinue" class="primary-btn" type="button">CONTINUE (同ステージ復帰)</button>
+              <button id="btnRetryTitle" class="secondary-btn" type="button">TITLE / タイトル</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Right Arcade Cabinet Panel (Landscape PC/Tablet only) -->
+    <aside class="side-panel side-right" aria-hidden="true">
+      <div class="panel-card">
+        <div class="panel-label">CONTROLS</div>
+        <div class="ctrl-list">
+          <div><span>MOVE</span><b>Arrow / WASD</b></div>
+          <div><span>SHOT</span><b>Z</b></div>
+          <div><span>BEAM/BOMB</span><b>X</b></div>
+          <div><span>SLOW/CORE</span><b>Shift</b></div>
+          <div><span>PAUSE</span><b>P / Esc</b></div>
+        </div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-label">GAMEPAD</div>
+        <div class="ctrl-list">
+          <div><span>MOVE</span><b>D-Pad / L-Stick</b></div>
+          <div><span>SHOT</span><b>A / X</b></div>
+          <div><span>BEAM/BOMB</span><b>B / Y</b></div>
+          <div><span>SLOW</span><b>L1 / R1</b></div>
+          <div><span>PAUSE</span><b>Start</b></div>
+        </div>
+      </div>
+      <div class="panel-card">
+        <div class="panel-label">ITEMS</div>
+        <div class="item-legend">
+          <div><i class="it-w">W</i> ワイドショット</div>
+          <div><i class="it-l">L</i> 集中レーザー</div>
+          <div><i class="it-m">M</i> 誘導ミサイル</div>
+          <div><i class="it-o">O</i> サブ子機 (最大2)</div>
+          <div><i class="it-b">B</i> フラッシュボム</div>
+          <div><i class="it-s">S</i> バリア (1回防御)</div>
+          <div><i class="it-p">P</i> スピード / 倍率UP</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Copyright / MIT License Modal -->
+  <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="infoModalTitle">EX DESPERATIONE — ライセンス情報</h3>
+        <button id="btnCloseInfo" class="modal-close" type="button" aria-label="閉じる">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="modalVersion" class="modal-version">v0.1.0-proto</p>
+        <h4>MIT License</h4>
+        <pre class="license-text">Copyright (c) 2026 ExDesperatione Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+        <h4>外部ライブラリ・素材について</h4>
+        <ul class="credit-list">
+          <li><strong>コード / 描画 / SEエンジン</strong>: 外部JSライブラリ未使用（100% Vanilla HTML5 / CSS3 / JavaScript、MIT License）</li>
+          <li><strong>BGM音声 (.ogg)</strong>: YuE2生成楽曲ファイル（<code>./audio/</code>）。未配置または非対応ブラウザ（一部iOS Safari等）では内蔵Web Audio APIシンセBGMへ自動切替。</li>
+          <li><strong>オンラインマニュアル</strong>: <a href="manual/index.html" target="_blank" rel="noopener">manual/index.html を開く</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (zero external dependencies) -->
+  <script src="js/version.js?v=20261230175950"></script>
+  <script src="js/config.js?v=20261230175950"></script>
+  <script src="js/sound.js?v=20261230175950"></script>
+  <script src="js/input.js?v=20261230175950"></script>
+  <script src="js/backgrounds.js?v=20261230175950"></script>
+  <script src="js/entities.js?v=20261230175950"></script>
+  <script src="js/stages.js?v=20261230175950"></script>
+  <script src="js/renderer.js?v=20261230175950"></script>
+  <script src="js/main.js?v=20261230175950"></script>
+</body>
+</html>

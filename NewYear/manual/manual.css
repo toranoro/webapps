@@ -1,0 +1,167 @@
+:root {
+  --bg: #fdf5e6;
+  --surface: #fffdf7;
+  --crimson: #b91c1c;
+  --crimson-dark: #881313;
+  --gold: #d97706;
+  --sumi: #1f1a17;
+  --sumi-soft: #574c44;
+  --border: #e4cfa9;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--sumi);
+  line-height: 1.65;
+}
+
+.m-header {
+  background: linear-gradient(135deg, #991b1b 0%, #b91c1c 60%, #dc2626 100%);
+  color: #fffdf7;
+  border-bottom: 3px solid #f59e0b;
+  padding: 16px 20px;
+}
+
+.m-header-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.m-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.m-brand-mark { font-size: 2rem; }
+
+.m-brand h1 {
+  margin: 0;
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+
+.m-sub {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  opacity: 0.9;
+}
+
+.m-back-btn {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1.5px solid #fde047;
+  color: #fffdf7;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+.m-back-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+.m-container {
+  max-width: 860px;
+  margin: 20px auto;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.m-toc,
+.m-card {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 12px rgba(92, 34, 16, 0.06);
+}
+
+.m-toc h2,
+.m-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.12rem;
+  color: var(--crimson-dark);
+  border-bottom: 2px solid #f5e6c8;
+  padding-bottom: 6px;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+
+.m-card h3 {
+  margin: 14px 0 6px;
+  font-size: 0.96rem;
+  color: var(--crimson);
+}
+
+.m-toc ol {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 6px 24px;
+}
+
+.m-toc a {
+  color: var(--crimson-dark);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.m-toc a:hover { text-decoration: underline; }
+
+.m-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.m-table th,
+.m-table td {
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.m-table th {
+  background: #fef3c7;
+  color: var(--crimson-dark);
+  font-weight: 800;
+}
+
+code {
+  background: #f5ebda;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 0.86em;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.m-note {
+  background: #fff8eb;
+  border-left: 4px solid var(--gold);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  color: var(--sumi-soft);
+}
+
+.m-footer {
+  text-align: center;
+  padding: 20px 16px 32px;
+  font-size: 0.82rem;
+  color: var(--sumi-soft);
+}

@@ -1,0 +1,26 @@
+{
+  "name": "EX DESPERATIONE - 縦スクロール弾幕STG",
+  "short_name": "ExDesperatione",
+  "description": "レトロ風・縦スクロール弾幕シューティング（全8ステージ＋ラスボス）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#060a18",
+  "theme_color": "#070c1e",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

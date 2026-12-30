@@ -1,0 +1,181 @@
+/* New Year Game Pack - Global Configuration & Catalog */
+'use strict';
+
+window.NYGP = window.NYGP || {};
+
+NYGP.CONFIG = {
+  appName: 'お正月ゲーム！！',
+  appSubtitle: 'New Year Game Pack',
+  version: '0.1.0',
+  buildId: '20261230-180145',
+  releaseDate: '2026-12-30',
+  storageKey: 'nygp_state_v1',
+  copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
+  licenseName: 'MIT License',
+  manualPath: './manual/index.html',
+  omikujiCost: 10,
+  dailyBonusCoins: 50,
+  initialCoins: 100,
+  chargeBonusCoins: 30,
+  maxHistory: 30,
+
+  thirdPartyNotice: [
+    '外部ライブラリ・外部フレームワークは一切使用していません（100% Vanilla HTML5 / CSS3 / JavaScript）。',
+    '外部フォント・外部画像・外部音声ファイルは一切使用していません（標準システムフォント、Unicode絵文字、CSS/SVGグラフィック、Web Audio APIシンセ音のみ）。',
+    'Node.js などのビルドツール依存はありません。'
+  ],
+
+  skins: [
+    {
+      id: 'gold_hagoita',
+      name: '金の羽子板',
+      emoji: '🏆',
+      description: '「大吉」を引いた幸運の証。今後の羽つきゲームで使用予定！',
+      unlockHint: 'おみくじで「大吉」を引く'
+    },
+    {
+      id: 'red_white_daruma',
+      name: '紅白だるま',
+      emoji: '🎎',
+      description: 'おみくじを3回以上引いた常連さんの証。今後のだるま落としで使用予定！',
+      unlockHint: 'おみくじを累計3回引く'
+    },
+    {
+      id: 'black_maneki_neko',
+      name: '厄除け黒招き猫',
+      emoji: '🐈‍⬛',
+      description: 'めったに出ない「大凶」を引いた強運の証。厄除け＆大逆転のお守り！',
+      unlockHint: 'おみくじで「大凶」を引く'
+    },
+    {
+      id: 'golden_ema',
+      name: '黄金の絵馬',
+      emoji: '🎴',
+      description: 'おみくじを10回以上引いた達成記念スキン。',
+      unlockHint: 'おみくじを累計10回引く'
+    }
+  ],
+
+  games: [
+    {
+      id: 'omikuji',
+      order: 1,
+      title: 'おみくじ',
+      emoji: '🎋',
+      genre: '運試し・おまけ',
+      players: '1人',
+      difficulty: 1,
+      status: 'ready',
+      accent: '#b91c1c',
+      description: 'お正月コインや毎日無料枠で運勢チェック！大吉で限定スキン解放。'
+    },
+    {
+      id: 'mochitsuki',
+      order: 2,
+      title: '高速餅つき',
+      emoji: '🍡',
+      genre: 'リズム・連打',
+      players: '1人',
+      difficulty: 2,
+      status: 'soon',
+      accent: '#d97706',
+      description: '「ペッタン！」「はい！」に合わせて左右を交互タップ！'
+    },
+    {
+      id: 'fukuwarai',
+      order: 3,
+      title: '福笑い',
+      emoji: '😊',
+      genre: 'パズル・お絵描き',
+      players: '1人 / みんな',
+      difficulty: 2,
+      status: 'soon',
+      accent: '#db2777',
+      description: '顔のパーツをドラッグ＆ドロップで並べて、目指せ高得点！'
+    },
+    {
+      id: 'daruma',
+      order: 4,
+      title: 'だるま落とし',
+      emoji: '🪵',
+      genre: 'タイミング',
+      players: '1人',
+      difficulty: 3,
+      status: 'soon',
+      accent: '#dc2626',
+      description: 'タイミングよく木槌を振り、崩さずに下の段だけを吹き飛ばそう！'
+    },
+    {
+      id: 'takoage',
+      order: 5,
+      title: '凧揚げ',
+      emoji: '🪁',
+      genre: 'エンドレスラン',
+      players: '1人',
+      difficulty: 3,
+      status: 'soon',
+      accent: '#0284c7',
+      description: 'タップで高度を調整し、電線やカラスを避けてお年玉を集めよう！'
+    },
+    {
+      id: 'hanetsuki',
+      order: 6,
+      title: '1on1 羽つき',
+      emoji: '🏸',
+      genre: '対戦アクション',
+      players: '1〜2人',
+      difficulty: 3,
+      status: 'soon',
+      accent: '#7c3aed',
+      description: '羽を落とすと顔に墨！AI戦や画面分割2Pバトルで白熱ラリー。'
+    },
+    {
+      id: 'hyakunin',
+      order: 7,
+      title: '百人一首',
+      emoji: '🃏',
+      genre: '反射神経・クイズ',
+      players: '1〜2人',
+      difficulty: 3,
+      status: 'soon',
+      accent: '#15803d',
+      description: '上の句を聞いて素早く下の句の札を取ろう！音声読み上げ対応予定。'
+    },
+    {
+      id: 'sugoroku',
+      order: 8,
+      title: 'すごろく',
+      emoji: '🎲',
+      genre: 'ボード・ターン制',
+      players: '1〜4人',
+      difficulty: 4,
+      status: 'soon',
+      accent: '#b45309',
+      description: 'サイコロを振ってイベント満載のお正月マップを駆け抜けろ！'
+    },
+    {
+      id: 'komamawashi',
+      order: 9,
+      title: 'コマ回し',
+      emoji: '🌀',
+      genre: '物理バトル',
+      players: '1〜2人',
+      difficulty: 4,
+      status: 'soon',
+      accent: '#0f766e',
+      description: '勢いよく紐を引いてぶつけ合い！場外に弾き出せば勝利。'
+    },
+    {
+      id: 'kendama',
+      order: 10,
+      title: 'けん玉',
+      emoji: '🔴',
+      genre: 'リズム・精密操作',
+      players: '1人',
+      difficulty: 5,
+      status: 'soon',
+      accent: '#be123c',
+      description: 'スワイプで玉を操り、連続成功でもしもしかめよコンボ！'
+    }
+  ]
+};
