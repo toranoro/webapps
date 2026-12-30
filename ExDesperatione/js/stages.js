@@ -18,6 +18,8 @@
       this.midbossSpawned = false;
       this.midbossActive = false;
       this.midStageAnnounced = false;
+      this.ambushTimer = 2.6;
+      this.ambushCount = 0;
       this.bossSpawned = false;
       this.bossWarningTimer = 0;
     }
@@ -31,6 +33,8 @@
       this.midbossSpawned = false;
       this.midbossActive = false;
       this.midStageAnnounced = false;
+      this.ambushTimer = 2.4;
+      this.ambushCount = 0;
       this.bossSpawned = false;
       this.bossWarningTimer = 0;
     }
@@ -43,6 +47,17 @@
     update(dt, stageIndex) {
       const stage = CFG.STAGES[stageIndex];
       const g = this.game;
+
+      // Update pending side/bottom ambush telegraphs (fair 0.9s warning before entry!)
+      if (!g.telegraphs) g.telegraphs = [];
+      for (let i = g.telegraphs.length - 1; i >= 0; i--) {
+        const tg = g.telegraphs[i];
+        tg.timer -= dt;
+        if (tg.timer <= 0) {
+          g.telegraphs.splice(i, 1);
+          if (typeof tg.onSpawn === "function") tg.onSpawn();
+        }
+      }
 
       if (this.bossSpawned) return;
 
@@ -104,6 +119,112 @@
           this.spawnEscortFormation(stageIndex, this.escortCount++);
           this.escortTimer = 4.2;
         }
+      }
+
+      // Side & Bottom Ambush Formations (unlocked from mid-stage 40% onward!)
+      if (this.isMidStage(stageIndex)) {
+        this.ambushTimer -= dt;
+        if (this.ambushTimer <= 0) {
+          this.scheduleAmbush(stageIndex, this.ambushCount++);
+          const baseCd = this.midbossActive ? 5.6 : Math.max(2.9, 4.4 - stageIndex * 0.16);
+          this.ambushTimer = stage.isFinal ? 2.8 : baseCd;
+        }
+      }
+    }
+
+    scheduleAmbush(stageIndex, idx) {
+      const g = this.game;
+      const stage = CFG.STAGES[stageIndex];
+      const hpScale = 1 + stageIndex * 0.24;
+      const allowBottom = stageIndex >= 1 || stage.isFinal || this.stageTime >= stage.duration * 0.68;
+
+      const pick = allowBottom ? (idx % 4) : (idx % 2);
+      const warnDur = 0.92;
+
+      if (pick === 0) {
+        // SIDE CROSS: Fighters sweep horizontally across mid-screen from BOTH sides
+        const yLeft = 175 + Math.random() * 140;
+        const yRight = 240 + Math.random() * 140;
+        g.telegraphs.push({
+          side: "left", x: 18, y: yLeft, timer: warnDur, maxTimer: warnDur,
+          onSpawn: () => {
+            for (let i = 0; i < 5; i++) {
+              this._addEnemy("side_cross", -28 - i * 38, yLeft + Math.sin(i * 0.8) * 18, {
+                hp: Math.round(22 * hpScale), score: 220, r: 14,
+                vx: 158 + stageIndex * 8, vy: 28,
+                baseY: yLeft, waveAmp: 24, waveFreq: 3.0, wavePhase: i * 0.5,
+                fireTimer: 0.75 + i * 0.22
+              });
+            }
+          }
+        });
+        g.telegraphs.push({
+          side: "right", x: W - 18, y: yRight, timer: warnDur, maxTimer: warnDur,
+          onSpawn: () => {
+            for (let i = 0; i < 5; i++) {
+              this._addEnemy("side_cross", W + 28 + i * 38, yRight + Math.sin(i * 0.8) * 18, {
+                hp: Math.round(22 * hpScale), score: 220, r: 14,
+                vx: -(158 + stageIndex * 8), vy: 28,
+                baseY: yRight, waveAmp: 24, waveFreq: 3.0, wavePhase: Math.PI + i * 0.5,
+                fireTimer: 0.75 + i * 0.22
+              });
+            }
+          }
+        });
+      } else if (pick === 1) {
+        // SIDE SNIPERS: Heavy flanking turrets enter from left/right edges, pause & fire diagonal fans
+        const sy = 190 + Math.random() * 150;
+        ["left", "right"].forEach((side) => {
+          const isL = side === "left";
+          g.telegraphs.push({
+            side, x: isL ? 18 : W - 18, y: sy, timer: warnDur, maxTimer: warnDur,
+            onSpawn: () => {
+              this._addEnemy("side_sniper", isL ? -32 : W + 32, sy, {
+                hp: Math.round(85 * hpScale), score: 650, r: 19,
+                targetX: isL ? 72 : W - 72,
+                fromLeft: isL,
+                fireTimer: 0.9
+              });
+            }
+          });
+        });
+      } else if (pick === 2) {
+        // BOTTOM CHASE: Sleek rear interceptors surge UP from bottom edge, offset safely from player X, then turn & fire!
+        const safeOffset = g.player.x < W / 2 ? 125 : -125;
+        const bx = Math.max(70, Math.min(W - 70, g.player.x + safeOffset));
+        g.telegraphs.push({
+          side: "bottom", x: bx, y: H - 24, timer: warnDur + 0.1, maxTimer: warnDur + 0.1,
+          onSpawn: () => {
+            for (let i = 0; i < 5; i++) {
+              this._addEnemy("bottom_chase", bx + (i - 2) * 26, H + 30 + Math.abs(i - 2) * 24, {
+                hp: Math.round(24 * hpScale), score: 260, r: 14,
+                riseSpeed: 265 + stageIndex * 10,
+                turnY: 165 + (i % 2) * 55,
+                turned: false,
+                fireTimer: 0.55
+              });
+            }
+          }
+        });
+      } else {
+        // BOTTOM PINCER: Twin flank columns rush UP from bottom-left & bottom-right corners and curve inward!
+        [62, W - 62].forEach((bx, idx) => {
+          g.telegraphs.push({
+            side: "bottom", x: bx, y: H - 24, timer: warnDur + 0.1, maxTimer: warnDur + 0.1,
+            onSpawn: () => {
+              for (let i = 0; i < 4; i++) {
+                this._addEnemy("bottom_chase", bx, H + 32 + i * 34, {
+                  hp: Math.round(22 * hpScale), score: 250, r: 13,
+                  riseSpeed: 245 + stageIndex * 8,
+                  turnY: 190 + i * 28,
+                  curveDir: idx === 0 ? 1 : -1,
+                  turned: false,
+                  fireTimer: 0.65
+                });
+              }
+            }
+          });
+        });
       }
     }
 
@@ -345,15 +466,14 @@
         isBonus: false
       }, extra);
 
-      // Act 2 (Mid-stage 40%+): Deploy reinforced energy shields so player dances through danmaku!
+      // Grant mid-stage shields to flanking snipers too
       if (midPhase && !e.isBonus && !e.isBoss) {
         if (e.isMid) {
-          // Reinforce existing mid-size shields or grant tough energy shields to all mid-size ships
           const baseShield = e.shieldHp > 0 ? Math.round(e.shieldHp * 2.1) : Math.round(420 * hpScale);
           e.shieldHp = baseShield;
-        } else if (kind === "spread" || kind === "turret") {
+        } else if (kind === "spread" || kind === "turret" || kind === "side_sniper") {
           e.shieldHp = Math.round(135 * hpScale);
-        } else if ((kind === "straight" || kind === "sine") && Math.random() < 0.35) {
+        } else if ((kind === "straight" || kind === "sine" || kind === "side_cross" || kind === "bottom_chase") && Math.random() < 0.35) {
           e.shieldHp = Math.round(52 * hpScale);
         }
       }
@@ -488,6 +608,53 @@
           e.y += Math.sin(e.age * 4) * 45 * dt;
           if (e.age > 1.8 && (e.x < -80 || e.x > W + 80)) return false;
           break;
+        case "side_cross":
+          e.x += e.vx * dt;
+          e.y = e.baseY + Math.sin(e.age * e.waveFreq + e.wavePhase) * e.waveAmp + e.age * e.vy;
+          e.fireTimer -= dt;
+          if (e.fireTimer <= 0 && e.x > 24 && e.x < W - 24 && e.y < H * 0.78) {
+            E.fireAimed(g, e.x, e.y, 175 + g.stageIndex * 8, 1, 0, "#ff9933", 4.5, "diamond");
+            e.fireTimer = 1.65;
+          }
+          break;
+        case "side_sniper":
+          if (e.age < 5.5) {
+            e.x += (e.targetX - e.x) * Math.min(1, dt * 3.6);
+          } else {
+            e.x += (e.fromLeft ? -130 : 130) * dt;
+          }
+          e.fireTimer -= dt;
+          if (e.fireTimer <= 0 && e.x > 28 && e.x < W - 28) {
+            const ang = Math.atan2(p.y - e.y, p.x - e.x);
+            E.fireFan(g, e.x, e.y, ang, 3, 0.42, 185 + g.stageIndex * 8, "#ff6644", 5, "diamond");
+            e.fireTimer = 1.35;
+          }
+          break;
+        case "bottom_chase":
+          if (!e.turned) {
+            e.y -= e.riseSpeed * dt;
+            if (e.curveDir) {
+              e.x += e.curveDir * 42 * dt;
+            }
+            if (e.y <= e.turnY) {
+              e.turned = true;
+              e.vy = 118 + g.stageIndex * 6;
+              e.vx = (e.curveDir || (e.x < p.x ? 1 : -1)) * 55;
+              // Burst fire upon turning to face the arena!
+              if (e.y > 40 && e.y < H - 80) {
+                E.fireAimed(g, e.x, e.y + 8, 185 + g.stageIndex * 8, 2, 0.2, "#44ffdd", 5, "diamond");
+              }
+            }
+          } else {
+            e.x += e.vx * dt;
+            e.y += e.vy * dt;
+            e.fireTimer -= dt;
+            if (e.fireTimer <= 0 && e.y < H * 0.72) {
+              E.fireAimed(g, e.x, e.y + 8, 165 + g.stageIndex * 8, 1, 0, "#44ffdd", 4.5);
+              e.fireTimer = 1.6;
+            }
+          }
+          break;
         case "mid_laser":
           if (e.y < e.targetY) e.y += 82 * dt;
           else if (e.age > 17) e.y -= 80 * dt;
@@ -553,9 +720,12 @@
           break;
       }
 
-      // Preserve long staggered formations arriving from well above top edge
-      if (e.y > H + 70 || e.y < -480 || (e.age > 4 && e.y < -120) || (e.age > 1.8 && (e.x < -120 || e.x > W + 120))) {
-        return false;
+      // Preserve long staggered formations arriving from top, sides, and bottom!
+      if (e.age > 2.4 && (e.x < -140 || e.x > W + 140)) return false;
+      if (e.kind === "bottom_chase") {
+        if (e.y < -80 || (e.turned && e.y > H + 80)) return false;
+      } else {
+        if (e.y > H + 70 || e.y < -480 || (e.age > 4 && e.y < -120)) return false;
       }
       return true;
     }

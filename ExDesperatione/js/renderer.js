@@ -112,6 +112,11 @@
       }
       ctx.globalAlpha = 1;
 
+      // 10b. Side & Bottom Ambush Telegraph Markers ('!' warning arrows)
+      if (game.telegraphs && game.telegraphs.length > 0) {
+        this._drawTelegraphs(ctx, game.telegraphs, game.time);
+      }
+
       // 11. Boss Warning Banner
       if (game.director.bossWarningTimer > 0) {
         this._drawWarning(ctx, game.bossWarningText, game.bossWarningSub, game.time);
@@ -382,11 +387,21 @@
         e.kind === "sine" ? "#ff9b3d" :
         e.kind === "turret" ? "#b86bff" :
         e.kind === "spread" ? "#38b6ff" :
+        e.kind === "side_cross" ? "#ff7722" :
+        e.kind === "side_sniper" ? "#ff4466" :
+        e.kind === "bottom_chase" ? "#26f0c4" :
         e.kind === "mid_laser" ? "#ff5c42" :
         e.kind === "mid_multi" ? "#d946a8" :
         e.kind === "mid_barrier" ? "#4e8dff" :
         "#99a8bd"
       );
+
+      // Rotate side/bottom ambush ships cleanly in their direction of travel
+      if (e.kind === "side_cross") {
+        ctx.rotate(e.vx >= 0 ? -Math.PI / 2 : Math.PI / 2);
+      } else if (e.kind === "bottom_chase" && !e.turned) {
+        ctx.rotate(Math.PI);
+      }
 
       ctx.fillStyle = cMain;
       ctx.strokeStyle = "#111622";
@@ -689,6 +704,55 @@
       ctx.textBaseline = "middle";
       ctx.fillText(it.spec.label, 0, 1);
       ctx.restore();
+    }
+
+    _drawTelegraphs(ctx, telegraphs, time) {
+      for (const tg of telegraphs) {
+        const pulse = 0.5 + Math.sin(time * 26) * 0.5;
+        ctx.save();
+        ctx.translate(tg.x, tg.y);
+
+        // Soft warning guide line pointing inward
+        ctx.strokeStyle = `rgba(255, 70, 90, ${0.32 + pulse * 0.4})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        if (tg.side === "left") { ctx.moveTo(10, 0); ctx.lineTo(120, 0); }
+        else if (tg.side === "right") { ctx.moveTo(-10, 0); ctx.lineTo(-120, 0); }
+        else { ctx.moveTo(0, -10); ctx.lineTo(0, -150); }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Warning diamond/badge
+        ctx.fillStyle = `rgba(255, 45, 75, ${0.72 + pulse * 0.28})`;
+        ctx.strokeStyle = "#ffe866";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Exclamation mark
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 17px 'Consolas', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("!", 0, 1);
+
+        // Tiny directional triangle pointing into arena
+        ctx.fillStyle = "#ffe866";
+        ctx.beginPath();
+        if (tg.side === "left") {
+          ctx.moveTo(22, 0); ctx.lineTo(15, -6); ctx.lineTo(15, 6);
+        } else if (tg.side === "right") {
+          ctx.moveTo(-22, 0); ctx.lineTo(-15, -6); ctx.lineTo(-15, 6);
+        } else {
+          ctx.moveTo(0, -22); ctx.lineTo(-6, -15); ctx.lineTo(6, -15);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     _drawWarning(ctx, title, sub, time) {

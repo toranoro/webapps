@@ -31,6 +31,7 @@
       this.particles = [];
       this.rings = [];
       this.popups = [];
+      this.telegraphs = [];
 
       this.activeBoss = null;
       this.bossWarningText = "";
@@ -353,6 +354,7 @@
       this.particles = [];
       this.rings = [];
       this.popups = [];
+      this.telegraphs = [];
       this.activeBoss = null;
       this.bossWarningText = "";
       this.bossWarningSub = "";
@@ -406,7 +408,7 @@
       if (p.charge >= CFG.CHARGE_MAX) {
         p.charge = 0;
         p.beamTimer = CFG.BEAM_DURATION;
-        p.invincible = Math.max(p.invincible, 1.2);
+        p.invincible = Math.max(p.invincible, 0.55); // tighter invuln window for real tension
         this.shake = Math.max(this.shake, 10);
         this.flash = 0.25;
         window.EXD_SOUND && window.EXD_SOUND.playBeam();
@@ -502,12 +504,12 @@
       if (e.shieldHp > 0) {
         e.shieldHp -= dmg;
         e.hitFlash = 0.06;
-        this.addCharge(Math.min(1.2, dmg * 0.04));
+        this.addCharge(Math.min(0.85, dmg * 0.028));
         if (e.shieldHp <= 0) {
           e.shieldHp = 0;
           // Satisfying Shield Break: cancel nearby bullets + sparks + charge bonus!
           this._cancelBulletsWithSparks(e.x, e.y, e.isMid ? 160 : 120);
-          this.addCharge(e.isMid ? 10 : 5);
+          this.addCharge(e.isMid ? 7 : 3.5);
           this.addScore(e.isMid ? 800 : 300);
           this.shake = Math.max(this.shake, e.isMid ? 5 : 2.5);
           window.EXD_SOUND && window.EXD_SOUND.playHit(true);
@@ -518,7 +520,7 @@
       }
       e.hp -= dmg;
       e.hitFlash = 0.06;
-      this.addCharge(e.isBoss ? Math.min(1.8, dmg * 0.055) : Math.min(1.6, dmg * 0.07));
+      this.addCharge(e.isBoss ? Math.min(1.2, dmg * 0.030) : Math.min(1.1, dmg * 0.036));
       window.EXD_SOUND && window.EXD_SOUND.playEnemyHit();
 
       if (e.hp <= 0) {
@@ -549,7 +551,7 @@
         e._dead = true;
         this.stageStats.destroyedEnemies += 1;
         this.addScore(e.score);
-        this.addCharge(e.isMid ? 18 : (e.isMidboss ? 40 : 4.5));
+        this.addCharge(e.isMid ? 12 : (e.isMidboss ? 30 : 2.8));
 
         if (e.isBoss) {
           this.activeBoss = null;

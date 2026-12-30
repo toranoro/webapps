@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.3.0',
-  buildId: '20261230-195503',
+  version: '0.4.0',
+  buildId: '20261230-200713',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -84,6 +84,20 @@ NYGP.CONFIG = {
       emoji: '🎍',
       description: '高速餅つきで30コンボ以上を達成した熟練の証！',
       unlockHint: '高速餅つきで30コンボ以上を達成する'
+    },
+    {
+      id: 'okame_mask',
+      name: '伝説のおかめ面',
+      emoji: '🎭',
+      description: '福笑いの目隠しチャレンジで85点以上を獲得した証！',
+      unlockHint: '福笑いの目隠しチャレンジで85点以上'
+    },
+    {
+      id: 'golden_fan',
+      name: '笑う門の金扇',
+      emoji: '🪭',
+      description: '福笑いを3回以上完成させた笑いの達人の証！',
+      unlockHint: '福笑いを累計3回完成させる'
     }
   ],
 
@@ -120,7 +134,7 @@ NYGP.CONFIG = {
       genre: 'パズル・お絵描き',
       players: '1人 / みんな',
       difficulty: 2,
-      status: 'soon',
+      status: 'ready',
       accent: '#db2777',
       description: '顔のパーツをドラッグ＆ドロップで並べて、目指せ高得点！'
     },

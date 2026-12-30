@@ -2368,6 +2368,404 @@ html, body {
   .result-stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+/* =========================================================
+ * Game #3: 福笑い (Fukuwarai Puzzle & Creative)
+ * ========================================================= */
+.fuku-view {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 14px calc(var(--sar) + 14px) calc(var(--sab) + 56px) calc(var(--sal) + 14px);
+}
+
+.fuku-setup-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fuku-setup-card {
+  width: 100%;
+  max-width: 680px;
+  margin: auto 0;
+  background: var(--surface);
+  border: 2.5px solid #db2777;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.fuku-title {
+  margin: 2px 0 4px;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: clamp(1.7rem, 5.2vw, 2.3rem);
+  color: #9d174d;
+  letter-spacing: 0.08em;
+}
+
+.fuku-lead {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--sumi-soft);
+  line-height: 1.55;
+}
+
+.fuku-option-group {
+  width: 100%;
+  text-align: left;
+}
+.fuku-option-group h3 {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #9d174d;
+}
+
+.fuku-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.fuku-choice-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.fuku-choice-btn {
+  appearance: none;
+  font-family: inherit;
+  border: 2px solid var(--border-warm);
+  background: var(--surface-soft);
+  border-radius: 12px;
+  padding: 9px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--sumi);
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.fuku-choice-btn:active { transform: scale(0.96); }
+.fuku-choice-btn.active {
+  background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+  border-color: #db2777;
+  color: #831843;
+}
+.choice-emoji { font-size: 1.55rem; line-height: 1; }
+
+/* Play View */
+.fuku-top-bar {
+  max-width: 920px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fuku-status-pill {
+  background: var(--surface);
+  border: 1.5px solid #db2777;
+  color: #9d174d;
+  font-weight: 800;
+  font-size: 0.84rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fuku-layout {
+  max-width: 920px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.fuku-board-col {
+  display: flex;
+  justify-content: center;
+}
+
+.fuku-board {
+  position: relative;
+  width: min(320px, 84vw);
+  aspect-ratio: 320 / 360;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  touch-action: none;
+  cursor: crosshair;
+  background: #fffaf0;
+}
+
+.fuku-base-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.fuku-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(157, 23, 77, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #fffdf7;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-weight: 900;
+  font-size: 1.35rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  border: 3px dashed rgba(255, 253, 247, 0.85);
+  border-radius: 22px;
+  z-index: 2;
+}
+.fuku-veil small { font-size: 0.82rem; font-family: inherit; }
+
+.fuku-parts-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.fuku-placed-part {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+  transition: filter 0.12s ease;
+}
+
+.fuku-placed-part svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.fuku-placed-part.is-selected {
+  filter: drop-shadow(0 0 6px rgba(219, 39, 119, 0.85));
+}
+
+.fuku-placed-part.is-sample {
+  pointer-events: none;
+}
+
+.fuku-placed-part.is-guide {
+  pointer-events: none;
+  opacity: 0.32;
+  filter: sepia(1) hue-rotate(150deg) saturate(3);
+}
+
+.fuku-blind-pin {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(157, 23, 77, 0.85);
+  color: #fde047;
+  border: 2px solid #fffdf7;
+  font-weight: 900;
+  font-size: 0.88rem;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Drag Ghost */
+.fuku-drag-ghost {
+  position: fixed;
+  width: 72px;
+  height: 50px;
+  pointer-events: none;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.3));
+}
+.fuku-drag-ghost svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Side Panel & Parts Tray */
+.fuku-panel {
+  background: var(--surface);
+  border: 2px solid var(--border-warm);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fuku-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--sumi-soft);
+}
+.fuku-panel-head strong { color: #9d174d; }
+
+.fuku-panel-lead {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--sumi);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.fuku-tray {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.fuku-tray-item {
+  appearance: none;
+  font-family: inherit;
+  border: 2px solid var(--border-warm);
+  background: #fffaf0;
+  border-radius: 12px;
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: grab;
+  touch-action: none;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+}
+
+.fuku-tray-item:active:not(:disabled) { transform: scale(0.95); }
+.fuku-tray-item.is-selected {
+  border-color: #db2777;
+  background: #fdf2f8;
+  box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.2);
+}
+.fuku-tray-item.is-placed {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+.fuku-tray-item:disabled { opacity: 0.55; cursor: default; }
+
+.tray-svg {
+  width: 52px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+}
+.tray-svg svg { width: 100%; height: 100%; }
+.tray-lbl { font-size: 0.72rem; font-weight: 800; color: var(--sumi); }
+
+.fuku-rotate-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 6px 10px;
+  flex-wrap: wrap;
+}
+.rot-label { font-size: 0.78rem; color: var(--sumi-soft); font-weight: 700; }
+.rot-btns { display: flex; gap: 6px; }
+
+.fuku-action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.fuku-action-row .btn-primary { flex: 1; }
+
+.fuku-action-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fuku-result-panel {
+  text-align: center;
+}
+.fuku-score-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.fuku-score-emoji { font-size: 3rem; line-height: 1; }
+.fuku-score-num {
+  font-size: 2.6rem;
+  font-weight: 900;
+  color: #be123c;
+  line-height: 1;
+}
+.fuku-score-num span { font-size: 1rem; color: var(--sumi-soft); margin-left: 2px; }
+.fuku-score-rank { font-weight: 900; color: #9d174d; font-size: 1rem; margin-top: 2px; }
+.fuku-score-comment { margin: 0; font-size: 0.86rem; color: var(--sumi-soft); font-weight: 600; }
+
+.fuku-guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--sumi);
+  cursor: pointer;
+}
+.fuku-guide-toggle input { width: 18px; height: 18px; accent-color: #db2777; }
+
+@media (min-width: 760px) {
+  .fuku-layout {
+    grid-template-columns: 360px 1fr;
+    gap: 20px;
+  }
+  .fuku-board {
+    width: 340px;
+  }
+}
+
+@media (max-width: 420px) {
+  .fuku-board {
+    width: min(270px, 76vw);
+  }
+  .fuku-choice-row {
+    gap: 6px;
+  }
+  .fuku-choice-btn { font-size: 0.78rem; padding: 7px 4px; }
+}
+
 /* Toast Notification */
 .nygp-toast {
   position: fixed;

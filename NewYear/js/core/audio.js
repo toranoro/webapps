@@ -574,6 +574,38 @@ NYGP.Audio = (function () {
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
         playTone(f, 0.34, { type: 'triangle', delay: i * 0.08, volume: 0.13 });
       });
+    },
+
+    // ---------- Fukuwarai SE ----------
+    fukuPickup() {
+      playTone(540, 0.065, { type: 'sine', endFreq: 760, volume: 0.11 });
+    },
+
+    fukuDrop() {
+      playTone(280, 0.085, { type: 'triangle', endFreq: 165, volume: 0.13 });
+      playNoiseBurst(0.035, 0, 880, 0.06);
+    },
+
+    fukuRotate() {
+      playTone(820, 0.045, { type: 'square', endFreq: 600, volume: 0.05 });
+    },
+
+    fukuReveal(score) {
+      duckBgm(0.32, 1300);
+      // Drum roll ta-da!
+      playNoiseBurst(0.07, 0.0, 420, 0.12);
+      playNoiseBurst(0.07, 0.1, 520, 0.13);
+      playNoiseBurst(0.09, 0.2, 680, 0.14);
+      if (score >= 80) {
+        [587.33, 739.99, 880.0, 1174.66].forEach((f, i) => {
+          playTone(f, 0.42, { type: 'triangle', delay: 0.28 + i * 0.08, volume: 0.14 });
+        });
+      } else {
+        // Playful comedic reveal chime
+        playTone(523.25, 0.22, { type: 'triangle', delay: 0.28, volume: 0.13 });
+        playTone(622.25, 0.22, { type: 'triangle', delay: 0.42, volume: 0.13 });
+        playTone(466.16, 0.38, { type: 'triangle', delay: 0.56, volume: 0.13 });
+      }
     }
   };
 })();
