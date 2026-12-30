@@ -3009,6 +3009,155 @@ html, body {
   .tako-pull-btn { min-height: 44px; padding: 8px 16px; }
 }
 
+/* =========================================================
+ * Game #6: 1on1 羽つき (Hanetsuki Arcade Versus)
+ * ========================================================= */
+.hane-view {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.hane-ready-view {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 16px calc(var(--sar) + 16px) calc(var(--sab) + 56px) calc(var(--sal) + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hane-card {
+  border-color: #7c3aed;
+}
+
+.hane-play-view {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);
+}
+
+.hane-hud {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 480px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.hane-score-chip {
+  background: var(--surface);
+  border: 2px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 5px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  box-shadow: var(--shadow-sm);
+}
+.p2-chip { border-color: #7c3aed; }
+.p1-chip { border-color: #b91c1c; }
+.chip-name { font-size: 0.72rem; font-weight: 800; color: var(--sumi-soft); white-space: nowrap; }
+.hane-score-chip strong { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--sumi); }
+.chip-ink { font-size: 0.72rem; font-weight: 800; color: #1c1917; min-width: 24px; text-align: right; }
+
+.hane-rally-chip {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 2px solid #d97706;
+  border-radius: 999px;
+  padding: 4px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+}
+.hane-rally-chip span { font-size: 0.62rem; font-weight: 800; color: #92400e; }
+.hane-rally-chip strong { font-size: 1.08rem; font-weight: 900; color: #78350f; font-variant-numeric: tabular-nums; }
+
+.hane-canvas-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+#hane-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 360 / 520;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  border: 3px solid #7c3aed;
+  box-shadow: var(--shadow-md);
+  background: #fdf5e6;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.hane-smash-btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: clamp(0.95rem, 3.6vw, 1.1rem);
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  box-shadow: 0 5px 0 #3b0764, 0 10px 20px rgba(91, 33, 182, 0.28);
+  touch-action: none;
+}
+.hane-smash-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #3b0764;
+}
+
+/* Result Face Portraits */
+.hane-result-faces {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.hane-result-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--border-warm);
+  background: var(--surface-soft);
+}
+.hane-result-avatar.is-win { border-color: #f59e0b; background: #fffbeb; }
+.hane-result-avatar.is-lose { border-color: #f87171; background: #fff1f2; }
+.avatar-name { font-weight: 900; font-size: 0.92rem; color: var(--sumi); }
+.avatar-ink { font-size: 0.78rem; font-weight: 800; color: var(--crimson-dark); }
+.hane-vs { font-weight: 900; font-size: 1.2rem; color: var(--sumi-soft); }
+
+@media (max-width: 420px) {
+  .hane-hud { gap: 5px; }
+  .hane-score-chip { padding: 4px 7px; }
+  .hane-smash-btn { min-height: 48px; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .hane-play-view { padding: 5px calc(var(--sar) + 10px) calc(var(--sab) + 6px) calc(var(--sal) + 10px); gap: 4px; }
+  .hane-smash-btn { min-height: 38px; padding: 6px 14px; font-size: 0.88rem; }
+}
+
 /* Toast Notification */
 .nygp-toast {
   position: fixed;

@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.6.0',
-  buildId: '20261230-202712',
+  version: '0.7.0',
+  buildId: '20261230-212605',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -126,6 +126,20 @@ NYGP.CONFIG = {
       emoji: '🐉',
       description: '凧揚げで1000点以上を達成した伝説の凧揚げ師の証！',
       unlockHint: '凧揚げで1000点以上を獲得する'
+    },
+    {
+      id: 'ebony_hagoita',
+      name: '漆黒の羽子板',
+      emoji: '🖤',
+      description: '1on1 羽つきでラリー10回以上を達成した証！',
+      unlockHint: '1on1 羽つきで10回以上ラリーを続ける'
+    },
+    {
+      id: 'sumi_brush',
+      name: '墨ぬり大将の筆',
+      emoji: '🖌️',
+      description: '1on1 羽つきでAI（おに強い）に勝利した証！',
+      unlockHint: '1on1 羽つきでAI（おに強い）に勝つ'
     }
   ],
 
@@ -198,7 +212,7 @@ NYGP.CONFIG = {
       genre: '対戦アクション',
       players: '1〜2人',
       difficulty: 3,
-      status: 'soon',
+      status: 'ready',
       accent: '#7c3aed',
       description: '羽を落とすと顔に墨！AI戦や画面分割2Pバトルで白熱ラリー。'
     },

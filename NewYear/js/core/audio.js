@@ -687,6 +687,42 @@ NYGP.Audio = (function () {
       duckBgm(0.3, 1200);
       playTone(360, 0.38, { type: 'triangle', endFreq: 95, volume: 0.16 });
       playNoiseBurst(0.16, 0.06, 520, 0.14);
+    },
+
+    // ---------- Hanetsuki SE ----------
+    haneHit(rally) {
+      const pitch = Math.min(1.4, 1 + (rally || 0) * 0.025);
+      // Iconic wooden "KAN!" clack of hagoita hitting mukuroji seed
+      playTone(720 * pitch, 0.065, { type: 'triangle', endFreq: 520 * pitch, volume: 0.18 });
+      playTone(1480 * pitch, 0.035, { type: 'square', endFreq: 920 * pitch, volume: 0.04 });
+      playNoiseBurst(0.035, 0, 2200, 0.11);
+    },
+
+    haneSmash() {
+      // Punchy fiery "PAAN!!" smash
+      playTone(220, 0.1, { type: 'sine', endFreq: 72, volume: 0.24 });
+      playTone(1046.5, 0.12, { type: 'triangle', endFreq: 660, volume: 0.18 });
+      playNoiseBurst(0.075, 0, 2600, 0.16);
+      playTone(1567.98, 0.16, { type: 'sine', delay: 0.04, volume: 0.09 });
+    },
+
+    haneServe() {
+      playTone(587.33, 0.09, { type: 'triangle', endFreq: 880, volume: 0.12 });
+    },
+
+    haneInk() {
+      duckBgm(0.35, 1100);
+      // Comedic "PETA!" sumi brush slap
+      playNoiseBurst(0.09, 0, 620, 0.14);
+      playTone(340, 0.13, { type: 'sawtooth', endFreq: 130, volume: 0.1 });
+      playTone(240, 0.18, { type: 'triangle', delay: 0.09, endFreq: 180, volume: 0.11 });
+    },
+
+    haneWin() {
+      duckBgm(0.3, 1800);
+      [587.33, 739.99, 880.0, 1174.66].forEach((f, i) => {
+        playTone(f, 0.42, { type: 'triangle', delay: i * 0.085, volume: 0.15 });
+      });
     }
   };
 })();
