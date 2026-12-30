@@ -46,6 +46,7 @@ NYGP.Games.ohajiki = (function () {
 
   let selectedMode = 'take'; // take | snipe | gap
   let vsMode = 'ai_normal';  // ai_normal | ai_oni | pvp
+  let takeCount = 20;        // 12 | 20 | 30 | 40
   let selectedSkin = 'normal'; // normal | gold | kiriko
 
   let phase = 'ready'; // ready | line | power | sling | sim | result
@@ -201,19 +202,39 @@ NYGP.Games.ohajiki = (function () {
     pairB = null;
     strikerId = null;
     partnerId = null;
-    const total = 12; // 6 pairs!
+
+    const total = takeCount;
+    // Slightly smaller radius on huge piles so drawing clean lines stays fun & doable!
+    const r = total >= 40 ? 13 : (total >= 30 ? 14.5 : DISC_R);
+    const minGap = total >= 40 ? 10 : (total >= 30 ? 13 : (total >= 20 ? 18 : 28));
+    const margin = BORDER + r + 14;
+
     for (let i = 0; i < total; i++) {
       let placed = false;
-      for (let t = 0; t < 120; t++) {
-        const x = BORDER + 34 + Math.random() * (CW - (BORDER + 34) * 2);
-        const y = BORDER + 44 + Math.random() * (CH - (BORDER + 44) * 2);
-        if (discs.every((d) => Math.hypot(x - d.x, y - d.y) >= DISC_R * 2 + 28)) {
-          discs.push(makeDisc(x, y, 'normal', GLASS_COLORS[i % GLASS_COLORS.length]));
+      for (let t = 0; t < 240; t++) {
+        const x = margin + Math.random() * (CW - margin * 2);
+        const y = margin + 8 + Math.random() * (CH - margin * 2 - 16);
+        if (discs.every((d) => Math.hypot(x - d.x, y - d.y) >= d.r + r + minGap)) {
+          const disc = makeDisc(x, y, 'normal', GLASS_COLORS[i % GLASS_COLORS.length]);
+          disc.r = r;
+          discs.push(disc);
           placed = true;
           break;
         }
       }
-      if (!placed) break;
+      if (!placed) {
+        // Fallback slightly tighter pass so requested count fills cleanly
+        for (let t = 0; t < 180; t++) {
+          const x = margin + Math.random() * (CW - margin * 2);
+          const y = margin + 8 + Math.random() * (CH - margin * 2 - 16);
+          if (discs.every((d) => Math.hypot(x - d.x, y - d.y) >= d.r + r + 4)) {
+            const disc = makeDisc(x, y, 'normal', GLASS_COLORS[i % GLASS_COLORS.length]);
+            disc.r = r;
+            discs.push(disc);
+            break;
+          }
+        }
+      }
     }
     phase = 'line';
   }
@@ -624,17 +645,30 @@ NYGP.Games.ohajiki = (function () {
       scores[turn] += 2;
       takeChain += 1;
       NYGP.Audio.ohajikiGet();
-      spawnFloat(CW / 2, CH / 2 - 14, `${getTurnName()} ゲット！+2個${takeChain >= 2 ? ` (${takeChain}連続!)` : ''}`, '#15803d', true);
-      updateHud();
-
       const aliveCount = discs.filter((d) => d.alive).length;
       if (aliveCount <= 1) {
+        spawnFloat(CW / 2, CH / 2 - 14, `${getTurnName()} ゲット！+2個`, '#15803d', true);
+        updateHud();
         endTimer = setTimeout(finishTakeMatch, 850);
         phase = 'wait';
         return;
       }
 
-      // Bonus continuous turn!
+      // Cap consecutive turns at 2 for exciting back-and-forth matches!
+      if (takeChain >= 2) {
+        spawnFloat(CW / 2, CH / 2 - 14, `${getTurnName()} 2連続ゲット！交代！`, '#15803d', true);
+        updateHud();
+        endTimer = setTimeout(() => {
+          switchTakeTurn('');
+        }, 700);
+        phase = 'wait';
+        return;
+      }
+
+      spawnFloat(CW / 2, CH / 2 - 14, `${getTurnName()} ゲット！+2個（連続あと1回！）`, '#15803d', true);
+      updateHud();
+
+      // 1 bonus continuous turn
       drawLine = null;
       pairA = null; pairB = null;
       strikerId = null; partnerId = null;
@@ -990,6 +1024,13 @@ NYGP.Games.ohajiki = (function () {
               <button type="button" class="link-btn ${vsMode === 'ai_oni' ? 'is-selected' : ''}" data-vs="ai_oni">🔥 AI鬼</button>
               <button type="button" class="link-btn ${vsMode === 'pvp' ? 'is-selected' : ''}" data-vs="pvp">👥 2P</button>
             </div>
+            <div class="skin-toggle-bar">
+              <span>枚数：</span>
+              <button type="button" class="link-btn ${takeCount === 12 ? 'is-selected' : ''}" data-count="12">12個</button>
+              <button type="button" class="link-btn ${takeCount === 20 ? 'is-selected' : ''}" data-count="20">20個</button>
+              <button type="button" class="link-btn ${takeCount === 30 ? 'is-selected' : ''}" data-count="30">30個</button>
+              <button type="button" class="link-btn ${takeCount === 40 ? 'is-selected' : ''}" data-count="40">40個！</button>
+            </div>
           ` : `
             <div class="skin-toggle-bar">
               <button type="button" class="link-btn" id="ohj-pick-lv">📋 レベル選択（現在 Lv.${currentLevelNum}）</button>
@@ -1023,6 +1064,9 @@ NYGP.Games.ohajiki = (function () {
     });
     containerEl.querySelectorAll('[data-vs]').forEach((b) => {
       b.addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); vsMode = b.dataset.vs; renderReady(); });
+    });
+    containerEl.querySelectorAll('[data-count]').forEach((b) => {
+      b.addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); takeCount = Number(b.dataset.count) || 20; renderReady(); });
     });
     containerEl.querySelectorAll('[data-skin]').forEach((b) => {
       b.addEventListener('click', () => { NYGP.Audio.unlock(); NYGP.Audio.tap(); selectedSkin = b.dataset.skin; renderReady(); });
