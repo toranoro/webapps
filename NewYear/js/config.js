@@ -6,8 +6,8 @@ window.NYGP = window.NYGP || {};
 NYGP.CONFIG = {
   appName: 'お正月ゲーム！！',
   appSubtitle: 'New Year Game Pack',
-  version: '0.8.5',
-  buildId: '20261230-221325',
+  version: '0.9.0',
+  buildId: '20261230-222052',
   releaseDate: '2026-12-30',
   storageKey: 'nygp_state_v1',
   copyright: 'Copyright (c) 2026 New Year Game Pack Contributors',
@@ -154,6 +154,20 @@ NYGP.CONFIG = {
       emoji: '🙏',
       description: '坊主めくりで優勝した強運の証！',
       unlockHint: '坊主めくりで1位になる'
+    },
+    {
+      id: 'gold_dice',
+      name: '象牙の金サイコロ',
+      emoji: '🎲',
+      description: 'お正月すごろくで優勝した勝負師の証！',
+      unlockHint: 'すごろくで1位になる'
+    },
+    {
+      id: 'gold_pawn',
+      name: '大開運の金の駒',
+      emoji: '♟️',
+      description: 'すごろく（大開運 30マス）で優勝した証！',
+      unlockHint: 'すごろく「大開運 30マス」で1位になる'
     }
   ],
 
@@ -250,9 +264,9 @@ NYGP.CONFIG = {
       genre: 'ボード・ターン制',
       players: '1〜4人',
       difficulty: 4,
-      status: 'soon',
+      status: 'ready',
       accent: '#b45309',
-      description: 'サイコロを振ってイベント満載のお正月マップを駆け抜けろ！'
+      description: '3Dサイコロを振ってイベント満載のお正月マップを駆け抜けろ！'
     },
     {
       id: 'komamawashi',

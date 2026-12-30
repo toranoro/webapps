@@ -3591,6 +3591,300 @@ html, body {
   }
 }
 
+/* =========================================================
+ * Game #8: お正月すごろく (Serpentine Board + True CSS 3D Die)
+ * ========================================================= */
+.sugo-view {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 12px calc(var(--sar) + 12px) calc(var(--sab) + 56px) calc(var(--sal) + 12px);
+}
+
+.sugo-setup-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sugo-card {
+  border-color: #b45309;
+}
+
+.sugo-play-view {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sugo-players-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.sugo-player-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 2px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 6px 10px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.sugo-player-card.is-turn {
+  border-color: var(--pcol, #b45309);
+  background: var(--pbg, #fffbeb);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+  transform: translateY(-2px);
+}
+
+.sp-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sp-name { font-size: 0.78rem; font-weight: 800; color: var(--sumi); white-space: nowrap; }
+.sp-pos { font-size: 0.72rem; font-weight: 700; color: var(--sumi-soft); }
+.skip-tag {
+  font-style: normal;
+  background: #475569;
+  color: #fff;
+  font-size: 0.62rem;
+  padding: 1px 4px;
+  border-radius: 4px;
+  margin-left: 3px;
+}
+
+.sugo-main-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+/* Serpentine Board */
+.sugo-board {
+  background: linear-gradient(135deg, #fffdf7 0%, #fef3c7 100%);
+  border: 3px solid #b45309;
+  border-radius: var(--radius-lg);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--shadow-md);
+}
+
+.sugo-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+
+.sugo-tile {
+  position: relative;
+  min-height: clamp(54px, 9.5vw, 72px);
+  border-radius: 9px;
+  background: #fffdf5;
+  border: 2px solid #e4cfa9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 2px 18px;
+  text-align: center;
+}
+
+.tile-num {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--sumi-soft);
+}
+.tile-icon { font-size: clamp(0.95rem, 2.8vw, 1.3rem); line-height: 1; }
+.tile-label { font-size: clamp(0.55rem, 1.6vw, 0.68rem); font-weight: 800; color: var(--sumi); line-height: 1.1; margin-top: 2px; }
+
+.tile-pawns {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.sugo-pawn {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.56rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #fffdf7;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  animation: modalPop 0.2s ease;
+}
+
+/* Tile Kind Color Accents */
+.sugo-tile.kind-start { background: #dcfce7; border-color: #16a34a; }
+.sugo-tile.kind-goal { background: linear-gradient(135deg, #fef08a, #f59e0b); border-color: #b45309; }
+.sugo-tile.kind-coin { background: #fef9c3; border-color: #eab308; }
+.sugo-tile.kind-move { background: #dbeafe; border-color: #2563eb; }
+.sugo-tile.kind-roll { background: #ede9fe; border-color: #7c3aed; }
+.sugo-tile.kind-skip { background: #e2e8f0; border-color: #475569; }
+.sugo-tile.kind-back { background: #fee2e2; border-color: #dc2626; }
+.sugo-tile.kind-swap { background: #fce7f3; border-color: #db2777; }
+.sugo-tile.kind-omikuji { background: #ffedd5; border-color: #ea580c; }
+
+/* Side Panel + True CSS 3D Tumbling Die */
+.sugo-side-panel {
+  background: var(--surface);
+  border: 2px solid var(--border-warm);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.sugo-status-box {
+  width: 100%;
+  background: var(--surface-soft);
+  border: 1.5px solid var(--gold-bright);
+  border-radius: 10px;
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--crimson-dark);
+}
+
+/* 3D Cube Scene */
+.dice-scene {
+  width: 96px;
+  height: 96px;
+  perspective: 420px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  margin: 4px 0;
+}
+
+.dice-cube {
+  width: 72px;
+  height: 72px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.92s cubic-bezier(0.18, 0.89, 0.25, 1);
+}
+
+.dice-face {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #ffffff 0%, #f5ebd4 100%);
+  border: 2.5px solid #b45309;
+  box-shadow: inset 0 0 12px rgba(180, 83, 9, 0.14);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 9px;
+  gap: 2px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.face-1 { transform: rotateY(0deg) translateZ(36px); }
+.face-2 { transform: rotateX(90deg) translateZ(36px); }
+.face-3 { transform: rotateY(90deg) translateZ(36px); }
+.face-4 { transform: rotateY(-90deg) translateZ(36px); }
+.face-5 { transform: rotateX(-90deg) translateZ(36px); }
+.face-6 { transform: rotateY(180deg) translateZ(36px); }
+
+.pip {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #1c1917;
+  margin: auto;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+.pip.pip-red {
+  width: 18px;
+  height: 18px;
+  background: radial-gradient(circle at 35% 30%, #ef4444, #991b1b);
+}
+.pip-empty { width: 12px; height: 12px; }
+
+.sugo-roll-btn {
+  width: 100%;
+  font-size: 0.98rem;
+  padding: 12px 18px;
+}
+
+.sugo-log-box {
+  width: 100%;
+  background: #fffaf0;
+  border: 1.5px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+}
+.sugo-log-title {
+  font-weight: 800;
+  color: var(--crimson-dark);
+  margin-bottom: 4px;
+}
+.sugo-log-box ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--sumi-soft);
+  font-weight: 600;
+}
+
+@media (min-width: 820px) {
+  .sugo-main-layout {
+    grid-template-columns: 1fr 270px;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .sugo-board { padding: 6px; gap: 4px; }
+  .sugo-row { gap: 3px; }
+  .sugo-tile { min-height: 52px; padding: 12px 1px 16px; border-width: 1.5px; }
+  .tile-label { font-size: 0.52rem; }
+  .sugo-pawn { width: 15px; height: 15px; font-size: 0.5rem; }
+}
+
 /* Toast Notification */
 .nygp-toast {
   position: fixed;

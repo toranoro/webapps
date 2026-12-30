@@ -773,6 +773,43 @@ NYGP.Audio = (function () {
       playTone(220, 0.42, { type: 'sawtooth', endFreq: 215, volume: 0.07 });
       playTone(329.63, 0.48, { type: 'triangle', delay: 0.06, volume: 0.11 });
       playTone(440, 0.52, { type: 'triangle', delay: 0.12, volume: 0.11 });
+    },
+
+    // ---------- Sugoroku SE ----------
+    diceRoll() {
+      // Wooden dice tumbling rattle
+      [0, 0.09, 0.18, 0.28, 0.39, 0.52, 0.68].forEach((t, i) => {
+        playNoiseBurst(0.045, t, 1150 + (i % 3) * 280, 0.11 - i * 0.008);
+        playTone(340 + (i % 2) * 110, 0.035, { type: 'triangle', delay: t, volume: 0.05 });
+      });
+    },
+
+    sugoStep() {
+      playTone(520, 0.05, { type: 'triangle', endFreq: 660, volume: 0.09 });
+    },
+
+    sugoGood() {
+      [587.33, 783.99, 1046.5].forEach((f, i) => {
+        playTone(f, 0.22, { type: 'triangle', delay: i * 0.06, volume: 0.12 });
+      });
+    },
+
+    sugoBad() {
+      playTone(320, 0.16, { type: 'sawtooth', endFreq: 180, volume: 0.09 });
+      playTone(220, 0.28, { type: 'triangle', delay: 0.12, endFreq: 130, volume: 0.12 });
+    },
+
+    sugoBonus() {
+      [659.25, 880, 1174.66, 1318.51].forEach((f, i) => {
+        playTone(f, 0.26, { type: 'triangle', delay: i * 0.055, volume: 0.13 });
+      });
+    },
+
+    sugoGoal() {
+      duckBgm(0.3, 1800);
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+        playTone(f, 0.44, { type: 'triangle', delay: i * 0.08, volume: 0.15 });
+      });
     }
   };
 })();
