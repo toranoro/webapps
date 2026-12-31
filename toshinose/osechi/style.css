@@ -320,13 +320,13 @@
   }
 
   .osechi-actions {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .btn-eat {
-    grid-column: span 1;
-    font-size: 0.7rem !important;
-    padding: 6px 3px !important;
+    grid-column: 1 / -1;
+    font-size: 0.86rem !important;
+    padding: 7px 10px !important;
   }
 
   .guest-dex {
