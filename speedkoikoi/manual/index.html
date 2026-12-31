@@ -7,10 +7,9 @@
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#121814">
-  <title>遊び方マニュアル｜スピード花札（三役フィーバー）</title>
+  <title>遊び方・役一覧マニュアル｜花札こいこい（正統派）</title>
   <style>
     :root {
-      --bg: #111713;
       --card: #1d1613;
       --gold: #d9aa46;
       --gold-bright: #f7d97a;
@@ -22,289 +21,160 @@
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0; padding: 0;
       background: linear-gradient(160deg, #1b2720 0%, #111713 55%, #0c100d 100%);
       color: var(--washi);
       font-family: var(--font-sans);
       line-height: 1.75;
     }
-    .wrap {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 20px 18px 60px;
-    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 20px 18px 60px; }
     header {
-      text-align: center;
-      padding: 26px 16px;
-      margin-bottom: 22px;
-      background: var(--card);
-      border: 2px solid var(--gold);
-      border-radius: 14px;
+      text-align: center; padding: 24px 16px; margin-bottom: 20px;
+      background: var(--card); border: 2px solid var(--gold); border-radius: 14px;
       box-shadow: 0 10px 28px rgba(0,0,0,0.5);
     }
-    .kicker {
-      font-family: var(--font-serif);
-      font-size: 13px;
-      letter-spacing: 0.28em;
-      color: var(--gold-bright);
-    }
-    h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(24px, 5vw, 34px);
-      margin: 6px 0 10px;
-      color: var(--gold-bright);
-    }
-    .badge {
-      display: inline-block;
-      background: var(--vermilion);
-      border: 1px solid var(--gold-bright);
-      color: #fff8e6;
-      padding: 2px 14px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-family: var(--font-serif);
-    }
-    .back-link {
-      display: inline-block;
-      margin-top: 14px;
-      color: var(--gold-bright);
-      text-decoration: none;
-      border: 1px solid rgba(217,170,70,0.6);
-      padding: 6px 18px;
-      border-radius: 99px;
-      font-size: 13px;
-    }
+    .kicker { font-family: var(--font-serif); font-size: 13px; letter-spacing: 0.28em; color: var(--gold-bright); }
+    h1 { font-family: var(--font-serif); font-size: clamp(24px, 5vw, 34px); margin: 6px 0 8px; color: var(--gold-bright); }
+    .badge { display: inline-block; background: var(--vermilion); border: 1px solid var(--gold-bright); color: #fff8e6; padding: 2px 14px; border-radius: 99px; font-size: 13px; font-family: var(--font-serif); }
+    .back-link { display: inline-block; margin-top: 14px; color: var(--gold-bright); text-decoration: none; border: 1px solid rgba(217,170,70,0.6); padding: 6px 18px; border-radius: 99px; font-size: 13px; }
     .back-link:hover { background: rgba(217,170,70,0.18); }
-    nav.toc {
-      background: rgba(29,22,19,0.8);
-      border: 1px solid rgba(217,170,70,0.35);
-      border-radius: 10px;
-      padding: 12px 18px;
-      margin-bottom: 20px;
-      font-size: 14px;
-    }
+    nav.toc { background: rgba(29,22,19,0.82); border: 1px solid rgba(217,170,70,0.35); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px; }
     nav.toc a { color: var(--gold-bright); text-decoration: none; margin-right: 14px; white-space: nowrap; }
-    nav.toc a:hover { text-decoration: underline; }
-    section {
-      background: rgba(29,22,19,0.92);
-      border: 1px solid rgba(217,170,70,0.38);
-      border-radius: 12px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-    }
-    h2 {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      color: var(--gold-bright);
-      margin: 0 0 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(217,170,70,0.35);
-    }
-    h3 { font-size: 16px; color: #ffe7a0; margin: 14px 0 6px; }
-    p, li { color: var(--washi); font-size: 14.5px; }
+    section { background: rgba(29,22,19,0.92); border: 1px solid rgba(217,170,70,0.38); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+    h2 { font-family: var(--font-serif); font-size: 20px; color: var(--gold-bright); margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(217,170,70,0.35); }
+    h3 { font-size: 15.5px; color: #ffe7a0; margin: 14px 0 6px; }
+    p, li { font-size: 14.5px; }
     ul, ol { padding-left: 22px; margin: 8px 0; }
-    .yaku-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .yaku-box {
-      background: rgba(12,9,8,0.65);
-      border: 1px solid rgba(217,170,70,0.42);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .yaku-box .title {
-      font-family: var(--font-serif);
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-    .yaku-box .bonus { color: #7effb2; font-weight: 700; font-size: 13px; margin-top: 4px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0;
-      font-size: 13.5px;
-    }
-    th, td {
-      border: 1px solid rgba(217,170,70,0.3);
-      padding: 7px 10px;
-      text-align: left;
-    }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13.5px; }
+    th, td { border: 1px solid rgba(217,170,70,0.3); padding: 7px 10px; text-align: left; }
     th { background: rgba(217,170,70,0.16); color: var(--gold-bright); }
-    code {
-      background: rgba(0,0,0,0.45);
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-family: ui-monospace, Consolas, monospace;
-      font-size: 13px;
-      color: #ffe89e;
-    }
-    footer {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 24px;
-    }
+    code { background: rgba(0,0,0,0.45); padding: 1px 6px; border-radius: 4px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: #ffe89e; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <div class="kicker">オンラインマニュアル</div>
-      <h1>スピード花札</h1>
-      <div class="badge">三役フィーバー</div>
-      <div>
-        <a class="back-link" href="../index.html">ゲーム画面へ戻る</a>
-      </div>
+      <h1>花札こいこい</h1>
+      <div class="badge">正統派・伝統役</div>
+      <div><a class="back-link" href="../index.html">ゲーム画面へ戻る</a></div>
     </header>
 
-    <nav class="toc" aria-label="目次">
+    <nav class="toc">
       <a href="#overview">概要</a>
-      <a href="#howto">基本の遊び方</a>
-      <a href="#yaku">三役ボーナス</a>
-      <a href="#score">スコア・コンボ</a>
-      <a href="#months">12か月の札一覧</a>
-      <a href="#controls">操作方法</a>
-      <a href="#install">全画面・ホーム画面追加</a>
+      <a href="#flow">ゲームの進行</a>
+      <a href="#yaku">役一覧</a>
+      <a href="#bonus">倍率・特殊ルール</a>
+      <a href="#months">12か月の札</a>
+      <a href="#install">全画面・キャッシュ</a>
       <a href="#license">ライセンス</a>
     </nav>
 
     <section id="overview">
       <h2>1. ゲーム概要</h2>
       <p>
-        「スピード花札（三役フィーバー）」は、制限時間 <strong>60秒</strong> の間に「手札」と「場札」から
-        <strong>同じ月（同じ数字・同じ花）</strong>のペアを素早く揃えてハイスコアを目指す、和風タイムアタックWebゲームです。
-      </p>
-      <p>
-        さらに、目玉となる <strong>「猪鹿蝶」「花見酒」「月見酒」</strong> の三役を揃えると、カットイン演出とともに
-        <strong>大量ボーナス得点 ＋ 制限時間 +5秒</strong> が獲得できます。
+        横に並べた<strong>手札（8枚）</strong>から札を1枚出し、同じ月の<strong>場札（8枚）</strong>を取って
+        伝統的な役を作る、1対1（あなた対CPU）の正統派「こいこい」です。
+        タイトル画面で <strong>3局（サクッと）／6局（半年戦）／12局（一年戦）</strong> を選べます。
       </p>
     </section>
 
-    <section id="howto">
-      <h2>2. 基本の遊び方</h2>
+    <section id="flow">
+      <h2>2. 基本の進め方</h2>
       <ol>
-        <li>画面には中央上段に <strong>場札（4枚）</strong>、手前に <strong>手札（4枚）</strong> が並びます。</li>
-        <li><strong>手札</strong>（または場札）を1枚タップ／クリックして選び、<strong>同じ月（左上の数字が同じ）</strong>の相手側の札をタップします。</li>
-        <li>一致すると「パシッ！」の音とともにペアを獲得でき、空いた場所へ山札から自動で補充されます。</li>
-        <li>異なる月を選ぶとミスとなり、コンボが 0 にリセットされます（時間ペナルティはありません）。</li>
-        <li>手札と場札に一致するペアがない場合は、中央の <strong>「場札リフレッシュ」</strong> ボタンを押してください。山札から4枚引き直せます（コンボは維持されます）。ペアがない時はボタンが赤く光ってお知らせします。</li>
-        <li>残り時間が 0.0 秒になると対局終了です。最高記録はブラウザの <code>localStorage</code> に自動保存されます。</li>
+        <li><strong>配札：</strong> あなたに8枚、相手に8枚、場に8枚が配られ、残りの24枚が山札になります。同じ月が場に4枚並んだ場合は自動で配り直します。</li>
+        <li><strong>手札から出す：</strong> 手札をタップして選びます。同じ月の場札がある手札には小さな金の点が付きます。
+          <ul>
+            <li><strong>同じ月が1枚：</strong> 光る場札をタップ（または同じ手札を再タップ）して両方獲得。</li>
+            <li><strong>同じ月が2枚：</strong> 光る2枚のどちらかを選んで獲得。</li>
+            <li><strong>同じ月が3枚：</strong> 場札3枚すべて＋手札の4枚を獲得。</li>
+            <li><strong>同じ月が0枚：</strong> 「場に出す」枠をタップ（または同じ手札を再タップ）して場へ置きます。</li>
+          </ul>
+        </li>
+        <li><strong>山札をめくる：</strong> 続けて山札の一番上が自動でめくられ、同じ月の場札があれば獲得、なければ場に加わります（2枚一致時は選択）。</li>
+        <li><strong>役成立・こいこい／勝負：</strong> 新しい役ができる、または既存の役が強化されると選択画面が出ます。
+          <ul>
+            <li><strong>勝負！：</strong> 今の役でその局をあがり、文（点）を獲得します。</li>
+            <li><strong>こいこい！：</strong> 局を続けてさらに大きな役を狙います（ただし先に相手が役を作って勝負すると、相手が<strong>こいこい返しで2倍</strong>になります）。</li>
+          </ul>
+        </li>
+        <li><strong>獲得札の確認：</strong> 画面上の「獲得札・役」ボタン（または相手側の「相手札」ボタン）をタップすると、獲得した札と現在の役を一覧表示できます。</li>
       </ol>
     </section>
 
     <section id="yaku">
-      <h2>3. 目玉の「三役」ボーナス</h2>
-      <p>
-        役の対象となる6枚の札は <strong>金枠＋右上の「役」マーク</strong> で強調表示されています。
-        獲得した札の状況は画面上部のリーチ表示で確認でき、あと1枚で揃う役は金色に点滅します。
-      </p>
-      <div class="yaku-grid">
-        <div class="yaku-box">
-          <div class="title">猪鹿蝶（いのしかちょう）</div>
-          <p>7月 萩に<strong>猪</strong><br>10月 紅葉に<strong>鹿</strong><br>6月 牡丹に<strong>蝶</strong></p>
-          <div class="bonus">+1,500点 ／ +5秒</div>
-        </div>
-        <div class="yaku-box">
-          <div class="title">花見酒（はなみざけ）</div>
-          <p>3月 桜に<strong>幕</strong><br>9月 菊に<strong>盃</strong></p>
-          <div class="bonus">+1,000点 ／ +5秒</div>
-        </div>
-        <div class="yaku-box">
-          <div class="title">月見酒（つきみざけ）</div>
-          <p>8月 芒に<strong>月</strong><br>9月 菊に<strong>盃</strong></p>
-          <div class="bonus">+1,000点 ／ +5秒</div>
-        </div>
-      </div>
-      <p style="margin-top:10px;">
-        <strong>ポイント：</strong>
-        「菊に盃（9月）」は花見酒と月見酒の両方にカウントされます。すでに「桜幕」と「月」を持っている状態で「盃」を取ると、
-        <strong>Wフィーバー（花見酒＋月見酒＝+2,000点＆+10秒）</strong> が同時成立します！また、成立した役はリセットされるため、同じ対局内で何度でも狙えます。
-      </p>
-    </section>
-
-    <section id="score">
-      <h2>4. スコアとコンボ倍率</h2>
-      <ul>
-        <li>ペア獲得時の基本点は、2枚の札のランク点（<strong>光:150 / 種:80 / 短:40 / カス:20</strong>）の合計です。</li>
-        <li>「役」対象札（猪・鹿・蝶・桜幕・月・盃）を含む場合、1枚ごとに <strong>+120点</strong> の追加点が付きます。</li>
-        <li>連続でペアを取ると <strong>コンボ倍率</strong> が上昇します（<code>×1.0</code> → <code>×1.2</code> → <code>×1.4</code> … 最大 <code>×4.0</code>）。</li>
-      </ul>
-    </section>
-
-    <section id="months">
-      <h2>5. 12か月の花札一覧</h2>
+      <h2>3. こいこいの役一覧</h2>
       <table>
         <thead>
-          <tr><th>月</th><th>花名</th><th>三役対象札</th><th>その他</th></tr>
+          <tr><th>役名</th><th>成立条件</th><th>文（点）</th><th>補足</th></tr>
         </thead>
         <tbody>
-          <tr><td>1月</td><td>松</td><td>—</td><td>鶴（光）、赤短、カス×2</td></tr>
-          <tr><td>2月</td><td>梅</td><td>—</td><td>鶯（種）、赤短、カス×2</td></tr>
-          <tr><td>3月</td><td>桜</td><td><strong>桜に幕（光）</strong></td><td>赤短、カス×2</td></tr>
-          <tr><td>4月</td><td>藤</td><td>—</td><td>不如帰（種）、短冊、カス×2</td></tr>
-          <tr><td>5月</td><td>菖蒲</td><td>—</td><td>八ツ橋（種）、短冊、カス×2</td></tr>
-          <tr><td>6月</td><td>牡丹</td><td><strong>牡丹に蝶（種）</strong></td><td>青短、カス×2</td></tr>
-          <tr><td>7月</td><td>萩</td><td><strong>萩に猪（種）</strong></td><td>短冊、カス×2</td></tr>
-          <tr><td>8月</td><td>芒</td><td><strong>芒に月（光）</strong></td><td>雁（種）、カス×2</td></tr>
-          <tr><td>9月</td><td>菊</td><td><strong>菊に盃（種）</strong></td><td>青短、カス×2</td></tr>
-          <tr><td>10月</td><td>紅葉</td><td><strong>紅葉に鹿（種）</strong></td><td>青短、カス×2</td></tr>
-          <tr><td>11月</td><td>柳</td><td>—</td><td>小野道風（光）、燕（種）、短冊、カス</td></tr>
-          <tr><td>12月</td><td>桐</td><td>—</td><td>鳳凰（光）、カス×3</td></tr>
+          <tr><td><strong>五光（ごこう）</strong></td><td>光札5枚すべて</td><td>10文</td><td>四光・雨四光・三光の上位</td></tr>
+          <tr><td><strong>四光（しこう）</strong></td><td>柳（雨）以外の光札4枚</td><td>8文</td><td>三光の上位</td></tr>
+          <tr><td><strong>雨四光（あめしこう）</strong></td><td>柳（雨）を含む光札4枚</td><td>7文</td><td>三光の上位</td></tr>
+          <tr><td><strong>三光（さんこう）</strong></td><td>柳（雨）以外の光札3枚</td><td>5文</td><td>柳を含む3枚は不成立</td></tr>
+          <tr><td><strong>猪鹿蝶</strong></td><td>萩に猪・紅葉に鹿・牡丹に蝶</td><td>5文</td><td>タネと重複可</td></tr>
+          <tr><td><strong>花見酒</strong></td><td>桜に幕・菊に盃</td><td>5文</td><td>月見酒と同時成立可</td></tr>
+          <tr><td><strong>月見酒</strong></td><td>芒に月・菊に盃</td><td>5文</td><td>花見酒と同時成立可</td></tr>
+          <tr><td><strong>赤短</strong></td><td>松・梅・桜の赤短3枚</td><td>5文</td><td>タンと重複可</td></tr>
+          <tr><td><strong>青短</strong></td><td>牡丹・菊・紅葉の青短3枚</td><td>5文</td><td>タンと重複可</td></tr>
+          <tr><td><strong>タネ（種）</strong></td><td>種札5枚（以降1枚ごとに+1文）</td><td>1文〜</td><td></td></tr>
+          <tr><td><strong>タン（短冊）</strong></td><td>短冊札5枚（以降1枚ごとに+1文）</td><td>1文〜</td><td></td></tr>
+          <tr><td><strong>カス</strong></td><td>カス札10枚（以降1枚ごとに+1文）</td><td>1文〜</td><td>菊に盃はカス兼任</td></tr>
+          <tr><td><strong>手四（てし）</strong></td><td>配札時に同じ月4枚</td><td>6文</td><td>即時勝利</td></tr>
+          <tr><td><strong>くっつき</strong></td><td>配札時に2枚組が4組</td><td>6文</td><td>即時勝利</td></tr>
         </tbody>
       </table>
     </section>
 
-    <section id="controls">
-      <h2>6. 操作方法・画面レイアウト</h2>
+    <section id="bonus">
+      <h2>4. 倍率・局終了ルール</h2>
       <ul>
-        <li><strong>マウス／タッチ操作：</strong> 札をクリック・タップするだけ。手札→場札、場札→手札のどちらの順番でも選べます。</li>
-        <li><strong>PCキーボードショートカット：</strong>
-          <ul>
-            <li><code>1</code>〜<code>4</code>：手札の選択</li>
-            <li><code>Q</code> / <code>W</code> / <code>E</code> / <code>R</code>：場札の選択</li>
-            <li><code>Space</code> / <code>D</code>：場札リフレッシュ</li>
-            <li><code>M</code>：音声オン／オフ切り替え</li>
-            <li><code>Esc</code>：ライセンス画面を閉じる</li>
-          </ul>
-        </li>
-        <li><strong>縦向き・横向き対応：</strong> PC・iPad・Android・スマートフォンの縦横どちらでも画面に収まります。スマートフォン縦向きでは、押しやすい <strong>2×2 配置</strong> に自動で切り替わります。</li>
-        <li><strong>誤操作防止：</strong> ダブルタップ拡大、ピンチズーム、意図しないドラッグ・スクロールを抑止しています。</li>
+        <li><strong>7文以上は2倍：</strong> 合計が7文以上の場合、獲得文数が <strong>×2</strong> になります。</li>
+        <li><strong>こいこい返し：</strong> 相手が「こいこい」を宣言した後に自分が勝負した場合、獲得文数が <strong>×2</strong> になります（7文以上と重複で <strong>×4</strong>）。</li>
+        <li><strong>流局（引き分け）：</strong> お互い手札が尽きても役が成立しない場合は0文で引き分けとなり、親は交代せず次の月へ進みます。</li>
+        <li><strong>親（先手）：</strong> 初局はあなたが親。以降は前の局の勝者が親になります。</li>
       </ul>
+    </section>
+
+    <section id="months">
+      <h2>5. 12か月の札構成</h2>
+      <table>
+        <thead><tr><th>月</th><th>花名</th><th>札の内訳</th></tr></thead>
+        <tbody>
+          <tr><td>1月</td><td>松</td><td>松に鶴(光)・赤短・カス×2</td></tr>
+          <tr><td>2月</td><td>梅</td><td>梅に鶯(種)・赤短・カス×2</td></tr>
+          <tr><td>3月</td><td>桜</td><td>桜に幕(光)・赤短・カス×2</td></tr>
+          <tr><td>4月</td><td>藤</td><td>藤に不如帰(種)・短冊・カス×2</td></tr>
+          <tr><td>5月</td><td>菖蒲</td><td>菖蒲に八ツ橋(種)・短冊・カス×2</td></tr>
+          <tr><td>6月</td><td>牡丹</td><td>牡丹に蝶(種)・青短・カス×2</td></tr>
+          <tr><td>7月</td><td>萩</td><td>萩に猪(種)・短冊・カス×2</td></tr>
+          <tr><td>8月</td><td>芒</td><td>芒に月(光)・芒に雁(種)・カス×2</td></tr>
+          <tr><td>9月</td><td>菊</td><td>菊に盃(種/カス兼任)・青短・カス×2</td></tr>
+          <tr><td>10月</td><td>紅葉</td><td>紅葉に鹿(種)・青短・カス×2</td></tr>
+          <tr><td>11月</td><td>柳</td><td>柳に小野道風(光/雨)・燕(種)・短冊・カス</td></tr>
+          <tr><td>12月</td><td>桐</td><td>桐に鳳凰(光)・カス×3</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <section id="install">
-      <h2>7. 全画面表示・アプリとしてのインストール</h2>
-      <h3>PC / Android の Chrome ブラウザ</h3>
+      <h2>6. 全画面表示・キャッシュ対策・誤操作防止</h2>
       <ul>
-        <li>画面右上の <strong>全画面ボタン</strong> で全画面表示に切り替えられます。</li>
-        <li>HTTPS環境またはlocalhostで配信している場合、Chromeのメニューやアドレスバーから <strong>「アプリをインストール」／「ホーム画面に追加」</strong> が可能です。</li>
+        <li><strong>PC / Android Chrome：</strong> 右上の全画面ボタン、またはメニューの「アプリをインストール／ホーム画面に追加」から全画面アプリとして遊べます。</li>
+        <li><strong>iPhone / iPad Safari：</strong> 共有ボタン →「ホーム画面に追加」で全画面起動できます。</li>
+        <li><strong>スマートフォン縦向き対応：</strong> 手札8枚は横一列のまま表示され、選択した札は拡大プレビューで月・花名・操作案内を確認できます。</li>
+        <li><strong>キャッシュ無効化：</strong> 常に最新版を読み込むよう、HTTPメタタグおよびネットワーク専用・全キャッシュ削除のService Workerを組み込んでいます。</li>
       </ul>
-      <h3>iPad / iPhone の Safari ブラウザ</h3>
-      <ul>
-        <li>Safari の <strong>共有ボタン</strong> → <strong>「ホーム画面に追加」</strong> を選ぶと、アドレスバーなしの全画面アプリとして起動できます。</li>
-      </ul>
-      <h3>キャッシュについて</h3>
-      <p>
-        本アプリは常に最新版を読み込むため、HTTPメタタグおよびService Worker（ネットワーク専用・古いキャッシュ全削除）によりキャッシュを厳格に無効化しています。
-      </p>
     </section>
 
     <section id="license">
-      <h2>8. 著作権・ライセンス</h2>
-      <p>
-        本ソフトウェアは <strong>MIT License</strong> です。ゲーム画面右下の小さな <strong>「i」丸ボタン</strong> を押すことで、著作権およびライセンス全文を確認できます。
-        外部ライブラリ・外部画像・外部音声・外部フォントは使用していません。
-      </p>
+      <h2>7. 著作権・ライセンス</h2>
+      <p>本ソフトウェアは <strong>MIT License</strong> です。画面右下の小さな <strong>「i」丸ボタン</strong> から全文を確認できます。外部ライブラリ・外部画像・外部音声・外部Webフォントは一切使用していません。</p>
     </section>
 
-    <footer>
-      スピード花札（三役フィーバー） Ver. 0.1.0 — MIT License
-    </footer>
+    <footer>花札こいこい（正統派） Ver. 0.2.0 — MIT License</footer>
   </div>
 </body>
 </html>

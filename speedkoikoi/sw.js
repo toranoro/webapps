@@ -1,4 +1,4 @@
-// スピード花札（三役フィーバー） Service Worker
+// 花札こいこい（正統派） Service Worker
 // 目的: PWAインストール対応を維持しつつ、キャッシュを厳格に無効化・削除する（常に最新ファイルをネットワーク取得）
 'use strict';
 
@@ -18,7 +18,6 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // Always bypass HTTP cache and never store responses in Cache Storage
   event.respondWith(
     fetch(new Request(req.url, {
       method: req.method,

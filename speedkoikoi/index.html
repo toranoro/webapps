@@ -10,31 +10,24 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="スピード花札">
+  <meta name="apple-mobile-web-app-title" content="花札こいこい">
   <meta name="format-detection" content="telephone=no">
-  <title>スピード花札（三役フィーバー）</title>
-  <link rel="manifest" href="manifest.webmanifest?v=0.1.0">
-  <link rel="apple-touch-icon" href="icon-192.png?v=0.1.0">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=0.1.0">
+  <title>花札こいこい（正統派）</title>
+  <link rel="manifest" href="manifest.webmanifest?v=0.2.0">
+  <link rel="apple-touch-icon" href="icon-192.png?v=0.2.0">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=0.2.0">
   <style>
     :root {
       --bg-deep: #0f1411;
-      --bg-tatami-1: #16201a;
-      --bg-tatami-2: #121a15;
       --lacquer: #191311;
       --lacquer-elevated: #241b17;
       --vermilion: #c93326;
       --vermilion-bright: #e64738;
       --gold: #d9aa46;
       --gold-bright: #f7d97a;
-      --gold-dim: #8a6b29;
       --washi: #f5eedb;
-      --washi-soft: #e6dcc2;
-      --ink: #171311;
-      --sakura: #ef9cb0;
+      --washi-dim: #cdc2a8;
       --jade: #3e8a62;
-      --hud-h: clamp(66px, 11dvh, 96px);
-      --divider-h: clamp(46px, 7.2dvh, 62px);
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-r: env(safe-area-inset-right, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
@@ -75,30 +68,17 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse 90% 70% at 50% 48%, rgba(217, 170, 70, 0.10) 0%, rgba(18, 26, 21, 0.0) 58%, rgba(8, 10, 9, 0.72) 100%),
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 245, 215, 0.018) 0px,
-          rgba(255, 245, 215, 0.018) 1px,
-          transparent 1px,
-          transparent 4px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          rgba(0, 0, 0, 0.14) 0px,
-          rgba(0, 0, 0, 0.14) 1px,
-          transparent 1px,
-          transparent 24px
-        ),
-        linear-gradient(160deg, #1b2720 0%, #131c16 45%, #0e1310 100%);
+        radial-gradient(ellipse 92% 72% at 50% 48%, rgba(217, 170, 70, 0.10) 0%, rgba(18, 26, 21, 0) 60%, rgba(8, 10, 9, 0.72) 100%),
+        repeating-linear-gradient(0deg, rgba(255, 245, 215, 0.016) 0px, rgba(255, 245, 215, 0.016) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0px, rgba(0, 0, 0, 0.14) 1px, transparent 1px, transparent 24px),
+        linear-gradient(160deg, #1b2720 0%, #131c16 48%, #0e1310 100%);
     }
 
-    /* Decorative subtle gold lattice corners */
     body::after {
       content: "";
       position: fixed;
-      inset: calc(4px + var(--safe-t)) calc(4px + var(--safe-r)) calc(4px + var(--safe-b)) calc(4px + var(--safe-l));
-      border: 1px solid rgba(217, 170, 70, 0.16);
+      inset: calc(3px + var(--safe-t)) calc(3px + var(--safe-r)) calc(3px + var(--safe-b)) calc(3px + var(--safe-l));
+      border: 1px solid rgba(217, 170, 70, 0.15);
       border-radius: 10px;
       pointer-events: none;
       z-index: 0;
@@ -125,328 +105,481 @@
       touch-action: none;
     }
 
-    /* ==================== HUD ==================== */
+    /* ==================== TOP HUD ==================== */
     .hud {
       flex: 0 0 auto;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      grid-template-rows: auto auto;
-      gap: 4px 10px;
-      padding: 6px 12px 6px;
-      background: linear-gradient(180deg, rgba(25, 19, 17, 0.94) 0%, rgba(20, 16, 14, 0.86) 100%);
-      border-bottom: 1.5px solid rgba(217, 170, 70, 0.42);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      display: flex;
       align-items: center;
-      position: relative;
+      justify-content: space-between;
+      gap: 6px 12px;
+      padding: 5px 10px;
+      background: linear-gradient(180deg, rgba(25, 19, 17, 0.95) 0%, rgba(19, 15, 13, 0.88) 100%);
+      border-bottom: 1.5px solid rgba(217, 170, 70, 0.42);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
       z-index: 10;
     }
 
-    .hud-stats {
-      grid-column: 1 / 2;
-      grid-row: 1 / 2;
+    .hud-left {
       display: flex;
       align-items: center;
-      gap: clamp(8px, 2vw, 22px);
+      gap: clamp(6px, 1.5vw, 14px);
       min-width: 0;
+      flex-wrap: nowrap;
     }
 
-    .stat-block {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-      min-width: 0;
-    }
-
-    .stat-label {
-      font-size: clamp(9px, 1.3vh, 11px);
-      color: rgba(245, 238, 219, 0.68);
-      letter-spacing: 0.08em;
+    .round-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: rgba(201, 51, 38, 0.85);
+      border: 1px solid var(--gold-bright);
+      color: #fff6de;
+      font-family: var(--font-serif);
+      font-size: clamp(11px, 1.8dvh, 14px);
+      font-weight: 800;
       white-space: nowrap;
     }
 
-    .stat-value {
-      font-family: var(--font-serif);
-      font-size: clamp(18px, 3.1vh, 28px);
-      font-weight: 800;
-      color: var(--washi);
+    .score-pair {
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 1.4vw, 14px);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
     }
 
-    .stat-time .stat-value {
-      color: var(--gold-bright);
-    }
-
-    .stat-time.warn .stat-value {
-      color: #ffab40;
-    }
-
-    .stat-time.danger .stat-value {
-      color: #ff5b4f;
-      animation: pulseText 0.55s ease-in-out infinite alternate;
-    }
-
-    .stat-time.bonus .stat-value {
-      color: #7effb2;
-      transform: scale(1.14);
-      transition: transform 0.18s ease, color 0.18s ease;
-    }
-
-    .time-bar-wrap {
-      width: clamp(68px, 14vw, 150px);
-      height: 5px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-      margin-top: 2px;
-    }
-
-    .time-bar-fill {
-      height: 100%;
-      width: 100%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, var(--gold) 0%, var(--gold-bright) 100%);
-      transition: width 0.1s linear, background 0.25s ease;
-    }
-
-    .time-bar-fill.warn {
-      background: linear-gradient(90deg, #e07b20 0%, #ffb74d 100%);
-    }
-
-    .time-bar-fill.danger {
-      background: linear-gradient(90deg, #b71c1c 0%, #ff5252 100%);
-    }
-
-    .combo-badge {
+    .sc-chip {
       display: inline-flex;
       align-items: baseline;
       gap: 4px;
-      padding: 2px 9px;
-      border-radius: 99px;
-      background: rgba(201, 51, 38, 0.22);
-      border: 1px solid rgba(217, 170, 70, 0.35);
-      transition: transform 0.15s cubic-bezier(.2,1.6,.4,1), background 0.2s ease, border-color 0.2s ease;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: rgba(12, 10, 9, 0.65);
+      border: 1px solid rgba(217, 170, 70, 0.28);
+      font-size: clamp(11px, 1.7dvh, 13px);
     }
 
-    .combo-badge.active {
-      background: linear-gradient(135deg, rgba(201, 51, 38, 0.85), rgba(155, 32, 22, 0.92));
+    .sc-chip.active-turn {
       border-color: var(--gold-bright);
-      box-shadow: 0 0 12px rgba(247, 217, 122, 0.32);
+      box-shadow: 0 0 10px rgba(247, 217, 122, 0.36);
     }
 
-    .combo-badge.pop {
-      transform: scale(1.22);
+    .sc-chip .sc-who {
+      color: var(--washi-dim);
+      font-size: clamp(10px, 1.4dvh, 12px);
     }
 
-    .combo-num {
+    .sc-chip .sc-oya {
+      font-size: 9.5px;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: var(--gold);
+      color: #1c1208;
+      font-weight: 900;
+    }
+
+    .sc-chip .sc-val {
       font-family: var(--font-serif);
-      font-size: clamp(16px, 2.7vh, 24px);
+      font-size: clamp(13px, 2.2dvh, 17px);
       font-weight: 800;
       color: var(--gold-bright);
-      font-variant-numeric: tabular-nums;
     }
 
-    .combo-mult {
-      font-size: clamp(10px, 1.5vh, 12px);
-      font-weight: 700;
-      color: var(--washi);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Utility Buttons */
     .hud-actions {
-      grid-column: 2 / 3;
-      grid-row: 1 / 2;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
-      width: clamp(32px, 4.6vh, 38px);
-      height: clamp(32px, 4.6vh, 38px);
+      width: clamp(28px, 4dvh, 34px);
+      height: clamp(28px, 4dvh, 34px);
       border-radius: 50%;
       border: 1px solid rgba(217, 170, 70, 0.4);
-      background: rgba(36, 27, 23, 0.85);
+      background: rgba(36, 27, 23, 0.88);
       color: var(--washi);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       padding: 0;
-      font-size: 16px;
+      font-size: 14px;
       line-height: 1;
       text-decoration: none;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .icon-btn:active {
-      transform: scale(0.9);
-      background: rgba(217, 170, 70, 0.28);
+    .icon-btn:active { transform: scale(0.9); background: rgba(217, 170, 70, 0.25); }
+    .icon-btn svg { width: 58%; height: 58%; display: block; }
+
+    /* ==================== GAME TABLE ==================== */
+    .table {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(4px, 0.9dvh, 8px) clamp(6px, 1.5vw, 18px) clamp(26px, 3.6dvh, 30px);
+      gap: clamp(4px, 0.8dvh, 8px);
+      overflow: hidden;
+      position: relative;
     }
 
-    .icon-btn:focus-visible {
-      outline: 2px solid var(--gold-bright);
-      outline-offset: 2px;
-    }
-
-    .icon-btn svg {
-      width: 58%;
-      height: 58%;
-      display: block;
-    }
-
-    /* Yaku Tracker Strip */
-    .yaku-strip {
-      grid-column: 1 / 3;
-      grid-row: 2 / 3;
+    /* CPU Zone */
+    .cpu-zone {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: clamp(6px, 2vw, 18px);
-      flex-wrap: nowrap;
-      overflow: hidden;
-      padding-top: 2px;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      background: rgba(16, 13, 12, 0.56);
+      border: 1px solid rgba(217, 170, 70, 0.22);
+      border-radius: 10px;
+      min-height: clamp(44px, 7.2dvh, 64px);
     }
 
-    .yaku-group {
-      display: inline-flex;
+    .cpu-hand-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .card-back-mini {
+      width: clamp(20px, 2.9dvh, 30px);
+      aspect-ratio: 66 / 100;
+      border-radius: 3px;
+      background: repeating-linear-gradient(45deg, #7d1c16, #7d1c16 3px, #58120e 3px, #58120e 6px);
+      border: 1.5px solid #16100e;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-back-mini.playing {
+      transform: translateY(6px) scale(1.1);
+      box-shadow: 0 0 12px rgba(247, 217, 122, 0.8);
+    }
+
+    .captured-bar {
+      display: flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 7px;
-      border-radius: 99px;
-      background: rgba(12, 10, 9, 0.65);
-      border: 1px solid rgba(217, 170, 70, 0.26);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-      white-space: nowrap;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      min-width: 0;
     }
 
-    .yaku-group.reach {
-      border-color: var(--gold-bright);
-      background: rgba(180, 108, 22, 0.28);
-      box-shadow: 0 0 10px rgba(247, 217, 122, 0.42);
+    .cap-btn {
+      appearance: none;
+      border: 1px solid rgba(217, 170, 70, 0.3);
+      background: rgba(24, 18, 15, 0.84);
+      color: var(--washi);
+      border-radius: 8px;
+      padding: 3px 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: clamp(4px, 1vw, 8px);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: clamp(10.5px, 1.5dvh, 12px);
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .cap-btn:active { background: rgba(217, 170, 70, 0.22); }
+
+    .cap-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cap-chip .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+    }
+
+    .cap-chip.lit-yaku {
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+
+    .cap-detail-tag {
+      color: var(--gold-bright);
+      font-size: 10px;
+      border-left: 1px solid rgba(217, 170, 70, 0.35);
+      padding-left: 6px;
+    }
+
+    .koikoi-tag {
+      display: inline-block;
+      font-family: var(--font-serif);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: #c93326;
+      border: 1px solid #ffe48a;
+      color: #fff6dc;
+      margin-left: 4px;
       animation: reachPulse 0.9s ease-in-out infinite alternate;
     }
 
-    .yaku-group.done {
-      border-color: #7effb2;
-      background: rgba(62, 138, 98, 0.42);
-      box-shadow: 0 0 14px rgba(126, 255, 178, 0.55);
-    }
-
-    .yaku-name {
-      font-family: var(--font-serif);
-      font-size: clamp(10px, 1.45vh, 12px);
-      font-weight: 700;
-      color: rgba(245, 238, 219, 0.72);
-      margin-right: 1px;
-    }
-
-    .yaku-group.reach .yaku-name {
-      color: var(--gold-bright);
-    }
-
-    .yaku-chip {
-      width: clamp(19px, 2.7vh, 24px);
-      height: clamp(19px, 2.7vh, 24px);
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-serif);
-      font-size: clamp(10px, 1.45vh, 13px);
-      font-weight: 800;
-      color: rgba(245, 238, 219, 0.34);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      transition: all 0.22s cubic-bezier(.2,1.6,.4,1);
-    }
-
-    .yaku-chip.lit {
-      color: #1c1008;
-      background: linear-gradient(145deg, #ffe793 0%, #e0a534 100%);
-      border-color: #fff3c0;
-      box-shadow: 0 0 8px rgba(247, 217, 122, 0.78);
-      transform: scale(1.08);
-    }
-
-    /* ==================== BOARD ==================== */
-    .board {
+    /* Field Center Area */
+    .field-area {
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(4px, 1.2dvh, 12px);
-      padding: clamp(4px, 1dvh, 10px) clamp(8px, 2vw, 24px);
+      gap: clamp(4px, 0.9dvh, 8px);
       position: relative;
-      overflow: hidden;
-      touch-action: none;
     }
 
-    .zone {
-      width: 100%;
-      max-width: 900px;
-      flex: 1 1 0;
+    .status-strip {
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 8;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 14px;
+      border-radius: 99px;
+      background: rgba(20, 15, 13, 0.9);
+      border: 1px solid rgba(217, 170, 70, 0.42);
+      font-size: clamp(11px, 1.65dvh, 13.5px);
+      color: var(--washi);
+      max-width: 96%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-strip.alert {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      background: rgba(140, 34, 24, 0.78);
+    }
+
+    .field-row-wrap {
+      flex: 1 1 auto;
       min-height: 0;
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 2vw, 22px);
+    }
+
+    .deck-zone {
+      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 4px;
     }
 
-    .zone-label {
-      flex: 0 0 auto;
-      font-family: var(--font-serif);
-      font-size: clamp(11px, 1.6dvh, 14px);
-      letter-spacing: 0.28em;
-      color: rgba(245, 238, 219, 0.68);
+    .deck-stack {
+      position: relative;
+      width: clamp(44px, 7.2dvh, 72px);
+      aspect-ratio: 66 / 100;
+      border-radius: 6px;
+      background: repeating-linear-gradient(45deg, #861f18, #861f18 4px, #58120e 4px, #58120e 8px);
+      border: 2px solid #16100e;
+      box-shadow: 3px 3px 0 #1b1310, 5px 5px 0 #3a1914, 0 6px 14px rgba(0,0,0,0.55);
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      color: #ffe99e;
+      font-family: var(--font-serif);
+      font-weight: 900;
+      font-size: clamp(13px, 2.2dvh, 18px);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
     }
 
-    .zone-label::before,
-    .zone-label::after {
-      content: "";
-      width: clamp(18px, 5vw, 48px);
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(217, 170, 70, 0.55), transparent);
+    .deck-stack.empty {
+      background: rgba(0,0,0,0.25);
+      border: 1.5px dashed rgba(217, 170, 70, 0.35);
+      box-shadow: none;
+      color: rgba(245, 238, 219, 0.45);
     }
 
-    .cards-grid {
-      flex: 1 1 auto;
-      min-height: 0;
-      width: 100%;
+    .deck-label {
+      font-size: clamp(10px, 1.35dvh, 11.5px);
+      color: var(--washi-dim);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Field Grid: 2 rows x 4 columns (expands nicely up to 12 slots if extras placed) */
+    .field-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, auto));
-      grid-template-rows: 1fr;
+      grid-template-columns: repeat(4, var(--f-w));
+      grid-auto-rows: min-content;
+      gap: clamp(5px, 1.1vw, 12px);
       justify-content: center;
       align-content: center;
-      align-items: center;
-      gap: clamp(8px, 2vw, 24px);
-      --card-h: clamp(86px, 31dvh, 250px);
-      --card-w: min(calc((100vw - 64px) / 4.25), calc(var(--card-h) * 0.66), 172px);
+      --f-h: calc((100dvh - 340px) / 2.2);
+      --f-w: min(calc((100vw - 120px) / 4.4), calc(var(--f-h) * 0.66), 108px);
     }
 
-    .card-slot {
-      width: var(--card-w);
-      height: calc(var(--card-w) / 0.66);
-      max-height: 100%;
-      position: relative;
+    .field-grid.many {
+      grid-template-columns: repeat(5, var(--f-w));
+      --f-w: min(calc((100vw - 120px) / 5.4), calc(var(--f-h) * 0.66), 94px);
+    }
+
+    .field-grid.crowded {
+      grid-template-columns: repeat(6, var(--f-w));
+      --f-w: min(calc((100vw - 120px) / 6.4), calc(var(--f-h) * 0.66), 82px);
+    }
+
+    .field-discard-slot {
+      width: var(--f-w);
+      height: calc(var(--f-w) / 0.66);
+      border-radius: 6px;
+      border: 1.5px dashed rgba(247, 217, 122, 0.62);
+      background: rgba(247, 217, 122, 0.08);
+      color: var(--gold-bright);
+      font-family: var(--font-serif);
+      font-size: clamp(10px, 1.5dvh, 13px);
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
+      padding: 4px;
+      cursor: pointer;
+      animation: reachPulse 0.85s ease-in-out infinite alternate;
+      touch-action: manipulation;
+    }
+
+    /* Drawn / Flipped Deck Card Spotlight */
+    .drawn-overlay {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 18;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.2s cubic-bezier(.2,1.3,.4,1);
+    }
+
+    .drawn-overlay.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.0);
+    }
+
+    .drawn-overlay.corner {
+      left: auto;
+      right: 10px;
+      top: 6px;
+      transform: none;
+    }
+
+    .drawn-overlay-card {
+      width: clamp(64px, 12dvh, 102px);
+      aspect-ratio: 66 / 100;
+      filter: drop-shadow(0 0 18px rgba(247, 217, 122, 0.72));
+    }
+
+    .drawn-overlay-card svg { width: 100%; height: 100%; display: block; border-radius: 6px; }
+
+    .drawn-overlay-tag {
+      background: rgba(20, 14, 11, 0.92);
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-bright);
+      font-family: var(--font-serif);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    /* ==================== PLAYER CAPTURED & PREVIEW BAR ==================== */
+    .player-meta-row {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px;
+      position: relative;
+    }
+
+    .selected-preview {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: clamp(10.5px, 1.5dvh, 12.5px);
+      color: var(--gold-bright);
+      background: rgba(26, 19, 15, 0.88);
+      border: 1px solid rgba(247, 217, 122, 0.45);
+      padding: 2px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .selected-preview.show { opacity: 1; }
+
+    .player-cap-wrap {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ==================== PLAYER HAND (ALWAYS HORIZONTAL ROW!) ==================== */
+    .hand-zone {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 2px 2px 2px;
+      position: relative;
+    }
+
+    .hand-row {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(2px, 0.9vw, 10px);
+      min-height: clamp(78px, 16.5dvh, 162px);
+      padding-top: 10px;
     }
 
     .card-btn {
       position: relative;
-      width: 100%;
-      height: 100%;
-      max-height: 100%;
+      flex: 0 1 auto;
+      width: var(--hand-w, clamp(42px, 10.6vw, 100px));
+      max-width: 104px;
       aspect-ratio: 66 / 100;
       border: none;
       background: transparent;
@@ -454,172 +587,105 @@
       margin: 0;
       cursor: pointer;
       touch-action: manipulation;
-      border-radius: 7px;
-      transition: transform 0.16s cubic-bezier(.2,1.3,.4,1), filter 0.16s ease, box-shadow 0.16s ease;
-      will-change: transform;
+      border-radius: 6px;
+      transition: transform 0.14s cubic-bezier(.2,1.35,.4,1), opacity 0.18s ease, filter 0.15s ease;
       outline: none;
+    }
+
+    .field-card-btn {
+      width: var(--f-w);
+      height: calc(var(--f-w) / 0.66);
+      max-width: none;
     }
 
     .card-btn svg {
       width: 100%;
       height: 100%;
       display: block;
-      border-radius: 7px;
+      border-radius: 6px;
       pointer-events: none;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.65);
-    }
-
-    .card-btn.is-yaku svg {
-      box-shadow: 0 0 0 2px rgba(247, 217, 122, 0.85), 0 0 16px rgba(247, 217, 122, 0.45), 0 7px 18px rgba(0, 0, 0, 0.56);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.52);
     }
 
     .card-btn.selected {
-      transform: translateY(-9px) scale(1.06);
-      z-index: 6;
+      transform: translateY(-14px) scale(1.12);
+      z-index: 12;
     }
 
     .card-btn.selected svg {
-      box-shadow: 0 0 0 3px #fff0a8, 0 0 22px rgba(247, 217, 122, 0.85), 0 14px 24px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 0 0 2.5px #fff0a8, 0 0 18px rgba(247, 217, 122, 0.92), 0 12px 22px rgba(0, 0, 0, 0.72);
+    }
+
+    .card-btn.match-hint svg {
+      box-shadow: 0 0 0 2.8px #ffe47d, 0 0 18px rgba(255, 224, 110, 0.88), 0 6px 14px rgba(0, 0, 0, 0.55);
+      animation: matchGlow 0.75s ease-in-out infinite alternate;
+    }
+
+    .card-btn.has-match::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 6px rgba(247, 217, 122, 0.95);
+      pointer-events: none;
+    }
+
+    .card-btn.dimmed {
+      opacity: 0.55;
+    }
+
+    .card-btn.cpu-focus svg {
+      box-shadow: 0 0 0 2.5px #ff7b6b, 0 0 16px rgba(230, 71, 56, 0.88);
+    }
+
+    .card-btn.capturing {
+      animation: cardCapture 0.28s ease-out forwards;
+      pointer-events: none;
     }
 
     .card-btn.deal-in {
-      animation: dealIn 0.24s cubic-bezier(.2,1.25,.4,1) both;
-    }
-
-    .card-btn.matched {
-      animation: cardMatch 0.22s ease-out forwards;
-      pointer-events: none;
-    }
-
-    .card-btn.wrong {
-      animation: cardShake 0.28s ease-in-out;
+      animation: dealIn 0.22s cubic-bezier(.2,1.25,.4,1) both;
     }
 
     @media (hover: hover) {
-      .card-btn:hover:not(.selected):not(.matched) {
-        transform: translateY(-4px) scale(1.025);
+      .hand-row .card-btn:hover:not(.selected):not(.dimmed) {
+        transform: translateY(-6px) scale(1.04);
+        z-index: 6;
       }
     }
 
-    /* Center control strip */
-    .center-strip {
-      flex: 0 0 auto;
-      width: 100%;
-      max-width: 780px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: clamp(8px, 2.4vw, 18px);
-      padding: 2px 6px;
-      min-height: var(--divider-h);
-      position: relative;
-      z-index: 5;
-    }
-
-    .deck-pill {
-      font-size: clamp(11px, 1.55dvh, 13px);
-      color: rgba(245, 238, 219, 0.84);
-      background: rgba(25, 19, 17, 0.82);
-      border: 1px solid rgba(217, 170, 70, 0.34);
-      padding: 5px 11px;
-      border-radius: 99px;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .refresh-btn {
-      appearance: none;
-      border: 1.5px solid var(--gold);
-      background: linear-gradient(180deg, #3c261c 0%, #24150f 100%);
-      color: var(--gold-bright);
-      font-family: var(--font-serif);
-      font-size: clamp(13px, 1.95dvh, 16px);
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      padding: clamp(7px, 1.1dvh, 10px) clamp(16px, 3vw, 28px);
-      border-radius: 99px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
-
-    .refresh-btn:active:not(:disabled) {
-      transform: scale(0.94);
-    }
-
-    .refresh-btn:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-
-    .refresh-btn.no-pair {
-      background: linear-gradient(180deg, #d8432e 0%, #9b2116 100%);
-      border-color: #ffe28c;
-      color: #fff6dc;
-      box-shadow: 0 0 18px rgba(247, 190, 90, 0.72), 0 4px 12px rgba(0, 0, 0, 0.5);
-      animation: pulseBtn 0.75s ease-in-out infinite alternate;
-    }
-
-    .pair-hint {
+    /* Enlarged card quick-view pill above hand (shown ONLY on narrow portrait phones) */
+    .hand-magnifier {
+      display: none !important;
       position: absolute;
+      bottom: calc(100% + 26px);
       left: 50%;
-      top: -22px;
-      transform: translateX(-50%) scale(0.92);
-      font-size: clamp(10.5px, 1.45dvh, 12.5px);
-      color: #ffd57a;
-      background: rgba(160, 40, 28, 0.92);
-      border: 1px solid rgba(255, 224, 130, 0.72);
-      padding: 2px 10px;
-      border-radius: 99px;
+      transform: translateX(-50%);
+      background: rgba(20, 14, 11, 0.96);
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 10px;
+      padding: 6px 10px;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.8);
+      z-index: 25;
       white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease;
       pointer-events: none;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
-      z-index: 8;
     }
 
-    .pair-hint.show {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
+    .hand-magnifier.show { display: inline-flex; }
+    .hand-magnifier-svg { width: 42px; aspect-ratio: 66 / 100; flex-shrink: 0; }
+    .hand-magnifier-svg svg { width: 100%; height: 100%; display: block; border-radius: 4px; }
+    .hand-magnifier-txt { display: flex; flex-direction: column; line-height: 1.3; text-align: left; }
+    .hand-magnifier-txt strong { font-family: var(--font-serif); font-size: 13.5px; color: var(--gold-bright); }
+    .hand-magnifier-txt span { font-size: 11px; color: var(--washi); }
 
-    /* Floating score popups */
-    .float-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 35;
-      overflow: hidden;
-    }
-
-    .float-text {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      font-family: var(--font-serif);
-      font-weight: 900;
-      color: var(--gold-bright);
-      text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 0 12px rgba(201, 51, 38, 0.65);
-      white-space: nowrap;
-      animation: floatUp 0.85s cubic-bezier(.15,.85,.3,1) forwards;
-    }
-
-    .float-text.time-add {
-      color: #7effb2;
-      font-size: clamp(20px, 3.6vh, 30px);
-    }
-
-    .float-text.yaku-note {
-      color: #fff2b2;
-      font-size: clamp(16px, 2.6vh, 22px);
-    }
-
-    /* ==================== CUT-IN OVERLAY ==================== */
+    /* ==================== CUT-IN BANNER ==================== */
     .cutin-layer {
       position: fixed;
       inset: 0;
@@ -627,111 +693,93 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      z-index: 45;
+      z-index: 46;
       opacity: 0;
       visibility: hidden;
     }
 
     .cutin-layer.show {
       visibility: visible;
-      animation: cutinContainer 1.45s cubic-bezier(.16,1,.3,1) forwards;
+      animation: cutinAnim 1.25s cubic-bezier(.16,1,.3,1) forwards;
     }
 
     .cutin-banner {
-      width: 108%;
-      background: linear-gradient(90deg, rgba(16,10,8,0) 0%, rgba(160, 28, 22, 0.94) 16%, rgba(28, 16, 12, 0.96) 50%, rgba(160, 28, 22, 0.94) 84%, rgba(16,10,8,0) 100%);
-      border-top: 3px solid var(--gold-bright);
-      border-bottom: 3px solid var(--gold-bright);
-      padding: clamp(12px, 2.5vh, 24px) 20px;
+      width: 106%;
+      background: linear-gradient(90deg, rgba(16,10,8,0) 0%, rgba(165, 28, 22, 0.95) 18%, rgba(28, 16, 12, 0.96) 50%, rgba(165, 28, 22, 0.95) 82%, rgba(16,10,8,0) 100%);
+      border-top: 2.5px solid var(--gold-bright);
+      border-bottom: 2.5px solid var(--gold-bright);
+      padding: clamp(10px, 2.2dvh, 20px) 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      transform: rotate(-2.5deg);
-      box-shadow: 0 12px 44px rgba(0, 0, 0, 0.72), 0 0 40px rgba(247, 217, 122, 0.45);
+      transform: rotate(-2deg);
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.72);
     }
 
     .cutin-sub {
       font-family: var(--font-serif);
-      font-size: clamp(13px, 2.2vh, 18px);
-      letter-spacing: 0.35em;
+      font-size: clamp(12px, 2dvh, 16px);
+      letter-spacing: 0.3em;
       color: var(--gold-bright);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
     }
 
     .cutin-title {
       font-family: var(--font-serif);
-      font-size: clamp(40px, 9.5vh, 88px);
+      font-size: clamp(32px, 8dvh, 72px);
       font-weight: 900;
       letter-spacing: 0.14em;
       line-height: 1.08;
-      background: linear-gradient(180deg, #fffbe2 0%, #f7d97a 52%, #e09128 100%);
+      background: linear-gradient(180deg, #fffbe2 0%, #f7d97a 55%, #df9128 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.88));
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
     }
 
-    .cutin-bonus {
-      margin-top: 4px;
-      font-family: var(--font-sans);
-      font-size: clamp(14px, 2.4vh, 20px);
-      font-weight: 800;
-      color: #7effb2;
-      letter-spacing: 0.12em;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-    }
-
-    /* ==================== OVERLAY SCREENS (TITLE / RESULT) ==================== */
+    /* ==================== OVERLAY SCREENS / MODALS ==================== */
     .screen {
       position: fixed;
       inset: 0;
-      z-index: 50;
+      z-index: 55;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));
-      background: radial-gradient(ellipse at center, rgba(22, 16, 13, 0.82) 0%, rgba(9, 12, 10, 0.94) 100%);
+      padding: calc(12px + var(--safe-t)) calc(12px + var(--safe-r)) calc(12px + var(--safe-b)) calc(12px + var(--safe-l));
+      background: radial-gradient(ellipse at center, rgba(22, 16, 13, 0.84) 0%, rgba(9, 12, 10, 0.95) 100%);
       backdrop-filter: blur(5px);
       -webkit-backdrop-filter: blur(5px);
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
-    .screen.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    .screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .panel {
       width: 100%;
-      max-width: 520px;
+      max-width: 500px;
       max-height: 100%;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      background: linear-gradient(180deg, #241915 0%, #16110e 100%);
+      touch-action: pan-y;
+      background: linear-gradient(180deg, #241915 0%, #15100d 100%);
       border: 2px solid var(--gold);
       border-radius: 16px;
-      padding: clamp(16px, 3vh, 28px) clamp(16px, 4vw, 28px);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(255, 240, 190, 0.18);
+      padding: clamp(14px, 2.8dvh, 24px) clamp(14px, 4vw, 26px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.82), inset 0 0 0 1px rgba(255, 240, 190, 0.16);
       text-align: center;
-      position: relative;
-      touch-action: pan-y;
     }
 
     .panel-kicker {
       font-family: var(--font-serif);
-      font-size: clamp(12px, 1.8vh, 14px);
-      letter-spacing: 0.36em;
+      font-size: clamp(11px, 1.7dvh, 13px);
+      letter-spacing: 0.34em;
       color: var(--gold-bright);
-      margin-bottom: 4px;
     }
 
     .game-title {
       font-family: var(--font-serif);
-      font-size: clamp(28px, 6vw, 46px);
+      font-size: clamp(28px, 6.2vw, 44px);
       font-weight: 900;
-      margin: 0;
+      margin: 4px 0;
       line-height: 1.15;
       background: linear-gradient(180deg, #fffbe2 0%, #f5d06a 55%, #d68b24 100%);
       -webkit-background-clip: text;
@@ -742,95 +790,104 @@
 
     .game-subtitle {
       display: inline-block;
-      margin-top: 6px;
-      padding: 3px 14px;
+      margin-top: 2px;
+      padding: 2px 14px;
       border-radius: 99px;
       background: var(--vermilion);
       border: 1px solid var(--gold-bright);
       color: #fff8e6;
       font-family: var(--font-serif);
-      font-size: clamp(13px, 2vh, 16px);
+      font-size: clamp(12px, 1.8dvh, 14px);
       font-weight: 700;
       letter-spacing: 0.16em;
     }
 
-    .title-yaku-preview {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: clamp(12px, 2.2vh, 18px) 0;
-    }
-
-    .yaku-card-info {
-      background: rgba(12, 9, 8, 0.65);
-      border: 1px solid rgba(217, 170, 70, 0.35);
-      border-radius: 10px;
-      padding: 8px 6px;
-    }
-
-    .yaku-card-info .yk-name {
-      font-family: var(--font-serif);
-      font-size: clamp(13px, 2vh, 15px);
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .yaku-card-info .yk-cards {
-      font-size: clamp(10px, 1.5vh, 12px);
-      color: rgba(245, 238, 219, 0.85);
-      margin-top: 3px;
-      line-height: 1.35;
-    }
-
-    .yaku-card-info .yk-bonus {
-      font-size: 11px;
-      font-weight: 700;
-      color: #7effb2;
-      margin-top: 3px;
-    }
-
     .how-line {
-      font-size: clamp(12px, 1.7vh, 14px);
+      font-size: clamp(12px, 1.7dvh, 13.5px);
       color: rgba(245, 238, 219, 0.88);
-      line-height: 1.5;
-      margin: 8px 0 12px;
+      line-height: 1.55;
+      margin: 10px 0 12px;
     }
 
-    .hi-score-row {
-      display: inline-flex;
-      align-items: center;
+    .round-select {
+      display: flex;
+      justify-content: center;
       gap: 8px;
-      font-size: clamp(12px, 1.8vh, 14px);
-      color: var(--gold-bright);
-      background: rgba(217, 170, 70, 0.12);
-      border: 1px solid rgba(217, 170, 70, 0.32);
-      padding: 4px 14px;
-      border-radius: 99px;
       margin-bottom: 14px;
-      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+
+    .opt-btn {
+      appearance: none;
+      border: 1px solid rgba(217, 170, 70, 0.45);
+      background: rgba(12, 9, 8, 0.65);
+      color: var(--washi);
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .opt-btn.active {
+      background: linear-gradient(180deg, #b87c1e, #7c4e12);
+      border-color: var(--gold-bright);
+      color: #fff9e2;
+      font-weight: 800;
     }
 
     .primary-btn {
       appearance: none;
       width: 100%;
-      max-width: 280px;
+      max-width: 260px;
       border: 2px solid #ffe9a2;
       border-radius: 99px;
-      padding: clamp(11px, 1.8vh, 15px) 24px;
+      padding: clamp(10px, 1.6dvh, 13px) 22px;
       background: linear-gradient(180deg, #dc3f2f 0%, #9c1f14 100%);
       color: #fff9e8;
       font-family: var(--font-serif);
-      font-size: clamp(18px, 2.8vh, 22px);
+      font-size: clamp(16px, 2.5dvh, 20px);
       font-weight: 900;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.2em;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), 0 0 18px rgba(220, 63, 47, 0.42);
-      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.5);
       touch-action: manipulation;
     }
 
-    .primary-btn:active {
-      transform: scale(0.95);
+    .primary-btn:active { transform: scale(0.95); }
+
+    .ghost-btn {
+      appearance: none;
+      width: 100%;
+      max-width: 260px;
+      border: 1.5px solid var(--gold);
+      border-radius: 99px;
+      padding: clamp(10px, 1.6dvh, 13px) 22px;
+      background: linear-gradient(180deg, #33251d 0%, #1d140f 100%);
+      color: var(--gold-bright);
+      font-family: var(--font-serif);
+      font-size: clamp(16px, 2.4dvh, 19px);
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .ghost-btn:active { transform: scale(0.95); }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row .primary-btn,
+    .btn-row .ghost-btn {
+      flex: 1 1 130px;
+      max-width: 200px;
     }
 
     .secondary-links {
@@ -843,17 +900,77 @@
     }
 
     .text-link {
-      color: rgba(245, 238, 219, 0.78);
+      color: rgba(245, 238, 219, 0.8);
       text-decoration: none;
+      border: none;
       border-bottom: 1px solid rgba(217, 170, 70, 0.45);
-      padding-bottom: 1px;
       background: none;
-      border-top: none;
-      border-left: none;
-      border-right: none;
+      padding: 0 0 1px;
       cursor: pointer;
-      font-family: var(--font-sans);
       font-size: 12px;
+      font-family: var(--font-sans);
+    }
+
+    .hi-score-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--gold-bright);
+      background: rgba(217, 170, 70, 0.12);
+      border: 1px solid rgba(217, 170, 70, 0.32);
+      padding: 3px 12px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    .yaku-list {
+      text-align: left;
+      margin: 10px 0;
+      border: 1px solid rgba(217, 170, 70, 0.28);
+      border-radius: 10px;
+      background: rgba(10, 8, 7, 0.62);
+      padding: 8px 12px;
+      font-size: 13.5px;
+    }
+
+    .yaku-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(217, 170, 70, 0.2);
+    }
+
+    .yaku-row:last-child { border-bottom: none; }
+    .yaku-row .yn { font-family: var(--font-serif); font-weight: 800; color: var(--gold-bright); }
+    .yaku-row .yp { font-variant-numeric: tabular-nums; font-weight: 800; color: #7effb2; }
+    .yaku-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      margin-top: 6px;
+      border-top: 1px solid rgba(217, 170, 70, 0.42);
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .mult-note {
+      font-size: 11.5px;
+      color: #ffd67a;
+      margin-top: 4px;
+    }
+
+    .result-score {
+      font-family: var(--font-serif);
+      font-size: clamp(32px, 6.8dvh, 48px);
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
     }
 
     .ios-tip {
@@ -863,76 +980,46 @@
       color: rgba(245, 238, 219, 0.65);
     }
 
-    .ios-tip.show {
-      display: block;
-    }
+    .ios-tip.show { display: block; }
 
-    /* Result Stats */
-    .result-score {
+    /* Captured cards inspection modal */
+    .cap-group-title {
       font-family: var(--font-serif);
-      font-size: clamp(38px, 8vh, 58px);
-      font-weight: 900;
+      font-size: 13px;
       color: var(--gold-bright);
-      line-height: 1.05;
-      margin: 6px 0 4px;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.72);
+      margin: 10px 0 4px;
+      border-bottom: 1px solid rgba(217, 170, 70, 0.25);
+      padding-bottom: 2px;
+      text-align: left;
     }
 
-    .new-record {
-      display: inline-block;
-      padding: 2px 12px;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #e09a26, #ffe37d, #e09a26);
-      color: #201207;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      margin-bottom: 8px;
+    .cap-mini-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .result-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin: 12px 0 16px;
+    .cap-mini-card {
+      width: 52px;
+      aspect-ratio: 66 / 100;
     }
 
-    .res-box {
-      background: rgba(12, 9, 8, 0.62);
-      border: 1px solid rgba(217, 170, 70, 0.28);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
+    .cap-mini-card svg { width: 100%; height: 100%; display: block; border-radius: 4px; }
 
-    .res-box .rb-label {
-      font-size: 11px;
-      color: rgba(245, 238, 219, 0.65);
-    }
-
-    .res-box .rb-val {
-      font-family: var(--font-serif);
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--washi);
-      font-variant-numeric: tabular-nums;
-      margin-top: 2px;
-    }
-
-    /* ==================== INFO / LICENSE CORNER BUTTON ==================== */
+    /* Inconspicuous Copyright Button (Circled i) */
     .info-corner-btn {
       position: fixed;
-      right: calc(8px + var(--safe-r));
-      bottom: calc(8px + var(--safe-b));
+      right: calc(6px + var(--safe-r));
+      bottom: calc(6px + var(--safe-b));
       z-index: 65;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      border: 1px solid rgba(217, 170, 70, 0.36);
+      border: 1px solid rgba(217, 170, 70, 0.34);
       background: rgba(18, 14, 12, 0.56);
       color: rgba(245, 238, 219, 0.72);
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
       font-style: italic;
       display: inline-flex;
@@ -940,44 +1027,30 @@
       justify-content: center;
       padding: 0;
       cursor: pointer;
-      opacity: 0.62;
-      transition: opacity 0.2s ease, background 0.2s ease, transform 0.12s ease;
+      opacity: 0.6;
+      transition: opacity 0.2s ease, background 0.2s ease;
     }
 
-    .info-corner-btn:hover,
-    .info-corner-btn:focus-visible {
+    .info-corner-btn:hover, .info-corner-btn:focus-visible {
       opacity: 1;
-      background: rgba(36, 27, 23, 0.92);
+      background: rgba(36, 27, 23, 0.94);
       outline: none;
     }
 
-    .info-corner-btn:active {
-      transform: scale(0.9);
-    }
-
-    /* ==================== LICENSE MODAL ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 80;
-      background: rgba(0, 0, 0, 0.86);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: flex;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
       align-items: center;
       justify-content: center;
-      padding: calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
+      padding: calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));
     }
 
-    .modal-backdrop.open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       width: 100%;
@@ -993,7 +1066,7 @@
     }
 
     .modal-head {
-      padding: 12px 16px;
+      padding: 11px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1001,24 +1074,8 @@
       background: #241b17;
     }
 
-    .modal-title {
-      font-family: var(--font-serif);
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--gold-bright);
-    }
-
-    .modal-close {
-      background: none;
-      border: 1px solid rgba(217, 170, 70, 0.4);
-      color: var(--washi);
-      border-radius: 6px;
-      width: 30px;
-      height: 30px;
-      font-size: 18px;
-      line-height: 1;
-      cursor: pointer;
-    }
+    .modal-title { font-family: var(--font-serif); font-size: 16px; font-weight: 800; color: var(--gold-bright); }
+    .modal-close { background: none; border: 1px solid rgba(217, 170, 70, 0.4); color: var(--washi); border-radius: 6px; width: 30px; height: 30px; font-size: 18px; line-height: 1; cursor: pointer; }
 
     .modal-body {
       padding: 14px 16px;
@@ -1026,8 +1083,8 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       font-size: 12.5px;
-      line-height: 1.65;
-      color: rgba(245, 238, 219, 0.9);
+      line-height: 1.6;
+      color: rgba(245, 238, 219, 0.92);
       user-select: text;
       -webkit-user-select: text;
     }
@@ -1046,206 +1103,96 @@
       margin: 8px 0;
     }
 
-    /* ==================== RESPONSIVE: SMARTPHONE PORTRAIT (2x2 GRIDS) ==================== */
+    /* ==================== RESPONSIVE: SMARTPHONE PORTRAIT ==================== */
     @media (max-width: 560px) and (orientation: portrait) {
-      .hud {
-        padding: 5px 8px 5px;
-        gap: 3px 6px;
+      .hud { padding: 4px 8px; gap: 4px; }
+      .sc-chip { padding: 2px 6px; gap: 3px; }
+      .round-pill { padding: 2px 7px; font-size: 11px; }
+      .table { padding: 5px 6px 28px; gap: 5px; }
+      .cpu-zone { padding: 4px 7px; min-height: 44px; }
+      .cap-detail-tag { display: none; }
+      .player-meta-row { justify-content: flex-end; }
+      .selected-preview { display: none !important; }
+      .field-row-wrap { flex-direction: column; gap: 6px; }
+      .deck-zone { flex-direction: row; gap: 8px; }
+      .deck-stack { width: 34px; font-size: 12px; }
+      .field-grid {
+        gap: 6px;
+        --f-h: calc((100dvh - 340px) / 2.2);
+        --f-w: min(calc((100vw - 38px) / 4.15), calc(var(--f-h) * 0.66), 86px);
       }
-
-      .time-bar-wrap {
-        width: 56px;
+      .field-grid.many {
+        --f-w: min(calc((100vw - 40px) / 5.15), calc(var(--f-h) * 0.66), 70px);
       }
-
-      .yaku-strip {
-        gap: 4px;
+      .field-grid.crowded {
+        --f-w: min(calc((100vw - 42px) / 6.15), calc(var(--f-h) * 0.66), 58px);
       }
-
-      .yaku-group {
-        padding: 2px 5px;
+      .hand-row {
         gap: 2px;
+        min-height: 76px;
+        padding-top: 10px;
       }
-
-      .yaku-name {
-        font-size: 10px;
-      }
-
-      .yaku-chip {
-        width: 18px;
-        height: 18px;
-        font-size: 10px;
-      }
-
-      .board {
-        padding: 4px 10px 26px;
-        gap: 4px;
-      }
-
-      .cards-grid {
-        grid-template-columns: repeat(2, minmax(0, auto));
-        grid-template-rows: repeat(2, minmax(0, auto));
-        gap: 7px 12px;
-        --card-h: calc((100dvh - 188px) / 4.25);
-        --card-w: min(calc((100vw - 56px) / 2.2), calc(var(--card-h) * 0.66), 118px);
-      }
-
-      .card-slot {
-        width: var(--card-w);
-        height: calc(var(--card-w) / 0.66);
-      }
-
       .card-btn.selected {
-        transform: translateY(-5px) scale(1.05);
+        transform: translateY(-10px) scale(1.1);
       }
-
-      .center-strip {
-        min-height: 40px;
-        gap: 8px;
-      }
-
-      .title-yaku-preview {
-        gap: 5px;
-      }
-
-      .yaku-card-info {
-        padding: 6px 4px;
-      }
+      .hand-magnifier.show { display: inline-flex !important; }
     }
 
     /* Ultra-short phone landscape */
     @media (max-height: 480px) and (orientation: landscape) {
-      .hud {
-        padding: 3px 10px 3px;
-        grid-template-columns: auto 1fr auto;
-        grid-template-rows: 1fr;
+      .hud { padding: 2px 10px; }
+      .table { padding: 3px 10px 24px; gap: 3px; }
+      .cpu-zone { padding: 2px 8px; min-height: 28px; }
+      .card-back-mini { width: 15px; }
+      .status-strip { padding: 1px 10px; font-size: 10.5px; }
+      .deck-stack { width: 34px; font-size: 11px; }
+      .field-grid {
+        gap: 4px 6px;
+        --f-h: calc((100dvh - 228px) / 2.2);
+        --f-w: min(calc((100vw - 140px) / 4.4), calc(var(--f-h) * 0.66), 58px);
       }
-
-      .hud-stats {
-        grid-column: 1 / 2;
-        grid-row: 1 / 2;
-        gap: 10px;
+      .hand-row {
+        min-height: 62px;
+        padding-top: 6px;
       }
-
-      .yaku-strip {
-        grid-column: 2 / 3;
-        grid-row: 1 / 2;
-        padding-top: 0;
-        gap: 6px;
-      }
-
-      .hud-actions {
-        grid-column: 3 / 4;
-        grid-row: 1 / 2;
-      }
-
-      .zone-label {
-        display: none;
-      }
-
-      .board {
-        gap: 4px;
-        padding: 4px 14px 6px;
-      }
-
-      .cards-grid {
-        --card-h: calc((100dvh - 104px) / 2.15);
-        --card-w: min(calc((100vw - 80px) / 4.5), calc(var(--card-h) * 0.66), 110px);
-        gap: 10px;
-      }
-
-      .center-strip {
-        min-height: 36px;
-      }
-
-      .refresh-btn {
-        padding: 5px 16px;
-        font-size: 13px;
-      }
+      .card-btn { max-width: 58px; }
+      .field-card-btn { max-width: none; }
     }
 
-    /* Wide / Tablet landscape polish */
-    @media (min-width: 780px) and (min-height: 520px) {
-      .hud {
-        grid-template-columns: auto 1fr auto;
-        grid-template-rows: 1fr;
-        padding: 8px 18px;
+    /* Tablet / Desktop generous card sizing */
+    @media (min-width: 780px) and (min-height: 540px) {
+      .field-grid {
+        --f-h: calc((100dvh - 340px) / 2.15);
+        --f-w: min(calc((100vw - 170px) / 4.4), calc(var(--f-h) * 0.66), 116px);
       }
-
-      .hud-stats {
-        grid-column: 1 / 2;
-        grid-row: 1 / 2;
-      }
-
-      .yaku-strip {
-        grid-column: 2 / 3;
-        grid-row: 1 / 2;
-        padding-top: 0;
-      }
-
-      .hud-actions {
-        grid-column: 3 / 4;
-        grid-row: 1 / 2;
-      }
-
-      .cards-grid {
-        --card-h: calc((100dvh - 205px) / 2.15);
-        --card-w: min(calc((100vw - 120px) / 4.5), calc(var(--card-h) * 0.66), 168px);
-      }
-    }
-
-    /* Tablet / iPad portrait */
-    @media (min-width: 561px) and (orientation: portrait) {
-      .cards-grid {
-        --card-h: calc((100dvh - 240px) / 2.35);
-        --card-w: min(calc((100vw - 72px) / 4.35), calc(var(--card-h) * 0.66), 168px);
+      .hand-row {
+        min-height: 138px;
       }
     }
 
     /* ==================== KEYFRAMES ==================== */
     @keyframes dealIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.86); }
+      from { opacity: 0; transform: translateY(10px) scale(0.88); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    @keyframes cardMatch {
-      0% { opacity: 1; transform: scale(1.06); filter: brightness(1.4); }
-      55% { opacity: 1; transform: scale(1.18); filter: brightness(1.85); }
-      100% { opacity: 0; transform: scale(0.45); filter: brightness(2.2); }
+    @keyframes cardCapture {
+      0% { opacity: 1; transform: scale(1.06); filter: brightness(1.3); }
+      60% { opacity: 1; transform: scale(1.14); filter: brightness(1.7); }
+      100% { opacity: 0; transform: scale(0.5); filter: brightness(2.0); }
     }
-
-    @keyframes cardShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-7px) rotate(-2deg); }
-      45% { transform: translateX(7px) rotate(2deg); }
-      70% { transform: translateX(-4px) rotate(-1deg); }
+    @keyframes matchGlow {
+      from { filter: brightness(1.04); transform: translateY(-2px); }
+      to { filter: brightness(1.22); transform: translateY(-5px); }
     }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, -35%) scale(0.82); }
-      22% { opacity: 1; transform: translate(-50%, -65%) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -145%) scale(1.0); }
-    }
-
-    @keyframes cutinContainer {
-      0% { opacity: 0; transform: scale(1.16) translateX(-18px); }
-      12% { opacity: 1; transform: scale(1.0) translateX(0); }
-      78% { opacity: 1; transform: scale(1.0) translateX(0); }
-      100% { opacity: 0; transform: scale(1.04) translateX(24px); }
-    }
-
-    @keyframes pulseBtn {
-      from { transform: scale(1); }
-      to { transform: scale(1.055); }
-    }
-
-    @keyframes pulseText {
-      from { opacity: 1; transform: scale(1); }
-      to { opacity: 0.7; transform: scale(1.06); }
-    }
-
     @keyframes reachPulse {
-      from { box-shadow: 0 0 6px rgba(247, 217, 122, 0.32); }
-      to { box-shadow: 0 0 14px rgba(247, 217, 122, 0.78); }
+      from { opacity: 0.78; }
+      to { opacity: 1; }
+    }
+    @keyframes cutinAnim {
+      0% { opacity: 0; transform: scale(1.12); }
+      14% { opacity: 1; transform: scale(1.0); }
+      78% { opacity: 1; transform: scale(1.0); }
+      100% { opacity: 0; transform: scale(1.04); }
     }
   </style>
 </head>
@@ -1253,47 +1200,23 @@
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <div class="app" id="app">
-    <!-- HUD -->
-    <header class="hud" aria-label="ゲーム情報">
-      <div class="hud-stats">
-        <div class="stat-block stat-time" id="time-block">
-          <span class="stat-label">残り時間</span>
-          <span class="stat-value" id="hud-time">60.0</span>
-          <div class="time-bar-wrap" aria-hidden="true">
-            <div class="time-bar-fill" id="time-bar"></div>
-          </div>
-        </div>
-
-        <div class="stat-block">
-          <span class="stat-label">スコア</span>
-          <span class="stat-value" id="hud-score">0</span>
-        </div>
-
-        <div class="stat-block">
-          <span class="stat-label">コンボ</span>
-          <div class="combo-badge" id="combo-badge">
-            <span class="combo-num" id="hud-combo">0</span>
-            <span class="combo-mult" id="hud-mult">×1.0</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="yaku-strip" aria-label="三役リーチ状況">
-        <div class="yaku-group" id="yg-ino" title="猪鹿蝶：萩に猪(7)・紅葉に鹿(10)・牡丹に蝶(6)">
-          <span class="yaku-name">猪鹿蝶</span>
-          <span class="yaku-chip" id="yc-ino">猪</span>
-          <span class="yaku-chip" id="yc-shika">鹿</span>
-          <span class="yaku-chip" id="yc-cho">蝶</span>
-        </div>
-        <div class="yaku-group" id="yg-hanami" title="花見酒：桜に幕(3)・菊に盃(9)">
-          <span class="yaku-name">花見酒</span>
-          <span class="yaku-chip" id="yc-maku">幕</span>
-          <span class="yaku-chip" id="yc-sake-h">盃</span>
-        </div>
-        <div class="yaku-group" id="yg-tsukimi" title="月見酒：芒に月(8)・菊に盃(9)">
-          <span class="yaku-name">月見酒</span>
-          <span class="yaku-chip" id="yc-tsuki">月</span>
-          <span class="yaku-chip" id="yc-sake-t">盃</span>
+    <!-- TOP HUD -->
+    <header class="hud" aria-label="対局情報">
+      <div class="hud-left">
+        <span class="round-pill" id="hud-round">1月</span>
+        <div class="score-pair">
+          <span class="sc-chip" id="chip-player">
+            <span class="sc-who">あなた</span>
+            <span class="sc-oya" id="oya-player">親</span>
+            <span class="sc-val" id="score-player">0</span>
+            <span class="sc-who">文</span>
+          </span>
+          <span class="sc-chip" id="chip-cpu">
+            <span class="sc-who">相手</span>
+            <span class="sc-oya" id="oya-cpu" style="display:none;">親</span>
+            <span class="sc-val" id="score-cpu">0</span>
+            <span class="sc-who">文</span>
+          </span>
         </div>
       </div>
 
@@ -1313,79 +1236,103 @@
             <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
           </svg>
         </button>
-        <a class="icon-btn" href="manual/index.html?v=0.1.0" target="_blank" rel="noopener" aria-label="遊び方マニュアル" title="遊び方マニュアル">?</a>
+        <a class="icon-btn" href="manual/index.html?v=0.2.0" target="_blank" rel="noopener" aria-label="遊び方・役一覧マニュアル" title="遊び方・役一覧">?</a>
       </div>
     </header>
 
-    <!-- GAME BOARD -->
-    <main class="board" id="board">
-      <section class="zone" aria-label="場札">
-        <div class="zone-label">場 札</div>
-        <div class="cards-grid" id="field-grid"></div>
+    <!-- GAME TABLE -->
+    <main class="table" id="table">
+      <!-- CPU Zone -->
+      <section class="cpu-zone" aria-label="相手の手札と獲得札">
+        <div class="cpu-hand-row" id="cpu-hand-row"></div>
+        <div class="captured-bar">
+          <span id="cpu-koikoi-badge" class="koikoi-tag" style="display:none;">こいこい中</span>
+          <button class="cap-btn" id="btn-cap-cpu" type="button" title="相手の獲得札・役を確認">
+            <span class="cap-chip" id="cc-hikari"><span class="dot" style="background:#e64738;"></span>光<span>0</span></span>
+            <span class="cap-chip" id="cc-tane"><span class="dot" style="background:#3e8a62;"></span>種<span>0</span></span>
+            <span class="cap-chip" id="cc-tan"><span class="dot" style="background:#4673b8;"></span>短<span>0</span></span>
+            <span class="cap-chip" id="cc-kasu"><span class="dot" style="background:#9c8f79;"></span>カ<span>0</span></span>
+            <span class="cap-detail-tag">相手札</span>
+          </button>
+        </div>
       </section>
 
-      <div class="center-strip">
-        <span class="deck-pill" id="deck-count">山札 40</span>
-        <button class="refresh-btn" id="btn-refresh" type="button">
-          <span aria-hidden="true">↻</span>
-          <span>場札リフレッシュ</span>
-        </button>
-        <span class="pair-hint" id="pair-hint">ペアなし！引き直し</span>
+      <!-- Field Zone -->
+      <section class="field-area" aria-label="場札と山札">
+        <div class="status-strip" id="status-strip">あなたの手番：手札を選んでください</div>
+        <div class="field-row-wrap">
+          <div class="deck-zone">
+            <div class="deck-stack" id="deck-stack">24</div>
+            <div class="deck-label" id="deck-label">山札 24</div>
+          </div>
+          <div class="field-grid" id="field-grid"></div>
+        </div>
+        <!-- Drawn card reveal -->
+        <div class="drawn-overlay" id="drawn-overlay" aria-hidden="true">
+          <div class="drawn-overlay-card" id="drawn-overlay-card"></div>
+          <div class="drawn-overlay-tag" id="drawn-overlay-tag">山札</div>
+        </div>
+      </section>
+
+      <!-- Player Captured Bar -->
+      <div class="player-meta-row">
+        <span class="selected-preview" id="selected-preview"></span>
+        <div class="player-cap-wrap">
+          <span id="player-koikoi-badge" class="koikoi-tag" style="display:none;">こいこい中</span>
+          <button class="cap-btn" id="btn-cap-player" type="button" title="自分の獲得札・成立役を確認">
+            <span class="cap-chip" id="pc-hikari"><span class="dot" style="background:#e64738;"></span>光<span>0</span></span>
+            <span class="cap-chip" id="pc-tane"><span class="dot" style="background:#3e8a62;"></span>種<span>0</span></span>
+            <span class="cap-chip" id="pc-tan"><span class="dot" style="background:#4673b8;"></span>短<span>0</span></span>
+            <span class="cap-chip" id="pc-kasu"><span class="dot" style="background:#9c8f79;"></span>カ<span>0</span></span>
+            <span class="cap-detail-tag">獲得札・役</span>
+          </button>
+        </div>
       </div>
 
-      <section class="zone" aria-label="手札">
-        <div class="zone-label">手 札</div>
-        <div class="cards-grid" id="hand-grid"></div>
+      <!-- Player Hand (Always a single horizontal row!) -->
+      <section class="hand-zone" aria-label="あなたの手札">
+        <div class="hand-magnifier" id="hand-magnifier" aria-hidden="true">
+          <div class="hand-magnifier-svg" id="mag-svg"></div>
+          <div class="hand-magnifier-txt">
+            <strong id="mag-title"></strong>
+            <span id="mag-sub"></span>
+          </div>
+        </div>
+        <div class="hand-row" id="hand-row"></div>
       </section>
     </main>
   </div>
 
-  <!-- Floating score effects -->
-  <div class="float-layer" id="float-layer" aria-hidden="true"></div>
-
   <!-- Cut-in Overlay -->
   <div class="cutin-layer" id="cutin-layer" aria-hidden="true">
     <div class="cutin-banner">
-      <div class="cutin-sub" id="cutin-sub">役 成立！</div>
-      <div class="cutin-title" id="cutin-title">猪鹿蝶</div>
-      <div class="cutin-bonus" id="cutin-bonus">+1,500点 ／ 残り時間 +5秒！</div>
+      <div class="cutin-sub" id="cutin-sub"></div>
+      <div class="cutin-title" id="cutin-title"></div>
     </div>
   </div>
 
   <!-- Title Screen -->
   <div class="screen" id="title-screen" role="dialog" aria-modal="true" aria-labelledby="title-heading">
     <div class="panel">
-      <div class="panel-kicker">和風タイムアタック</div>
-      <h1 class="game-title" id="title-heading">スピード花札</h1>
-      <div class="game-subtitle">三役フィーバー</div>
+      <div class="panel-kicker">正統派 和風花札</div>
+      <h1 class="game-title" id="title-heading">花札こいこい</h1>
+      <div class="game-subtitle">十二か月・伝統役</div>
 
       <p class="how-line">
-        <strong>手札</strong>と<strong>同じ月</strong>の<strong>場札</strong>をタップして素早く獲得！<br>
-        60秒でハイスコアを目指そう。ペアがない時はリフレッシュ！
+        横に並んだ<strong>手札</strong>から札を選び、同じ月の<strong>場札</strong>を取って役を作るオーソドックスな「こいこい」対局。<br>
+        五光・四光・三光・猪鹿蝶・花見酒・月見酒・赤短・青短・タネ・タン・カス対応！
       </p>
 
-      <div class="title-yaku-preview">
-        <div class="yaku-card-info">
-          <div class="yk-name">猪鹿蝶</div>
-          <div class="yk-cards">7月 猪<br>10月 鹿<br>6月 蝶</div>
-          <div class="yk-bonus">+1,500 / +5秒</div>
-        </div>
-        <div class="yaku-card-info">
-          <div class="yk-name">花見酒</div>
-          <div class="yk-cards">3月 桜幕<br>9月 盃</div>
-          <div class="yk-bonus">+1,000 / +5秒</div>
-        </div>
-        <div class="yaku-card-info">
-          <div class="yk-name">月見酒</div>
-          <div class="yk-cards">8月 月<br>9月 盃</div>
-          <div class="yk-bonus">+1,000 / +5秒</div>
-        </div>
+      <div class="round-select" role="group" aria-label="局数の選択">
+        <button class="opt-btn" type="button" data-rounds="3">3局（サクッと）</button>
+        <button class="opt-btn active" type="button" data-rounds="6">6局（半年戦）</button>
+        <button class="opt-btn" type="button" data-rounds="12">12局（一年戦）</button>
       </div>
 
       <div class="hi-score-row">
-        <span>最高記録</span>
+        <span>最高戦績</span>
         <strong id="title-highscore">0</strong>
-        <span>点</span>
+        <span>文</span>
       </div>
 
       <div>
@@ -1393,7 +1340,7 @@
       </div>
 
       <div class="secondary-links">
-        <a class="text-link" href="manual/index.html?v=0.1.0" target="_blank" rel="noopener">オンラインマニュアル</a>
+        <a class="text-link" href="manual/index.html?v=0.2.0" target="_blank" rel="noopener">遊び方・役一覧</a>
         <button class="text-link" id="btn-title-license" type="button">著作権・ライセンス</button>
       </div>
 
@@ -1401,42 +1348,55 @@
     </div>
   </div>
 
-  <!-- Result Screen -->
+  <!-- Koi-Koi / Shobu Decision Screen -->
+  <div class="screen hidden" id="koikoi-screen" role="dialog" aria-modal="true" aria-labelledby="koikoi-heading">
+    <div class="panel">
+      <div class="panel-kicker" id="koikoi-kicker">役 成立！</div>
+      <div class="game-title" id="koikoi-heading" style="font-size:clamp(24px,5vw,34px);">こいこいしますか？</div>
+      <div class="yaku-list" id="koikoi-yaku-list"></div>
+      <div class="mult-note" id="koikoi-mult-note"></div>
+      <div class="btn-row">
+        <button class="ghost-btn" id="btn-koikoi" type="button">こいこい！</button>
+        <button class="primary-btn" id="btn-shobu" type="button">勝負！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round End Screen -->
+  <div class="screen hidden" id="round-screen" role="dialog" aria-modal="true" aria-labelledby="round-heading">
+    <div class="panel">
+      <div class="panel-kicker" id="round-kicker">1月 終了</div>
+      <div class="game-title" id="round-heading" style="font-size:clamp(24px,5vw,34px);">あなたの勝ち！</div>
+      <div class="yaku-list" id="round-yaku-list"></div>
+      <div class="mult-note" id="round-mult-note"></div>
+      <div style="margin-top:12px;">
+        <button class="primary-btn" id="btn-next-round" type="button">次の月へ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Final Result Screen -->
   <div class="screen hidden" id="result-screen" role="dialog" aria-modal="true" aria-labelledby="result-heading">
     <div class="panel">
-      <div class="panel-kicker" id="result-heading">対局終了</div>
-      <div class="result-score" id="res-score">0</div>
-      <div id="res-new-record-wrap"></div>
-
-      <div class="result-grid">
-        <div class="res-box">
-          <div class="rb-label">最高記録</div>
-          <div class="rb-val" id="res-highscore">0</div>
-        </div>
-        <div class="res-box">
-          <div class="rb-label">最大コンボ</div>
-          <div class="rb-val" id="res-maxcombo">0</div>
-        </div>
-        <div class="res-box">
-          <div class="rb-label">獲得ペア数</div>
-          <div class="rb-val" id="res-pairs">0</div>
-        </div>
-        <div class="res-box">
-          <div class="rb-label">三役成立</div>
-          <div class="rb-val" id="res-yaku">0 回</div>
-        </div>
-      </div>
-
-      <div id="res-yaku-detail" class="how-line" style="margin-top:-6px;font-size:12px;"></div>
-
-      <div>
+      <div class="panel-kicker">対局終了</div>
+      <div class="game-title" id="result-heading" style="font-size:clamp(26px,5.6vw,38px);">勝利！</div>
+      <div class="result-score" id="res-score">0 文</div>
+      <div id="res-sub" class="how-line" style="margin-top:2px;"></div>
+      <div class="btn-row">
         <button class="primary-btn" id="btn-retry" type="button">もう一度</button>
+        <button class="ghost-btn" id="btn-to-title" type="button">タイトルへ</button>
       </div>
+    </div>
+  </div>
 
-      <div class="secondary-links">
-        <button class="text-link" id="btn-to-title" type="button">タイトルへ戻る</button>
-        <a class="text-link" href="manual/index.html?v=0.1.0" target="_blank" rel="noopener">マニュアル</a>
+  <!-- Captured Cards Inspector Modal -->
+  <div class="modal-backdrop" id="cap-modal" role="dialog" aria-modal="true" aria-labelledby="cap-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="cap-modal-title">獲得札・成立役</div>
+        <button class="modal-close" id="btn-cap-close" type="button" aria-label="閉じる">×</button>
       </div>
+      <div class="modal-body" id="cap-modal-body"></div>
     </div>
   </div>
 
@@ -1451,7 +1411,7 @@
         <button class="modal-close" id="btn-license-close" type="button" aria-label="閉じる">×</button>
       </div>
       <div class="modal-body">
-        <p><strong>スピード花札（三役フィーバー）</strong> Ver. <span id="ver-label">0.1.0</span></p>
+        <p><strong>花札こいこい（正統派）</strong> Ver. <span id="ver-label">0.2.0</span></p>
         <p>本ソフトウェアは <strong>MIT License</strong> の下で提供されています。</p>
         <pre>MIT License
 
@@ -1473,10 +1433,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   (() => {
     'use strict';
 
-    const APP_VERSION = '0.1.0';
-    const GAME_DURATION = 60;
-    const YAKU_TIME_BONUS = 5;
-    const LS_HIGH_SCORE = 'speedkoikoi_highscore_v1';
+    const APP_VERSION = '0.2.0';
+    const LS_HIGH_SCORE = 'hanafuda_koikoi_best_v1';
     const LS_MUTE = 'speedkoikoi_mute_v1';
 
     /* ==================== CACHE INVALIDATION & SW ==================== */
@@ -1492,13 +1450,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
           });
           reg.update().catch(() => {});
         }
-      } catch (_) {
-        // Ignore in file:// or restricted browser contexts
-      }
+      } catch (_) {}
     })();
 
-    /* ==================== CARD DEFINITIONS (48 Hanafuda Cards) ==================== */
-    // type: 'hikari' | 'tane' | 'tan' | 'kasu'
+    /* ==================== 48 HANAFUDA CARD DEFINITIONS ==================== */
     const MONTH_INFO = {
       1:  { name: '松',   bg: '#233628', accent: '#c93326' },
       2:  { name: '梅',   bg: '#38222a', accent: '#e86f88' },
@@ -1515,150 +1470,110 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     };
 
     const TYPE_META = {
-      hikari: { label: '光', pts: 150, badgeBg: '#c93326', badgeFg: '#ffeaa0' },
-      tane:   { label: '種', pts: 80,  badgeBg: '#2b5d44', badgeFg: '#f5eedb' },
-      tan:    { label: '短', pts: 40,  badgeBg: '#2c4875', badgeFg: '#f5eedb' },
-      kasu:   { label: 'カス', pts: 20, badgeBg: '#3a322d', badgeFg: '#d8ceb8' }
+      hikari: { label: '光',   badgeBg: '#c93326', badgeFg: '#ffeaa0' },
+      tane:   { label: '種',   badgeBg: '#2b5d44', badgeFg: '#f5eedb' },
+      tan:    { label: '短',   badgeBg: '#2c4875', badgeFg: '#f5eedb' },
+      kasu:   { label: 'カス', badgeBg: '#3a322d', badgeFg: '#d8ceb8' }
     };
 
     function createDeck() {
+      // [month, type, label, tag, art]
+      // tag: 'crane'|'maku'|'tsuki'|'ono'|'phoenix'|'ino'|'shika'|'cho'|'sake'|'akatan'|'aotan'|null
       const specs = [
-        // 1: Pine
-        [1, 'hikari', '松に鶴',     null,    'crane'],
-        [1, 'tan',    '松に赤短',   null,    'akatan'],
-        [1, 'kasu',   '松のカス',   null,    'kasu1'],
-        [1, 'kasu',   '松のカス',   null,    'kasu2'],
-        // 2: Plum
-        [2, 'tane',   '梅に鶯',     null,    'uguisu'],
-        [2, 'tan',    '梅に赤短',   null,    'akatan'],
-        [2, 'kasu',   '梅のカス',   null,    'kasu1'],
-        [2, 'kasu',   '梅のカス',   null,    'kasu2'],
-        // 3: Cherry
-        [3, 'hikari', '桜に幕',     'maku',  'maku'],
-        [3, 'tan',    '桜に赤短',   null,    'akatan'],
-        [3, 'kasu',   '桜のカス',   null,    'kasu1'],
-        [3, 'kasu',   '桜のカス',   null,    'kasu2'],
-        // 4: Wisteria
-        [4, 'tane',   '藤に不如帰', null,    'cuckoo'],
-        [4, 'tan',    '藤に短冊',   null,    'tanzaku'],
-        [4, 'kasu',   '藤のカス',   null,    'kasu1'],
-        [4, 'kasu',   '藤のカス',   null,    'kasu2'],
-        // 5: Iris
-        [5, 'tane',   '菖蒲に八橋', null,    'bridge'],
-        [5, 'tan',    '菖蒲に短冊', null,    'tanzaku'],
-        [5, 'kasu',   '菖蒲のカス', null,    'kasu1'],
-        [5, 'kasu',   '菖蒲のカス', null,    'kasu2'],
-        // 6: Peony
-        [6, 'tane',   '牡丹に蝶',   'cho',   'cho'],
-        [6, 'tan',    '牡丹に青短', null,    'aotan'],
-        [6, 'kasu',   '牡丹のカス', null,    'kasu1'],
-        [6, 'kasu',   '牡丹のカス', null,    'kasu2'],
-        // 7: Bush Clover
-        [7, 'tane',   '萩に猪',     'ino',   'ino'],
-        [7, 'tan',    '萩に短冊',   null,    'tanzaku'],
-        [7, 'kasu',   '萩のカス',   null,    'kasu1'],
-        [7, 'kasu',   '萩のカス',   null,    'kasu2'],
-        // 8: Pampas Grass
-        [8, 'hikari', '芒に月',     'tsuki', 'tsuki'],
-        [8, 'tane',   '芒に雁',     null,    'geese'],
-        [8, 'kasu',   '芒のカス',   null,    'kasu1'],
-        [8, 'kasu',   '芒のカス',   null,    'kasu2'],
-        // 9: Chrysanthemum
-        [9, 'tane',   '菊に盃',     'sake',  'sake'],
-        [9, 'tan',    '菊に青短',   null,    'aotan'],
-        [9, 'kasu',   '菊のカス',   null,    'kasu1'],
-        [9, 'kasu',   '菊のカス',   null,    'kasu2'],
-        // 10: Maple
-        [10,'tane',   '紅葉に鹿',   'shika', 'shika'],
-        [10,'tan',    '紅葉に青短', null,    'aotan'],
-        [10,'kasu',   '紅葉のカス', null,    'kasu1'],
-        [10,'kasu',   '紅葉のカス', null,    'kasu2'],
-        // 11: Willow
-        [11,'hikari', '柳に小野道風', null,  'ono'],
-        [11,'tane',   '柳に燕',     null,    'swallow'],
-        [11,'tan',    '柳に短冊',   null,    'tanzaku'],
-        [11,'kasu',   '柳のカス',   null,    'kasu1'],
-        // 12: Paulownia
-        [12,'hikari', '桐に鳳凰',   null,    'phoenix'],
-        [12,'kasu',   '桐のカス',   null,    'kasu1'],
-        [12,'kasu',   '桐のカス',   null,    'kasu2'],
-        [12,'kasu',   '桐のカス',   null,    'kasu3']
+        [1,  'hikari', '松に鶴',       'crane',   'crane'],
+        [1,  'tan',    '松に赤短',     'akatan',  'akatan'],
+        [1,  'kasu',   '松のカス',     null,      'kasu1'],
+        [1,  'kasu',   '松のカス',     null,      'kasu2'],
+        [2,  'tane',   '梅に鶯',       null,      'uguisu'],
+        [2,  'tan',    '梅に赤短',     'akatan',  'akatan'],
+        [2,  'kasu',   '梅のカス',     null,      'kasu1'],
+        [2,  'kasu',   '梅のカス',     null,      'kasu2'],
+        [3,  'hikari', '桜に幕',       'maku',    'maku'],
+        [3,  'tan',    '桜に赤短',     'akatan',  'akatan'],
+        [3,  'kasu',   '桜のカス',     null,      'kasu1'],
+        [3,  'kasu',   '桜のカス',     null,      'kasu2'],
+        [4,  'tane',   '藤に不如帰',   null,      'cuckoo'],
+        [4,  'tan',    '藤に短冊',     null,      'tanzaku'],
+        [4,  'kasu',   '藤のカス',     null,      'kasu1'],
+        [4,  'kasu',   '藤のカス',     null,      'kasu2'],
+        [5,  'tane',   '菖蒲に八ツ橋', null,      'bridge'],
+        [5,  'tan',    '菖蒲に短冊',   null,      'tanzaku'],
+        [5,  'kasu',   '菖蒲のカス',   null,      'kasu1'],
+        [5,  'kasu',   '菖蒲のカス',   null,      'kasu2'],
+        [6,  'tane',   '牡丹に蝶',     'cho',     'cho'],
+        [6,  'tan',    '牡丹に青短',   'aotan',   'aotan'],
+        [6,  'kasu',   '牡丹のカス',   null,      'kasu1'],
+        [6,  'kasu',   '牡丹のカス',   null,      'kasu2'],
+        [7,  'tane',   '萩に猪',       'ino',     'ino'],
+        [7,  'tan',    '萩に短冊',     null,      'tanzaku'],
+        [7,  'kasu',   '萩のカス',     null,      'kasu1'],
+        [7,  'kasu',   '萩のカス',     null,      'kasu2'],
+        [8,  'hikari', '芒に月',       'tsuki',   'tsuki'],
+        [8,  'tane',   '芒に雁',       null,      'geese'],
+        [8,  'kasu',   '芒のカス',     null,      'kasu1'],
+        [8,  'kasu',   '芒のカス',     null,      'kasu2'],
+        [9,  'tane',   '菊に盃',       'sake',    'sake'],
+        [9,  'tan',    '菊に青短',     'aotan',   'aotan'],
+        [9,  'kasu',   '菊のカス',     null,      'kasu1'],
+        [9,  'kasu',   '菊のカス',     null,      'kasu2'],
+        [10, 'tane',   '紅葉に鹿',     'shika',   'shika'],
+        [10, 'tan',    '紅葉に青短',   'aotan',   'aotan'],
+        [10, 'kasu',   '紅葉のカス',   null,      'kasu1'],
+        [10, 'kasu',   '紅葉のカス',   null,      'kasu2'],
+        [11, 'hikari', '柳に小野道風', 'ono',     'ono'],
+        [11, 'tane',   '柳に燕',       null,      'swallow'],
+        [11, 'tan',    '柳に短冊',     null,      'tanzaku'],
+        [11, 'kasu',   '柳のカス',     null,      'kasu1'],
+        [12, 'hikari', '桐に鳳凰',     'phoenix', 'phoenix'],
+        [12, 'kasu',   '桐のカス',     null,      'kasu1'],
+        [12, 'kasu',   '桐のカス',     null,      'kasu2'],
+        [12, 'kasu',   '桐のカス',     null,      'kasu3']
       ];
-
-      return specs.map(([month, type, label, yakuKey, art], idx) => ({
+      return specs.map(([month, type, label, tag, art], idx) => ({
         uid: `${idx}_${month}_${art}`,
         month,
         type,
         label,
-        yakuKey,
+        tag,
         art
       }));
     }
 
-    const YAKU_TAG_TEXT = {
-      ino:   '猪',
-      shika: '鹿',
-      cho:   '蝶',
-      maku:  '桜幕',
-      tsuki: '月',
-      sake:  '盃'
-    };
-
-    /* ==================== INLINE SVG HANAFUDA RENDERER ==================== */
+    /* ==================== INLINE SVG RENDERER ==================== */
     function renderPlantArt(month) {
       switch (month) {
-        case 1: // Pine
-          return `
-            <path d="M18 118 L34 72 L52 118" stroke="#4a2e1d" stroke-width="5" fill="none" stroke-linecap="round"/>
+        case 1:
+          return `<path d="M18 118 L34 72 L52 118" stroke="#4a2e1d" stroke-width="5" fill="none" stroke-linecap="round"/>
             <g fill="#225f36" stroke="#0f2d18" stroke-width="1">
               <path d="M8 78 Q22 52 38 78 Q24 72 8 78Z"/>
               <path d="M26 70 Q44 42 64 70 Q46 64 26 70Z"/>
               <path d="M44 82 Q62 56 80 82 Q62 76 44 82Z"/>
               <path d="M16 96 Q38 72 60 96 Q38 90 16 96Z"/>
-            </g>
-            <g stroke="#3e8c54" stroke-width="1.3" opacity="0.85">
-              <line x1="22" y1="74" x2="22" y2="60"/><line x1="45" y1="66" x2="45" y2="50"/><line x1="62" y1="78" x2="62" y2="64"/>
             </g>`;
-        case 2: // Plum
-          return `
-            <path d="M10 112 Q32 82 54 64 T82 42" stroke="#44271e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-            <path d="M36 80 Q24 62 18 48" stroke="#44271e" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+        case 2:
+          return `<path d="M10 112 Q32 82 54 64 T82 42" stroke="#44271e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
             ${[[28,62],[52,58],[70,48],[44,78],[20,48]].map(([cx,cy]) => `
               <g transform="translate(${cx},${cy})">
-                <circle cx="0" cy="-5" r="4.2" fill="#e84f6e"/>
-                <circle cx="4.8" cy="-1.5" r="4.2" fill="#f06e89"/>
-                <circle cx="3" cy="4.2" r="4.2" fill="#e84f6e"/>
-                <circle cx="-3" cy="4.2" r="4.2" fill="#f06e89"/>
-                <circle cx="-4.8" cy="-1.5" r="4.2" fill="#e84f6e"/>
-                <circle cx="0" cy="0" r="2.1" fill="#ffd966"/>
+                <circle cx="0" cy="-5" r="4.2" fill="#e84f6e"/><circle cx="4.8" cy="-1.5" r="4.2" fill="#f06e89"/>
+                <circle cx="3" cy="4.2" r="4.2" fill="#e84f6e"/><circle cx="-3" cy="4.2" r="4.2" fill="#f06e89"/>
+                <circle cx="-4.8" cy="-1.5" r="4.2" fill="#e84f6e"/><circle cx="0" cy="0" r="2.1" fill="#ffd966"/>
               </g>`).join('')}`;
-        case 3: // Cherry
-          return `
-            <path d="M10 112 Q42 92 78 62" stroke="#4b2920" stroke-width="4" fill="none" stroke-linecap="round"/>
+        case 3:
+          return `<path d="M10 112 Q42 92 78 62" stroke="#4b2920" stroke-width="4" fill="none" stroke-linecap="round"/>
             ${[[24,48],[48,40],[68,54],[36,68],[60,72]].map(([cx,cy]) => `
               <g transform="translate(${cx},${cy})">
-                <circle cx="0" cy="-6" r="5" fill="#f8b4c4"/>
-                <circle cx="5.7" cy="-1.8" r="5" fill="#f499af"/>
-                <circle cx="3.5" cy="4.8" r="5" fill="#f8b4c4"/>
-                <circle cx="-3.5" cy="4.8" r="5" fill="#f499af"/>
-                <circle cx="-5.7" cy="-1.8" r="5" fill="#f8b4c4"/>
-                <circle cx="0" cy="0" r="2.3" fill="#c93326"/>
+                <circle cx="0" cy="-6" r="5" fill="#f8b4c4"/><circle cx="5.7" cy="-1.8" r="5" fill="#f499af"/>
+                <circle cx="3.5" cy="4.8" r="5" fill="#f8b4c4"/><circle cx="-3.5" cy="4.8" r="5" fill="#f499af"/>
+                <circle cx="-5.7" cy="-1.8" r="5" fill="#f8b4c4"/><circle cx="0" cy="0" r="2.3" fill="#c93326"/>
               </g>`).join('')}`;
-        case 4: // Wisteria
-          return `
-            <path d="M6 34 Q44 48 84 36" stroke="#3b2620" stroke-width="3.5" fill="none"/>
+        case 4:
+          return `<path d="M6 34 Q44 48 84 36" stroke="#3b2620" stroke-width="3.5" fill="none"/>
             ${[[22,42,3],[44,44,4],[66,40,3]].map(([x,y,n]) =>
               Array.from({length:n}, (_,i) => `<ellipse cx="${x + (i%2?2:-2)}" cy="${y + i*14}" rx="7.5" ry="5.5" fill="${i%2?'#9d72d6':'#6c46a8'}" stroke="#39215e" stroke-width="0.8"/>`).join('')
-            ).join('')}
-            <g fill="#2c6940">
-              <ellipse cx="32" cy="36" rx="9" ry="3.5" transform="rotate(-24 32 36)"/>
-              <ellipse cx="56" cy="36" rx="9" ry="3.5" transform="rotate(20 56 36)"/>
-            </g>`;
-        case 5: // Iris
-          return `
-            <g fill="#246840" stroke="#10341f" stroke-width="1">
-              <path d="M26 122 Q20 76 16 44 Q28 72 34 122Z"/>
-              <path d="M44 122 Q44 70 46 36 Q52 74 52 122Z"/>
+            ).join('')}`;
+        case 5:
+          return `<g fill="#246840" stroke="#10341f" stroke-width="1">
+              <path d="M26 122 Q20 76 16 44 Q28 72 34 122Z"/><path d="M44 122 Q44 70 46 36 Q52 74 52 122Z"/>
               <path d="M62 122 Q68 78 76 48 Q72 82 68 122Z"/>
             </g>
             ${[[26,56],[54,48]].map(([cx,cy]) => `
@@ -1668,548 +1583,276 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
                 <path d="M0 0 Q-14 4 -8 15 Q0 10 0 0Z" fill="#523199"/>
                 <ellipse cx="0" cy="4" rx="2.5" ry="5" fill="#f5d36c"/>
               </g>`).join('')}`;
-        case 6: // Peony
-          return `
-            <g fill="#235c36">
-              <ellipse cx="24" cy="96" rx="14" ry="8" transform="rotate(-28 24 96)"/>
-              <ellipse cx="66" cy="98" rx="14" ry="8" transform="rotate(25 66 98)"/>
-            </g>
+        case 6:
+          return `<g fill="#235c36"><ellipse cx="24" cy="96" rx="14" ry="8" transform="rotate(-28 24 96)"/><ellipse cx="66" cy="98" rx="14" ry="8" transform="rotate(25 66 98)"/></g>
             ${[[32,76,17,'#d93b5c'],[58,86,14,'#ea6883']].map(([cx,cy,r,c]) => `
               <g transform="translate(${cx},${cy})">
                 <circle cx="0" cy="0" r="${r}" fill="${c}" stroke="#7e192d" stroke-width="1"/>
-                <circle cx="0" cy="0" r="${r*0.66}" fill="#f07f95"/>
-                <circle cx="0" cy="0" r="${r*0.32}" fill="#ffd966"/>
+                <circle cx="0" cy="0" r="${r*0.66}" fill="#f07f95"/><circle cx="0" cy="0" r="${r*0.32}" fill="#ffd966"/>
               </g>`).join('')}`;
-        case 7: // Bush Clover
-          return `
-            <path d="M12 122 Q32 76 62 46" stroke="#2c6939" stroke-width="3" fill="none"/>
+        case 7:
+          return `<path d="M12 122 Q32 76 62 46" stroke="#2c6939" stroke-width="3" fill="none"/>
             <path d="M40 122 Q58 84 78 58" stroke="#2c6939" stroke-width="2.6" fill="none"/>
-            ${[[24,96],[34,78],[48,62],[62,48],[56,92],[68,74]].map(([x,y]) => `
-              <circle cx="${x}" cy="${y}" r="4.5" fill="#d95f86"/>
-              <circle cx="${x+6}" cy="${y-5}" r="3.2" fill="#ee8cab"/>`).join('')}`;
-        case 8: // Pampas Grass
-          return `
-            <path d="M0 108 Q44 64 90 112 L90 136 L0 136Z" fill="#181312"/>
+            ${[[24,96],[34,78],[48,62],[62,48],[56,92],[68,74]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#d95f86"/><circle cx="${x+6}" cy="${y-5}" r="3.2" fill="#ee8cab"/>`).join('')}`;
+        case 8:
+          return `<path d="M0 108 Q44 64 90 112 L90 136 L0 136Z" fill="#181312"/>
             <g stroke="#e8cf95" stroke-width="2.2" fill="none" stroke-linecap="round">
-              <path d="M18 112 Q24 84 12 66"/>
-              <path d="M34 106 Q38 80 30 62"/>
-              <path d="M56 106 Q62 78 72 60"/>
-              <path d="M72 114 Q76 92 84 78"/>
+              <path d="M18 112 Q24 84 12 66"/><path d="M34 106 Q38 80 30 62"/>
+              <path d="M56 106 Q62 78 72 60"/><path d="M72 114 Q76 92 84 78"/>
             </g>`;
-        case 9: // Chrysanthemum
-          return `
-            ${[[28,92,16,'#eab535'],[62,98,15,'#d94b35']].map(([cx,cy,r,c]) => {
-              let petals = '';
-              for (let i=0;i<10;i++) {
-                petals += `<ellipse cx="0" cy="${-r*0.62}" rx="${r*0.24}" ry="${r*0.52}" fill="${c}" stroke="#6b3e12" stroke-width="0.6" transform="rotate(${i*36})"/>`;
-              }
-              return `<g transform="translate(${cx},${cy})">${petals}<circle cx="0" cy="0" r="${r*0.28}" fill="#fff0a6"/></g>`;
-            }).join('')}`;
-        case 10: // Maple
-          return `
-            <path d="M8 116 Q36 86 64 56" stroke="#422219" stroke-width="3.2" fill="none"/>
-            ${[[24,62,'#d63b24',-18,1.0],[58,48,'#f07c29',20,0.88],[38,88,'#e55622',-8,0.82]].map(([x,y,c,rot,sc]) => `
+        case 9:
+          return `${[[28,92,16,'#eab535'],[62,98,15,'#d94b35']].map(([cx,cy,r,c]) => {
+            let p = '';
+            for (let i=0;i<10;i++) p += `<ellipse cx="0" cy="${-r*0.62}" rx="${r*0.24}" ry="${r*0.52}" fill="${c}" stroke="#6b3e12" stroke-width="0.6" transform="rotate(${i*36})"/>`;
+            return `<g transform="translate(${cx},${cy})">${p}<circle cx="0" cy="0" r="${r*0.28}" fill="#fff0a6"/></g>`;
+          }).join('')}`;
+        case 10:
+          return `<path d="M8 116 Q36 86 64 56" stroke="#422219" stroke-width="3.2" fill="none"/>
+            ${[[24,62,'#d63b24',-18,1],[58,48,'#f07c29',20,0.88],[38,88,'#e55622',-8,0.82]].map(([x,y,c,rot,sc]) => `
               <g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})">
                 <polygon points="0,-16 4,-5 15,-8 7,0 13,10 2,6 0,14 -2,6 -13,10 -7,0 -15,-8 -4,-5" fill="${c}" stroke="#6e160d" stroke-width="0.9"/>
               </g>`).join('')}`;
-        case 11: // Willow
-          return `
-            <g stroke="#2a7247" stroke-width="2.4" fill="none" stroke-linecap="round">
-              <path d="M18 28 Q14 70 22 114"/>
-              <path d="M36 28 Q34 74 42 118"/>
-              <path d="M56 28 Q60 72 52 116"/>
-              <path d="M74 28 Q78 68 70 108"/>
+        case 11:
+          return `<g stroke="#2a7247" stroke-width="2.4" fill="none" stroke-linecap="round">
+              <path d="M18 28 Q14 70 22 114"/><path d="M36 28 Q34 74 42 118"/>
+              <path d="M56 28 Q60 72 52 116"/><path d="M74 28 Q78 68 70 108"/>
             </g>
             <g stroke="#92b8d4" stroke-width="1" opacity="0.45">
               <line x1="12" y1="36" x2="6" y2="86"/><line x1="48" y1="40" x2="42" y2="96"/><line x1="82" y1="44" x2="76" y2="98"/>
             </g>`;
-        case 12: // Paulownia
-          return `
-            <g fill="#26643a" stroke="#10321b" stroke-width="1">
-              <path d="M44 82 Q16 74 14 98 Q36 112 44 82Z"/>
-              <path d="M46 82 Q74 74 76 98 Q54 112 46 82Z"/>
+        case 12:
+          return `<g fill="#26643a" stroke="#10321b" stroke-width="1">
+              <path d="M44 82 Q16 74 14 98 Q36 112 44 82Z"/><path d="M46 82 Q74 74 76 98 Q54 112 46 82Z"/>
               <path d="M45 78 Q30 56 45 48 Q60 56 45 78Z"/>
             </g>
-            <g fill="#8c62bf">
-              <circle cx="28" cy="54" r="5"/><circle cx="28" cy="64" r="5"/><circle cx="62" cy="54" r="5"/><circle cx="62" cy="64" r="5"/>
-            </g>`;
+            <g fill="#8c62bf"><circle cx="28" cy="54" r="5"/><circle cx="28" cy="64" r="5"/><circle cx="62" cy="54" r="5"/><circle cx="62" cy="64" r="5"/></g>`;
       }
       return '';
     }
 
     function renderSpecialArt(card) {
       const a = card.art;
-      if (a === 'ino') {
-        // Bold wild boar on Bush Clover (7月 萩に猪)
-        return `
-          ${renderPlantArt(7)}
-          <g transform="translate(45,69)">
-            <!-- Body -->
-            <ellipse cx="0" cy="4" rx="28" ry="18" fill="#4f3322" stroke="#170f0a" stroke-width="2.2"/>
-            <!-- Bristle mane -->
-            <path d="M-24 -6 L-12 -18 L-2 -14 L8 -19 L18 -11 L14 -4 Z" fill="#2e1c12"/>
-            <!-- Head snout facing left-down -->
-            <path d="M-18 -6 L-34 5 L-31 15 L-14 14 Z" fill="#5e3d28" stroke="#170f0a" stroke-width="2"/>
-            <!-- Tusks -->
-            <path d="M-29 10 Q-38 2 -32 -4 Q-29 4 -24 9 Z" fill="#fff6df" stroke="#170f0a" stroke-width="1"/>
-            <!-- Legs -->
-            <rect x="-15" y="16" width="6" height="12" rx="2" fill="#2e1c12"/>
-            <rect x="8" y="16" width="6" height="12" rx="2" fill="#2e1c12"/>
-            <!-- Eye -->
-            <circle cx="-18" cy="2" r="2.6" fill="#ffcf4f"/>
-            <circle cx="-18.6" cy="2" r="1.2" fill="#111"/>
-            <!-- Ear -->
-            <polygon points="-12,-10 -6,-20 -2,-9" fill="#3e2618" stroke="#170f0a" stroke-width="1.2"/>
-          </g>`;
-      }
-      if (a === 'shika') {
-        // Proud stag under Maple (10月 紅葉に鹿)
-        return `
-          ${renderPlantArt(10)}
-          <g transform="translate(48,78)">
-            <!-- Antlers -->
-            <g stroke="#f0d9a8" stroke-width="2.6" fill="none" stroke-linecap="round">
-              <path d="M-10 -22 L-18 -38 M-14 -30 L-24 -32"/>
-              <path d="M-4 -22 L2 -39 M0 -31 L10 -33"/>
-            </g>
-            <!-- Body -->
-            <ellipse cx="6" cy="8" rx="22" ry="13" fill="#c7833a" stroke="#2c1708" stroke-width="2"/>
-            <!-- Spots -->
-            <circle cx="0" cy="4" r="2.2" fill="#fff2cf"/>
-            <circle cx="10" cy="6" r="2.2" fill="#fff2cf"/>
-            <circle cx="18" cy="3" r="1.9" fill="#fff2cf"/>
-            <circle cx="4" cy="11" r="1.8" fill="#fff2cf"/>
-            <!-- Neck & Head -->
-            <path d="M-8 4 L-16 -20 L-2 -18 L2 2 Z" fill="#c7833a" stroke="#2c1708" stroke-width="1.8"/>
-            <ellipse cx="-16" cy="-20" rx="10" ry="6.5" fill="#d49348" stroke="#2c1708" stroke-width="1.8" transform="rotate(-12 -16 -20)"/>
-            <!-- Eye & Nose -->
-            <circle cx="-17" cy="-21" r="1.9" fill="#1b120b"/>
-            <circle cx="-25" cy="-19" r="2.2" fill="#1b120b"/>
-            <!-- Legs -->
-            <rect x="-8" y="17" width="5" height="17" rx="2" fill="#9a6024"/>
-            <rect x="13" y="17" width="5" height="17" rx="2" fill="#9a6024"/>
-            <!-- Tail -->
-            <ellipse cx="28" cy="5" rx="4" ry="3" fill="#fff4db"/>
-          </g>`;
-      }
-      if (a === 'cho') {
-        // Vivid butterfly on Peony (6月 牡丹に蝶)
-        return `
-          ${renderPlantArt(6)}
-          <g transform="translate(46,55) rotate(-8)">
-            <!-- Upper wings -->
-            <ellipse cx="-17" cy="-8" rx="18" ry="12" fill="#f7c844" stroke="#18120e" stroke-width="2.2" transform="rotate(-22 -17 -8)"/>
-            <ellipse cx="17" cy="-8" rx="18" ry="12" fill="#f7c844" stroke="#18120e" stroke-width="2.2" transform="rotate(22 17 -8)"/>
-            <!-- Lower wings -->
-            <ellipse cx="-13" cy="11" rx="12" ry="9" fill="#35b3a8" stroke="#18120e" stroke-width="2" transform="rotate(18 -13 11)"/>
-            <ellipse cx="13" cy="11" rx="12" ry="9" fill="#35b3a8" stroke="#18120e" stroke-width="2" transform="rotate(-18 13 11)"/>
-            <!-- Wing accent dots -->
-            <circle cx="-18" cy="-8" r="4.8" fill="#d9384a"/>
-            <circle cx="18" cy="-8" r="4.8" fill="#d9384a"/>
-            <circle cx="-14" cy="11" r="3" fill="#fff2b2"/>
-            <circle cx="14" cy="11" r="3" fill="#fff2b2"/>
-            <!-- Body & antennae -->
-            <ellipse cx="0" cy="1" rx="3.4" ry="16" fill="#18120e"/>
-            <path d="M-2 -14 Q-10 -24 -14 -22" stroke="#18120e" stroke-width="1.8" fill="none"/>
-            <path d="M2 -14 Q10 -24 14 -22" stroke="#18120e" stroke-width="1.8" fill="none"/>
-          </g>`;
-      }
-      if (a === 'maku') {
-        // Cherry blossom festival curtain (3月 桜に幕)
-        return `
-          <rect x="4" y="24" width="82" height="92" fill="#3b1d28" opacity="0.65"/>
-          ${renderPlantArt(3)}
-          <!-- Striped festival curtain (幕) -->
-          <g transform="translate(0,12)">
-            <rect x="4" y="64" width="82" height="40" fill="#f7f0dc" stroke="#1a120f" stroke-width="2"/>
-            <rect x="4" y="64" width="16.4" height="40" fill="#c92e28"/>
-            <rect x="36.8" y="64" width="16.4" height="40" fill="#c92e28"/>
-            <rect x="69.6" y="64" width="16.4" height="40" fill="#c92e28"/>
-            <path d="M4 64 Q45 78 86 64" stroke="#d9aa46" stroke-width="3.5" fill="none"/>
-            <circle cx="24" cy="70" r="3" fill="#d9aa46"/>
-            <circle cx="66" cy="70" r="3" fill="#d9aa46"/>
-          </g>`;
-      }
-      if (a === 'tsuki') {
-        // Full moon on red night sky + pampas grass (8月 芒に月)
-        return `
-          <rect x="4" y="22" width="82" height="98" fill="#c62e23"/>
-          <circle cx="45" cy="54" r="24" fill="#fff6db" stroke="#ffe188" stroke-width="2.5"/>
-          <circle cx="45" cy="54" r="29" fill="none" stroke="rgba(255,240,180,0.35)" stroke-width="3"/>
-          ${renderPlantArt(8)}`;
-      }
-      if (a === 'sake') {
-        // Vermilion Sake Cup (9月 菊に盃)
-        return `
-          ${renderPlantArt(9)}
-          <g transform="translate(45,60)">
-            <!-- Outer red lacquer cup -->
-            <ellipse cx="0" cy="0" rx="28" ry="20" fill="#d62c22" stroke="#1a0c0a" stroke-width="2.4"/>
-            <!-- Gold rim -->
-            <ellipse cx="0" cy="0" rx="23" ry="15.5" fill="#bf1f16" stroke="#f7d56e" stroke-width="2.6"/>
-            <!-- Sake shimmer -->
-            <ellipse cx="0" cy="0" rx="18" ry="11" fill="#e63a2c"/>
-            <!-- Kotobuki kanji (寿) -->
-            <text x="0" y="7" text-anchor="middle" font-family="serif" font-size="18" font-weight="900" fill="#ffe794">寿</text>
-          </g>`;
-      }
-      if (a === 'crane') {
-        return `
-          <circle cx="46" cy="48" r="20" fill="#d63226"/>
-          ${renderPlantArt(1)}
-          <g transform="translate(48,74)">
-            <ellipse cx="0" cy="0" rx="16" ry="10" fill="#faf6ea" stroke="#1a1614" stroke-width="1.5"/>
-            <path d="M-8 -4 L-20 -20 L-12 -22 L0 -6 Z" fill="#faf6ea" stroke="#1a1614" stroke-width="1.2"/>
-            <circle cx="-17" cy="-21" r="2.2" fill="#d63226"/>
-            <path d="M-21 -21 L-29 -19 L-21 -18 Z" fill="#e5b83b"/>
-            <path d="M8 -2 L22 -14 L18 6 Z" fill="#1a1614"/>
-          </g>`;
-      }
-      if (a === 'uguisu') {
-        return `
-          ${renderPlantArt(2)}
-          <g transform="translate(48,74)">
-            <ellipse cx="0" cy="0" rx="14" ry="8" fill="#6b8e36" stroke="#1b260c" stroke-width="1.4"/>
-            <circle cx="-11" cy="-5" r="6" fill="#7aa040" stroke="#1b260c" stroke-width="1.2"/>
-            <circle cx="-13" cy="-6" r="1.3" fill="#111"/>
-            <polygon points="-16,-6 -23,-4 -16,-3" fill="#e5a93c"/>
-          </g>`;
-      }
-      if (a === 'cuckoo') {
-        return `
-          ${renderPlantArt(4)}
-          <g transform="translate(46,78) rotate(-18)">
-            <ellipse cx="0" cy="0" rx="16" ry="6" fill="#3a4c6e" stroke="#141b29" stroke-width="1.4"/>
-            <path d="M-2 0 L-16 -14 L10 -6 Z" fill="#2a3854"/>
-            <path d="M4 2 L18 12 L-4 6 Z" fill="#4f658e"/>
-            <circle cx="-12" cy="-2" r="1.4" fill="#fff"/>
-          </g>`;
-      }
-      if (a === 'bridge') {
-        return `
-          <rect x="4" y="68" width="82" height="46" fill="#224468" opacity="0.72"/>
-          <polygon points="8,88 46,72 56,82 18,100" fill="#c98d4b" stroke="#3a2410" stroke-width="1.4"/>
-          <polygon points="44,74 82,92 72,102 36,84" fill="#b3783a" stroke="#3a2410" stroke-width="1.4"/>
-          ${renderPlantArt(5)}`;
-      }
-      if (a === 'geese') {
-        return `
-          <rect x="4" y="22" width="82" height="98" fill="#4d2622" opacity="0.6"/>
-          ${renderPlantArt(8)}
-          ${[[26,46],[48,38],[68,52]].map(([x,y]) => `
-            <path d="M${x-11} ${y} Q${x-4} ${y-8} ${x} ${y} Q${x+4} ${y-8} ${x+11} ${y}" stroke="#1a1210" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}`;
-      }
-      if (a === 'ono') {
-        return `
-          ${renderPlantArt(11)}
-          <g transform="translate(46,74)">
-            <ellipse cx="0" cy="-16" rx="22" ry="9" fill="#c93326" stroke="#1b120e" stroke-width="1.5"/>
-            <rect x="-8" y="-6" width="16" height="24" rx="5" fill="#274066" stroke="#141e2e" stroke-width="1.4"/>
-            <circle cx="0" cy="-8" r="5" fill="#f3d8b8"/>
-            <circle cx="-22" cy="18" r="4.5" fill="#4c9a55"/>
-          </g>`;
-      }
-      if (a === 'swallow') {
-        return `
-          ${renderPlantArt(11)}
-          <g transform="translate(46,62) rotate(-14)">
-            <path d="M-18 0 Q0 -12 18 -2 L26 -10 L20 2 L26 10 L14 4 Q-2 8 -18 0Z" fill="#1d2c47" stroke="#0d1421" stroke-width="1.2"/>
-            <circle cx="-11" cy="-1" r="1.4" fill="#fff"/>
-          </g>`;
-      }
-      if (a === 'phoenix') {
-        return `
-          ${renderPlantArt(12)}
-          <g transform="translate(45,46)">
-            <path d="M-30 12 Q-8 -18 14 -6 Q28 -18 32 4 Q16 8 0 18 Q-14 26 -30 12Z" fill="#e54d2e" stroke="#f7d56e" stroke-width="2"/>
-            <circle cx="-10" cy="-6" r="5" fill="#ffd966"/>
-            <path d="M-14 -8 L-24 -6 L-14 -3 Z" fill="#fff0b3"/>
-            <path d="M10 4 Q22 22 30 32" stroke="#ffd966" stroke-width="2.6" fill="none"/>
-          </g>`;
-      }
+      if (a === 'ino') return `${renderPlantArt(7)}
+        <g transform="translate(45,72)">
+          <ellipse cx="0" cy="4" rx="28" ry="18" fill="#4f3322" stroke="#170f0a" stroke-width="2.2"/>
+          <path d="M-24 -6 L-12 -18 L-2 -14 L8 -19 L18 -11 L14 -4 Z" fill="#2e1c12"/>
+          <path d="M-18 -6 L-34 5 L-31 15 L-14 14 Z" fill="#5e3d28" stroke="#170f0a" stroke-width="2"/>
+          <path d="M-29 10 Q-38 2 -32 -4 Q-29 4 -24 9 Z" fill="#fff6df" stroke="#170f0a" stroke-width="1"/>
+          <rect x="-15" y="16" width="6" height="12" rx="2" fill="#2e1c12"/><rect x="8" y="16" width="6" height="12" rx="2" fill="#2e1c12"/>
+          <circle cx="-18" cy="2" r="2.6" fill="#ffcf4f"/><circle cx="-18.6" cy="2" r="1.2" fill="#111"/>
+        </g>`;
+      if (a === 'shika') return `${renderPlantArt(10)}
+        <g transform="translate(48,80)">
+          <g stroke="#f0d9a8" stroke-width="2.6" fill="none" stroke-linecap="round">
+            <path d="M-10 -22 L-18 -38 M-14 -30 L-24 -32"/><path d="M-4 -22 L2 -39 M0 -31 L10 -33"/>
+          </g>
+          <ellipse cx="6" cy="8" rx="22" ry="13" fill="#c7833a" stroke="#2c1708" stroke-width="2"/>
+          <circle cx="0" cy="4" r="2.2" fill="#fff2cf"/><circle cx="10" cy="6" r="2.2" fill="#fff2cf"/><circle cx="18" cy="3" r="1.9" fill="#fff2cf"/>
+          <path d="M-8 4 L-16 -20 L-2 -18 L2 2 Z" fill="#c7833a" stroke="#2c1708" stroke-width="1.8"/>
+          <ellipse cx="-16" cy="-20" rx="10" ry="6.5" fill="#d49348" stroke="#2c1708" stroke-width="1.8" transform="rotate(-12 -16 -20)"/>
+          <circle cx="-17" cy="-21" r="1.9" fill="#1b120b"/><circle cx="-25" cy="-19" r="2.2" fill="#1b120b"/>
+          <rect x="-8" y="17" width="5" height="17" rx="2" fill="#9a6024"/><rect x="13" y="17" width="5" height="17" rx="2" fill="#9a6024"/>
+        </g>`;
+      if (a === 'cho') return `${renderPlantArt(6)}
+        <g transform="translate(46,56) rotate(-8)">
+          <ellipse cx="-17" cy="-8" rx="18" ry="12" fill="#f7c844" stroke="#18120e" stroke-width="2.2" transform="rotate(-22 -17 -8)"/>
+          <ellipse cx="17" cy="-8" rx="18" ry="12" fill="#f7c844" stroke="#18120e" stroke-width="2.2" transform="rotate(22 17 -8)"/>
+          <ellipse cx="-13" cy="11" rx="12" ry="9" fill="#35b3a8" stroke="#18120e" stroke-width="2" transform="rotate(18 -13 11)"/>
+          <ellipse cx="13" cy="11" rx="12" ry="9" fill="#35b3a8" stroke="#18120e" stroke-width="2" transform="rotate(-18 13 11)"/>
+          <circle cx="-18" cy="-8" r="4.8" fill="#d9384a"/><circle cx="18" cy="-8" r="4.8" fill="#d9384a"/>
+          <ellipse cx="0" cy="1" rx="3.4" ry="16" fill="#18120e"/>
+        </g>`;
+      if (a === 'maku') return `<rect x="4" y="24" width="82" height="92" fill="#3b1d28" opacity="0.65"/>${renderPlantArt(3)}
+        <g transform="translate(0,12)">
+          <rect x="4" y="64" width="82" height="42" fill="#f7f0dc" stroke="#1a120f" stroke-width="2"/>
+          <rect x="4" y="64" width="16.4" height="42" fill="#c92e28"/><rect x="36.8" y="64" width="16.4" height="42" fill="#c92e28"/><rect x="69.6" y="64" width="16.4" height="42" fill="#c92e28"/>
+          <path d="M4 64 Q45 78 86 64" stroke="#d9aa46" stroke-width="3.5" fill="none"/>
+        </g>`;
+      if (a === 'tsuki') return `<rect x="4" y="22" width="82" height="98" fill="#c62e23"/>
+        <circle cx="45" cy="54" r="24" fill="#fff6db" stroke="#ffe188" stroke-width="2.5"/>
+        ${renderPlantArt(8)}`;
+      if (a === 'sake') return `${renderPlantArt(9)}
+        <g transform="translate(45,62)">
+          <ellipse cx="0" cy="0" rx="28" ry="20" fill="#d62c22" stroke="#1a0c0a" stroke-width="2.4"/>
+          <ellipse cx="0" cy="0" rx="23" ry="15.5" fill="#bf1f16" stroke="#f7d56e" stroke-width="2.6"/>
+          <text x="0" y="7" text-anchor="middle" font-family="serif" font-size="18" font-weight="900" fill="#ffe794">寿</text>
+        </g>`;
+      if (a === 'crane') return `<circle cx="46" cy="48" r="20" fill="#d63226"/>${renderPlantArt(1)}
+        <g transform="translate(48,76)">
+          <ellipse cx="0" cy="0" rx="16" ry="10" fill="#faf6ea" stroke="#1a1614" stroke-width="1.5"/>
+          <path d="M-8 -4 L-20 -20 L-12 -22 L0 -6 Z" fill="#faf6ea" stroke="#1a1614" stroke-width="1.2"/>
+          <circle cx="-17" cy="-21" r="2.2" fill="#d63226"/><path d="M8 -2 L22 -14 L18 6 Z" fill="#1a1614"/>
+        </g>`;
+      if (a === 'uguisu') return `${renderPlantArt(2)}
+        <g transform="translate(48,76)">
+          <ellipse cx="0" cy="0" rx="14" ry="8" fill="#6b8e36" stroke="#1b260c" stroke-width="1.4"/>
+          <circle cx="-11" cy="-5" r="6" fill="#7aa040" stroke="#1b260c" stroke-width="1.2"/>
+          <circle cx="-13" cy="-6" r="1.3" fill="#111"/><polygon points="-16,-6 -23,-4 -16,-3" fill="#e5a93c"/>
+        </g>`;
+      if (a === 'cuckoo') return `${renderPlantArt(4)}
+        <g transform="translate(46,78) rotate(-18)">
+          <ellipse cx="0" cy="0" rx="16" ry="6" fill="#3a4c6e" stroke="#141b29" stroke-width="1.4"/>
+          <path d="M-2 0 L-16 -14 L10 -6 Z" fill="#2a3854"/><path d="M4 2 L18 12 L-4 6 Z" fill="#4f658e"/>
+        </g>`;
+      if (a === 'bridge') return `<rect x="4" y="68" width="82" height="48" fill="#224468" opacity="0.72"/>
+        <polygon points="8,88 46,72 56,82 18,100" fill="#c98d4b" stroke="#3a2410" stroke-width="1.4"/>
+        <polygon points="44,74 82,92 72,102 36,84" fill="#b3783a" stroke="#3a2410" stroke-width="1.4"/>${renderPlantArt(5)}`;
+      if (a === 'geese') return `<rect x="4" y="22" width="82" height="98" fill="#4d2622" opacity="0.6"/>${renderPlantArt(8)}
+        ${[[26,46],[48,38],[68,52]].map(([x,y]) => `<path d="M${x-11} ${y} Q${x-4} ${y-8} ${x} ${y} Q${x+4} ${y-8} ${x+11} ${y}" stroke="#1a1210" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}`;
+      if (a === 'ono') return `${renderPlantArt(11)}
+        <g transform="translate(46,76)">
+          <ellipse cx="0" cy="-16" rx="22" ry="9" fill="#c93326" stroke="#1b120e" stroke-width="1.5"/>
+          <rect x="-8" y="-6" width="16" height="24" rx="5" fill="#274066" stroke="#141e2e" stroke-width="1.4"/>
+          <circle cx="0" cy="-8" r="5" fill="#f3d8b8"/><circle cx="-22" cy="18" r="4.5" fill="#4c9a55"/>
+        </g>`;
+      if (a === 'swallow') return `${renderPlantArt(11)}
+        <g transform="translate(46,64) rotate(-14)">
+          <path d="M-18 0 Q0 -12 18 -2 L26 -10 L20 2 L26 10 L14 4 Q-2 8 -18 0Z" fill="#1d2c47" stroke="#0d1421" stroke-width="1.2"/>
+        </g>`;
+      if (a === 'phoenix') return `${renderPlantArt(12)}
+        <g transform="translate(45,48)">
+          <path d="M-30 12 Q-8 -18 14 -6 Q28 -18 32 4 Q16 8 0 18 Q-14 26 -30 12Z" fill="#e54d2e" stroke="#f7d56e" stroke-width="2"/>
+          <circle cx="-10" cy="-6" r="5" fill="#ffd966"/><path d="M10 4 Q22 22 30 32" stroke="#ffd966" stroke-width="2.6" fill="none"/>
+        </g>`;
       if (a === 'akatan' || a === 'aotan' || a === 'tanzaku') {
         const fill = a === 'akatan' ? '#cf2f27' : (a === 'aotan' ? '#244b8f' : '#d63e34');
         const txt = a === 'akatan' ? '赤' : (a === 'aotan' ? '青' : '');
-        return `
-          ${renderPlantArt(card.month)}
-          <g transform="translate(45,66) rotate(-7)">
+        return `${renderPlantArt(card.month)}
+          <g transform="translate(45,70) rotate(-7)">
             <rect x="-11" y="-26" width="22" height="52" rx="2" fill="${fill}" stroke="#1a120f" stroke-width="1.8"/>
             <rect x="-8" y="-22" width="16" height="44" fill="none" stroke="rgba(255,235,175,0.45)" stroke-width="0.9"/>
-            ${txt ? `<text x="0" y="6" text-anchor="middle" font-family="serif" font-size="14" font-weight="800" fill="#ffe79e">${txt}</text>` : `
-              <line x1="0" y1="-15" x2="0" y2="15" stroke="rgba(255,235,175,0.7)" stroke-width="1.6" stroke-dasharray="4 3"/>`}
+            ${txt ? `<text x="0" y="6" text-anchor="middle" font-family="serif" font-size="14" font-weight="800" fill="#ffe79e">${txt}</text>` : `<line x1="0" y1="-15" x2="0" y2="15" stroke="rgba(255,235,175,0.7)" stroke-width="1.6" stroke-dasharray="4 3"/>`}
           </g>`;
       }
-      // Kasu cards
       return renderPlantArt(card.month);
     }
 
     function buildCardSVG(card) {
       const m = MONTH_INFO[card.month];
       const t = TYPE_META[card.type];
-      const isYaku = Boolean(card.yakuKey);
-      const innerBorder = isYaku ? '#f7d97a' : '#d8ccb0';
-      const innerW = isYaku ? 2.8 : 1.5;
+      const isKey = card.type === 'hikari' || card.tag === 'ino' || card.tag === 'shika' || card.tag === 'cho' || card.tag === 'sake';
+      const innerBorder = card.type === 'hikari' ? '#f7d97a' : (isKey ? '#e2b554' : '#d8ccb0');
+      const innerW = card.type === 'hikari' ? 2.6 : 1.5;
 
       return `<svg viewBox="0 0 90 136" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Outer lacquer card frame -->
         <rect x="0.5" y="0.5" width="89" height="135" rx="7" fill="#120d0b" stroke="#000" stroke-width="1"/>
-        <!-- Inner artwork ground -->
         <rect x="4.5" y="4.5" width="81" height="127" rx="4" fill="${m.bg}"/>
-        <!-- Subtle washi glow at top -->
-        <rect x="4.5" y="4.5" width="81" height="24" rx="4" fill="rgba(245,238,219,0.08)"/>
-        <!-- Card illustration -->
         <g>${renderSpecialArt(card)}</g>
-        <!-- Crisp inner frame -->
         <rect x="4.5" y="4.5" width="81" height="127" rx="4" fill="none" stroke="${innerBorder}" stroke-width="${innerW}"/>
-        <!-- Month badge (top-left) -->
-        <g>
-          <rect x="7" y="7" width="38" height="19" rx="4" fill="#120e0c" stroke="${isYaku ? '#f7d97a' : 'rgba(245,238,219,0.55)'}" stroke-width="1.2"/>
-          <text x="16" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="900" fill="${isYaku ? '#ffe896' : '#fff7e2'}">${card.month}</text>
-          <text x="34" y="20" text-anchor="middle" font-family="serif" font-size="9.5" font-weight="700" fill="${m.accent}">${m.name}</text>
-        </g>
-        <!-- Key Yaku star seal (top-right) -->
-        ${isYaku ? `
-          <g>
-            <circle cx="74" cy="16.5" r="9.5" fill="#c92b22" stroke="#ffe896" stroke-width="1.5"/>
-            <text x="74" y="20.5" text-anchor="middle" font-family="serif" font-size="10.5" font-weight="900" fill="#fff4bd">役</text>
-          </g>` : `
-          <g>
-            <rect x="61" y="7.5" width="22" height="16" rx="3" fill="${t.badgeBg}" stroke="rgba(255,255,255,0.35)" stroke-width="0.9"/>
-            <text x="72" y="19" text-anchor="middle" font-family="sans-serif" font-size="${t.label.length > 1 ? '7.5' : '9.5'}" font-weight="800" fill="${t.badgeFg}">${t.label}</text>
-          </g>`}
-        <!-- Bottom label ribbon for key yaku cards -->
-        ${isYaku ? `
-          <g>
-            <rect x="10" y="106" width="70" height="22" rx="5" fill="#170f0c" stroke="#ffe68c" stroke-width="1.6"/>
-            <text x="45" y="122" text-anchor="middle" font-family="serif" font-size="14" font-weight="900" letter-spacing="2" fill="#ffe996">${YAKU_TAG_TEXT[card.yakuKey]}</text>
-          </g>` : `
-          <g>
-            <text x="45" y="125" text-anchor="middle" font-family="serif" font-size="10" font-weight="700" fill="rgba(245,238,219,0.78)">${card.label}</text>
-          </g>`}
+        <!-- Bold month badge for instant recognition even on compact phones -->
+        <rect x="6.5" y="6.5" width="38" height="22" rx="4" fill="#120e0c" stroke="${isKey ? '#f7d97a' : 'rgba(245,238,219,0.55)'}" stroke-width="1.2"/>
+        <text x="17" y="23" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="900" fill="${isKey ? '#ffe896' : '#fff7e2'}">${card.month}</text>
+        <text x="35" y="21" text-anchor="middle" font-family="serif" font-size="9.5" font-weight="700" fill="${m.accent}">${m.name.slice(0,1)}</text>
+        <!-- Type badge -->
+        <rect x="57" y="7" width="26" height="18" rx="3.5" fill="${t.badgeBg}" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+        <text x="70" y="20" text-anchor="middle" font-family="sans-serif" font-size="${t.label.length > 1 ? '8' : '11'}" font-weight="900" fill="${t.badgeFg}">${t.label}</text>
+        <!-- Bottom label -->
+        <text x="45" y="125" text-anchor="middle" font-family="serif" font-size="9.5" font-weight="700" fill="rgba(245,238,219,0.88)">${card.label}</text>
       </svg>`;
     }
 
     /* ==================== WEB AUDIO ENGINE ==================== */
     const Sound = (() => {
-      let ctx = null;
-      let noiseBuf = null;
-      let muted = false;
-
-      try {
-        muted = localStorage.getItem(LS_MUTE) === '1';
-      } catch (_) {}
+      let ctx = null, noiseBuf = null, muted = false;
+      try { muted = localStorage.getItem(LS_MUTE) === '1'; } catch (_) {}
 
       function ensureCtx() {
         if (!ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
           ctx = new AC();
-          const sr = ctx.sampleRate;
-          noiseBuf = ctx.createBuffer(1, sr * 0.4, sr);
-          const data = noiseBuf.getChannelData(0);
-          for (let i = 0; i < data.length; i++) {
-            data[i] = Math.random() * 2 - 1;
-          }
+          noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.35, ctx.sampleRate);
+          const d = noiseBuf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
         }
-        if (ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
         return ctx;
       }
 
       function playSelect() {
         if (muted) return;
-        const c = ensureCtx();
-        if (!c) return;
-        const now = c.currentTime;
-        const osc = c.createOscillator();
-        const g = c.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
+        const c = ensureCtx(); if (!c) return;
+        const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(520, now);
+        o.frequency.exponentialRampToValueAtTime(290, now + 0.045);
         g.gain.setValueAtTime(0.11, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.connect(g).connect(c.destination);
-        osc.start(now);
-        osc.stop(now + 0.055);
+        o.connect(g).connect(c.destination);
+        o.start(now); o.stop(now + 0.055);
       }
 
-      function playMatch(combo) {
+      function playSnap() {
         if (muted) return;
-        const c = ensureCtx();
-        if (!c) return;
+        const c = ensureCtx(); if (!c) return;
         const now = c.currentTime;
-        const pitchBoost = 1 + Math.min(combo - 1, 10) * 0.055;
-
-        // Sharp wooden snap ("パシッ！")
         if (noiseBuf) {
-          const n = c.createBufferSource();
-          n.buffer = noiseBuf;
-          const bp = c.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.setValueAtTime(1650 * pitchBoost, now);
-          bp.Q.value = 1.6;
-          const ng = c.createGain();
-          ng.gain.setValueAtTime(0.42, now);
-          ng.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          const n = c.createBufferSource(); n.buffer = noiseBuf;
+          const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1750; bp.Q.value = 1.6;
+          const ng = c.createGain(); ng.gain.setValueAtTime(0.38, now); ng.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
           n.connect(bp).connect(ng).connect(c.destination);
-          n.start(now);
-          n.stop(now + 0.08);
+          n.start(now); n.stop(now + 0.075);
         }
-
-        // Wood body resonance
-        const osc = c.createOscillator();
-        const g = c.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(420 * pitchBoost, now);
-        osc.frequency.exponentialRampToValueAtTime(140, now + 0.07);
-        g.gain.setValueAtTime(0.28, now);
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(410, now);
+        o.frequency.exponentialRampToValueAtTime(140, now + 0.07);
+        g.gain.setValueAtTime(0.24, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.connect(g).connect(c.destination);
-        osc.start(now);
-        osc.stop(now + 0.09);
-
-        // Bright koto-like ping on combo >= 2
-        if (combo >= 2) {
-          const ping = c.createOscillator();
-          const pg = c.createGain();
-          ping.type = 'sine';
-          const pentatonic = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
-          const freq = pentatonic[Math.min(combo - 2, pentatonic.length - 1)];
-          ping.frequency.setValueAtTime(freq, now + 0.02);
-          pg.gain.setValueAtTime(0.14, now + 0.02);
-          pg.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-          ping.connect(pg).connect(c.destination);
-          ping.start(now + 0.02);
-          ping.stop(now + 0.25);
-        }
+        o.connect(g).connect(c.destination);
+        o.start(now); o.stop(now + 0.085);
       }
 
-      function playMismatch() {
+      function playPlace() {
         if (muted) return;
-        const c = ensureCtx();
-        if (!c) return;
-        const now = c.currentTime;
-        const osc = c.createOscillator();
-        const g = c.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(145, now);
-        osc.frequency.exponentialRampToValueAtTime(92, now + 0.12);
-        const lp = c.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 380;
-        g.gain.setValueAtTime(0.18, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-        osc.connect(lp).connect(g).connect(c.destination);
-        osc.start(now);
-        osc.stop(now + 0.14);
+        const c = ensureCtx(); if (!c) return;
+        const now = c.currentTime, o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(220, now);
+        o.frequency.exponentialRampToValueAtTime(110, now + 0.06);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        o.connect(g).connect(c.destination);
+        o.start(now); o.stop(now + 0.07);
       }
 
-      function playRefresh() {
+      function playFanfare() {
         if (muted) return;
-        const c = ensureCtx();
-        if (!c || !noiseBuf) return;
+        const c = ensureCtx(); if (!c) return;
         const now = c.currentTime;
-        [0, 0.045, 0.09].forEach((delay, i) => {
-          const n = c.createBufferSource();
-          n.buffer = noiseBuf;
-          const hp = c.createBiquadFilter();
-          hp.type = 'bandpass';
-          hp.frequency.setValueAtTime(2200 + i * 380, now + delay);
-          hp.Q.value = 2.0;
-          const g = c.createGain();
-          g.gain.setValueAtTime(0.18, now + delay);
-          g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.05);
-          n.connect(hp).connect(g).connect(c.destination);
-          n.start(now + delay);
-          n.stop(now + delay + 0.055);
-        });
-      }
-
-      function playYakuFanfare() {
-        if (muted) return;
-        const c = ensureCtx();
-        if (!c) return;
-        const now = c.currentTime;
-
-        // Taiko punch
-        const taiko = c.createOscillator();
-        const tg = c.createGain();
+        const taiko = c.createOscillator(), tg = c.createGain();
         taiko.type = 'sine';
-        taiko.frequency.setValueAtTime(140, now);
+        taiko.frequency.setValueAtTime(135, now);
         taiko.frequency.exponentialRampToValueAtTime(52, now + 0.28);
-        tg.gain.setValueAtTime(0.45, now);
-        tg.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        tg.gain.setValueAtTime(0.4, now);
+        tg.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
         taiko.connect(tg).connect(c.destination);
-        taiko.start(now);
-        taiko.stop(now + 0.38);
-
-        // Hyoshigi wooden clack ("ヨッ！")
-        if (noiseBuf) {
-          const cl = c.createBufferSource();
-          cl.buffer = noiseBuf;
-          const bp = c.createBiquadFilter();
-          bp.type = 'bandpass';
-          bp.frequency.value = 2600;
-          bp.Q.value = 5.5;
-          const cg = c.createGain();
-          cg.gain.setValueAtTime(0.32, now);
-          cg.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          cl.connect(bp).connect(cg).connect(c.destination);
-          cl.start(now);
-          cl.stop(now + 0.1);
-        }
-
-        // Japanese Yo-scale ascending koto arpeggio (D5-E5-G5-A5-B5-D6)
-        const notes = [587.33, 659.25, 783.99, 880.0, 987.77, 1174.66];
-        notes.forEach((f, i) => {
+        taiko.start(now); taiko.stop(now + 0.38);
+        [587.33, 659.25, 783.99, 880, 1174.66].forEach((f, i) => {
           const t0 = now + 0.04 + i * 0.065;
-          const o = c.createOscillator();
-          const g = c.createGain();
+          const o = c.createOscillator(), g = c.createGain();
           o.type = 'triangle';
           o.frequency.setValueAtTime(f, t0);
-          g.gain.setValueAtTime(0.22, t0);
-          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+          g.gain.setValueAtTime(0.19, t0);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
           o.connect(g).connect(c.destination);
-          o.start(t0);
-          o.stop(t0 + 0.48);
+          o.start(t0); o.stop(t0 + 0.45);
         });
       }
 
-      function playTick() {
+      function playKoiKoi() {
         if (muted) return;
-        const c = ensureCtx();
-        if (!c) return;
+        const c = ensureCtx(); if (!c) return;
         const now = c.currentTime;
-        const o = c.createOscillator();
-        const g = c.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(980, now);
-        o.frequency.exponentialRampToValueAtTime(580, now + 0.04);
-        g.gain.setValueAtTime(0.14, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        o.connect(g).connect(c.destination);
-        o.start(now);
-        o.stop(now + 0.06);
-      }
-
-      function playFinish() {
-        if (muted) return;
-        const c = ensureCtx();
-        if (!c) return;
-        const now = c.currentTime;
-        // Resonant temple bell / taiko chord
-        [293.66, 440.0, 587.33].forEach((f, idx) => {
-          const o = c.createOscillator();
-          const g = c.createGain();
-          o.type = idx === 0 ? 'sine' : 'triangle';
-          o.frequency.setValueAtTime(f, now);
-          g.gain.setValueAtTime(0.22 / (idx + 1), now);
-          g.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
-          o.connect(g).connect(c.destination);
-          o.start(now);
-          o.stop(now + 1.2);
-        });
+        if (noiseBuf) {
+          [0, 0.11].forEach((d) => {
+            const n = c.createBufferSource(); n.buffer = noiseBuf;
+            const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 5;
+            const g = c.createGain(); g.gain.setValueAtTime(0.32, now + d); g.gain.exponentialRampToValueAtTime(0.001, now + d + 0.08);
+            n.connect(bp).connect(g).connect(c.destination);
+            n.start(now + d); n.stop(now + d + 0.09);
+          });
+        }
       }
 
       function isMuted() { return muted; }
@@ -2219,899 +1862,960 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
         if (!muted) { ensureCtx(); playSelect(); }
         return muted;
       }
-
-      return { ensureCtx, playSelect, playMatch, playMismatch, playRefresh, playYakuFanfare, playTick, playFinish, isMuted, toggleMute };
+      return { ensureCtx, playSelect, playSnap, playPlace, playFanfare, playKoiKoi, isMuted, toggleMute };
     })();
 
-    /* ==================== PARTICLE CANVAS (SAKURA / MOMIJI / GOLD) ==================== */
+    /* ==================== PARTICLES ==================== */
     const Particles = (() => {
       const canvas = document.getElementById('fx-canvas');
       const ctx = canvas.getContext('2d');
-      let w = 0, h = 0, dpr = 1;
-      let items = [];
-      let rafId = null;
+      let w = 0, h = 0, items = [], raf = null;
 
       function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth;
-        h = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
         canvas.width = Math.max(1, Math.floor(w * dpr));
         canvas.height = Math.max(1, Math.floor(h * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      function burstCard(x, y, color = '#f7d97a', count = 14) {
+      function burst(count = 48) {
+        const pal = ['#ffbfd0', '#f7d97a', '#e85a35', '#fff4cc'];
         for (let i = 0; i < count; i++) {
-          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-          const spd = 2.5 + Math.random() * 4.5;
           items.push({
-            kind: 'spark',
-            x, y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 0.8,
-            size: 2.5 + Math.random() * 4,
-            rot: Math.random() * Math.PI * 2,
-            vr: (Math.random() - 0.5) * 0.25,
-            life: 1,
-            decay: 0.032 + Math.random() * 0.02,
-            color: i % 3 === 0 ? '#fff6cf' : color
-          });
-        }
-        start();
-      }
-
-      function burstYaku(theme) {
-        const palettes = {
-          ino: ['#e04628', '#f28b2c', '#f7d97a', '#cf3554'],
-          hanami: ['#ffbfd0', '#ff8fab', '#ffe8f0', '#f7d97a'],
-          tsukimi: ['#fff5cc', '#f7d97a', '#e8a832', '#ffbfd0'],
-          multi: ['#ffbfd0', '#e04628', '#f7d97a', '#7effb2']
-        };
-        const pal = palettes[theme] || palettes.multi;
-        const count = 64;
-        for (let i = 0; i < count; i++) {
-          const fromTop = i < 36;
-          items.push({
-            kind: theme === 'hanami' ? 'petal' : (theme === 'ino' ? 'leaf' : (i % 2 === 0 ? 'petal' : 'spark')),
-            x: fromTop ? Math.random() * w : w * 0.5 + (Math.random() - 0.5) * w * 0.4,
-            y: fromTop ? -18 - Math.random() * 80 : h * 0.5,
-            vx: fromTop ? (Math.random() - 0.5) * 3.8 : (Math.random() - 0.5) * 11,
-            vy: fromTop ? 2.4 + Math.random() * 3.8 : -2 - Math.random() * 7.5,
-            size: 6 + Math.random() * 9,
+            x: Math.random() * w,
+            y: -20 - Math.random() * 80,
+            vx: (Math.random() - 0.5) * 3.5,
+            vy: 2.2 + Math.random() * 3.5,
+            size: 5 + Math.random() * 8,
             rot: Math.random() * Math.PI * 2,
             vr: (Math.random() - 0.5) * 0.14,
             life: 1,
-            decay: fromTop ? 0.008 + Math.random() * 0.006 : 0.014 + Math.random() * 0.008,
+            decay: 0.009 + Math.random() * 0.006,
             color: pal[i % pal.length]
           });
         }
-        start();
+        if (raf === null) raf = requestAnimationFrame(step);
       }
 
       function step() {
         ctx.clearRect(0, 0, w, h);
         for (let i = items.length - 1; i >= 0; i--) {
           const p = items[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rot += p.vr;
-          p.life -= p.decay;
-          if (p.kind === 'petal' || p.kind === 'leaf') {
-            p.vx += Math.sin(p.y * 0.03 + p.rot) * 0.09;
-            p.vy += 0.04;
-          } else {
-            p.vy += 0.12;
-            p.vx *= 0.96;
-          }
-          if (p.life <= 0 || p.y > h + 40) {
-            items.splice(i, 1);
-            continue;
-          }
+          p.x += p.vx + Math.sin(p.y * 0.03 + p.rot) * 0.6;
+          p.y += p.vy; p.rot += p.vr; p.life -= p.decay;
+          if (p.life <= 0 || p.y > h + 30) { items.splice(i, 1); continue; }
           ctx.save();
-          ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
-          if (p.kind === 'petal') {
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.size, p.size * 0.56, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (p.kind === 'leaf') {
-            ctx.beginPath();
-            ctx.moveTo(0, -p.size);
-            ctx.lineTo(p.size * 0.65, -p.size * 0.1);
-            ctx.lineTo(p.size * 0.3, p.size * 0.8);
-            ctx.lineTo(0, p.size * 0.35);
-            ctx.lineTo(-p.size * 0.3, p.size * 0.8);
-            ctx.lineTo(-p.size * 0.65, -p.size * 0.1);
-            ctx.closePath();
-            ctx.fill();
-          } else {
-            ctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size);
-          }
+          ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        if (items.length > 0) {
-          rafId = requestAnimationFrame(step);
-        } else {
-          rafId = null;
-        }
-      }
-
-      function start() {
-        if (rafId === null) rafId = requestAnimationFrame(step);
+        raf = items.length > 0 ? requestAnimationFrame(step) : null;
       }
 
       window.addEventListener('resize', resize, { passive: true });
       resize();
-      return { burstCard, burstYaku };
+      return { burst };
     })();
+
+    /* ==================== ORTHODOX KOI-KOI YAKU EVALUATOR ==================== */
+    function evaluateYaku(captured) {
+      const hikari = captured.filter((c) => c.type === 'hikari');
+      const tane   = captured.filter((c) => c.type === 'tane');
+      const tan    = captured.filter((c) => c.type === 'tan');
+      const kasu   = captured.filter((c) => c.type === 'kasu');
+
+      const hasTag = (tag) => captured.some((c) => c.tag === tag);
+      const hasRain = hasTag('ono');
+      const yaku = [];
+
+      // Hikari (mutually exclusive hierarchy)
+      if (hikari.length === 5) {
+        yaku.push({ name: '五光', pts: 10 });
+      } else if (hikari.length === 4 && !hasRain) {
+        yaku.push({ name: '四光', pts: 8 });
+      } else if (hikari.length === 4 && hasRain) {
+        yaku.push({ name: '雨四光', pts: 7 });
+      } else if (hikari.length === 3 && !hasRain) {
+        yaku.push({ name: '三光', pts: 5 });
+      }
+
+      // Combination yaku
+      if (hasTag('ino') && hasTag('shika') && hasTag('cho')) {
+        yaku.push({ name: '猪鹿蝶', pts: 5 });
+      }
+      if (hasTag('maku') && hasTag('sake')) {
+        yaku.push({ name: '花見酒', pts: 5 });
+      }
+      if (hasTag('tsuki') && hasTag('sake')) {
+        yaku.push({ name: '月見酒', pts: 5 });
+      }
+
+      // Ribbons
+      const akatanCount = captured.filter((c) => c.tag === 'akatan').length;
+      const aotanCount  = captured.filter((c) => c.tag === 'aotan').length;
+      if (akatanCount === 3) yaku.push({ name: '赤短', pts: 5 });
+      if (aotanCount === 3)  yaku.push({ name: '青短', pts: 5 });
+
+      // Count-based yaku
+      if (tane.length >= 5) {
+        yaku.push({ name: `タネ（${tane.length}枚）`, pts: 1 + (tane.length - 5) });
+      }
+      if (tan.length >= 5) {
+        yaku.push({ name: `タン（${tan.length}枚）`, pts: 1 + (tan.length - 5) });
+      }
+      // 菊に盃 counts as カス兼任 as well (common modern Koi-Koi rule)
+      const kasuCount = kasu.length + (hasTag('sake') ? 1 : 0);
+      if (kasuCount >= 10) {
+        yaku.push({ name: `カス（${kasuCount}枚）`, pts: 1 + (kasuCount - 10) });
+      }
+
+      const rawTotal = yaku.reduce((s, y) => s + y.pts, 0);
+      return { yaku, rawTotal, signature: yaku.map((y) => `${y.name}:${y.pts}`).join('|') };
+    }
+
+    function computeFinalScore(rawTotal, oppCalledKoiKoi) {
+      let mult = 1;
+      const notes = [];
+      if (rawTotal >= 7) { mult *= 2; notes.push('7文以上 ×2'); }
+      if (oppCalledKoiKoi) { mult *= 2; notes.push('こいこい返し ×2'); }
+      return { final: rawTotal * mult, mult, notes };
+    }
+
+    function hasTeShi(hand) {
+      const m = {};
+      hand.forEach((c) => { m[c.month] = (m[c.month] || 0) + 1; });
+      return Object.values(m).some((v) => v === 4);
+    }
+
+    function hasKuttsuki(hand) {
+      const m = {};
+      hand.forEach((c) => { m[c.month] = (m[c.month] || 0) + 1; });
+      const vals = Object.values(m);
+      return vals.length === 4 && vals.every((v) => v === 2);
+    }
 
     /* ==================== GAME STATE ==================== */
     const el = {
-      timeBlock: document.getElementById('time-block'),
-      hudTime: document.getElementById('hud-time'),
-      timeBar: document.getElementById('time-bar'),
-      hudScore: document.getElementById('hud-score'),
-      comboBadge: document.getElementById('combo-badge'),
-      hudCombo: document.getElementById('hud-combo'),
-      hudMult: document.getElementById('hud-mult'),
-      deckCount: document.getElementById('deck-count'),
+      hudRound: document.getElementById('hud-round'),
+      chipPlayer: document.getElementById('chip-player'),
+      chipCpu: document.getElementById('chip-cpu'),
+      oyaPlayer: document.getElementById('oya-player'),
+      oyaCpu: document.getElementById('oya-cpu'),
+      scorePlayer: document.getElementById('score-player'),
+      scoreCpu: document.getElementById('score-cpu'),
+      cpuHandRow: document.getElementById('cpu-hand-row'),
+      cpuKoikoiBadge: document.getElementById('cpu-koikoi-badge'),
+      playerKoikoiBadge: document.getElementById('player-koikoi-badge'),
+      statusStrip: document.getElementById('status-strip'),
+      deckStack: document.getElementById('deck-stack'),
+      deckLabel: document.getElementById('deck-label'),
       fieldGrid: document.getElementById('field-grid'),
-      handGrid: document.getElementById('hand-grid'),
-      btnRefresh: document.getElementById('btn-refresh'),
-      pairHint: document.getElementById('pair-hint'),
-      floatLayer: document.getElementById('float-layer'),
+      handRow: document.getElementById('hand-row'),
+      drawnOverlay: document.getElementById('drawn-overlay'),
+      drawnOverlayCard: document.getElementById('drawn-overlay-card'),
+      drawnOverlayTag: document.getElementById('drawn-overlay-tag'),
+      selectedPreview: document.getElementById('selected-preview'),
+      handMagnifier: document.getElementById('hand-magnifier'),
+      magSvg: document.getElementById('mag-svg'),
+      magTitle: document.getElementById('mag-title'),
+      magSub: document.getElementById('mag-sub'),
       cutinLayer: document.getElementById('cutin-layer'),
       cutinSub: document.getElementById('cutin-sub'),
       cutinTitle: document.getElementById('cutin-title'),
-      cutinBonus: document.getElementById('cutin-bonus'),
       titleScreen: document.getElementById('title-screen'),
       titleHighscore: document.getElementById('title-highscore'),
+      koikoiScreen: document.getElementById('koikoi-screen'),
+      koikoiKicker: document.getElementById('koikoi-kicker'),
+      koikoiYakuList: document.getElementById('koikoi-yaku-list'),
+      koikoiMultNote: document.getElementById('koikoi-mult-note'),
+      roundScreen: document.getElementById('round-screen'),
+      roundKicker: document.getElementById('round-kicker'),
+      roundHeading: document.getElementById('round-heading'),
+      roundYakuList: document.getElementById('round-yaku-list'),
+      roundMultNote: document.getElementById('round-mult-note'),
+      btnNextRound: document.getElementById('btn-next-round'),
       resultScreen: document.getElementById('result-screen'),
+      resultHeading: document.getElementById('result-heading'),
       resScore: document.getElementById('res-score'),
-      resNewRecordWrap: document.getElementById('res-new-record-wrap'),
-      resHighscore: document.getElementById('res-highscore'),
-      resMaxcombo: document.getElementById('res-maxcombo'),
-      resPairs: document.getElementById('res-pairs'),
-      resYaku: document.getElementById('res-yaku'),
-      resYakuDetail: document.getElementById('res-yaku-detail'),
-      btnStart: document.getElementById('btn-start'),
-      btnRetry: document.getElementById('btn-retry'),
-      btnToTitle: document.getElementById('btn-to-title'),
+      resSub: document.getElementById('res-sub'),
+      capModal: document.getElementById('cap-modal'),
+      capModalTitle: document.getElementById('cap-modal-title'),
+      capModalBody: document.getElementById('cap-modal-body'),
+      licenseModal: document.getElementById('license-modal'),
       btnMute: document.getElementById('btn-mute'),
       iconMute: document.getElementById('icon-mute'),
       btnFullscreen: document.getElementById('btn-fullscreen'),
-      btnInfo: document.getElementById('btn-info'),
-      btnTitleLicense: document.getElementById('btn-title-license'),
-      licenseModal: document.getElementById('license-modal'),
-      btnLicenseClose: document.getElementById('btn-license-close'),
-      verLabel: document.getElementById('ver-label'),
       iosTip: document.getElementById('ios-tip'),
-      ygIno: document.getElementById('yg-ino'),
-      ygHanami: document.getElementById('yg-hanami'),
-      ygTsukimi: document.getElementById('yg-tsukimi'),
-      ycIno: document.getElementById('yc-ino'),
-      ycShika: document.getElementById('yc-shika'),
-      ycCho: document.getElementById('yc-cho'),
-      ycMaku: document.getElementById('yc-maku'),
-      ycSakeH: document.getElementById('yc-sake-h'),
-      ycTsuki: document.getElementById('yc-tsuki'),
-      ycSakeT: document.getElementById('yc-sake-t')
+      verLabel: document.getElementById('ver-label')
     };
 
-    const state = {
-      running: false,
-      timeLeft: GAME_DURATION,
-      lastTickSec: GAME_DURATION,
-      score: 0,
-      highScore: 0,
-      combo: 0,
-      maxCombo: 0,
-      pairs: 0,
+    const S = {
+      totalRounds: 6,
+      round: 1,
+      oya: 'player', // 'player' | 'cpu'
+      turn: 'player',
+      phase: 'idle', // 'idle'|'player_hand'|'player_hand_pick'|'player_deck_pick'|'cpu_anim'|'koikoi_prompt'|'round_over'|'match_over'
       deck: [],
-      field: [null, null, null, null],
-      hand: [null, null, null, null],
-      selected: null, // { side: 'field'|'hand', index: 0..3 }
-      busy: false,
-      refreshCooldown: false,
-      rafId: null,
-      lastFrameTs: 0,
-      cutinQueue: [],
-      cutinPlaying: false,
-      // Independent yaku progress so players can earn each yaku multiple times!
-      yakuProg: {
-        ino: false,
-        shika: false,
-        cho: false,
-        maku: false,
-        sakeH: false,
-        tsuki: false,
-        sakeT: false
-      },
-      yakuFlash: { ino: false, hanami: false, tsukimi: false },
-      yakuCounts: { ino: 0, hanami: 0, tsukimi: 0 }
+      field: [],
+      hands: { player: [], cpu: [] },
+      cap: { player: [], cpu: [] },
+      scores: { player: 0, cpu: 0 },
+      koikoi: { player: false, cpu: false },
+      lastYakuSig: { player: '', cpu: '' },
+      selectedHandIdx: null,
+      pendingCard: null, // for deck flip pick
+      bestScore: 0
     };
 
-    try {
-      state.highScore = Math.max(0, parseInt(localStorage.getItem(LS_HIGH_SCORE) || '0', 10) || 0);
-    } catch (_) {}
-
+    try { S.bestScore = Math.max(0, parseInt(localStorage.getItem(LS_HIGH_SCORE) || '0', 10) || 0); } catch (_) {}
+    el.titleHighscore.textContent = String(S.bestScore);
     el.verLabel.textContent = APP_VERSION;
-    el.titleHighscore.textContent = state.highScore.toLocaleString('ja-JP');
 
-    function updateMuteIcon() {
-      if (Sound.isMuted()) {
-        el.iconMute.innerHTML = `
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <line x1="22" y1="9" x2="16" y2="15"></line>
-          <line x1="16" y1="9" x2="22" y2="15"></line>`;
-        el.btnMute.setAttribute('aria-label', '音声オンにする');
-      } else {
-        el.iconMute.innerHTML = `
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
-        el.btnMute.setAttribute('aria-label', '音声オフにする');
-      }
-    }
-    updateMuteIcon();
-
-    /* ==================== DECK HELPERS ==================== */
-    function shuffle(arr) {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const shuffle = (arr) => {
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [arr[i], arr[j]] = [arr[j], arr[i]];
       }
       return arr;
+    };
+
+    function setStatus(msg, alert = false) {
+      el.statusStrip.textContent = msg;
+      el.statusStrip.classList.toggle('alert', alert);
     }
 
-    function refillDeck() {
-      const fresh = createDeck();
-      // Mild excitement weighting: keep all 6 key yaku cards spread in the top 30 cards
-      const keys = shuffle(fresh.filter((c) => c.yakuKey));
-      const rest = shuffle(fresh.filter((c) => !c.yakuKey));
-      const top = shuffle([...keys, ...rest.slice(0, 22)]);
-      const bottom = rest.slice(22);
-      // Note: pop() draws from end, so put `top` at the END of array
-      state.deck = [...bottom, ...top];
-    }
-
-    function drawCard(excludeUids) {
-      if (state.deck.length === 0) refillDeck();
-      let card = state.deck.pop();
-      if (excludeUids && excludeUids.has(card.uid) && state.deck.length > 0) {
-        state.deck.unshift(card);
-        card = state.deck.pop();
-      }
-      return card;
-    }
-
-    function getActiveUids() {
-      const s = new Set();
-      state.field.forEach((c) => { if (c) s.add(c.uid); });
-      state.hand.forEach((c) => { if (c) s.add(c.uid); });
-      return s;
-    }
-
-    function hasAvailablePair() {
-      const fieldMonths = new Set(state.field.filter(Boolean).map((c) => c.month));
-      return state.hand.some((c) => c && fieldMonths.has(c.month));
-    }
-
-    function ensureInitialPair() {
-      if (hasAvailablePair()) return;
-      // Swap one field card with a matching month card from deck
-      const targetMonth = state.hand[0].month;
-      const idx = state.deck.findIndex((c) => c.month === targetMonth);
-      if (idx !== -1) {
-        const swapped = state.field[0];
-        state.field[0] = state.deck[idx];
-        state.deck[idx] = swapped;
-      }
-    }
-
-    /* ==================== RENDERING ==================== */
-    function createSlotNodes(container, side) {
-      container.innerHTML = '';
-      for (let i = 0; i < 4; i++) {
-        const slot = document.createElement('div');
-        slot.className = 'card-slot';
-        slot.dataset.side = side;
-        slot.dataset.index = String(i);
-        container.appendChild(slot);
-      }
-    }
-    createSlotNodes(el.fieldGrid, 'field');
-    createSlotNodes(el.handGrid, 'hand');
-
-    function renderSlot(side, index, animateDeal = false) {
-      const grid = side === 'field' ? el.fieldGrid : el.handGrid;
-      const slot = grid.children[index];
-      if (!slot) return;
-      const card = side === 'field' ? state.field[index] : state.hand[index];
-      slot.innerHTML = '';
-      if (!card) return;
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'card-btn' + (card.yakuKey ? ' is-yaku' : '') + (animateDeal ? ' deal-in' : '');
-      if (state.selected && state.selected.side === side && state.selected.index === index) {
-        btn.classList.add('selected');
-      }
-      btn.setAttribute('aria-label', `${card.month}月 ${card.label}`);
-      btn.dataset.side = side;
-      btn.dataset.index = String(index);
-      btn.innerHTML = buildCardSVG(card);
-
-      // Instant zero-delay response for touch & mouse
-      btn.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        e.preventDefault();
-        handleCardTap(side, index);
-      });
-      // Keyboard accessibility
-      btn.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleCardTap(side, index);
-        }
-      });
-
-      slot.appendChild(btn);
-    }
-
-    function renderAllCards(animateDeal = false) {
-      for (let i = 0; i < 4; i++) {
-        renderSlot('field', i, animateDeal);
-        renderSlot('hand', i, animateDeal);
-      }
-      updateDeckAndPairHint();
-    }
-
-    function updateDeckAndPairHint() {
-      el.deckCount.textContent = `山札 ${state.deck.length}`;
-      const playable = state.running && !hasAvailablePair();
-      el.btnRefresh.classList.toggle('no-pair', playable);
-      el.pairHint.classList.toggle('show', playable);
-    }
-
-    function getCardButton(side, index) {
-      const grid = side === 'field' ? el.fieldGrid : el.handGrid;
-      const slot = grid.children[index];
-      return slot ? slot.querySelector('.card-btn') : null;
-    }
-
-    function updateHud() {
-      const t = Math.max(0, state.timeLeft);
-      el.hudTime.textContent = t.toFixed(1);
-      const pct = Math.min(100, (t / GAME_DURATION) * 100);
-      el.timeBar.style.width = pct + '%';
-
-      const isDanger = t <= 8 && t > 0;
-      const isWarn = t <= 18 && !isDanger;
-      el.timeBlock.classList.toggle('danger', isDanger);
-      el.timeBlock.classList.toggle('warn', isWarn);
-      el.timeBar.classList.toggle('danger', isDanger);
-      el.timeBar.classList.toggle('warn', isWarn);
-
-      el.hudScore.textContent = state.score.toLocaleString('ja-JP');
-      el.hudCombo.textContent = String(state.combo);
-      const mult = getComboMultiplier(state.combo);
-      el.hudMult.textContent = `×${mult.toFixed(1)}`;
-      el.comboBadge.classList.toggle('active', state.combo >= 2);
-    }
-
-    function updateYakuTracker() {
-      const p = state.yakuProg;
-      const f = state.yakuFlash;
-
-      el.ycIno.classList.toggle('lit', p.ino || f.ino);
-      el.ycShika.classList.toggle('lit', p.shika || f.ino);
-      el.ycCho.classList.toggle('lit', p.cho || f.ino);
-      const inoCount = (p.ino?1:0) + (p.shika?1:0) + (p.cho?1:0);
-      el.ygIno.classList.toggle('reach', inoCount === 2 && !f.ino);
-      el.ygIno.classList.toggle('done', f.ino);
-
-      el.ycMaku.classList.toggle('lit', p.maku || f.hanami);
-      el.ycSakeH.classList.toggle('lit', p.sakeH || f.hanami);
-      const hCount = (p.maku?1:0) + (p.sakeH?1:0);
-      el.ygHanami.classList.toggle('reach', hCount === 1 && !f.hanami);
-      el.ygHanami.classList.toggle('done', f.hanami);
-
-      el.ycTsuki.classList.toggle('lit', p.tsuki || f.tsukimi);
-      el.ycSakeT.classList.toggle('lit', p.sakeT || f.tsukimi);
-      const tCount = (p.tsuki?1:0) + (p.sakeT?1:0);
-      el.ygTsukimi.classList.toggle('reach', tCount === 1 && !f.tsukimi);
-      el.ygTsukimi.classList.toggle('done', f.tsukimi);
-    }
-
-    function getComboMultiplier(combo) {
-      if (combo <= 1) return 1.0;
-      return Math.min(4.0, 1.0 + (combo - 1) * 0.2);
-    }
-
-    function spawnFloatText(x, y, text, cls = '') {
-      const div = document.createElement('div');
-      div.className = 'float-text ' + cls;
-      div.style.left = x + 'px';
-      div.style.top = y + 'px';
-      div.textContent = text;
-      el.floatLayer.appendChild(div);
-      setTimeout(() => div.remove(), 880);
-    }
-
-    function queueCutin(title, sub, bonusText, theme) {
-      state.cutinQueue.push({ title, sub, bonusText, theme });
-      if (!state.cutinPlaying) playNextCutin();
-    }
-
-    function playNextCutin() {
-      const item = state.cutinQueue.shift();
-      if (!item) {
-        state.cutinPlaying = false;
-        return;
-      }
-      state.cutinPlaying = true;
-      el.cutinTitle.textContent = item.title;
-      el.cutinSub.textContent = item.sub;
-      el.cutinBonus.textContent = item.bonusText;
+    function showCutin(title, sub = '') {
+      el.cutinTitle.textContent = title;
+      el.cutinSub.textContent = sub;
       el.cutinLayer.classList.remove('show');
       void el.cutinLayer.offsetWidth;
       el.cutinLayer.classList.add('show');
-      Particles.burstYaku(item.theme);
-      setTimeout(() => {
-        el.cutinLayer.classList.remove('show');
-        playNextCutin();
-      }, 1450);
+      setTimeout(() => el.cutinLayer.classList.remove('show'), 1250);
     }
 
-    /* ==================== GAMEPLAY LOGIC ==================== */
-    function handleCardTap(side, index) {
-      if (!state.running || state.busy) return;
-      Sound.ensureCtx();
+    function updateMuteIcon() {
+      el.iconMute.innerHTML = Sound.isMuted()
+        ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="22" y1="9" x2="16" y2="15"></line><line x1="16" y1="9" x2="22" y2="15"></line>`
+        : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
+    }
+    updateMuteIcon();
 
-      const card = side === 'field' ? state.field[index] : state.hand[index];
-      if (!card) return;
-
-      // No selection yet -> select
-      if (!state.selected) {
-        state.selected = { side, index };
-        const btn = getCardButton(side, index);
-        if (btn) btn.classList.add('selected');
-        Sound.playSelect();
-        return;
-      }
-
-      // Tapped same card -> deselect
-      if (state.selected.side === side && state.selected.index === index) {
-        const btn = getCardButton(side, index);
-        if (btn) btn.classList.remove('selected');
-        state.selected = null;
-        return;
-      }
-
-      // Tapped another card on the same side -> move selection
-      if (state.selected.side === side) {
-        const prevBtn = getCardButton(side, state.selected.index);
-        if (prevBtn) prevBtn.classList.remove('selected');
-        state.selected = { side, index };
-        const nextBtn = getCardButton(side, index);
-        if (nextBtn) nextBtn.classList.add('selected');
-        Sound.playSelect();
-        return;
-      }
-
-      // Opposite sides -> attempt match!
-      const selA = state.selected;
-      const fIdx = selA.side === 'field' ? selA.index : index;
-      const hIdx = selA.side === 'hand' ? selA.index : index;
-      const fCard = state.field[fIdx];
-      const hCard = state.hand[hIdx];
-      const fBtn = getCardButton('field', fIdx);
-      const hBtn = getCardButton('hand', hIdx);
-
-      // Clear selection visual immediately
-      if (fBtn) fBtn.classList.remove('selected');
-      if (hBtn) hBtn.classList.remove('selected');
-      state.selected = null;
-
-      if (fCard.month === hCard.month) {
-        resolveMatch(fIdx, hIdx, fCard, hCard, fBtn, hBtn);
-      } else {
-        // Mismatch: gentle shake & reset combo
-        Sound.playMismatch();
-        state.combo = 0;
-        updateHud();
-        [fBtn, hBtn].forEach((b) => {
-          if (!b) return;
-          b.classList.remove('wrong');
-          void b.offsetWidth;
-          b.classList.add('wrong');
-        });
-      }
+    /* ==================== RENDERING ==================== */
+    function renderHud() {
+      el.hudRound.textContent = `${S.round}月/${S.totalRounds}`;
+      el.scorePlayer.textContent = String(S.scores.player);
+      el.scoreCpu.textContent = String(S.scores.cpu);
+      el.oyaPlayer.style.display = S.oya === 'player' ? 'inline-block' : 'none';
+      el.oyaCpu.style.display = S.oya === 'cpu' ? 'inline-block' : 'none';
+      el.chipPlayer.classList.toggle('active-turn', S.turn === 'player' && S.phase !== 'idle' && S.phase !== 'round_over');
+      el.chipCpu.classList.toggle('active-turn', S.turn === 'cpu' && S.phase !== 'idle' && S.phase !== 'round_over');
+      el.playerKoikoiBadge.style.display = S.koikoi.player ? 'inline-block' : 'none';
+      el.cpuKoikoiBadge.style.display = S.koikoi.cpu ? 'inline-block' : 'none';
     }
 
-    function resolveMatch(fIdx, hIdx, fCard, hCard, fBtn, hBtn) {
-      state.combo += 1;
-      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
-      state.pairs += 1;
+    function updateCapChips(who, prefix) {
+      const list = S.cap[who];
+      const h = list.filter((c) => c.type === 'hikari').length;
+      const t = list.filter((c) => c.type === 'tane').length;
+      const n = list.filter((c) => c.type === 'tan').length;
+      const k = list.filter((c) => c.type === 'kasu').length + (list.some((c) => c.tag === 'sake') ? 1 : 0);
 
-      const mult = getComboMultiplier(state.combo);
-      const basePts = TYPE_META[fCard.type].pts + TYPE_META[hCard.type].pts +
-                      (fCard.yakuKey ? 120 : 0) + (hCard.yakuKey ? 120 : 0);
-      const earned = Math.round(basePts * mult);
-      state.score += earned;
-
-      // Visual & Audio feedback
-      Sound.playMatch(state.combo);
-      if (fBtn) {
-        const r = fBtn.getBoundingClientRect();
-        Particles.burstCard(r.left + r.width / 2, r.top + r.height / 2, fCard.yakuKey ? '#ffe888' : '#e6c260', fCard.yakuKey ? 22 : 12);
-        fBtn.classList.add('matched');
-      }
-      if (hBtn) {
-        const r = hBtn.getBoundingClientRect();
-        Particles.burstCard(r.left + r.width / 2, r.top + r.height / 2, hCard.yakuKey ? '#ffe888' : '#e6c260', hCard.yakuKey ? 22 : 12);
-        spawnFloatText(r.left + r.width / 2, r.top + r.height * 0.35, `+${earned.toLocaleString('ja-JP')}`);
-        hBtn.classList.add('matched');
-      }
-
-      // Pop combo badge
-      el.comboBadge.classList.remove('pop');
-      void el.comboBadge.offsetWidth;
-      el.comboBadge.classList.add('pop');
-
-      // Record key yaku cards
-      registerYakuCard(fCard);
-      registerYakuCard(hCard);
-      updateHud();
-
-      // Deal replacement cards smoothly
-      state.busy = true;
-      setTimeout(() => {
-        if (!state.running) { state.busy = false; return; }
-        const exclude = getActiveUids();
-        state.field[fIdx] = drawCard(exclude);
-        exclude.add(state.field[fIdx].uid);
-        state.hand[hIdx] = drawCard(exclude);
-        renderSlot('field', fIdx, true);
-        renderSlot('hand', hIdx, true);
-        updateDeckAndPairHint();
-        state.busy = false;
-      }, 170);
-    }
-
-    function registerYakuCard(card) {
-      if (!card.yakuKey) return;
-      const p = state.yakuProg;
-      const k = card.yakuKey;
-      if (k === 'ino') p.ino = true;
-      else if (k === 'shika') p.shika = true;
-      else if (k === 'cho') p.cho = true;
-      else if (k === 'maku') p.maku = true;
-      else if (k === 'tsuki') p.tsuki = true;
-      else if (k === 'sake') { p.sakeH = true; p.sakeT = true; }
-
-      checkYakuCompletion();
-      updateYakuTracker();
-    }
-
-    function checkYakuCompletion() {
-      const p = state.yakuProg;
-      const triggered = [];
-
-      if (p.ino && p.shika && p.cho) {
-        triggered.push({ id: 'ino', title: '猪鹿蝶', bonus: 1500, theme: 'ino' });
-        p.ino = p.shika = p.cho = false;
-        state.yakuCounts.ino += 1;
-        flashYaku('ino');
-      }
-      if (p.maku && p.sakeH) {
-        triggered.push({ id: 'hanami', title: '花見酒', bonus: 1000, theme: 'hanami' });
-        p.maku = p.sakeH = false;
-        state.yakuCounts.hanami += 1;
-        flashYaku('hanami');
-      }
-      if (p.tsuki && p.sakeT) {
-        triggered.push({ id: 'tsukimi', title: '月見酒', bonus: 1000, theme: 'tsukimi' });
-        p.tsuki = p.sakeT = false;
-        state.yakuCounts.tsukimi += 1;
-        flashYaku('tsukimi');
-      }
-
-      if (triggered.length === 0) return;
-
-      Sound.playYakuFanfare();
-      let totalBonus = 0;
-      let totalTime = 0;
-      triggered.forEach((y) => {
-        totalBonus += y.bonus;
-        totalTime += YAKU_TIME_BONUS;
+      const map = [['hikari', h, 3], ['tane', t, 5], ['tan', n, 5], ['kasu', k, 10]];
+      map.forEach(([key, val, thresh]) => {
+        const node = document.getElementById(`${prefix}-${key}`);
+        if (!node) return;
+        node.lastElementChild.textContent = String(val);
+        node.classList.toggle('lit-yaku', val >= thresh);
       });
-      state.score += totalBonus;
-      state.timeLeft += totalTime;
-      state.lastTickSec = Math.ceil(state.timeLeft);
+    }
 
-      // Flash timer green
-      el.timeBlock.classList.add('bonus');
-      setTimeout(() => el.timeBlock.classList.remove('bonus'), 650);
-      const tRect = el.hudTime.getBoundingClientRect();
-      spawnFloatText(tRect.left + tRect.width / 2, tRect.bottom + 14, `+${totalTime}秒!`, 'time-add');
+    function renderAll() {
+      renderHud();
+      updateCapChips('player', 'pc');
+      updateCapChips('cpu', 'cc');
 
-      if (triggered.length >= 2) {
-        queueCutin(
-          triggered.map((t) => t.title).join('・'),
-          'W フィーバー成立！',
-          `+${totalBonus.toLocaleString('ja-JP')}点 ／ 残り時間 +${totalTime}秒！`,
-          'multi'
-        );
+      // Deck
+      el.deckStack.textContent = String(S.deck.length);
+      el.deckStack.classList.toggle('empty', S.deck.length === 0);
+      el.deckLabel.textContent = `山札 ${S.deck.length}`;
+
+      // CPU hand backs
+      el.cpuHandRow.innerHTML = '';
+      S.hands.cpu.forEach(() => {
+        const d = document.createElement('div');
+        d.className = 'card-back-mini';
+        el.cpuHandRow.appendChild(d);
+      });
+
+      // Field grid
+      const fLen = S.field.length;
+      el.fieldGrid.className = 'field-grid' + (fLen >= 11 ? ' crowded' : (fLen >= 9 ? ' many' : ''));
+      el.fieldGrid.innerHTML = '';
+
+      let matchMonth = null;
+      if (S.phase === 'player_hand' && S.selectedHandIdx !== null && S.hands.player[S.selectedHandIdx]) {
+        matchMonth = S.hands.player[S.selectedHandIdx].month;
+      } else if (S.phase === 'player_deck_pick' && S.pendingCard) {
+        matchMonth = S.pendingCard.month;
+      }
+
+      const matchingFieldIdxs = [];
+      if (matchMonth !== null) {
+        S.field.forEach((c, idx) => { if (c.month === matchMonth) matchingFieldIdxs.push(idx); });
+      }
+
+      S.field.forEach((card, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card-btn field-card-btn';
+        btn.dataset.uid = card.uid;
+        btn.setAttribute('aria-label', `場札 ${card.month}月 ${card.label}`);
+        btn.innerHTML = buildCardSVG(card);
+
+        if (matchMonth !== null) {
+          if (card.month === matchMonth) btn.classList.add('match-hint');
+          else btn.classList.add('dimmed');
+        }
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          onFieldTap(idx);
+        });
+        el.fieldGrid.appendChild(btn);
+      });
+
+      // If player selected a hand card with 0 matches, offer a clear discard slot on the field
+      if (S.phase === 'player_hand' && S.selectedHandIdx !== null && matchingFieldIdxs.length === 0) {
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.className = 'field-discard-slot';
+        slot.textContent = '場に出す';
+        slot.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          discardSelectedHandCard();
+        });
+        el.fieldGrid.appendChild(slot);
+      }
+
+      // Player hand (ALWAYS horizontal single row!)
+      const hLen = Math.max(1, S.hands.player.length);
+      const maxFit = Math.floor((Math.min(window.innerWidth, 920) - 18 - (hLen - 1) * 4) / hLen);
+      const handW = Math.max(38, Math.min(100, maxFit));
+      el.handRow.style.setProperty('--hand-w', `${handW}px`);
+      el.handRow.innerHTML = '';
+
+      const fieldMonths = new Set(S.field.map((c) => c.month));
+
+      S.hands.player.forEach((card, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'card-btn';
+        btn.dataset.uid = card.uid;
+        btn.setAttribute('aria-label', `手札 ${card.month}月 ${card.label}`);
+        btn.innerHTML = buildCardSVG(card);
+
+        if (S.phase === 'player_hand') {
+          if (fieldMonths.has(card.month)) btn.classList.add('has-match');
+          if (S.selectedHandIdx === idx) btn.classList.add('selected');
+        } else {
+          btn.classList.add('dimmed');
+        }
+
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          e.preventDefault();
+          onHandTap(idx);
+        });
+        el.handRow.appendChild(btn);
+      });
+
+      updateSelectedPreview();
+    }
+
+    function updateSelectedPreview() {
+      if (S.phase === 'player_hand' && S.selectedHandIdx !== null && S.hands.player[S.selectedHandIdx]) {
+        const c = S.hands.player[S.selectedHandIdx];
+        const hits = S.field.filter((f) => f.month === c.month).length;
+        const hint = hits === 0 ? 'もう一度タップで場に出す' : (hits === 1 ? '光る場札をタップ（再タップでも取得）' : `光る${hits}枚から選択`);
+        el.selectedPreview.textContent = `${c.month}月 ${c.label}｜${hint}`;
+        el.selectedPreview.classList.add('show');
+
+        el.magSvg.innerHTML = buildCardSVG(c);
+        el.magTitle.textContent = `${c.month}月 ${c.label}`;
+        el.magSub.textContent = hint;
+        el.handMagnifier.classList.add('show');
       } else {
-        const y = triggered[0];
-        queueCutin(
-          y.title,
-          '三役フィーバー！',
-          `+${y.bonus.toLocaleString('ja-JP')}点 ／ 残り時間 +${YAKU_TIME_BONUS}秒！`,
-          y.theme
-        );
+        el.selectedPreview.classList.remove('show');
+        el.handMagnifier.classList.remove('show');
       }
     }
 
-    function flashYaku(id) {
-      state.yakuFlash[id] = true;
-      updateYakuTracker();
-      setTimeout(() => {
-        state.yakuFlash[id] = false;
-        updateYakuTracker();
-      }, 1100);
+    function showDrawnCard(card, label = '山札', corner = false) {
+      el.drawnOverlayCard.innerHTML = buildCardSVG(card);
+      el.drawnOverlayTag.textContent = `${label}: ${card.month}月 ${card.label}`;
+      el.drawnOverlay.classList.toggle('corner', corner);
+      el.drawnOverlay.classList.add('show');
     }
 
-    function refreshField() {
-      if (!state.running || state.busy || state.refreshCooldown) return;
-      Sound.ensureCtx();
-      Sound.playRefresh();
-      state.refreshCooldown = true;
-      el.btnRefresh.disabled = true;
-
-      if (state.selected && state.selected.side === 'field') {
-        state.selected = null;
-      }
-
-      const exclude = new Set(state.hand.filter(Boolean).map((c) => c.uid));
-      // Put old field cards back under bottom of deck so nothing is lost permanently
-      const oldCards = state.field.filter(Boolean);
-      state.deck.unshift(...shuffle(oldCards));
-
-      for (let i = 0; i < 4; i++) {
-        state.field[i] = drawCard(exclude);
-        exclude.add(state.field[i].uid);
-        renderSlot('field', i, true);
-      }
-      updateDeckAndPairHint();
-
-      setTimeout(() => {
-        state.refreshCooldown = false;
-        el.btnRefresh.disabled = false;
-      }, 360);
+    function hideDrawnCard() {
+      el.drawnOverlay.classList.remove('show');
     }
 
-    /* ==================== GAME LOOP ==================== */
-    function startGame() {
+    /* ==================== MATCH / ROUND FLOW ==================== */
+    function startMatch() {
       Sound.ensureCtx();
       Sound.playSelect();
-
-      state.running = true;
-      state.timeLeft = GAME_DURATION;
-      state.lastTickSec = GAME_DURATION;
-      state.score = 0;
-      state.combo = 0;
-      state.maxCombo = 0;
-      state.pairs = 0;
-      state.selected = null;
-      state.busy = false;
-      state.refreshCooldown = false;
-      state.cutinQueue = [];
-      state.cutinPlaying = false;
-      state.yakuProg = { ino: false, shika: false, cho: false, maku: false, sakeH: false, tsuki: false, sakeT: false };
-      state.yakuFlash = { ino: false, hanami: false, tsukimi: false };
-      state.yakuCounts = { ino: 0, hanami: 0, tsukimi: 0 };
-      el.btnRefresh.disabled = false;
-      el.cutinLayer.classList.remove('show');
-      el.floatLayer.innerHTML = '';
-
-      refillDeck();
-      for (let i = 0; i < 4; i++) state.hand[i] = drawCard();
-      for (let i = 0; i < 4; i++) state.field[i] = drawCard();
-      ensureInitialPair();
-
-      renderAllCards(true);
-      updateHud();
-      updateYakuTracker();
-
+      S.round = 1;
+      S.oya = 'player';
+      S.scores = { player: 0, cpu: 0 };
       el.titleScreen.classList.add('hidden');
       el.resultScreen.classList.add('hidden');
-
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      state.lastFrameTs = performance.now();
-      state.rafId = requestAnimationFrame(tick);
+      startRound();
     }
 
-    function tick(now) {
-      if (!state.running) return;
-      const dt = Math.min(0.1, (now - state.lastFrameTs) / 1000);
-      state.lastFrameTs = now;
-      state.timeLeft -= dt;
+    function startRound() {
+      S.cap = { player: [], cpu: [] };
+      S.koikoi = { player: false, cpu: false };
+      S.lastYakuSig = { player: '', cpu: '' };
+      S.selectedHandIdx = null;
+      S.pendingCard = null;
+      hideDrawnCard();
+      el.roundScreen.classList.add('hidden');
+      el.koikoiScreen.classList.add('hidden');
 
-      const ceilSec = Math.ceil(state.timeLeft);
-      if (ceilSec <= 5 && ceilSec >= 1 && ceilSec < state.lastTickSec) {
-        Sound.playTick();
-        state.lastTickSec = ceilSec;
+      // Re-deal if field has 4 of the same month
+      let guard = 0;
+      do {
+        S.deck = shuffle(createDeck());
+        S.field = S.deck.splice(0, 8);
+        S.hands.player = sortHand(S.deck.splice(0, 8));
+        S.hands.cpu = sortHand(S.deck.splice(0, 8));
+        guard++;
+      } while (hasTeShi(S.field) && guard < 20);
+
+      // Check initial lucky hands (手四 / くっつき)
+      if (hasTeShi(S.hands.player) || hasKuttsuki(S.hands.player)) {
+        const yName = hasTeShi(S.hands.player) ? '手四' : 'くっつき';
+        renderAll();
+        finishRound('player', [{ name: yName, pts: 6 }], 6, []);
+        return;
       }
-
-      if (state.timeLeft <= 0) {
-        state.timeLeft = 0;
-        updateHud();
-        endGame();
+      if (hasTeShi(S.hands.cpu) || hasKuttsuki(S.hands.cpu)) {
+        const yName = hasTeShi(S.hands.cpu) ? '手四' : 'くっつき';
+        renderAll();
+        finishRound('cpu', [{ name: yName, pts: 6 }], 6, []);
         return;
       }
 
-      updateHud();
-      state.rafId = requestAnimationFrame(tick);
+      S.turn = S.oya;
+      beginTurn();
     }
 
-    function endGame() {
-      state.running = false;
-      if (state.rafId) {
-        cancelAnimationFrame(state.rafId);
-        state.rafId = null;
-      }
-      state.selected = null;
-      Sound.playFinish();
+    function sortHand(hand) {
+      return hand.sort((a, b) => a.month - b.month || a.uid.localeCompare(b.uid));
+    }
 
-      let isNewRecord = false;
-      if (state.score > state.highScore) {
-        state.highScore = state.score;
-        isNewRecord = true;
-        try { localStorage.setItem(LS_HIGH_SCORE, String(state.highScore)); } catch (_) {}
+    function beginTurn() {
+      if (S.hands.player.length === 0 && S.hands.cpu.length === 0) {
+        finishRoundDraw();
+        return;
+      }
+      if (S.hands[S.turn].length === 0) {
+        S.turn = S.turn === 'player' ? 'cpu' : 'player';
+        if (S.hands[S.turn].length === 0) { finishRoundDraw(); return; }
       }
 
-      el.titleHighscore.textContent = state.highScore.toLocaleString('ja-JP');
-      el.resScore.textContent = state.score.toLocaleString('ja-JP');
-      el.resHighscore.textContent = state.highScore.toLocaleString('ja-JP');
-      el.resMaxcombo.textContent = String(state.maxCombo);
-      el.resPairs.textContent = String(state.pairs);
-      const totalYaku = state.yakuCounts.ino + state.yakuCounts.hanami + state.yakuCounts.tsukimi;
-      el.resYaku.textContent = `${totalYaku} 回`;
-      el.resYakuDetail.textContent =
-        `猪鹿蝶 ${state.yakuCounts.ino}回 ／ 花見酒 ${state.yakuCounts.hanami}回 ／ 月見酒 ${state.yakuCounts.tsukimi}回`;
-      el.resNewRecordWrap.innerHTML = isNewRecord ? '<div class="new-record">新記録達成！</div>' : '';
-
-      el.resultScreen.classList.remove('hidden');
-      if (totalYaku > 0 || isNewRecord) Particles.burstYaku('hanami');
+      S.selectedHandIdx = null;
+      S.pendingCard = null;
+      if (S.turn === 'player') {
+        S.phase = 'player_hand';
+        setStatus('あなたの手番：手札を1枚選んでください');
+        renderAll();
+      } else {
+        S.phase = 'cpu_anim';
+        setStatus('相手の手番…');
+        renderAll();
+        runCpuTurn();
+      }
     }
 
-    /* ==================== FULLSCREEN & IOS TIP ==================== */
-    function isFullscreen() {
-      return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    /* ==================== PLAYER ACTIONS ==================== */
+    function onHandTap(idx) {
+      if (S.phase !== 'player_hand') return;
+      Sound.ensureCtx();
+      const card = S.hands.player[idx];
+      if (!card) return;
+
+      if (S.selectedHandIdx === idx) {
+        const matches = S.field.map((f, i) => f.month === card.month ? i : -1).filter((i) => i >= 0);
+        if (matches.length === 0) {
+          discardSelectedHandCard();
+        } else if (matches.length === 1) {
+          captureWithHandCard(idx, matches[0]);
+        } else if (matches.length === 3) {
+          captureWithHandCard(idx, matches[0]);
+        } else {
+          // 2 matches: keep selected and prompt to pick one
+          setStatus('光る2枚の場札から取る方を選んでください', true);
+        }
+        return;
+      }
+
+      S.selectedHandIdx = idx;
+      Sound.playSelect();
+      const matchCount = S.field.filter((f) => f.month === card.month).length;
+      if (matchCount === 0) {
+        setStatus(`${card.month}月：場札に同じ月なし → 「場に出す」`);
+      } else if (matchCount === 1) {
+        setStatus(`${card.month}月：光る場札をタップして獲得`);
+      } else if (matchCount === 2) {
+        setStatus(`${card.month}月：光る2枚から選んで獲得`, true);
+      } else {
+        setStatus(`${card.month}月：3枚すべて獲得！`, true);
+      }
+      renderAll();
     }
+
+    function onFieldTap(fieldIdx) {
+      Sound.ensureCtx();
+      const fCard = S.field[fieldIdx];
+      if (!fCard) return;
+
+      if (S.phase === 'player_hand' && S.selectedHandIdx !== null) {
+        const hCard = S.hands.player[S.selectedHandIdx];
+        if (hCard && hCard.month === fCard.month) {
+          captureWithHandCard(S.selectedHandIdx, fieldIdx);
+        }
+        return;
+      }
+
+      if (S.phase === 'player_deck_pick' && S.pendingCard) {
+        if (fCard.month === S.pendingCard.month) {
+          const drawn = S.pendingCard;
+          S.pendingCard = null;
+          hideDrawnCard();
+          resolveCapture('player', drawn, fieldIdx, false);
+          afterTurnStep('player');
+        }
+      }
+    }
+
+    function discardSelectedHandCard() {
+      if (S.phase !== 'player_hand' || S.selectedHandIdx === null) return;
+      const card = S.hands.player.splice(S.selectedHandIdx, 1)[0];
+      S.selectedHandIdx = null;
+      S.field.push(card);
+      Sound.playPlace();
+      S.phase = 'cpu_anim'; // briefly lock while flipping deck
+      renderAll();
+      proceedToDeckFlip('player');
+    }
+
+    function captureWithHandCard(handIdx, fieldIdx) {
+      const hCard = S.hands.player.splice(handIdx, 1)[0];
+      S.selectedHandIdx = null;
+      resolveCapture('player', hCard, fieldIdx, true);
+      S.phase = 'cpu_anim';
+      renderAll();
+      proceedToDeckFlip('player');
+    }
+
+    function resolveCapture(who, playedCard, chosenFieldIdx, checkAll3 = true) {
+      const matches = S.field.map((f, i) => f.month === playedCard.month ? i : -1).filter((i) => i >= 0);
+      Sound.playSnap();
+      if (checkAll3 && matches.length >= 3) {
+        // Take all matching field cards + played card
+        const taken = [];
+        for (let i = matches.length - 1; i >= 0; i--) {
+          taken.push(S.field.splice(matches[i], 1)[0]);
+        }
+        S.cap[who].push(playedCard, ...taken);
+      } else if (matches.length >= 1) {
+        const idx = chosenFieldIdx !== null ? chosenFieldIdx : matches[0];
+        const taken = S.field.splice(idx, 1)[0];
+        S.cap[who].push(playedCard, taken);
+      }
+    }
+
+    async function proceedToDeckFlip(who) {
+      if (S.deck.length === 0) {
+        await sleep(300);
+        afterTurnStep(who);
+        return;
+      }
+      await sleep(320);
+      const drawn = S.deck.shift();
+      const matches = S.field.map((f, i) => f.month === drawn.month ? i : -1).filter((i) => i >= 0);
+      showDrawnCard(drawn, who === 'player' ? '山札' : '相手の山札', false);
+      renderHud();
+      el.deckStack.textContent = String(S.deck.length);
+      el.deckLabel.textContent = `山札 ${S.deck.length}`;
+      Sound.playSelect();
+      await sleep(520);
+
+      if (matches.length === 0) {
+        S.field.push(drawn);
+        Sound.playPlace();
+        hideDrawnCard();
+        renderAll();
+        await sleep(240);
+        afterTurnStep(who);
+      } else if (matches.length === 1 || matches.length >= 3) {
+        hideDrawnCard();
+        resolveCapture(who, drawn, matches[0], matches.length >= 3);
+        renderAll();
+        await sleep(300);
+        afterTurnStep(who);
+      } else {
+        // 2 matching field cards!
+        if (who === 'player') {
+          S.pendingCard = drawn;
+          S.phase = 'player_deck_pick';
+          showDrawnCard(drawn, '選ぶ札', true);
+          setStatus(`山札 ${drawn.month}月：光る2枚から取る方を選んでください`, true);
+          renderAll();
+        } else {
+          hideDrawnCard();
+          const pick = chooseBestFieldCard(matches, 'cpu');
+          resolveCapture('cpu', drawn, pick, false);
+          renderAll();
+          await sleep(320);
+          afterTurnStep('cpu');
+        }
+      }
+    }
+
+    async function afterTurnStep(who) {
+      const ev = evaluateYaku(S.cap[who]);
+      const isNewOrImproved = ev.yaku.length > 0 && ev.signature !== S.lastYakuSig[who];
+
+      if (isNewOrImproved) {
+        S.lastYakuSig[who] = ev.signature;
+        const opp = who === 'player' ? 'cpu' : 'player';
+        const scoreInfo = computeFinalScore(ev.rawTotal, S.koikoi[opp]);
+        const noCardsLeft = S.hands[who].length === 0;
+
+        Sound.playFanfare();
+        Particles.burst(48);
+
+        if (who === 'player') {
+          if (noCardsLeft) {
+            showCutin(ev.yaku[0].name, '勝負！');
+            await sleep(900);
+            finishRound('player', ev.yaku, scoreInfo.final, scoreInfo.notes);
+          } else {
+            openKoikoiPrompt(ev, scoreInfo);
+          }
+          return;
+        } else {
+          // CPU decides Koi-Koi or Shobu
+          const wantKoi = cpuShouldKoikoi(ev.rawTotal, S.hands.cpu.length);
+          if (!noCardsLeft && wantKoi) {
+            S.koikoi.cpu = true;
+            Sound.playKoiKoi();
+            showCutin('こいこい！', `相手：${ev.yaku[0].name}`);
+            setStatus('相手が「こいこい！」を宣言しました', true);
+            renderAll();
+            await sleep(1100);
+          } else {
+            showCutin(ev.yaku[0].name, '相手の勝負！');
+            await sleep(950);
+            finishRound('cpu', ev.yaku, scoreInfo.final, scoreInfo.notes);
+            return;
+          }
+        }
+      }
+
+      // Advance turn
+      S.turn = who === 'player' ? 'cpu' : 'player';
+      beginTurn();
+    }
+
+    /* ==================== CPU AI ==================== */
+    function cardPriority(card, owner) {
+      let score = 1;
+      if (card.type === 'hikari') score += 30;
+      else if (card.type === 'tane') score += 14;
+      else if (card.type === 'tan') score += 9;
+      else score += 3;
+      if (['ino','shika','cho','sake','maku','tsuki'].includes(card.tag)) score += 16;
+      if (card.tag === 'akatan' || card.tag === 'aotan') score += 8;
+
+      // Boost if blocking opponent's potential yaku
+      const opp = owner === 'cpu' ? 'player' : 'cpu';
+      if (card.tag && S.cap[opp].some((c) => c.tag === 'sake') && (card.tag === 'maku' || card.tag === 'tsuki')) score += 18;
+      if (card.tag === 'sake' && S.cap[opp].some((c) => c.tag === 'maku' || c.tag === 'tsuki')) score += 20;
+      if (['ino','shika','cho'].includes(card.tag) && S.cap[opp].filter((c) => ['ino','shika','cho'].includes(c.tag)).length >= 2) score += 20;
+      return score;
+    }
+
+    function chooseBestFieldCard(matchIdxs, owner) {
+      return matchIdxs.reduce((best, idx) =>
+        cardPriority(S.field[idx], owner) > cardPriority(S.field[best], owner) ? idx : best
+      , matchIdxs[0]);
+    }
+
+    async function runCpuTurn() {
+      await sleep(500);
+      if (S.hands.cpu.length === 0) {
+        await proceedToDeckFlip('cpu');
+        return;
+      }
+
+      // Evaluate every possible play
+      let bestChoice = null;
+      S.hands.cpu.forEach((hCard, hIdx) => {
+        const matches = S.field.map((f, i) => f.month === hCard.month ? i : -1).filter((i) => i >= 0);
+        if (matches.length > 0) {
+          const bestFieldIdx = chooseBestFieldCard(matches, 'cpu');
+          const val = cardPriority(hCard, 'cpu') + cardPriority(S.field[bestFieldIdx], 'cpu') + (matches.length >= 3 ? 40 : 0);
+          if (!bestChoice || val > bestChoice.val) {
+            bestChoice = { hIdx, fIdx: bestFieldIdx, val, isCapture: true };
+          }
+        }
+      });
+
+      let playedIdx, fieldIdx = null, isCapture = false;
+      if (bestChoice) {
+        playedIdx = bestChoice.hIdx;
+        fieldIdx = bestChoice.fIdx;
+        isCapture = true;
+      } else {
+        // Discard lowest-value card
+        playedIdx = 0;
+        let minVal = Infinity;
+        S.hands.cpu.forEach((c, i) => {
+          const v = cardPriority(c, 'cpu');
+          if (v < minVal) { minVal = v; playedIdx = i; }
+        });
+      }
+
+      // Briefly animate CPU card back
+      const backNodes = el.cpuHandRow.querySelectorAll('.card-back-mini');
+      if (backNodes[playedIdx]) backNodes[playedIdx].classList.add('playing');
+      await sleep(340);
+
+      const played = S.hands.cpu.splice(playedIdx, 1)[0];
+      showDrawnCard(played, '相手', false);
+      renderAll();
+      await sleep(420);
+      hideDrawnCard();
+
+      if (isCapture) {
+        resolveCapture('cpu', played, fieldIdx, true);
+      } else {
+        S.field.push(played);
+        Sound.playPlace();
+      }
+      renderAll();
+      await proceedToDeckFlip('cpu');
+    }
+
+    function cpuShouldKoikoi(rawTotal, handLeft) {
+      if (rawTotal >= 7 || handLeft <= 1) return false;
+      if (S.koikoi.player) return false; // take the x2 win!
+      if (S.cap.player.filter((c) => c.type === 'hikari').length >= 2) return false;
+      if (rawTotal <= 2 && handLeft >= 4) return true;
+      return handLeft >= 5 && Math.random() < 0.45;
+    }
+
+    /* ==================== KOI-KOI / ROUND END UI ==================== */
+    function renderYakuListInto(target, yakuList, finalScore, multNotes) {
+      target.innerHTML = yakuList.map((y) =>
+        `<div class="yaku-row"><span class="yn">${y.name}</span><span class="yp">${y.pts}文</span></div>`
+      ).join('') +
+      `<div class="yaku-total"><span>合計</span><span>${finalScore} 文</span></div>`;
+      return multNotes.length ? `ボーナス適用：${multNotes.join(' ／ ')}` : '';
+    }
+
+    function openKoikoiPrompt(ev, scoreInfo) {
+      S.phase = 'koikoi_prompt';
+      el.koikoiKicker.textContent = ev.yaku.map((y) => y.name).join('・');
+      el.koikoiMultNote.textContent = renderYakuListInto(el.koikoiYakuList, ev.yaku, scoreInfo.final, scoreInfo.notes);
+      el.koikoiScreen.classList.remove('hidden');
+    }
+
+    function chooseKoikoi() {
+      el.koikoiScreen.classList.add('hidden');
+      S.koikoi.player = true;
+      Sound.playKoiKoi();
+      showCutin('こいこい！', 'さらなる役を狙え！');
+      S.turn = 'cpu';
+      renderAll();
+      setTimeout(() => beginTurn(), 900);
+    }
+
+    function chooseShobu() {
+      el.koikoiScreen.classList.add('hidden');
+      const ev = evaluateYaku(S.cap.player);
+      const scoreInfo = computeFinalScore(ev.rawTotal, S.koikoi.cpu);
+      finishRound('player', ev.yaku, scoreInfo.final, scoreInfo.notes);
+    }
+
+    function finishRound(winner, yakuList, pts, notes) {
+      S.phase = 'round_over';
+      hideDrawnCard();
+      S.scores[winner] += pts;
+      S.oya = winner;
+      renderHud();
+
+      el.roundKicker.textContent = `${S.round}月 終了`;
+      el.roundHeading.textContent = winner === 'player' ? 'あなたの勝ち！' : '相手の勝ち';
+      el.roundMultNote.textContent = renderYakuListInto(el.roundYakuList, yakuList, pts, notes);
+      el.btnNextRound.textContent = S.round >= S.totalRounds ? '最終結果へ' : '次の月へ';
+      el.roundScreen.classList.remove('hidden');
+    }
+
+    function finishRoundDraw() {
+      S.phase = 'round_over';
+      hideDrawnCard();
+      el.roundKicker.textContent = `${S.round}月 終了`;
+      el.roundHeading.textContent = '引き分け（流局）';
+      el.roundYakuList.innerHTML = `<div class="yaku-row"><span class="yn">双方が役なし</span><span class="yp">0文</span></div>`;
+      el.roundMultNote.textContent = '親は交代せず次の月へ進みます。';
+      el.btnNextRound.textContent = S.round >= S.totalRounds ? '最終結果へ' : '次の月へ';
+      el.roundScreen.classList.remove('hidden');
+    }
+
+    function nextRoundOrEnd() {
+      if (S.round >= S.totalRounds) {
+        el.roundScreen.classList.add('hidden');
+        S.phase = 'match_over';
+        const diff = S.scores.player - S.scores.cpu;
+        el.resultHeading.textContent = diff > 0 ? '対局勝利！' : (diff < 0 ? '対局敗北…' : '引き分け');
+        el.resScore.textContent = `${S.scores.player} 文`;
+        el.resSub.textContent = `あなた ${S.scores.player}文 ／ 相手 ${S.scores.cpu}文（差 ${diff >= 0 ? '+' : ''}${diff}文）`;
+        if (S.scores.player > S.bestScore) {
+          S.bestScore = S.scores.player;
+          try { localStorage.setItem(LS_HIGH_SCORE, String(S.bestScore)); } catch (_) {}
+          el.titleHighscore.textContent = String(S.bestScore);
+          el.resSub.textContent += ' ★最高記録更新！';
+        }
+        if (diff > 0) { Sound.playFanfare(); Particles.burst(64); }
+        el.resultScreen.classList.remove('hidden');
+      } else {
+        S.round += 1;
+        startRound();
+      }
+    }
+
+    /* ==================== CAPTURED CARDS INSPECTOR ==================== */
+    function openCapModal(who) {
+      el.capModalTitle.textContent = who === 'player' ? 'あなたの獲得札・成立役' : '相手の獲得札・成立役';
+      const list = S.cap[who];
+      const ev = evaluateYaku(list);
+      let html = '';
+
+      if (ev.yaku.length > 0) {
+        html += `<div class="yaku-list" style="margin-top:0;">` +
+          ev.yaku.map((y) => `<div class="yaku-row"><span class="yn">${y.name}</span><span class="yp">${y.pts}文</span></div>`).join('') +
+          `<div class="yaku-total"><span>合計（倍付前）</span><span>${ev.rawTotal} 文</span></div></div>`;
+      } else {
+        html += `<p style="margin:0 0 8px;color:#d6cab0;">まだ成立している役はありません。</p>`;
+      }
+
+      const groups = [['hikari', '光札'], ['tane', '種札'], ['tan', '短冊札'], ['kasu', 'カス札']];
+      groups.forEach(([type, title]) => {
+        const cards = list.filter((c) => c.type === type);
+        if (cards.length === 0) return;
+        html += `<div class="cap-group-title">${title}（${cards.length}枚）</div><div class="cap-mini-grid">`;
+        cards.forEach((c) => { html += `<div class="cap-mini-card">${buildCardSVG(c)}</div>`; });
+        html += `</div>`;
+      });
+
+      el.capModalBody.innerHTML = html;
+      el.capModal.classList.add('open');
+    }
+
+    /* ==================== EVENTS & FULLSCREEN ==================== */
+    document.querySelectorAll('.opt-btn[data-rounds]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.opt-btn[data-rounds]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        S.totalRounds = parseInt(btn.dataset.rounds, 10) || 6;
+      });
+    });
+
+    document.getElementById('btn-start').addEventListener('click', startMatch);
+    document.getElementById('btn-retry').addEventListener('click', startMatch);
+    document.getElementById('btn-to-title').addEventListener('click', () => {
+      el.resultScreen.classList.add('hidden');
+      el.titleScreen.classList.remove('hidden');
+    });
+    document.getElementById('btn-koikoi').addEventListener('click', chooseKoikoi);
+    document.getElementById('btn-shobu').addEventListener('click', chooseShobu);
+    el.btnNextRound.addEventListener('click', nextRoundOrEnd);
+    document.getElementById('btn-cap-player').addEventListener('click', () => openCapModal('player'));
+    document.getElementById('btn-cap-cpu').addEventListener('click', () => openCapModal('cpu'));
+    document.getElementById('btn-cap-close').addEventListener('click', () => el.capModal.classList.remove('open'));
+    el.capModal.addEventListener('click', (e) => { if (e.target === el.capModal) el.capModal.classList.remove('open'); });
+
+    el.btnMute.addEventListener('click', () => { Sound.toggleMute(); updateMuteIcon(); });
 
     function toggleFullscreen() {
       Sound.ensureCtx();
       try {
-        if (!isFullscreen()) {
-          const root = document.documentElement;
-          if (root.requestFullscreen) root.requestFullscreen().catch(() => {});
-          else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+        if (!(document.fullscreenElement || document.webkitFullscreenElement)) {
+          const r = document.documentElement;
+          if (r.requestFullscreen) r.requestFullscreen().catch(() => {});
+          else if (r.webkitRequestFullscreen) r.webkitRequestFullscreen();
         } else {
           if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
           else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
         }
       } catch (_) {}
     }
-
-    // Hide fullscreen button only if API truly unavailable (older iPhone Safari)
     if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) {
       el.btnFullscreen.style.display = 'none';
     }
+    el.btnFullscreen.addEventListener('click', toggleFullscreen);
+
+    const openLicense = () => el.licenseModal.classList.add('open');
+    const closeLicense = () => el.licenseModal.classList.remove('open');
+    document.getElementById('btn-info').addEventListener('click', openLicense);
+    document.getElementById('btn-title-license').addEventListener('click', openLicense);
+    document.getElementById('btn-license-close').addEventListener('click', closeLicense);
+    el.licenseModal.addEventListener('click', (e) => { if (e.target === el.licenseModal) closeLicense(); });
 
     const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
       (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const isStandalone = window.matchMedia('(display-mode: fullscreen)').matches ||
       window.matchMedia('(display-mode: standalone)').matches ||
       window.navigator.standalone === true;
-    if (isIOS && !isStandalone) {
-      el.iosTip.classList.add('show');
-    }
+    if (isIOS && !isStandalone) el.iosTip.classList.add('show');
 
-    /* ==================== MODAL & CONTROLS ==================== */
-    function openLicense() {
-      el.licenseModal.classList.add('open');
-    }
-    function closeLicense() {
-      el.licenseModal.classList.remove('open');
-    }
-
-    el.btnStart.addEventListener('click', startGame);
-    el.btnRetry.addEventListener('click', startGame);
-    el.btnToTitle.addEventListener('click', () => {
-      el.resultScreen.classList.add('hidden');
-      el.titleScreen.classList.remove('hidden');
-    });
-    el.btnRefresh.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      e.preventDefault();
-      refreshField();
-    });
-    el.btnMute.addEventListener('click', () => {
-      Sound.toggleMute();
-      updateMuteIcon();
-    });
-    el.btnFullscreen.addEventListener('click', toggleFullscreen);
-    el.btnInfo.addEventListener('click', openLicense);
-    el.btnTitleLicense.addEventListener('click', openLicense);
-    el.btnLicenseClose.addEventListener('click', closeLicense);
-    el.licenseModal.addEventListener('click', (e) => {
-      if (e.target === el.licenseModal) closeLicense();
-    });
-
-    // Keyboard shortcuts (PC convenience)
+    window.addEventListener('resize', () => { if (S.phase !== 'idle') renderAll(); }, { passive: true });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeLicense();
-        return;
-      }
-      if (e.key === 'm' || e.key === 'M') {
-        Sound.toggleMute();
-        updateMuteIcon();
-        return;
-      }
-      if (!state.running) return;
-      if (e.key === ' ' || e.key === 'd' || e.key === 'D') {
-        e.preventDefault();
-        refreshField();
-      } else if (e.key >= '1' && e.key <= '4') {
-        handleCardTap('hand', parseInt(e.key, 10) - 1);
-      } else if (e.key === 'q' || e.key === 'Q') {
-        handleCardTap('field', 0);
-      } else if (e.key === 'w' || e.key === 'W') {
-        handleCardTap('field', 1);
-      } else if (e.key === 'e' || e.key === 'E') {
-        handleCardTap('field', 2);
-      } else if (e.key === 'r' || e.key === 'R') {
-        handleCardTap('field', 3);
-      }
+      if (e.key === 'Escape') { closeLicense(); el.capModal.classList.remove('open'); }
+      if (e.key === 'm' || e.key === 'M') { Sound.toggleMute(); updateMuteIcon(); }
     });
 
-    /* ==================== ANTI-ZOOM / ANTI-SCROLL / ANTI-DRAG GUARDS ==================== */
+    /* ==================== ANTI-ZOOM / ANTI-SCROLL / ANTI-DRAG ==================== */
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('dragstart', (e) => e.preventDefault());
-    document.addEventListener('contextmenu', (e) => {
-      if (!e.target.closest('.modal-body')) e.preventDefault();
-    });
+    document.addEventListener('contextmenu', (e) => { if (!e.target.closest('.modal-body')) e.preventDefault(); });
     document.addEventListener('touchmove', (e) => {
-      if (!e.target.closest('.modal-body') && !e.target.closest('.panel')) {
-        e.preventDefault();
-      }
+      if (!e.target.closest('.modal-body') && !e.target.closest('.panel')) e.preventDefault();
     }, { passive: false });
-
-    // Prevent pinch zoom via multi-touch outside modal
     document.addEventListener('touchstart', (e) => {
       if (e.touches.length > 1) e.preventDefault();
     }, { passive: false });
 
-    // Render decorative initial board behind title screen
-    refillDeck();
-    for (let i = 0; i < 4; i++) {
-      state.field[i] = drawCard();
-      state.hand[i] = drawCard();
-    }
-    ensureInitialPair();
-    renderAllCards(false);
-    updateHud();
-    updateYakuTracker();
+    // Decorative background deal on title screen
+    S.deck = shuffle(createDeck());
+    S.field = S.deck.splice(0, 8);
+    S.hands.player = sortHand(S.deck.splice(0, 8));
+    S.hands.cpu = sortHand(S.deck.splice(0, 8));
+    renderAll();
   })();
   </script>
 </body>
