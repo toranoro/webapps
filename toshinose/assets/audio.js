@@ -263,6 +263,152 @@
         osc.stop(t + 0.9);
       });
     }
+
+    // おせち具材を漆の重箱に置く音（トンッ）
+    playPlace() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(105, now + 0.085);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.007);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    // 具材を回転させる軽い音（クルッ）
+    playRotate() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.06);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.08, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.085);
+    }
+
+    // キャラクターのもぐもぐ音（パクッ・もぐ）
+    playMunch(pitchMul = 1) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [0, 0.09].forEach((offset, i) => {
+        const t = now + offset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const f = (i === 0 ? 320 : 250) * pitchMul;
+        osc.frequency.setValueAtTime(f * 1.25, t);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.65, t + 0.065);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.085);
+      });
+    }
+
+    // 美味しい！の嬉しい鈴音
+    playHappyChime() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [659.25, 880].forEach((freq, idx) => {
+        const t = now + idx * 0.07;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.065, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+    }
+
+    // 花火打ち上げ音（静かなヒュ〜）
+    playFireworkLaunch() {
+      const ctx = this.ensureContext();
+      if (!ctx || !this.noiseBuffer) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(750, now);
+      filter.frequency.exponentialRampToValueAtTime(2200, now + 0.32);
+      filter.Q.value = 3.2;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now);
+      src.stop(now + 0.38);
+    }
+
+    // 花火開花音（低く柔らかいドン＋静かな余韻）
+    playFireworkBurst(size = 1) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const s = Math.max(0.7, Math.min(1.4, size));
+
+      // 低音の柔らかい衝撃
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(135 / s, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.48 * s);
+      oscGain.gain.setValueAtTime(0.001, now);
+      oscGain.gain.linearRampToValueAtTime(0.18, now + 0.018);
+      oscGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.62 * s);
+      osc.connect(oscGain);
+      oscGain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.68 * s);
+
+      // パッと広がる残響ノイズ
+      if (this.noiseBuffer) {
+        const src = ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(320, now + 0.38);
+        const nGain = ctx.createGain();
+        nGain.gain.setValueAtTime(0.001, now);
+        nGain.gain.linearRampToValueAtTime(0.1, now + 0.015);
+        nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.39);
+        src.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(ctx.destination);
+        src.start(now);
+        src.stop(now + 0.4);
+      }
+    }
   }
 
   global.WaAudio = new WaAudioEngine();

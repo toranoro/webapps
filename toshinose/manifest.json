@@ -2,7 +2,7 @@
   "name": "年越しミニゲーム集",
   "short_name": "年越しゲーム",
   "description": "大掃除スライドパズルと3D提灯リレーを楽しめる年越し和風ミニゲーム集",
-  "start_url": "./index.html?v=20261231",
+  "start_url": "./index.html?v=20261231b",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],

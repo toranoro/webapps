@@ -1,0 +1,132 @@
+/* 年明け花火 フルスクリーン鑑賞＆インタラクティブUI */
+html, body {
+  background: #070b16;
+}
+
+#hanabi-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  z-index: 0;
+}
+
+.hanabi-overlay {
+  pointer-events: none;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.hanabi-topbar,
+.hanabi-dock {
+  pointer-events: auto;
+}
+
+.hanabi-topbar {
+  background: rgba(10, 14, 26, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.hanabi-hint {
+  align-self: center;
+  margin-top: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(10, 14, 26, 0.5);
+  border: 1px solid rgba(217, 177, 92, 0.25);
+  color: rgba(246, 240, 227, 0.82);
+  font-size: 0.78rem;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.hanabi-hint.is-faded {
+  opacity: 0;
+}
+
+.hanabi-dock {
+  align-self: center;
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 18px;
+  background: rgba(10, 14, 26, 0.68);
+  border: 1px solid rgba(217, 177, 92, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  max-width: calc(100% - 44px);
+}
+
+.shell-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.shell-btn {
+  appearance: none;
+  border: 1px solid rgba(217, 177, 92, 0.28);
+  background: rgba(24, 32, 52, 0.72);
+  color: var(--paper-dim);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.shell-btn.is-active {
+  background: rgba(217, 177, 92, 0.92);
+  border-color: #ffe5a2;
+  color: #1f1408;
+}
+
+.dock-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.dock-actions .btn {
+  padding: 6px 10px;
+  min-height: 32px;
+  font-size: 0.76rem;
+}
+
+#btn-auto.is-auto-on {
+  border-color: #ffe39b;
+  background: linear-gradient(180deg, #3f5278 0%, #24324d 100%);
+  color: #fff6dc;
+}
+
+@media (max-width: 560px) {
+  .hanabi-dock {
+    max-width: calc(100% - 26px);
+    padding: 6px 8px;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+  .shell-btn {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .hanabi-hint {
+    display: none;
+  }
+  .hanabi-dock {
+    margin-bottom: 6px;
+    padding: 4px 8px;
+  }
+}

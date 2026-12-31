@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="theme-color" content="#1f1512">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="年越しゲーム">
+  <meta name="format-detection" content="telephone=no">
+  <title>おせち重箱パズル — 年越しミニゲーム集</title>
+  <link rel="manifest" href="../manifest.json?v=20261231b">
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg?v=20261231b">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/icon-180.png?v=20261231b">
+  <link rel="stylesheet" href="../assets/common.css?v=20261231b">
+  <link rel="stylesheet" href="./style.css?v=20261231b">
+</head>
+<body>
+  <div class="app-shell osechi-shell">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <a class="btn" href="../index.html?v=20261231b" title="ポータルに戻る">← <span class="label-hide-sm">もどる</span></a>
+        <h1 class="app-title"><span class="accent">おせち</span>重箱パズル</h1>
+      </div>
+      <div class="top-bar-right">
+        <a class="btn btn-icon" href="../manual/index.html?v=20261231b#osechi" title="あそびかた" aria-label="あそびかた">？</a>
+        <button type="button" class="btn btn-icon" data-action="mute" title="音声をミュート" aria-label="音声をミュート">
+          <span class="mute-icon">🔔</span>
+        </button>
+        <button type="button" class="btn btn-icon" data-action="fullscreen" title="全画面表示" aria-label="全画面表示">
+          <span class="fs-icon">⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="osechi-layout">
+      <section class="jubako-stage" aria-label="おせち重箱とお客様">
+        <div class="guest-banner" id="guest-banner">
+          <canvas id="guest-canvas" width="96" height="84" aria-hidden="true"></canvas>
+          <div class="speech-bubble" id="speech-bubble">
+            <div class="guest-name" id="guest-name">おせち屋さん</div>
+            <div class="guest-text" id="guest-text">好きな具材を重箱に詰めてね！行列がそろうか「食べてもらう」でお客様が来るよ。</div>
+          </div>
+        </div>
+
+        <div class="board-wrap">
+          <canvas id="jubako-canvas"></canvas>
+        </div>
+      </section>
+
+      <aside class="osechi-panel" aria-label="具材トレイと操作">
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">お重の段</span>
+            <span class="stat-value stat-value--gold" id="tier-count">一の重</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">食べた数</span>
+            <span class="stat-value stat-value--amber" id="eaten-count">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">埋まり</span>
+            <span class="stat-value" id="fill-rate">0%</span>
+          </div>
+        </div>
+
+        <div class="tray-box">
+          <div class="tray-header">
+            <span>具材のお盆</span>
+            <span class="tray-hint">タップで選択 / 再タップで回転</span>
+          </div>
+          <div class="tray-slots" id="tray-slots"></div>
+        </div>
+
+        <div class="osechi-actions">
+          <button type="button" class="btn" id="btn-rotate">↻ 回転</button>
+          <button type="button" class="btn" id="btn-undo" disabled>↩ 戻す</button>
+          <button type="button" class="btn" id="btn-refresh">⇄ 入替</button>
+          <button type="button" class="btn btn-primary btn-eat" id="btn-eat" disabled>🍽 食べてもらう！</button>
+        </div>
+
+        <div class="guest-dex">
+          <div class="dex-label">来店したお客さん（<span id="dex-count">0</span>/6）</div>
+          <div class="dex-list" id="dex-list"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="../assets/audio.js?v=20261231b"></script>
+  <script src="../assets/common.js?v=20261231b"></script>
+  <script src="./game.js?v=20261231b"></script>
+</body>
+</html>

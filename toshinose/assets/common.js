@@ -8,7 +8,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '2026.12.31-proto1';
+  const APP_VERSION = '2026.12.31-proto2';
   let deferredInstallPrompt = null;
 
   const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||

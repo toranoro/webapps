@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="theme-color" content="#090d19">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="年越しゲーム">
+  <meta name="format-detection" content="telephone=no">
+  <title>年明け花火 — 年越しミニゲーム集</title>
+  <link rel="manifest" href="../manifest.json?v=20261231b">
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg?v=20261231b">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/icon-180.png?v=20261231b">
+  <link rel="stylesheet" href="../assets/common.css?v=20261231b">
+  <link rel="stylesheet" href="./style.css?v=20261231b">
+</head>
+<body>
+  <canvas id="hanabi-canvas" aria-label="夜空をクリックまたはタップして花火を打ち上げる"></canvas>
+
+  <div class="app-shell hanabi-overlay">
+    <header class="top-bar hanabi-topbar">
+      <div class="top-bar-left">
+        <a class="btn" href="../index.html?v=20261231b" title="ポータルに戻る">← <span class="label-hide-sm">もどる</span></a>
+        <h1 class="app-title"><span class="accent">年明け</span>花火</h1>
+      </div>
+      <div class="top-bar-right">
+        <a class="btn btn-icon" href="../manual/index.html?v=20261231b#hanabi" title="あそびかた" aria-label="あそびかた">？</a>
+        <button type="button" class="btn btn-icon" data-action="mute" title="音声をミュート" aria-label="音声をミュート">
+          <span class="mute-icon">🔔</span>
+        </button>
+        <button type="button" class="btn btn-icon" data-action="fullscreen" title="全画面表示" aria-label="全画面表示">
+          <span class="fs-icon">⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="hanabi-hint" id="hanabi-hint">夜空の好きなところをタップして花火を打ち上げよう</div>
+
+    <footer class="hanabi-dock" aria-label="花火の種類と鑑賞操作">
+      <div class="shell-picker" role="group" aria-label="花火の玉の種類">
+        <button type="button" class="shell-btn is-active" data-shell="mix">おまかせ</button>
+        <button type="button" class="shell-btn" data-shell="kiku">菊</button>
+        <button type="button" class="shell-btn" data-shell="botan">牡丹</button>
+        <button type="button" class="shell-btn" data-shell="yanagi">しだれ柳</button>
+        <button type="button" class="shell-btn" data-shell="nishin">二重芯</button>
+      </div>
+      <div class="dock-actions">
+        <button type="button" class="btn btn-gold" id="btn-volley">✦ 三連発</button>
+        <button type="button" class="btn is-auto-on" id="btn-auto" aria-pressed="true">🌙 自動: ON</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="../assets/audio.js?v=20261231b"></script>
+  <script src="../assets/common.js?v=20261231b"></script>
+  <script src="./game.js?v=20261231b"></script>
+</body>
+</html>
