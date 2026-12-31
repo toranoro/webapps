@@ -1,0 +1,28 @@
+{
+  "name": "スピード花札（三役フィーバー）",
+  "short_name": "スピード花札",
+  "description": "外部画像素材を使わない和風タイムアタック花札ゲーム。猪鹿蝶・花見酒・月見酒の三役を揃えてハイスコアを目指そう！",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#121814",
+  "theme_color": "#121814",
+  "lang": "ja",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
