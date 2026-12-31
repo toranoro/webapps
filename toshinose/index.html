@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="theme-color" content="#171c28">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="年越しゲーム">
+  <meta name="format-detection" content="telephone=no">
+  <title>年越しミニゲーム集 — 大掃除パズル &amp; 3D提灯リレー</title>
+  <link rel="manifest" href="./manifest.json?v=20261231">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg?v=20261231">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=20261231">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png?v=20261231">
+  <link rel="stylesheet" href="./assets/common.css?v=20261231">
+  <style>
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+    .portal-layer {
+      position: relative;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell portal-layer">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <h1 class="app-title"><span class="accent">年越し</span>ミニゲーム集</h1>
+      </div>
+      <div class="top-bar-right">
+        <button type="button" class="btn hidden" data-action="install" title="アプリをインストール">
+          <span>＋</span><span class="label-hide-sm">インストール</span>
+        </button>
+        <button type="button" class="btn btn-icon" data-action="mute" title="音声をミュート" aria-label="音声をミュート">
+          <span class="mute-icon">🔔</span>
+        </button>
+        <button type="button" class="btn btn-icon" data-action="fullscreen" title="全画面表示" aria-label="全画面表示">
+          <span class="fs-icon">⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="portal-main">
+      <section class="portal-hero">
+        <div class="portal-badge">大晦日・迎春プロトタイプ</div>
+        <h2 class="portal-heading">年の瀬の、静かな遊び場</h2>
+        <p class="portal-sub">押入れを整え、参道に灯りをともして、清々しい新年を迎えましょう。</p>
+      </section>
+
+      <nav class="game-grid" aria-label="ゲーム選択">
+        <a class="game-card" href="./oosouji/index.html?v=20261231">
+          <div class="card-header">
+            <div class="card-emblem card-emblem--wood" aria-hidden="true">🎍</div>
+            <div>
+              <span class="card-tag">スライドパズル / 全6ステージ</span>
+              <h3 class="card-title">押入れスッキリ！<br>大掃除スライドパズル</h3>
+            </div>
+          </div>
+          <p class="card-desc">こたつ布団や扇風機を動かして、赤い「お正月飾り」の箱を開いたふすまの外へ運び出そう。</p>
+          <span class="card-cta">あそぶ →</span>
+        </a>
+
+        <a class="game-card" href="./chochin/index.html?v=20261231">
+          <div class="card-header">
+            <div class="card-emblem card-emblem--lantern" aria-hidden="true">🏮</div>
+            <div>
+              <span class="card-tag">3Dライツアウト / 全6ステージ</span>
+              <h3 class="card-title">年越し・提灯リレー 3D</h3>
+            </div>
+          </div>
+          <p class="card-desc">夜の神社参道に並ぶ提灯をタップして、十字の連動を読み解きながらすべての灯りをともそう。</p>
+          <span class="card-cta">あそぶ →</span>
+        </a>
+      </nav>
+
+      <div class="portal-links">
+        <a class="btn" href="./manual/index.html?v=20261231">📖 オンラインマニュアル</a>
+      </div>
+    </main>
+  </div>
+
+  <script src="./assets/audio.js?v=20261231"></script>
+  <script src="./assets/common.js?v=20261231"></script>
+  <script>
+    (function () {
+      'use strict';
+      window.ToshinoseApp.init({ swPath: './sw.js', allowScroll: false });
+
+      // 落ち着いた年の瀬の粉雪と遠い灯りの粒子演出（過度な点滅なし）
+      const canvas = document.getElementById('ambient-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0;
+      const particles = [];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initParticles() {
+        particles.length = 0;
+        const count = Math.min(48, Math.max(20, Math.floor((w * h) / 28000)));
+        for (let i = 0; i < count; i++) {
+          const isEmber = i % 5 === 0;
+          particles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: isEmber ? 1.8 + Math.random() * 2.2 : 1.0 + Math.random() * 1.8,
+            vx: (Math.random() - 0.5) * 0.28,
+            vy: isEmber ? -(0.16 + Math.random() * 0.24) : 0.22 + Math.random() * 0.35,
+            a: isEmber ? 0.22 + Math.random() * 0.28 : 0.16 + Math.random() * 0.28,
+            isEmber,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      resize();
+      initParticles();
+      window.addEventListener('resize', () => {
+        resize();
+        initParticles();
+      });
+
+      let rafId = 0;
+      function frame(t) {
+        ctx.clearRect(0, 0, w, h);
+        // 画面下部にほのかな灯りのグラデーション
+        const g = ctx.createRadialGradient(w * 0.5, h * 1.05, 10, w * 0.5, h * 1.05, Math.max(w, h) * 0.55);
+        g.addColorStop(0, 'rgba(255, 180, 76, 0.14)');
+        g.addColorStop(1, 'rgba(18, 23, 34, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx + Math.sin(t * 0.0005 + p.phase) * 0.12;
+          p.y += p.vy;
+          if (p.y > h + 8) { p.y = -8; p.x = Math.random() * w; }
+          if (p.y < -8) { p.y = h + 8; p.x = Math.random() * w; }
+          if (p.x > w + 8) p.x = -8;
+          if (p.x < -8) p.x = w + 8;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.isEmber
+            ? `rgba(255, 200, 110, ${p.a})`
+            : `rgba(244, 239, 226, ${p.a})`;
+          ctx.fill();
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+      rafId = requestAnimationFrame(frame);
+      window.addEventListener('pagehide', () => cancelAnimationFrame(rafId));
+    })();
+  </script>
+</body>
+</html>

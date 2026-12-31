@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="theme-color" content="#171c28">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="年越しゲーム">
+  <meta name="format-detection" content="telephone=no">
+  <title>押入れスッキリ！大掃除スライドパズル — 年越しミニゲーム集</title>
+  <link rel="manifest" href="../manifest.json?v=20261231">
+  <link rel="icon" type="image/svg+xml" href="../assets/icon.svg?v=20261231">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/icon-180.png?v=20261231">
+  <link rel="stylesheet" href="../assets/common.css?v=20261231">
+  <link rel="stylesheet" href="./style.css?v=20261231">
+</head>
+<body>
+  <div class="app-shell oosouji-shell">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <a class="btn" href="../index.html?v=20261231" title="ポータルに戻る">← <span class="label-hide-sm">もどる</span></a>
+        <h1 class="app-title"><span class="accent">大掃除</span>スライドパズル</h1>
+      </div>
+      <div class="top-bar-right">
+        <a class="btn btn-icon" href="../manual/index.html?v=20261231#oosouji" title="あそびかた" aria-label="あそびかた">？</a>
+        <button type="button" class="btn btn-icon" data-action="mute" title="音声をミュート" aria-label="音声をミュート">
+          <span class="mute-icon">🔔</span>
+        </button>
+        <button type="button" class="btn btn-icon" data-action="fullscreen" title="全画面表示" aria-label="全画面表示">
+          <span class="fs-icon">⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <section class="board-stage" aria-label="押入れパズル盤面">
+        <div class="board-frame">
+          <canvas id="puzzle-canvas"></canvas>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="ステージ情報と操作">
+        <div class="panel-block">
+          <div class="stage-heading">
+            <span class="stage-badge" id="stage-badge">第1幕 / 入門</span>
+            <h2 class="stage-name" id="stage-name">ふすま前の片付け</h2>
+          </div>
+          <p class="stage-goal" id="stage-goal">赤い「お正月飾り」を右のふすまの外へ運び出そう。</p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">手数</span>
+            <span class="stat-value" id="moves-count">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">最短目安</span>
+            <span class="stat-value stat-value--gold" id="par-count">3</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">自己ベスト</span>
+            <span class="stat-value" id="best-count">—</span>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn" id="btn-undo" disabled>↩ 1手戻す</button>
+          <button type="button" class="btn" id="btn-reset">↻ やり直し</button>
+          <button type="button" class="btn btn-gold" id="btn-hint">💡 ヒント</button>
+        </div>
+
+        <div class="panel-block stage-selector-block">
+          <div class="selector-label">ステージ選択</div>
+          <div class="stage-pills" id="stage-pills"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- クリアモーダル -->
+  <div class="modal-backdrop" id="clear-modal">
+    <div class="modal-card clear-card" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+      <div class="clear-ornament" aria-hidden="true">🎍</div>
+      <h2 id="clear-title">スッキリ片付きました！</h2>
+      <p id="clear-message">これで年神様を気持ちよくお迎えできます。</p>
+      <div class="clear-stats">
+        <div><span>今回の手数</span><strong id="clear-moves">0</strong></div>
+        <div><span>最短手数</span><strong id="clear-par">0</strong></div>
+      </div>
+      <div class="modal-actions clear-actions">
+        <button type="button" class="btn" id="btn-clear-replay">もう一度</button>
+        <button type="button" class="btn btn-primary" id="btn-clear-next">次のステージへ →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/audio.js?v=20261231"></script>
+  <script src="../assets/common.js?v=20261231"></script>
+  <script src="./game.js?v=20261231"></script>
+</body>
+</html>

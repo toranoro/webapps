@@ -1,0 +1,311 @@
+/* 大掃除スライドパズル レスポンシブ縦横レイアウト */
+.oosouji-shell {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(196, 154, 108, 0.14), transparent 50%),
+    radial-gradient(circle at 90% 90%, rgba(194, 64, 48, 0.1), transparent 50%);
+}
+
+.game-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 320px);
+  gap: 12px;
+  align-items: center;
+  padding: 8px 2px 26px;
+}
+
+.board-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.board-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+#puzzle-canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 14px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+#puzzle-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: rgba(24, 31, 46, 0.88);
+  border: 1px solid rgba(217, 177, 92, 0.35);
+  box-shadow: var(--shadow-soft);
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.panel-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stage-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stage-badge {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(217, 177, 92, 0.14);
+  border: 1px solid rgba(217, 177, 92, 0.35);
+}
+
+.stage-name {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  color: var(--paper);
+}
+
+.stage-goal {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--paper-dim);
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stat-box {
+  background: rgba(12, 16, 24, 0.56);
+  border: 1px solid rgba(217, 177, 92, 0.22);
+  border-radius: 12px;
+  padding: 7px 6px;
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--paper);
+  line-height: 1.2;
+}
+
+.stat-value--gold {
+  color: var(--gold);
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.action-row .btn {
+  padding: 7px 4px;
+  font-size: 0.78rem;
+}
+
+.selector-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.stage-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stage-pill {
+  position: relative;
+  appearance: none;
+  border: 1px solid rgba(217, 177, 92, 0.3);
+  background: rgba(18, 24, 36, 0.7);
+  color: var(--paper-dim);
+  border-radius: 10px;
+  padding: 6px 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.stage-pill.is-active {
+  background: linear-gradient(180deg, var(--vermilion-hi) 0%, var(--vermilion) 100%);
+  border-color: #f4d898;
+  color: #fff8eb;
+}
+
+.stage-pill.is-cleared::after {
+  content: "✓";
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  font-size: 0.65rem;
+  color: var(--amber);
+}
+
+/* クリアモーダル */
+.clear-card {
+  text-align: center;
+}
+
+.clear-card h2 {
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.clear-ornament {
+  font-size: 2.8rem;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.clear-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.clear-stats > div {
+  background: rgba(12, 16, 24, 0.56);
+  border: 1px solid rgba(217, 177, 92, 0.25);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.clear-stats span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.clear-stats strong {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+
+.clear-actions {
+  justify-content: center;
+}
+
+/* 縦向き（iPad縦 / スマホ縦）最適化 */
+@media (orientation: portrait) {
+  .game-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 0 28px;
+    align-items: stretch;
+  }
+
+  .side-panel {
+    order: 1;
+    padding: 10px 12px;
+    gap: 7px;
+    border-radius: var(--radius-md);
+  }
+
+  .board-stage {
+    order: 2;
+  }
+
+  .stage-heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stage-name {
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  .stage-goal {
+    display: none;
+  }
+
+  .stat-box {
+    padding: 4px;
+  }
+
+  .stat-value {
+    font-size: 1.05rem;
+  }
+
+  .stage-pills {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .stage-pill {
+    padding: 5px 2px;
+    font-size: 0.72rem;
+  }
+
+  .selector-label {
+    display: none;
+  }
+}
+
+/* 背の低い横画面（スマホ横） */
+@media (max-height: 500px) and (orientation: landscape) {
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr) 235px;
+    gap: 8px;
+    padding: 4px 0 18px;
+  }
+  .side-panel {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .stage-goal {
+    display: none;
+  }
+  .stat-value {
+    font-size: 1rem;
+  }
+}

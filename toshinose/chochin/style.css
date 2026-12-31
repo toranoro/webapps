@@ -1,0 +1,338 @@
+/* 年越し・提灯リレー 3D レスポンシブレイアウト */
+.chochin-shell {
+  background: radial-gradient(circle at 50% 0%, #1c243a 0%, #0b0e17 72%);
+}
+
+.chochin-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 310px);
+  gap: 12px;
+  align-items: stretch;
+  padding: 8px 2px 26px;
+}
+
+.scene-stage {
+  position: relative;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid rgba(217, 177, 92, 0.34);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62);
+  background: #0d1220;
+  touch-action: none;
+}
+
+#lantern-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.camera-bar {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(12, 16, 28, 0.72);
+  border: 1px solid rgba(217, 177, 92, 0.3);
+  z-index: 5;
+}
+
+.cam-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--paper-dim);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cam-btn.is-active {
+  background: rgba(217, 177, 92, 0.88);
+  color: #1f1408;
+}
+
+.scene-tip {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  font-size: 0.7rem;
+  color: rgba(244, 239, 226, 0.56);
+  background: rgba(12, 16, 28, 0.52);
+  padding: 3px 9px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--radius-lg);
+  background: rgba(20, 26, 40, 0.88);
+  border: 1px solid rgba(217, 177, 92, 0.35);
+  box-shadow: var(--shadow-soft);
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.panel-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stage-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stage-badge {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(217, 177, 92, 0.14);
+  border: 1px solid rgba(217, 177, 92, 0.35);
+}
+
+.stage-name {
+  margin: 2px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  color: var(--paper);
+}
+
+.stage-goal {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--paper-dim);
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stat-box {
+  background: rgba(10, 14, 22, 0.58);
+  border: 1px solid rgba(217, 177, 92, 0.22);
+  border-radius: 12px;
+  padding: 7px 4px;
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--paper);
+  line-height: 1.2;
+}
+
+.stat-value--amber {
+  color: var(--amber);
+}
+
+.stat-value--gold {
+  color: var(--gold);
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.action-row .btn {
+  padding: 7px 4px;
+  font-size: 0.78rem;
+}
+
+.selector-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.stage-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stage-pill {
+  position: relative;
+  appearance: none;
+  border: 1px solid rgba(217, 177, 92, 0.3);
+  background: rgba(16, 22, 34, 0.74);
+  color: var(--paper-dim);
+  border-radius: 10px;
+  padding: 6px 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.stage-pill.is-active {
+  background: linear-gradient(180deg, #e8a43e 0%, #bf6d21 100%);
+  border-color: #ffe39c;
+  color: #1f1106;
+}
+
+.stage-pill.is-cleared::after {
+  content: "✓";
+  position: absolute;
+  top: 2px;
+  right: 5px;
+  font-size: 0.65rem;
+  color: #ffe39c;
+}
+
+/* クリアモーダル */
+.clear-card {
+  text-align: center;
+}
+
+.clear-card h2 {
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+.clear-ornament {
+  font-size: 2.8rem;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.clear-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.clear-stats > div {
+  background: rgba(10, 14, 22, 0.58);
+  border: 1px solid rgba(217, 177, 92, 0.25);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.clear-stats span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.clear-stats strong {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+
+.clear-actions {
+  justify-content: center;
+}
+
+/* 縦向き（iPad縦 / スマホ縦） */
+@media (orientation: portrait) {
+  .chochin-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 0 28px;
+  }
+
+  .side-panel {
+    order: 1;
+    padding: 10px 12px;
+    gap: 7px;
+    border-radius: var(--radius-md);
+  }
+
+  .scene-stage {
+    order: 2;
+    border-radius: var(--radius-md);
+  }
+
+  .stage-heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stage-name {
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  .stage-goal,
+  .selector-label {
+    display: none;
+  }
+
+  .stat-box {
+    padding: 4px;
+  }
+
+  .stat-value {
+    font-size: 1.05rem;
+  }
+
+  .stage-pills {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .stage-pill {
+    padding: 5px 2px;
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .chochin-layout {
+    grid-template-columns: minmax(0, 1fr) 230px;
+    gap: 8px;
+    padding: 4px 0 18px;
+  }
+  .side-panel {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .stage-goal {
+    display: none;
+  }
+}
