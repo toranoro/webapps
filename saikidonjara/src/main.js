@@ -7,7 +7,7 @@
   var AI = NS.AI;
   var AudioFX = NS.Audio;
 
-  var APP_VERSION = '20270102-155621';
+  var APP_VERSION = '20270102-180856';
   var STORAGE_VERSION_KEY = 'saiki_donjara_version';
   var STORAGE_SETTINGS_KEY = 'saiki_donjara_settings';
   var STORAGE_STATS_KEY = 'saiki_donjara_stats';
@@ -21,6 +21,7 @@
     customTileIds: Tiles.pickRandomTileIds(18),
     copies: 5,
     wildCount: 2,
+    maxInnings: 5,          // 3 | 5
     allowPon: true,
     discardMode: 'confirm', // 'confirm' | 'instant'
     cpuSpeed: 'normal'      // 'fast' | 'normal' | 'slow'
@@ -48,6 +49,10 @@
 
   var state = {
     round: 1,
+    inning: 1,
+    half: 'top',       // 'top' (オモテ) | 'bottom' (ウラ)
+    parentSeat: 0,     // 0 (あなた) | 2 (CPU)
+    streak: 0,         // 親連荘回数
     dealer: 0,
     scores: [START_SCORE, 0, START_SCORE, 0],
     deck: [],
@@ -55,12 +60,13 @@
     melds: [[], [], [], []],
     discards: [[], [], [], []],
     turn: 0,
-    // TITLE | INIT | PLAYER_DRAW | PLAYER_TURN | CPU_TURN | RESULT | MATCH_END
+    // TITLE | DICE | INIT | PLAYER_DRAW | PLAYER_TURN | CPU_TURN | RESULT | MATCH_END
     phase: 'TITLE',
     selectedIndex: -1,
     drawnIndex: -1,
     lastDiscard: null, // { seat, tileId }
     chanceInfo: null,  // { canRon, canPon, tileId, fromSeat, ronResult }
+    pendingNext: null, // { inning, half, parentSeat, streak }
     timerId: null,
     roundToken: 0,
     wildCountInRound: 2,
@@ -179,6 +185,39 @@
     calloutTimer = setTimeout(function () {
       overlay.classList.add('hidden');
     }, 950);
+  }
+
+  var diceTimers = [];
+  var DICE_GLYPHS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+
+  function clearDiceTimers() {
+    while (diceTimers.length > 0) {
+      clearTimeout(diceTimers.pop());
+    }
+    var overlay = el('dice-overlay');
+    if (overlay) overlay.classList.add('hidden');
+  }
+
+  function getMaxInnings() {
+    return Number(settings.maxInnings) === 3 ? 3 : 5;
+  }
+
+  function getInningShortLabel() {
+    var maxI = getMaxInnings();
+    var extra = state.inning > maxI ? '延' : '';
+    var h = state.half === 'top' ? '表' : '裏';
+    return extra + state.inning + h;
+  }
+
+  function getInningFullLabel() {
+    var maxI = getMaxInnings();
+    var extra = state.inning > maxI ? '延長' : '';
+    var h = state.half === 'top' ? 'オモテ' : 'ウラ';
+    return extra + state.inning + '回' + h;
+  }
+
+  function getParentBonusPts() {
+    return 500;
   }
 
   function clearScheduled() {
@@ -528,7 +567,7 @@
     if (p.isRandom && wasSame) {
       showToast('18種をランダムに選び直しました！', 1600);
     } else if (p.isRandom) {
-      showToast('全29種からランダム18種を選びました！', 1700);
+      showToast('全36種からランダム18種を選びました！', 1700);
     } else {
       showToast(p.name + ' に設定しました', 1700);
     }
@@ -640,7 +679,7 @@
       var labelPrefix = cfg.preset === 'random18'
         ? 'ランダム18種'
         : cfg.preset === 'full'
-          ? '全29種'
+          ? '全36種'
           : cfg.preset === 'classic'
             ? '旧9地域'
             : 'カスタム' + ids.length + '種';
@@ -658,6 +697,11 @@
       customBtn.textContent = presetKey === 'custom' ? 'カスタム(' + ids.length + ')' : 'カスタム';
     }
 
+    var maxI = getMaxInnings();
+    document.querySelectorAll('.title-innings-pill').forEach(function (pill) {
+      pill.classList.toggle('is-selected', Number(pill.getAttribute('data-max-innings')) === maxI);
+    });
+
     var statsEl = el('title-stats');
     if (statsEl) {
       var achievedKinds = Object.keys(stats.achievedYaku).length;
@@ -673,6 +717,7 @@
   function showTitleScreen() {
     clearScheduled();
     clearTickTimers();
+    clearDiceTimers();
     state.roundToken++;
     state.phase = 'TITLE';
     closeAllModals();
@@ -680,17 +725,92 @@
     el('title-screen').classList.remove('hidden');
   }
 
+  function runDiceRollForParent(token) {
+    var overlay = el('dice-overlay');
+    var faceP = el('dice-face-player');
+    var faceC = el('dice-face-cpu');
+    var statusEl = el('dice-status');
+    if (!overlay || !faceP || !faceC || !statusEl) {
+      state.parentSeat = 0;
+      startNewRound(0);
+      return;
+    }
+
+    clearDiceTimers();
+    state.phase = 'DICE';
+    overlay.classList.remove('hidden');
+    faceP.classList.remove('is-win');
+    faceC.classList.remove('is-win');
+    faceP.classList.add('is-rolling');
+    faceC.classList.add('is-rolling');
+    statusEl.textContent = 'ふっとるよ〜…';
+
+    var ticks = 0;
+    function stepRoll() {
+      if (token !== state.roundToken) return;
+      ticks++;
+      var dp = 1 + Math.floor(Math.random() * 6);
+      var dc = 1 + Math.floor(Math.random() * 6);
+      faceP.textContent = DICE_GLYPHS[dp];
+      faceC.textContent = DICE_GLYPHS[dc];
+      AudioFX.playTick();
+
+      if (ticks < 8) {
+        diceTimers.push(setTimeout(stepRoll, 95));
+        return;
+      }
+
+      faceP.classList.remove('is-rolling');
+      faceC.classList.remove('is-rolling');
+
+      if (dp === dc) {
+        statusEl.textContent = 'あいこじゃ！振り直し！';
+        diceTimers.push(setTimeout(function () {
+          if (token !== state.roundToken) return;
+          runDiceRollForParent(token);
+        }, 620));
+        return;
+      }
+
+      var winner = dp > dc ? 0 : CPU_SEAT;
+      state.parentSeat = winner;
+      if (winner === 0) {
+        faceP.classList.add('is-win');
+        statusEl.textContent = 'あなたが 1回オモテの親（先攻）やで！';
+      } else {
+        faceC.classList.add('is-win');
+        statusEl.textContent = 'CPUが 1回オモテの親（先攻）やで！';
+      }
+
+      diceTimers.push(setTimeout(function () {
+        if (token !== state.roundToken) return;
+        overlay.classList.add('hidden');
+        startNewRound(winner);
+      }, 920));
+    }
+
+    diceTimers.push(setTimeout(stepRoll, 80));
+  }
+
   function startNewMatch() {
     AudioFX.unlock();
     AudioFX.playSelect();
+    clearScheduled();
+    clearTickTimers();
+    clearDiceTimers();
+    state.roundToken++;
     el('title-screen').classList.add('hidden');
     state.round = 1;
+    state.inning = 1;
+    state.half = 'top';
+    state.streak = 0;
+    state.pendingNext = null;
     state.scores = [START_SCORE, 0, START_SCORE, 0];
     setOdometer('odometer-0', START_SCORE, false);
     setOdometer('odometer-2', START_SCORE, false);
     setOdometer('res-odometer-0', START_SCORE, false);
     setOdometer('res-odometer-2', START_SCORE, false);
-    startNewRound(0);
+    runDiceRollForParent(state.roundToken);
   }
 
   /* ========== ゲーム進行ロジック（2人打ち・手動ツモ・気づき制） ========== */
@@ -930,6 +1050,86 @@
     }
   }
 
+  function computeNextInningOutcome(winner, isColdGame) {
+    // 0点コールド終了
+    if (isColdGame) {
+      return {
+        isMatchEnd: true,
+        endReason: 'cold',
+        outcomeLabel: 'コールド勝ち！',
+        pendingNext: null
+      };
+    }
+
+    // 親が勝ったら連荘（同じ回・オモテ/ウラ続行）
+    if (winner >= 0 && winner === state.parentSeat) {
+      return {
+        isMatchEnd: false,
+        endReason: '',
+        outcomeLabel: '連荘！ ' + getInningFullLabel() + ' 続行',
+        pendingNext: {
+          inning: state.inning,
+          half: state.half,
+          parentSeat: state.parentSeat,
+          streak: state.streak + 1
+        }
+      };
+    }
+
+    // 子が勝った or 山切れ引き分け（テンポ重視） → 攻守交代
+    var maxI = getMaxInnings();
+    var otherSeat = state.parentSeat === 0 ? CPU_SEAT : 0;
+
+    if (state.half === 'top') {
+      // 最終回（または延長回）オモテ終了時点で、ウラ側がすでにリードなら即ゲームセット
+      if (state.inning >= maxI && state.scores[otherSeat] > state.scores[state.parentSeat]) {
+        return {
+          isMatchEnd: true,
+          endReason: 'walkoff',
+          outcomeLabel: 'ゲームセット！（ウラの攻撃なし）',
+          pendingNext: null
+        };
+      }
+      return {
+        isMatchEnd: false,
+        endReason: '',
+        outcomeLabel: '攻守交代 → ' + (state.inning > maxI ? '延長' : '') + state.inning + '回ウラ',
+        pendingNext: {
+          inning: state.inning,
+          half: 'bottom',
+          parentSeat: otherSeat,
+          streak: 0
+        }
+      };
+    }
+
+    // ウラ終了
+    if (state.inning >= maxI && state.scores[0] !== state.scores[CPU_SEAT]) {
+      return {
+        isMatchEnd: true,
+        endReason: 'innings',
+        outcomeLabel: 'ゲームセット！',
+        pendingNext: null
+      };
+    }
+
+    var nextInning = state.inning + 1;
+    var isExtra = nextInning > maxI;
+    return {
+      isMatchEnd: false,
+      endReason: '',
+      outcomeLabel: isExtra
+        ? '同点！ 延長' + nextInning + '回オモテへ！'
+        : '攻守交代 → ' + nextInning + '回オモテ',
+      pendingNext: {
+        inning: nextInning,
+        half: 'top',
+        parentSeat: otherSeat,
+        streak: 0
+      }
+    };
+  }
+
   function handleWin(winner, callLabel, winRes, ronInfo) {
     clearScheduled();
     state.chanceInfo = null;
@@ -939,7 +1139,9 @@
     }
 
     var loser = winner === 0 ? CPU_SEAT : 0;
-    var rawPts = winRes.totalScore;
+    var isParentWin = winner === state.parentSeat;
+    var parentBonus = isParentWin ? getParentBonusPts() : 0;
+    var rawPts = winRes.totalScore + parentBonus;
     var transferPts = Math.min(rawPts, state.scores[loser]);
 
     var prevPlayer = state.scores[0];
@@ -947,8 +1149,10 @@
     state.scores[winner] += transferPts;
     state.scores[loser] -= transferPts;
 
-    var isMatchEnd = state.scores[0] <= 0 || state.scores[CPU_SEAT] <= 0;
-    state.phase = isMatchEnd ? 'MATCH_END' : 'RESULT';
+    var isColdGame = state.scores[0] <= 0 || state.scores[CPU_SEAT] <= 0;
+    var outcome = computeNextInningOutcome(winner, isColdGame);
+    state.pendingNext = outcome.pendingNext;
+    state.phase = outcome.isMatchEnd ? 'MATCH_END' : 'RESULT';
 
     AudioFX.playWin();
     showCallout(callLabel);
@@ -971,22 +1175,24 @@
       state.scores[CPU_SEAT] > prevCpu ? 'is-gain' : state.scores[CPU_SEAT] < prevCpu ? 'is-loss' : '');
 
     schedule(function () {
-      openResultModal(winner, callLabel, winRes, ronInfo, transferPts, prevPlayer, prevCpu, isMatchEnd);
+      openResultModal(winner, callLabel, winRes, ronInfo, transferPts, prevPlayer, prevCpu, outcome, parentBonus);
     }, 950);
   }
 
   function handleDrawGame() {
     clearScheduled();
-    state.phase = 'RESULT';
     state.chanceInfo = null;
     AudioFX.playDrawGame();
     stats.plays += 1;
     saveJSON(STORAGE_STATS_KEY, stats);
+    var outcome = computeNextInningOutcome(-1, false);
+    state.pendingNext = outcome.pendingNext;
+    state.phase = outcome.isMatchEnd ? 'MATCH_END' : 'RESULT';
     renderAll();
-    openResultModal(-1, 'おしまい', null, null, 0, state.scores[0], state.scores[CPU_SEAT], false);
+    openResultModal(-1, 'おしまい', null, null, 0, state.scores[0], state.scores[CPU_SEAT], outcome, 0);
   }
 
-  function openResultModal(winner, callLabel, winRes, ronInfo, transferPts, prevPlayer, prevCpu, isMatchEnd) {
+  function openResultModal(winner, callLabel, winRes, ronInfo, transferPts, prevPlayer, prevCpu, outcome, parentBonus) {
     var titleEl = el('result-title');
     var winnerEl = el('result-winner');
     var yakuBox = el('result-yaku-box');
@@ -997,19 +1203,35 @@
     var btnNext = el('btn-next-round');
 
     handBox.innerHTML = '';
+    var isMatchEnd = !!(outcome && outcome.isMatchEnd);
+    var matchWinnerText = state.scores[0] > state.scores[CPU_SEAT]
+      ? '勝負あり！あなたの勝ち！'
+      : '勝負あり！CPUの勝ち';
+    var nextLabel = 'つぎへ (Enter)';
+    if (isMatchEnd) {
+      nextLabel = 'もう一回！ (Enter)';
+    } else if (outcome && outcome.pendingNext) {
+      var pn = outcome.pendingNext;
+      if (winner >= 0 && winner === state.parentSeat) {
+        nextLabel = '連荘でつぎへ (Enter)';
+      } else {
+        var extraTag = pn.inning > getMaxInnings() ? '延長' : '';
+        nextLabel = extraTag + pn.inning + '回' + (pn.half === 'top' ? 'オモテへ (Enter)' : 'ウラへ (Enter)');
+      }
+    }
 
     if (winner < 0) {
-      titleEl.textContent = 'おしまい（引き分け）';
+      titleEl.textContent = isMatchEnd ? matchWinnerText : getInningFullLabel() + ' おしまい（引き分け）';
       winnerEl.classList.remove('hidden');
-      winnerEl.textContent = '山の牌がなくなりました';
+      winnerEl.textContent = '山の牌がなくなりました' + (outcome && outcome.outcomeLabel ? ' — ' + outcome.outcomeLabel : '');
       yakuBox.classList.add('hidden');
       if (shapeBadge) shapeBadge.classList.add('hidden');
-      btnNext.textContent = 'つぎへ (Enter)';
+      btnNext.textContent = nextLabel;
     } else {
       var who = winner === 0 ? 'あなた' : 'CPU';
       titleEl.textContent = isMatchEnd
-        ? (winner === 0 ? '勝負あり！あなたの完全勝利！' : '勝負あり！CPUの勝ち')
-        : who + ' の「' + callLabel + '」';
+        ? (outcome.endReason === 'cold' ? 'コールド' : '') + matchWinnerText
+        : getInningFullLabel() + ' — ' + who + ' の「' + callLabel + '」';
       winnerEl.classList.add('hidden');
       winnerEl.textContent = '';
       yakuBox.classList.remove('hidden');
@@ -1018,10 +1240,21 @@
         shapeBadge.textContent = '完成形: ' + (winRes.shapeLabel || shapeKey);
         shapeBadge.className = 'result-shape-badge shape-' + shapeKey;
       }
-      yakuName.textContent = winRes.yaku.name + '  ' + formatPts(winRes.totalScore) + '点';
-      breakdown.textContent = transferPts < winRes.totalScore
-        ? '相手の持ち点ぜんぶ（' + formatPts(transferPts) + '点）獲得！'
-        : winRes.yaku.condition;
+      var finalPts = winRes.totalScore + (parentBonus || 0);
+      yakuName.textContent = winRes.yaku.name + '  ' + formatPts(finalPts) + '点';
+      var parts = [];
+      if (parentBonus > 0) {
+        parts.push('役 ' + formatPts(winRes.totalScore) + '点 ＋ 親加算 +' + formatPts(parentBonus) + '点');
+      } else {
+        parts.push(winRes.yaku.condition);
+      }
+      if (transferPts < finalPts) {
+        parts.push('相手の持ち点ぜんぶ獲得！');
+      }
+      if (outcome && outcome.outcomeLabel) {
+        parts.push(outcome.outcomeLabel);
+      }
+      breakdown.textContent = parts.join(' ／ ');
 
       state.melds[winner].forEach(function (m) {
         var grp = document.createElement('div');
@@ -1040,7 +1273,7 @@
         handBox.appendChild(Tiles.createTileNode(tid, { size: 'result', drawn: isWinTile }));
       });
 
-      btnNext.textContent = isMatchEnd ? 'もう一回！ (Enter)' : 'つぎへ (Enter)';
+      btnNext.textContent = nextLabel;
     }
 
     // リザルト内オドメーターも直前値からクルクル回転！
@@ -1063,7 +1296,15 @@
 
   /* ========== 盤面描画 ========== */
   function renderAll() {
-    el('round-label').textContent = '第' + state.round + '戦';
+    el('round-label').textContent = getInningFullLabel() + ' / 全' + getMaxInnings() + '回' + (state.streak > 0 ? '（' + state.streak + '連荘）' : '');
+    var inningBadge = el('inning-badge');
+    if (inningBadge) {
+      inningBadge.textContent = getInningShortLabel();
+    }
+    var pBadge0 = el('parent-badge-0');
+    var pBadge2 = el('parent-badge-2');
+    if (pBadge0) pBadge0.classList.toggle('hidden', state.parentSeat !== 0);
+    if (pBadge2) pBadge2.classList.toggle('hidden', state.parentSeat !== CPU_SEAT);
 
     // スコア（通常再描画は即座反映、勝負決着時は handleWin が回転アニメを実行）
     if (state.phase !== 'RESULT' && state.phase !== 'MATCH_END') {
@@ -1366,7 +1607,7 @@
     var groups = [
       { title: '旧9地域（9種・地名覚えのコア）', list: Tiles.REGIONS },
       { title: '名物・グルメ（9種）', list: Tiles.MEIBUTSU_TILES },
-      { title: '名所・スポット・島（11種）', list: Tiles.MEISHO_TILES },
+      { title: '名所・スポット・島（18種）', list: Tiles.MEISHO_TILES },
       { title: 'オールマイティ（3種）', list: Tiles.WILD_TILES }
     ];
     groups.forEach(function (grp) {
@@ -1410,7 +1651,7 @@
     [
       { title: '旧9地域（9種）', list: Tiles.REGIONS },
       { title: '名物・グルメ（9種）', list: Tiles.MEIBUTSU_TILES },
-      { title: '名所・スポット・島（11種）', list: Tiles.MEISHO_TILES }
+      { title: '名所・スポット・島（18種）', list: Tiles.MEISHO_TILES }
     ].forEach(function (grp) {
       var heading = document.createElement('h3');
       heading.className = 'catalog-group-title';
@@ -1444,6 +1685,7 @@
 
   function syncSettingsUI() {
     var deckCfg = getActiveDeckConfig();
+    if (el('opt-max-innings')) el('opt-max-innings').value = String(getMaxInnings());
     el('opt-deck-preset').value = deckCfg.preset;
     el('selected-deck-count').textContent = String(deckCfg.tileIds.length);
     el('opt-copies').value = String(deckCfg.copies);
@@ -1493,6 +1735,18 @@
         AudioFX.unlock();
         AudioFX.playSelect();
         applyDeckPreset(pill.getAttribute('data-deck-preset'));
+      });
+    });
+
+    document.querySelectorAll('.title-innings-pill').forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        AudioFX.unlock();
+        AudioFX.playSelect();
+        settings.maxInnings = Number(pill.getAttribute('data-max-innings')) === 3 ? 3 : 5;
+        saveJSON(STORAGE_SETTINGS_KEY, settings);
+        syncSettingsUI();
+        renderTitleScreen();
+        showToast(settings.maxInnings + '回戦モードにしました', 1500);
       });
     });
 
@@ -1591,12 +1845,27 @@
         startNewMatch();
       } else {
         state.round += 1;
-        startNewRound(state.dealer === 0 ? CPU_SEAT : 0);
+        if (state.pendingNext) {
+          state.inning = state.pendingNext.inning;
+          state.half = state.pendingNext.half;
+          state.parentSeat = state.pendingNext.parentSeat;
+          state.streak = state.pendingNext.streak;
+          state.pendingNext = null;
+        }
+        startNewRound(state.parentSeat);
       }
     });
     el('btn-reset-match').addEventListener('click', startNewMatch);
 
     // 設定変更
+    if (el('opt-max-innings')) {
+      el('opt-max-innings').addEventListener('change', function (e) {
+        settings.maxInnings = Number(e.target.value) === 3 ? 3 : 5;
+        saveJSON(STORAGE_SETTINGS_KEY, settings);
+        renderTitleScreen();
+        showToast('次の試合から' + settings.maxInnings + '回戦になります');
+      });
+    }
     el('opt-deck-preset').addEventListener('change', function (e) {
       applyDeckPreset(e.target.value);
     });

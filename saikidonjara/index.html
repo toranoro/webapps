@@ -15,11 +15,11 @@
   <meta name="description" content="大分県佐伯市の旧9地域・名物・名所を牌にした2人対戦ご当地ゲーム「さいきいいじゃん」">
   <title>さいきいいじゃん — 佐伯9地域ご当地ゲーム</title>
 
-  <link rel="manifest" href="manifest.webmanifest?v=20270102-155621">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20270102-155621">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20270102-155621">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20270102-155621">
-  <link rel="stylesheet" href="style.css?v=20270102-155621">
+  <link rel="manifest" href="manifest.webmanifest?v=20270102-180856">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg?v=20270102-180856">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=20270102-180856">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png?v=20270102-180856">
+  <link rel="stylesheet" href="style.css?v=20270102-180856">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -42,7 +42,7 @@
           <button id="btn-fullscreen" class="drawer-item" type="button">⛶ 全画面表示</button>
           <button id="btn-sound" class="drawer-item" type="button"><span id="sound-icon">🔊</span> <span id="sound-label">効果音：オン</span></button>
           <button id="btn-help" class="drawer-item" type="button">？ 役・全牌ガイド＆図鑑</button>
-          <a class="drawer-item" href="manual/index.html?v=20270102-155621" target="_blank" rel="noopener noreferrer">📖 オンラインマニュアル ↗</a>
+          <a class="drawer-item" href="manual/index.html?v=20270102-180856" target="_blank" rel="noopener noreferrer">📖 オンラインマニュアル ↗</a>
           <button id="btn-settings" class="drawer-item" type="button">⚙ 設定・牌セット変更</button>
           <hr class="drawer-sep">
           <button id="btn-drawer-new" class="drawer-item" type="button">↻ 新しい試合（10,000点〜）</button>
@@ -65,20 +65,22 @@
           <div id="river-2" class="discard-river discard-river-cpu" data-draw-tap="1"></div>
         </section>
 
-        <!-- 中央帯：左に2行スコア（CPU／あなた）、右にヒントメッセージ -->
+        <!-- 中央帯：左に2行スコア（CPU／あなた）、右にイニング＋ヒントメッセージ -->
         <section class="center-bar" data-draw-tap="1" aria-label="点数とヒント">
           <div class="score-stack">
             <div id="score-box-cpu" class="score-pill score-cpu">
-              <span class="sp-name">CPU</span>
+              <span class="sp-name">CPU<span id="parent-badge-2" class="parent-badge hidden">親</span></span>
               <span id="odometer-2" class="odometer" aria-live="polite"></span>
               <span class="sp-unit">点</span>
             </div>
             <div id="score-box-player" class="score-pill score-player">
-              <span class="sp-name">あなた</span>
+              <span class="sp-name">あなた<span id="parent-badge-0" class="parent-badge hidden">親</span></span>
               <span id="odometer-0" class="odometer" aria-live="polite"></span>
               <span class="sp-unit">点</span>
             </div>
           </div>
+
+          <span id="inning-badge" class="inning-badge" aria-live="polite">1表</span>
 
           <div id="hint-corner" class="hint-corner" aria-live="polite">
             <span id="hint-text" class="hint-text">さいきいいじゃん</span>
@@ -125,9 +127,15 @@
         <div class="title-action-col">
           <div class="title-deck-group" role="group" aria-label="牌セット選択">
             <button class="title-deck-pill is-selected" type="button" data-deck-preset="random18">18種ランダム</button>
-            <button class="title-deck-pill" type="button" data-deck-preset="full">全29種</button>
+            <button class="title-deck-pill" type="button" data-deck-preset="full">全36種</button>
             <button class="title-deck-pill" type="button" data-deck-preset="classic">9地域のみ</button>
             <button id="btn-title-custom-deck" class="title-deck-pill" type="button" data-deck-preset="custom">カスタム</button>
+          </div>
+
+          <div class="title-innings-group" role="group" aria-label="回数選択">
+            <span class="title-innings-label">試合数：</span>
+            <button class="title-innings-pill" type="button" data-max-innings="3">3回戦（サクッと）</button>
+            <button class="title-innings-pill is-selected" type="button" data-max-innings="5">5回戦（標準）</button>
           </div>
 
           <button id="btn-title-start" class="title-start-btn" type="button">対局スタート</button>
@@ -137,7 +145,7 @@
           <div class="title-utility-row">
             <button id="btn-title-help" class="title-util-btn" type="button">？ 役・図鑑</button>
             <button id="btn-title-settings" class="title-util-btn" type="button">⚙ 設定</button>
-            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20270102-155621" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
+            <a id="link-title-manual" class="title-util-btn" href="manual/index.html?v=20270102-180856" target="_blank" rel="noopener noreferrer">📖 マニュアル</a>
             <button id="btn-title-fullscreen" class="title-util-btn" type="button">⛶ 全画面</button>
             <button id="btn-title-install" class="title-util-btn title-util-accent hidden" type="button">⬇ 導入</button>
           </div>
@@ -153,6 +161,25 @@
     <!-- 演出コールオーバーレイ（できたで！・もろうた！・くーださい！） -->
     <div id="callout-overlay" class="callout-overlay hidden" aria-hidden="true">
       <div id="callout-text" class="callout-text"></div>
+    </div>
+
+    <!-- 先攻決め自動サイコロオーバーレイ -->
+    <div id="dice-overlay" class="dice-overlay hidden" role="dialog" aria-modal="true" aria-label="サイコロで先攻ぎめ">
+      <div class="dice-card">
+        <div class="dice-title">サイコロで先攻ぎめ！</div>
+        <div class="dice-row">
+          <div class="dice-player">
+            <div class="dice-who">あなた</div>
+            <div id="dice-face-player" class="dice-face">⚀</div>
+          </div>
+          <div class="dice-vs">VS</div>
+          <div class="dice-player">
+            <div class="dice-who">CPU</div>
+            <div id="dice-face-cpu" class="dice-face">⚀</div>
+          </div>
+        </div>
+        <div id="dice-status" class="dice-status">ふっとるよ〜…</div>
+      </div>
     </div>
 
     <!-- トースト通知 -->
@@ -212,7 +239,10 @@
             <div class="guide-section">
               <h3>基本ルール（2人対戦・10,000点奪い合い）</h3>
               <ul class="guide-list">
-                <li><strong>あなた vs CPU</strong> の2人対戦で、お互い <strong>10,000点</strong> からスタートします。勝つと相手の点数を奪え、どちらかが <strong>0点</strong> になったら勝負あり！</li>
+                <li><strong>あなた vs CPU</strong> の2人対戦（<strong>3回戦 / 5回戦</strong>選択）で、お互い <strong>10,000点</strong> からスタートします。</li>
+                <li>試合開始時に<strong>自動でサイコロ</strong>を振り、目の大きい方が<strong>1回オモテの親（先攻）</strong>になります（あいこは振り直し）。</li>
+                <li><strong>親があがると +500点ボーナス＆連荘（同じ回続行）</strong>！子があがるか、山切れ引き分けになると<strong>攻守交代</strong>（オモテ → ウラ → 次の回）します。</li>
+                <li>どちらかが <strong>0点</strong> になったらコールド終了！最終回オモテ終了時にウラの人がリードしていたらゲームセット、最終回ウラで同点なら<strong>延長戦（サドンデス）</strong>です。</li>
                 <li>自分の番では、手牌右端の白点線枠<strong>「タップしてな」</strong>をタップするか、<strong>Enterキー</strong>／<strong>空白部分タップ</strong> で山から1枚引き、不要な1枚を捨てます。</li>
                 <li>捨てた後は自動で綺麗に並び直されます（引いた牌は右端に少し離れて表示）。</li>
                 <li><strong>4つの完成形</strong>のいずれかを揃えるとあがりです（複数成立時は最高得点を自動採用）：
@@ -239,7 +269,7 @@
               </ul>
             </div>
             <div class="guide-section">
-              <a class="manual-link-btn" href="manual/index.html?v=20270102-155621" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
+              <a class="manual-link-btn" href="manual/index.html?v=20270102-180856" target="_blank" rel="noopener noreferrer">オンラインマニュアルを開く ↗</a>
             </div>
           </div>
 
@@ -249,7 +279,7 @@
           </div>
 
           <div id="tab-regions" class="tab-panel hidden">
-            <p class="guide-note">旧9地域（9種）・名物（9種）・名所／島（11種）・オールマイティ（3種）の全32種から選んで遊べます。</p>
+            <p class="guide-note">旧9地域（9種）・名物（9種）・名所／島（18種）・オールマイティ（3種）の全39種から選んで遊べます。</p>
             <div id="regions-grid"></div>
           </div>
         </div>
@@ -268,10 +298,17 @@
         </div>
         <div class="modal-body scrollable-area">
           <div class="setting-row">
+            <label for="opt-max-innings">試合回数（野球式）</label>
+            <select id="opt-max-innings">
+              <option value="3">3回戦（サクッと）</option>
+              <option value="5">5回戦（標準）</option>
+            </select>
+          </div>
+          <div class="setting-row">
             <label for="opt-deck-preset">使用する牌セット</label>
             <select id="opt-deck-preset">
               <option value="random18">ランダム18種（毎回抽選）</option>
-              <option value="full">もりだくさん（全29種・各4枚）</option>
+              <option value="full">もりだくさん（全36種・各4枚）</option>
               <option value="classic">9地域クラシック（9種・各9枚）</option>
               <option value="custom">カスタム選択…</option>
             </select>
@@ -324,7 +361,7 @@
             <button id="btn-purge-cache" class="modal-btn secondary" type="button">キャッシュ削除再読込</button>
             <button id="btn-reset-stats" class="modal-btn danger" type="button">戦績・図鑑を初期化</button>
           </div>
-          <div class="version-info">ビルド版: <span id="app-version-label">20270102-155621</span></div>
+          <div class="version-info">ビルド版: <span id="app-version-label">20270102-180856</span></div>
         </div>
         <div class="modal-footer">
           <button class="modal-btn primary" type="button" data-close="modal-settings">完了</button>
@@ -340,7 +377,7 @@
           <button class="modal-close" type="button" data-close="modal-deck" aria-label="閉じる">✕</button>
         </div>
         <div class="deck-toolbar">
-          <button id="btn-deck-all" class="modal-btn secondary btn-compact" type="button">全29種</button>
+          <button id="btn-deck-all" class="modal-btn secondary btn-compact" type="button">全36種</button>
           <button id="btn-deck-balanced" class="modal-btn secondary btn-compact" type="button">ランダム18種</button>
           <button id="btn-deck-regions" class="modal-btn secondary btn-compact" type="button">9地域のみ</button>
           <span id="deck-picker-status" class="deck-picker-status">選択中: 18種</span>
@@ -404,7 +441,7 @@
         <div class="modal-body scrollable-area">
           <div class="guide-section">
             <h3>さいきいいじゃん（佐伯9地域ご当地ゲーム）</h3>
-            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20270102-155621</code></p>
+            <p class="guide-note">ビルドバージョン: <code id="license-version-label">20270102-180856</code></p>
             <p class="guide-note">外部ライブラリ・外部フレームワーク不使用の HTML5 / CSS3 / Vanilla JavaScript（Web Audio API・インラインSVG）構成です。</p>
           </div>
           <div class="guide-section">
@@ -431,12 +468,16 @@ SOFTWARE.</pre>
           </div>
           <div class="guide-section">
             <h3>図柄作成の参考資料・出典</h3>
-            <p class="guide-note">全32種類の牌は、すべて統一デザインの<strong>オリジナル・インラインSVGイラスト</strong>です。以下の写真・地図をモチーフの参考資料として参照しています。</p>
+            <p class="guide-note">全39種類の牌は、すべて統一デザインの<strong>オリジナル・インラインSVGイラスト</strong>です。以下の写真・地図をモチーフの参考資料として参照しています。</p>
             <ul class="guide-list credit-list">
               <li>
                 <strong>佐伯市観光ナビ</strong><br>
                 <a class="credit-link" href="https://www.visit-saiki.jp/" target="_blank" rel="noopener noreferrer">https://www.visit-saiki.jp/</a><br>
                 参考対象：伊勢海老料理（活き造り）／くじゃく／雪ん子寿司／藤河内渓谷／元猿海岸／波当津海岸／空の公園のあじさい／直川カブトムシモニュメント／間越海岸／岩屋の千本桜／五丁の市とジョーヤラ船
+              </li>
+              <li>
+                <strong>ユーザー提供写真（佐伯市各地の風景）</strong><br>
+                参考対象：屋形島／大島／水の子灯台／彦岳／尺間山／元越山
               </li>
               <li>
                 <strong>佐伯市立本匠中学校 ホームページ</strong><br>
@@ -459,11 +500,11 @@ SOFTWARE.</pre>
     </div>
   </div>
 
-  <script defer src="assets/tiles/custom-tiles.js?v=20270102-155621"></script>
-  <script defer src="src/tiles.js?v=20270102-155621"></script>
-  <script defer src="src/yaku.js?v=20270102-155621"></script>
-  <script defer src="src/ai.js?v=20270102-155621"></script>
-  <script defer src="src/audio.js?v=20270102-155621"></script>
-  <script defer src="src/main.js?v=20270102-155621"></script>
+  <script defer src="assets/tiles/custom-tiles.js?v=20270102-180856"></script>
+  <script defer src="src/tiles.js?v=20270102-180856"></script>
+  <script defer src="src/yaku.js?v=20270102-180856"></script>
+  <script defer src="src/ai.js?v=20270102-180856"></script>
+  <script defer src="src/audio.js?v=20270102-180856"></script>
+  <script defer src="src/main.js?v=20270102-180856"></script>
 </body>
 </html>

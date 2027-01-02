@@ -142,8 +142,8 @@
     {
       id: 's_mizunoko', name: '水の子灯台', tileLabel: '水の子灯台', reading: 'みずのこじまとうだい',
       category: 'meisho', catLabel: '名所', color: '#334155', dark: '#0f172a', bg: '#f1f5f9',
-      motif: '水の子島灯台',
-      desc: '豊後水道のど真ん中に立つ石造りの歴史的灯台。白と黒の縞模様が荒海に堂々と映える。'
+      motif: '水の子島灯台', sourceName: '参考：ユーザー提供写真',
+      desc: '豊後水道のど真ん中に立つ石造りの歴史的灯台。白と黒の縞模様が青い海と空に堂々と映える。'
     },
     {
       id: 's_kabuto_mon', name: '直川カブトムシモニュメント', tileLabel: 'カブト像', reading: 'なおかわかぶとむしもにゅめんと',
@@ -174,6 +174,48 @@
       category: 'meisho', catLabel: '島', color: '#0d9488', dark: '#115e59', bg: '#f0fdfa',
       motif: '大入島（地理院地図イメージ）', sourceName: '参考：国土地理院 地理院地図',
       desc: '佐伯港からフェリーですぐのひょうたん型の島。オルレコースや自然豊かな漁村風景が魅力。'
+    },
+    {
+      id: 's_fukashima', name: '深島', tileLabel: '深島', reading: 'ふかしま',
+      category: 'meisho', catLabel: '島', color: '#f97316', dark: '#9a3412', bg: '#fff7ed',
+      motif: '深島の猫と深島みそ',
+      desc: '蒲江から船で渡る小さな離島。人懐っこい「猫の島」と伝統の麦みそ「深島みそ」で有名。'
+    },
+    {
+      id: 's_yakatajima', name: '屋形島', tileLabel: '屋形島', reading: 'やかたじま',
+      category: 'meisho', catLabel: '島', color: '#d97706', dark: '#92400e', bg: '#fffbeb',
+      motif: '屋形島のヒオウギ貝の浜辺', sourceName: '参考：ユーザー提供写真',
+      desc: '蒲江沖に浮かぶ静かな島。色とりどりの特産「ヒオウギ貝」の貝殻が砂浜を鮮やかに彩る。'
+    },
+    {
+      id: 's_oshimaisland', name: '大島', tileLabel: '大島', reading: 'おおしま',
+      category: 'meisho', catLabel: '島', color: '#0284c7', dark: '#0c4a6e', bg: '#f0f9ff',
+      motif: '大島の海食洞と漁業の海', sourceName: '参考：ユーザー提供写真',
+      desc: '鶴見半島の先に浮かぶ漁業が盛んな島。青い海に突き出した緑の岬と特徴的な海食洞のアーチが見どころ。'
+    },
+    {
+      id: 's_hikodake', name: '彦岳', tileLabel: '彦岳', reading: 'ひこだけ',
+      category: 'meisho', catLabel: '名所', color: '#475569', dark: '#1e293b', bg: '#f8fafc',
+      motif: '彦岳から望むリアス式海岸の絶景', sourceName: '参考：ユーザー提供写真',
+      desc: '佐伯市北部の名峰。山頂付近からは光る佐伯湾と連なる島々、リアス式海岸の大パノラマが広がる。'
+    },
+    {
+      id: 's_shakumasan', name: '尺間山', tileLabel: '尺間山', reading: 'しゃくまさん',
+      category: 'meisho', catLabel: '名所', color: '#16a34a', dark: '#14532d', bg: '#f0fdf4',
+      motif: '尺間山からの眺望', sourceName: '参考：ユーザー提供写真',
+      desc: '信仰と展望の山。山頂から眼下の山々と高架道路、青い佐伯湾・島影までを一望できる絶景スポット。'
+    },
+    {
+      id: 's_motogoesan', name: '元越山', tileLabel: '元越山', reading: 'もとごえさん',
+      category: 'meisho', catLabel: '名所', color: '#0369a1', dark: '#0c4a6e', bg: '#f0f9ff',
+      motif: '元越山の石碑と絶景', sourceName: '参考：ユーザー提供写真',
+      desc: '山頂の御影石の石碑が印象的な名山。豊後水道の水平線と連なる半島・島々を望む爽快な景色が魅力。'
+    },
+    {
+      id: 's_haitatesan', name: '佩楯山', tileLabel: '佩楯山', reading: 'はいたてさん',
+      category: 'meisho', catLabel: '名所', color: '#15803d', dark: '#14532d', bg: '#f0fdf4',
+      motif: '本匠の佩楯山（イメージ）',
+      desc: '本匠にそびえる堂々とした山容の佩楯山。深い緑の稜線と雲海、清流・番匠川の谷を見渡すシンボル。'
     }
   ];
 
@@ -231,7 +273,7 @@
       id: 'random18',
       name: 'ランダム18種',
       shortName: '18種ランダム',
-      desc: '全29種から毎回ランダムに18種を選出（各5枚・万能2枚＝計92枚）',
+      desc: '全36種から毎回ランダムに18種を選出（各5枚・万能2枚＝計92枚）',
       copies: 5,
       wildCount: 2,
       isRandom: true,
@@ -243,9 +285,9 @@
     },
     full: {
       id: 'full',
-      name: 'もりだくさん（全29種）',
-      shortName: '29種',
-      desc: '9地域＋名物9種＋名所11種すべて（各4枚・万能2枚＝計118枚）',
+      name: 'もりだくさん（全36種）',
+      shortName: '36種',
+      desc: '9地域＋名物9種＋名所・島18種すべて（各4枚・万能2枚＝計146枚）',
       copies: 4,
       wildCount: 2,
       tileIds: NORMAL_IDS.slice()
@@ -945,19 +987,204 @@
 
       case 's_mizunoko':
         return (
-          '<rect x="9" y="28" width="62" height="44" rx="3" fill="#e2e8f0"/>' +
-          '<rect x="9" y="68" width="62" height="22" rx="4" fill="#1e3a8a"/>' +
-          '<path d="M12 76 Q26 71 40 76 Q54 81 68 76" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>' +
-          // 岩礁
-          '<path d="M24 72 L30 62 L50 62 L56 72 Z" fill="#475569"/>' +
-          // 白黒シマシマの水の子島灯台
-          '<polygon points="34,63 46,63 43,35 37,35" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>' +
-          '<rect x="35.6" y="45" width="8.8" height="6.5" fill="#0f172a"/>' +
-          '<rect x="34.5" y="57" width="11" height="5.5" fill="#0f172a"/>' +
-          '<rect x="36.5" y="30" width="7" height="5" fill="#fde047" stroke="#0f172a" stroke-width="1.3"/>' +
-          '<path d="M35 30 Q40 25 45 30 Z" fill="#0f172a"/>' +
-          '<polygon points="40,32.5 10,28 10,38" fill="#fef08a" opacity="0.5"/>' +
-          '<polygon points="40,32.5 70,28 70,38" fill="#fef08a" opacity="0.5"/>'
+          '<defs>' +
+            '<linearGradient id="sd-mz-sky" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#93c5fd"/>' +
+              '<stop offset="100%" stop-color="#e0f2fe"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="9" y="28" width="62" height="50" rx="3" fill="url(#sd-mz-sky)"/>' +
+          '<rect x="9" y="76" width="62" height="14" rx="4" fill="#1d4ed8"/>' +
+          '<path d="M9 82 Q24 78 39 82 Q55 86 71 81" fill="none" stroke="#bfdbfe" stroke-width="1.8"/>' +
+          // 岩礁の島
+          '<path d="M10 81 L18 68 L30 66 L54 66 L64 73 L71 81 Z" fill="#8b7355" stroke="#4a3728" stroke-width="1"/>' +
+          '<path d="M14 81 L22 71 L38 72 L56 71 L68 81 Z" fill="#a08968" opacity="0.75"/>' +
+          // 白い付属舎・コンクリート基礎階段
+          '<rect x="26" y="55" width="14" height="12" rx="1" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>' +
+          '<polygon points="34,67 44,67 46,81 30,81" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>' +
+          // 象徴的な白黒ストライプ灯台
+          '<polygon points="37,66 49,66 46,35 40,35" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>' +
+          '<rect x="38.5" y="42.5" width="9" height="6.2" fill="#0f172a"/>' +
+          '<rect x="37.5" y="55" width="11" height="6.2" fill="#0f172a"/>' +
+          '<rect x="39.5" y="31.5" width="7" height="3.8" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>' +
+          '<path d="M39 31.5 Q43 27 47 31.5 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1"/>'
+        );
+
+      case 's_fukashima':
+        return (
+          '<rect x="9" y="28" width="62" height="30" rx="3" fill="#bae6fd"/>' +
+          '<rect x="9" y="56" width="62" height="34" rx="4" fill="#0ea5e9"/>' +
+          // 遠くの深島
+          '<path d="M12 58 Q28 42 48 48 Q60 51 69 58 Z" fill="#15803d"/>' +
+          '<path d="M10 66 Q26 62 42 66 Q58 70 70 65" fill="none" stroke="#e0f2fe" stroke-width="1.8"/>' +
+          // 砂浜・桟橋
+          '<path d="M9 90 L9 74 Q40 69 71 74 L71 90 Z" fill="#fde68a"/>' +
+          // 深島の猫（お座りシルエット・茶トラ風）
+          '<polygon points="21,62 24,55 28,60" fill="#fb923c" stroke="#7c2d12" stroke-width="1"/>' +
+          '<polygon points="31,60 35,55 37,62" fill="#fb923c" stroke="#7c2d12" stroke-width="1"/>' +
+          '<circle cx="29" cy="65" r="8" fill="#fdba74" stroke="#7c2d12" stroke-width="1.2"/>' +
+          '<ellipse cx="29" cy="79" rx="9" ry="9" fill="#fb923c" stroke="#7c2d12" stroke-width="1.2"/>' +
+          '<path d="M36 81 Q43 79 42 73" fill="none" stroke="#ea580c" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="26" cy="64" r="1.2" fill="#1f2937"/>' +
+          '<circle cx="32" cy="64" r="1.2" fill="#1f2937"/>' +
+          '<path d="M27 67 Q29 69 31 67" fill="none" stroke="#7c2d12" stroke-width="1"/>' +
+          // 深島みその木樽
+          '<rect x="49" y="68" width="16" height="17" rx="3" fill="#b45309" stroke="#451a03" stroke-width="1.3"/>' +
+          '<ellipse cx="57" cy="68" rx="8" ry="3" fill="#d97706" stroke="#451a03" stroke-width="1.2"/>' +
+          '<line x1="49" y1="74" x2="65" y2="74" stroke="#451a03" stroke-width="1.2"/>' +
+          '<line x1="49" y1="80" x2="65" y2="80" stroke="#451a03" stroke-width="1.2"/>' +
+          '<rect x="52" y="75" width="10" height="4.5" rx="1" fill="#fef3c7"/>'
+        );
+
+      case 's_yakatajima':
+        return (
+          '<rect x="9" y="28" width="62" height="26" rx="3" fill="#dbeafe"/>' +
+          '<ellipse cx="26" cy="36" rx="11" ry="4" fill="#ffffff" opacity="0.85"/>' +
+          '<ellipse cx="55" cy="38" rx="13" ry="4.5" fill="#ffffff" opacity="0.8"/>' +
+          // 屋形島・岬
+          '<path d="M9 56 L9 36 Q26 42 36 56 Z" fill="#14532d"/>' +
+          '<path d="M44 56 Q56 44 71 50 L71 56 Z" fill="#166534"/>' +
+          // 海と波打ち際
+          '<rect x="9" y="54" width="62" height="13" fill="#0ea5e9"/>' +
+          '<path d="M9 65 Q28 60 46 66 Q60 69 71 64 L71 71 L9 71 Z" fill="#e0f2fe"/>' +
+          // 砂浜
+          '<rect x="9" y="67" width="62" height="23" rx="4" fill="#e7d3a7"/>' +
+          // カラフルなヒオウギ貝たち
+          '<path d="M18 82 L26 75 L31 82 Z" fill="#f97316" stroke="#9a3412" stroke-width="0.9"/>' +
+          '<ellipse cx="25" cy="80" rx="6.5" ry="4" fill="#fb923c" stroke="#9a3412" stroke-width="1"/>' +
+          '<ellipse cx="44" cy="81" rx="7.5" ry="4.5" fill="#f97316" stroke="#9a3412" stroke-width="1"/>' +
+          '<ellipse cx="56" cy="79" rx="6.8" ry="3.8" fill="#a855f7" stroke="#581c87" stroke-width="1"/>' +
+          '<ellipse cx="34" cy="73" rx="4.5" ry="2.6" fill="#facc15" stroke="#854d0e" stroke-width="0.9"/>' +
+          '<ellipse cx="50" cy="72" rx="4.2" ry="2.4" fill="#ec4899" stroke="#831843" stroke-width="0.8"/>' +
+          '<ellipse cx="64" cy="84" rx="5.5" ry="3.2" fill="#fb923c" stroke="#9a3412" stroke-width="0.9"/>' +
+          '<ellipse cx="16" cy="75" rx="4" ry="2.3" fill="#fde047" stroke="#854d0e" stroke-width="0.8"/>'
+        );
+
+      case 's_oshimaisland':
+        return (
+          '<defs>' +
+            '<linearGradient id="sd-os-sea" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#0284c7"/>' +
+              '<stop offset="100%" stop-color="#0c4a6e"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="9" y="28" width="62" height="28" rx="3" fill="#e0f2fe"/>' +
+          '<rect x="9" y="54" width="62" height="36" rx="4" fill="url(#sd-os-sea)"/>' +
+          // 象徴的な海食洞のアーチ（添付2枚目）
+          '<path d="M9 56 L9 43 Q28 36 46 43 Q56 47 59 56 L47 56 Q44 48 39 56 Z" fill="#6b5e4c" stroke="#3f362a" stroke-width="1"/>' +
+          '<path d="M9 49 Q26 39 45 45 L42 50 Q27 45 9 53 Z" fill="#15803d"/>' +
+          // 右遠方の島影
+          '<path d="M54 55 Q62 49 71 53 L71 56 L54 56 Z" fill="#3b82f6" opacity="0.45"/>' +
+          // 航路標識ブイ（添付3枚目）
+          '<rect x="19" y="69" width="6" height="4" fill="#1e293b"/>' +
+          '<rect x="21" y="60" width="2" height="9" fill="#dc2626"/>' +
+          '<circle cx="22" cy="59" r="1.8" fill="#f87171"/>' +
+          // 海のきらめき
+          '<path d="M30 66 Q44 63 58 67" fill="none" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M14 78 Q34 74 52 79 Q62 81 69 78" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>'
+        );
+
+      case 's_hikodake':
+        return (
+          '<defs>' +
+            '<linearGradient id="sd-hk-sky" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#cbd5e1"/>' +
+              '<stop offset="100%" stop-color="#f1f5f9"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="sd-hk-bay" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#94a3b8"/>' +
+              '<stop offset="100%" stop-color="#e2e8f0"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="9" y="28" width="62" height="24" rx="3" fill="url(#sd-hk-sky)"/>' +
+          '<ellipse cx="28" cy="39" rx="16" ry="4" fill="#ffffff" opacity="0.8"/>' +
+          '<ellipse cx="55" cy="37" rx="14" ry="3.5" fill="#ffffff" opacity="0.75"/>' +
+          // 光るリアス式の佐伯湾
+          '<rect x="9" y="49" width="62" height="25" fill="url(#sd-hk-bay)"/>' +
+          '<ellipse cx="48" cy="60" rx="14" ry="4" fill="#ffffff" opacity="0.65"/>' +
+          // 幾重にも重なる半島・島影
+          '<path d="M9 56 Q22 48 36 53 Q50 56 64 51 L71 54 L71 58 L9 58 Z" fill="#475569" opacity="0.8"/>' +
+          '<path d="M12 63 Q26 56 42 61 Q54 65 62 59 L62 66 L12 66 Z" fill="#334155"/>' +
+          // 手前の深い山林
+          '<path d="M9 90 L9 67 Q22 61 36 70 Q52 74 71 66 L71 90 Z" fill="#1e293b"/>' +
+          '<path d="M18 76 L23 62 L28 76 Z" fill="#0f172a"/>' +
+          '<path d="M9 82 L14 69 L19 82 Z" fill="#0f172a"/>'
+        );
+
+      case 's_shakumasan':
+        return (
+          '<defs>' +
+            '<linearGradient id="sd-sk-sky" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#2563eb"/>' +
+              '<stop offset="100%" stop-color="#93c5fd"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="9" y="28" width="62" height="25" rx="3" fill="url(#sd-sk-sky)"/>' +
+          // 青い海と島々
+          '<rect x="9" y="49" width="62" height="17" fill="#0284c7"/>' +
+          '<path d="M9 54 Q28 45 48 51 Q60 53 71 49 L71 56 L9 56 Z" fill="#15803d" opacity="0.85"/>' +
+          '<rect x="44" y="55" width="7" height="5" fill="#f8fafc"/>' +
+          '<rect x="46" y="52" width="2" height="4" fill="#ef4444"/>' +
+          // 緑の山並み
+          '<path d="M9 90 L9 60 Q28 56 48 64 Q60 66 71 60 L71 90 Z" fill="#166534"/>' +
+          '<path d="M9 90 L9 69 Q30 66 48 73 Q60 76 71 71 L71 90 Z" fill="#15803d"/>' +
+          // 特徴的な法面（台形の擁壁）と高速道路の高架橋
+          '<polygon points="34,79 41,69 47,79" fill="#d6c7b2" stroke="#78716c" stroke-width="0.9"/>' +
+          '<path d="M9 79 Q26 78 41 79 Q56 80 71 75" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<path d="M9 79 Q26 78 41 79 Q56 80 71 75" fill="none" stroke="#94a3b8" stroke-width="0.9"/>' +
+          '<line x1="20" y1="79" x2="20" y2="85" stroke="#cbd5e1" stroke-width="1.6"/>' +
+          '<line x1="58" y1="78" x2="58" y2="85" stroke="#cbd5e1" stroke-width="1.6"/>'
+        );
+
+      case 's_motogoesan':
+        return (
+          '<defs>' +
+            '<linearGradient id="sd-mg-sky" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#93c5fd"/>' +
+              '<stop offset="100%" stop-color="#e0f2fe"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="9" y="28" width="62" height="22" rx="3" fill="url(#sd-mg-sky)"/>' +
+          // 広大な豊後水道
+          '<rect x="9" y="47" width="62" height="22" fill="#38bdf8"/>' +
+          '<path d="M9 52 Q22 45 34 51 L9 54 Z" fill="#1e3a8a" opacity="0.55"/>' +
+          '<ellipse cx="56" cy="53" rx="6" ry="2.8" fill="#475569" opacity="0.65"/>' +
+          '<ellipse cx="63" cy="58" rx="7" ry="3" fill="#334155" opacity="0.7"/>' +
+          // 山頂の草地
+          '<path d="M9 90 L9 64 Q40 60 71 65 L71 90 Z" fill="#a3a380"/>' +
+          '<circle cx="19" cy="60" r="8" fill="#166534"/>' +
+          // 前景の御影石「元越山」石碑
+          '<polygon points="18,68 62,68 67,89 13,89" fill="#e2e8f0" stroke="#475569" stroke-width="1.4"/>' +
+          '<text x="54" y="75" font-family="serif" font-size="6.5" font-weight="900" fill="#1e293b" text-anchor="middle">元越山</text>' +
+          '<line x1="46" y1="71" x2="46" y2="85" stroke="#64748b" stroke-width="0.9"/>' +
+          '<line x1="40" y1="71" x2="40" y2="86" stroke="#64748b" stroke-width="0.9"/>' +
+          '<line x1="34" y1="72" x2="34" y2="86" stroke="#64748b" stroke-width="0.9"/>' +
+          '<line x1="28" y1="72" x2="28" y2="85" stroke="#64748b" stroke-width="0.9"/>' +
+          '<line x1="22" y1="73" x2="22" y2="84" stroke="#64748b" stroke-width="0.9"/>'
+        );
+
+      case 's_haitatesan':
+        return (
+          '<defs>' +
+            '<linearGradient id="sd-ht-sky" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#bae6fd"/>' +
+              '<stop offset="100%" stop-color="#fef9c3"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          '<rect x="9" y="28" width="62" height="62" rx="4" fill="url(#sd-ht-sky)"/>' +
+          '<ellipse cx="22" cy="40" rx="12" ry="4" fill="#ffffff" opacity="0.85"/>' +
+          '<ellipse cx="58" cy="43" rx="11" ry="3.8" fill="#ffffff" opacity="0.8"/>' +
+          // 佩楯山の堂々とした稜線
+          '<path d="M9 76 L26 52 L40 42 L55 54 L71 72 L71 90 L9 90 Z" fill="#15803d"/>' +
+          // 山頂の電波塔シルエット
+          '<line x1="40" y1="42" x2="40" y2="33" stroke="#1e293b" stroke-width="1.6"/>' +
+          '<line x1="37" y1="36" x2="43" y2="36" stroke="#1e293b" stroke-width="1.2"/>' +
+          '<circle cx="40" cy="32.5" r="1.4" fill="#dc2626"/>' +
+          // 朝霧と本匠の深い谷
+          '<ellipse cx="28" cy="68" rx="18" ry="4.5" fill="#ffffff" opacity="0.55"/>' +
+          '<ellipse cx="54" cy="70" rx="16" ry="4" fill="#ffffff" opacity="0.5"/>' +
+          '<path d="M9 90 L9 74 Q30 68 48 76 Q62 80 71 74 L71 90 Z" fill="#166534"/>' +
+          '<path d="M9 84 Q28 79 44 85 Q58 88 71 83" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>'
         );
 
       case 'wild_bungo':

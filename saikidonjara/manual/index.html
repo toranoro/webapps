@@ -7,8 +7,8 @@
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>オンラインマニュアル — さいきいいじゃん</title>
-  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=20270102-155621">
-  <link rel="stylesheet" href="manual.css?v=20270102-155621">
+  <link rel="icon" type="image/svg+xml" href="../icons/icon.svg?v=20270102-180856">
+  <link rel="stylesheet" href="manual.css?v=20270102-180856">
 </head>
 <body>
   <header class="hero">
@@ -17,7 +17,7 @@
         <h1>さいきいいじゃん オンラインマニュアル</h1>
         <p>大分県佐伯市の旧9地域を牌にした、ご当地テーブルゲーム Webアプリの遊び方ガイド</p>
       </div>
-      <a class="back-btn" href="../index.html?v=20270102-155621">← ゲームに戻る</a>
+      <a class="back-btn" href="../index.html?v=20270102-180856">← ゲームに戻る</a>
     </div>
   </header>
 
@@ -40,12 +40,12 @@
     <section id="overview">
       <h2>1. アプリ概要</h2>
       <p>
-        「さいきいいじゃん」は、大分県佐伯市の旧9地域・名物・名所を全32種類のオリジナルSVG牌にした、
-        <strong>あなた vs CPU の2人対戦専用</strong>ご当地テーブルゲームです。お互い <strong>10,000点</strong> からスタートし、
-        相手の持ち点を <strong>0点</strong> にしたら完全勝利です！
+        「さいきいいじゃん」は、大分県佐伯市の旧9地域・名物・名所・島を全39種類のオリジナルSVG牌にした、
+        <strong>あなた vs CPU の2人対戦専用</strong>ご当地テーブルゲームです。<strong>3回戦 / 5回戦（野球式・表裏＆連荘）</strong>で、お互い <strong>10,000点</strong> からスタートし、
+        相手の持ち点を <strong>0点</strong> にするか、最終回終了時にリードしていたら勝利です！
       </p>
       <ul>
-        <li><strong>外部依存ゼロ:</strong> HTML5 / CSS3 / Vanilla JS のみ（全32種インラインSVG）。</li>
+        <li><strong>外部依存ゼロ:</strong> HTML5 / CSS3 / Vanilla JS のみ（全39種インラインSVG）。</li>
         <li><strong>UMPC・低解像度＆キーボード対応:</strong> <code>← →</code> 選択（赤 <strong>▼</strong>）／<code>Enter</code> 引く・捨てる／<code>Space</code> できたで・くーださい・もろうた。</li>
         <li><strong>マルチデバイス対応:</strong> UMPC、PC Chrome、iPad Safari、Android Chrome、スマホ・iPhone（縦横）。</li>
         <li><strong>記録・図鑑機能:</strong> 勝負数・勝ち数・最高役点・達成役図鑑をブラウザ（<code>localStorage</code>）に保存します。</li>
@@ -53,17 +53,17 @@
     </section>
 
     <section id="tiles">
-      <h2>2. 全32種類の牌（9地域・名物・名所・オールマイティ）</h2>
+      <h2>2. 全39種類の牌（9地域・名物・名所・島・オールマイティ）</h2>
       <p>
-        旧9地域（9種）に加え、名物・グルメ（9種）、名所・スポット・島（11種）、3種のオールマイティ牌
-        （<strong>豊後水道・祖母傾大崩ユネスコエコパーク・番匠川</strong>）の<strong>全32種</strong>を収録しています。
+        旧9地域（9種）に加え、名物・グルメ（9種）、名所・スポット・島（18種）、3種のオールマイティ牌
+        （<strong>豊後水道・祖母傾大崩ユネスコエコパーク・番匠川</strong>）の<strong>全39種</strong>を収録しています。
         タイトル画面や設定画面から以下のセットを選んで遊べます。
       </p>
       <ul>
-        <li><strong>ランダム18種:</strong> 全29種から毎回ランダムに18種を選出（各5枚・万能2枚＝計92枚・再タップで引き直し可能）</li>
-        <li><strong>もりだくさん（全29種）:</strong> 通常29種すべて（各4枚・万能2枚＝計118枚）</li>
+        <li><strong>ランダム18種:</strong> 全36種から毎回ランダムに18種を選出（各5枚・万能2枚＝計92枚・再タップで引き直し可能）</li>
+        <li><strong>もりだくさん（全36種）:</strong> 通常36種すべて（各4枚・万能2枚＝計146枚）</li>
         <li><strong>9地域クラシック（9種）:</strong> 旧9地域のみ（各9枚・万能3枚＝計84枚）</li>
-        <li><strong>カスタム選択:</strong> 29種から最低9種以上を自由に選び、各牌枚数（4〜9枚）・万能枚数（0〜3枚）を調整可能</li>
+        <li><strong>カスタム選択:</strong> 36種から最低9種以上を自由に選び、各牌枚数（4〜9枚）・万能枚数（0〜3枚）を調整可能</li>
       </ul>
       <div id="manual-tile-gallery"></div>
     </section>
@@ -71,8 +71,9 @@
     <section id="rules">
       <h2>3. 基本ルールと進行</h2>
       <ol>
-        <li><strong>タイトル画面:</strong> 牌セット（18種ランダム／全29種／9地域のみ／カスタム）を選んで<strong>「対局スタート」</strong>を押してください。タイトル画面には実際に登場する牌が並びます（29種など多い時は重ね表示＋<strong>「全部の種類を見る」</strong>ボタンから別画面で確認できます）。</li>
-        <li><strong>持ち点:</strong> あなた・CPU とも <strong>10,000点</strong> から始まります。勝つと相手の点数が1の位からクルクル回りながら減り、自分の点が増えます。どちらかが <strong>0点</strong> で決着！</li>
+        <li><strong>タイトル画面:</strong> 牌セット（18種ランダム／全36種／9地域のみ／カスタム）と試合数（<strong>3回戦／5回戦</strong>）を選んで<strong>「対局スタート」</strong>を押してください。タイトル画面には実際に登場する牌が並びます（多い時は重ね表示＋<strong>「全部の種類を見る」</strong>ボタンから別画面で確認できます）。</li>
+        <li><strong>先攻決めサイコロ &amp; 表裏・連荘ルール:</strong> 試合開始時に自動でサイコロを振り、大きい目の人が<strong>1回オモテの親（先攻）</strong>になります。親があがると<strong>+500点ボーナス＆連荘（同じ回続行）</strong>、子があがるか山切れ引き分けになると<strong>攻守交代</strong>（オモテ → ウラ → 次の回）します。</li>
+        <li><strong>持ち点・終了条件:</strong> あなた・CPU とも <strong>10,000点</strong> から始まります。どちらかが <strong>0点</strong> でコールド終了！最終回オモテ終了時にウラ側がリードしていたらゲームセット、最終回ウラ終了時に同点なら<strong>延長戦（サドンデス）</strong>へ突入します。</li>
         <li><strong>配牌:</strong> お互いに8枚ずつ配られ、自動で綺麗に並びます。</li>
         <li><strong>手動で引く・捨てる:</strong> 自分の番では手牌の右端に白い点線枠<strong>「タップしてな」</strong>が出ます。その枠をタップするか、<strong>Enterキー</strong>／卓の空白部分タップで山から1枚引き、不要な1枚を捨てます（捨てた後は自動で並び直されます）。</li>
         <li><strong>捨て牌の見やすさ:</strong> 場に出た牌は約1/3ずつ重ねて大きく表示されます。「くーださい」「もろうた！」ができるチャンス牌だけは重ねずに離して光らせます。</li>
@@ -190,13 +191,14 @@
         ゲーム画面右下の小さな丸囲み <strong>ⓘ</strong> ボタンを押すと、いつでもライセンス全文と出典表記を確認できます。
       </p>
       <h3>図柄作成の参考資料・出典</h3>
-      <p>全32種の牌はすべて統一デザインのオリジナル・インラインSVGイラストです。以下の写真・地図を参考資料として参照しています。</p>
+      <p>全39種の牌はすべて統一デザインのオリジナル・インラインSVGイラストです。以下の写真・地図を参考資料として参照しています。</p>
       <ul>
+        <li><strong>ユーザー提供写真（佐伯市各地の風景）:</strong> 屋形島／大島／水の子灯台／彦岳／尺間山／元越山</li>
         <li><strong>佐伯市観光ナビ</strong>（<a href="https://www.visit-saiki.jp/" target="_blank" rel="noopener noreferrer">https://www.visit-saiki.jp/</a>）：伊勢海老料理（活き造り）、くじゃく、雪ん子寿司、藤河内渓谷、元猿海岸、波当津海岸、空の公園のあじさい、直川カブトムシモニュメント、間越海岸、岩屋の千本桜、五丁の市とジョーヤラ船</li>
         <li><strong>佐伯市立本匠中学校 ホームページ</strong>（<a href="https://tyu.oita-ed.jp/saiki/honjyou/" target="_blank" rel="noopener noreferrer">https://tyu.oita-ed.jp/saiki/honjyou/</a>）：因尾茶（釜炒り茶）</li>
         <li><strong>国土地理院 地理院地図</strong>（<a href="https://maps.gsi.go.jp/#13/33.003985/131.947346/&amp;base=std&amp;ls=std&amp;disp=1&amp;vs=c1g1j0h0k0l0u0t0z0r0s0m0f1" target="_blank" rel="noopener noreferrer">https://maps.gsi.go.jp/</a>）：大入島</li>
       </ul>
-      <p class="callout">ビルドバージョン: <code>20270102-155621</code></p>
+      <p class="callout">ビルドバージョン: <code>20270102-180856</code></p>
     </section>
   </main>
 
@@ -205,8 +207,8 @@
   </footer>
 
   <script>window.SAIKI_ASSET_PREFIX = '../';</script>
-  <script defer src="../assets/tiles/custom-tiles.js?v=20270102-155621"></script>
-  <script defer src="../src/tiles.js?v=20270102-155621"></script>
+  <script defer src="../assets/tiles/custom-tiles.js?v=20270102-180856"></script>
+  <script defer src="../src/tiles.js?v=20270102-180856"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
       var container = document.getElementById('manual-tile-gallery');
@@ -215,7 +217,7 @@
       var groups = [
         { title: '旧9地域（9種）', list: Tiles.REGIONS },
         { title: '名物・グルメ（9種）', list: Tiles.MEIBUTSU_TILES },
-        { title: '名所・スポット・島（11種）', list: Tiles.MEISHO_TILES },
+        { title: '名所・スポット・島（18種）', list: Tiles.MEISHO_TILES },
         { title: 'オールマイティ（3種）', list: Tiles.WILD_TILES }
       ];
       groups.forEach(function (grp) {

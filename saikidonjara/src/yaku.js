@@ -150,7 +150,8 @@
   var SEA_ALL_SET = {
     kamiura: true, tsurumi: true, yonouzu: true, kamae: true,
     s_motozaru: true, s_hatozu: true, s_oshima: true, s_hazama: true,
-    s_mizunoko: true, s_joyara: true, s_ajisai: true
+    s_mizunoko: true, s_joyara: true, s_ajisai: true,
+    s_fukashima: true, s_yakatajima: true, s_oshimaisland: true
   };
   var MOUNTAIN_SET = { yayoi: true, honjo: true, naokawa: true, ume: true };
   var SAIKI_SIGNATURE_MEIBUTSU = {

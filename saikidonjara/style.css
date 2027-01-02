@@ -333,6 +333,39 @@ button, select, input {
   font-weight: 800;
   color: #cfe3db;
   min-width: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.parent-badge {
+  display: inline-grid;
+  place-items: center;
+  padding: 0 3px;
+  min-width: 15px;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #ffe066, #d99a00);
+  color: #2c1900;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.inning-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(230, 190, 76, 0.2);
+  border: 1px solid rgba(255, 224, 102, 0.55);
+  color: #ffe066;
+  font-size: clamp(10.5px, 1.5vw, 13px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .sp-unit {
@@ -820,7 +853,131 @@ button.tile {
 }
 
 .title-tile-strip.is-dense .title-tile-row .tile + .tile {
-  margin-left: -17px;
+  margin-left: -23px;
+}
+
+.title-innings-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.title-innings-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #d6ece3;
+}
+
+.title-innings-pill {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2eee8;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.title-innings-pill.is-selected {
+  background: rgba(245, 183, 0, 0.26);
+  border-color: #ffe066;
+  color: #ffe8a3;
+}
+
+/* ========== 自動サイコロオーバーレイ ========== */
+.dice-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 14, 10, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  z-index: 65;
+  padding: 12px;
+}
+
+.dice-card {
+  width: min(92vw, 360px);
+  background: #10382b;
+  border: 2px solid rgba(230, 190, 76, 0.75);
+  border-radius: 18px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.7);
+  padding: 18px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dice-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffe066;
+}
+
+.dice-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.dice-player {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.dice-who {
+  font-size: 13px;
+  font-weight: 800;
+  color: #d6ece3;
+}
+
+.dice-face {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  background: #fffdf6;
+  color: #1e293b;
+  font-size: 56px;
+  line-height: 68px;
+  box-shadow: 0 4px 0 #b8aa8a, 0 8px 18px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+.dice-face.is-rolling {
+  animation: dice-wobble 0.16s linear infinite alternate;
+}
+
+.dice-face.is-win {
+  box-shadow: 0 0 0 3px #ffe066, 0 0 20px rgba(255, 224, 102, 0.85), 0 4px 0 #b8aa8a;
+  transform: scale(1.08);
+}
+
+@keyframes dice-wobble {
+  from { transform: rotate(-14deg) scale(0.95); }
+  to { transform: rotate(14deg) scale(1.06); }
+}
+
+.dice-vs {
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffe066;
+}
+
+.dice-status {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff3bf;
+  min-height: 1.4em;
 }
 
 .title-tile-meta {
@@ -1453,7 +1610,10 @@ button.tile {
   .title-tile-strip .tile { width: 32px; }
   .title-tile-strip.is-single .title-tile-row .tile + .tile { margin-left: 2px; }
   .title-tile-strip.is-medium .title-tile-row .tile + .tile { margin-left: -4px; }
-  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -14px; }
+  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -18px; }
+  .title-innings-pill { height: 24px; padding: 0 8px; font-size: 10px; }
+  .title-innings-label { font-size: 10px; }
+  .inning-badge { padding: 2px 6px; font-size: 10px; }
   .title-tile-caption { font-size: 9.5px; }
   .title-all-tiles-btn { height: 22px; font-size: 9.5px; padding: 0 8px; }
   .title-deck-pill { height: 26px; padding: 0 8px; font-size: 10.5px; }
@@ -1473,7 +1633,7 @@ button.tile {
   .title-tile-strip .tile { width: 27px; }
   .title-tile-strip.is-single .title-tile-row .tile + .tile { margin-left: 2px; }
   .title-tile-strip.is-medium .title-tile-row .tile + .tile { margin-left: -4px; }
-  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -12px; }
+  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -16px; }
   .table-area { padding: 2px; }
   .table-felt { padding: 1px 5px 2px; gap: 2px; }
   .seat-player { padding-top: 11px; }
@@ -1489,7 +1649,7 @@ button.tile {
 @media (max-width: 759px) and (orientation: portrait) {
   .title-tile-strip .tile { width: 42px; }
   .title-tile-strip.is-medium .title-tile-row .tile + .tile { margin-left: -8px; }
-  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -18px; }
+  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -24px; }
 }
 
 @media (max-width: 599px) and (orientation: portrait) {
@@ -1524,6 +1684,11 @@ button.tile {
     flex-direction: row;
     justify-content: space-between;
   }
+  .inning-badge {
+    align-self: center;
+    padding: 1px 8px;
+    font-size: 10.5px;
+  }
   .hint-corner {
     justify-content: center;
     padding-top: 2px;
@@ -1552,7 +1717,7 @@ button.tile {
   .title-tile-strip .tile { width: clamp(32px, 8.6vw, 38px); }
   .title-tile-strip.is-single .title-tile-row .tile + .tile { margin-left: 2px; }
   .title-tile-strip.is-medium .title-tile-row .tile + .tile { margin-left: -3px; }
-  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -15px; }
+  .title-tile-strip.is-dense .title-tile-row .tile + .tile { margin-left: -20px; }
   .title-start-btn { height: 46px; font-size: 17px; }
   .title-key-hint { font-size: 10px; }
   .stats-summary { grid-template-columns: repeat(2, 1fr); }
