@@ -308,32 +308,33 @@
   }
 
   function checkDistinctShape(shapeName, targetSlots, counts, wilds, meldList, poolIds) {
-    var remainingSlots = targetSlots.slice();
+    var meldCounts = {};
     var usedRegions = {};
-    var lockedRegions = [];
 
     for (var m = 0; m < meldList.length; m++) {
       var mId = meldList[m].tileId;
+      // 異なる種類で構成する形のため、同じ牌のポン2組は不可
       if (usedRegions[mId]) return null;
-      var slotIdx = remainingSlots.indexOf(3);
-      if (slotIdx < 0) return null;
-      remainingSlots.splice(slotIdx, 1);
       usedRegions[mId] = true;
-      lockedRegions.push(mId);
+      meldCounts[mId] = 3;
     }
 
     var active = [];
     for (var i = 0; i < NORMAL_IDS.length; i++) {
       var rid = NORMAL_IDS[i];
-      if (counts[rid] > 0) {
-        if (usedRegions[rid]) return null;
-        active.push({ id: rid, count: counts[rid] });
+      var c = counts[rid] || 0;
+      var mc = meldCounts[rid] || 0;
+      var total = c + mc;
+      if (total > 0) {
+        // ポン済みの3枚組はサイズ3以上のスロット（3 or 4）にのみ配置可能
+        // （例：くーださい3枚＋手牌1枚で4枚組の 4-3-2 も成立！）
+        active.push({ id: rid, count: total, minSlot: mc > 0 ? 3 : 0 });
       }
     }
 
-    if (active.length > remainingSlots.length) return null;
+    var slotCount = targetSlots.length;
+    if (active.length > slotCount) return null;
 
-    var slotCount = remainingSlots.length;
     var slotUsed = [];
     var slotRegion = [];
     for (var z = 0; z < slotCount; z++) {
@@ -346,13 +347,12 @@
 
     function fillEmptySlots(sIdx, chosenRegions, usedMap) {
       if (sIdx === slotCount) {
-        var allRegs = lockedRegions.concat(chosenRegions);
-        var yaku = scoreSetCombination(allRegs, shapeName);
+        var yaku = scoreSetCombination(chosenRegions, shapeName);
         if (!best || yaku.score > best.yaku.score) {
           best = {
             yaku: yaku,
             shape: shapeName,
-            sets: sortTileList(allRegs),
+            sets: sortTileList(chosenRegions),
             isNineRegions: false
           };
         }
@@ -378,9 +378,8 @@
     function assignActive(aIdx, wildsUsed) {
       if (aIdx === active.length) {
         var usedCopy = {};
-        var keys = Object.keys(usedRegions);
-        for (var k = 0; k < keys.length; k++) {
-          usedCopy[keys[k]] = true;
+        for (var u = 0; u < active.length; u++) {
+          usedCopy[active[u].id] = true;
         }
         fillEmptySlots(0, [], usedCopy);
         return;
@@ -389,7 +388,8 @@
       var triedSizes = {};
       for (var s = 0; s < slotCount; s++) {
         if (slotUsed[s]) continue;
-        var sz = remainingSlots[s];
+        var sz = targetSlots[s];
+        if (sz < item.minSlot) continue;
         if (sz < item.count) continue;
         if (triedSizes[sz]) continue;
         var need = sz - item.count;
@@ -397,9 +397,7 @@
         triedSizes[sz] = true;
         slotUsed[s] = true;
         slotRegion[s] = item.id;
-        usedRegions[item.id] = true;
         assignActive(aIdx + 1, wildsUsed + need);
-        delete usedRegions[item.id];
         slotRegion[s] = null;
         slotUsed[s] = false;
       }

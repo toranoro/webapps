@@ -87,11 +87,22 @@
 
     var best = score333;
 
-    // 2. 4-3-2 potential
-    if (melds.length <= 1 && !distinctOverlapWithMeld) {
-      var slots432 = melds.length === 1 ? [4, 2] : [4, 3, 2];
-      var score432 = wilds * 350 + melds.length * 520 + matchSlotsScore(nonZeroCounts, slots432) + 80;
-      if (maxSame === 4) score432 += 120;
+    // 2. 4-3-2 potential（くーださい3枚組＋手牌1枚で4枚組もOK）
+    var distinctMelds = Object.keys(meldUsed).length === melds.length;
+    if (melds.length <= 2 && distinctMelds) {
+      var counts432 = [];
+      var max432 = maxSame;
+      for (var j = 0; j < NORMAL_IDS.length; j++) {
+        var tId = NORMAL_IDS[j];
+        var tc = (counts[tId] || 0) + (meldUsed[tId] ? 3 : 0);
+        if (tc > 0) {
+          counts432.push(tc);
+          if (tc > max432) max432 = tc;
+        }
+      }
+      counts432.sort(function (a, b) { return b - a; });
+      var score432 = wilds * 350 + matchSlotsScore(counts432, [4, 3, 2]) + 80;
+      if (max432 === 4) score432 += 120;
       if (score432 > best) best = score432;
     }
 
